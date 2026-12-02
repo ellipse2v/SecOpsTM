@@ -1,0 +1,186 @@
+digraph ThreatModel {
+  rankdir=LR;
+  node [shape=box];
+  edge [fontsize=10];
+  splines=true;
+  overlap=false;
+  nodesep=0.5;
+  ranksep=0.6;
+  charset="UTF-8";
+
+  
+
+  
+    
+  subgraph cluster_client_zone {
+    label="Client Zone";
+    "__hidden_node_client_zone" [style=invis, width=0, height=0, label=""];
+    fontsize=10;
+    style="rounded,filled,dashed";
+    
+    fillcolor="lightcoral";
+    
+    
+    color="#c62828";
+    penwidth=2;
+    
+    
+    "End User" [fixedsize=shape, shape=circle, style=filled, fillcolor="lightblue", label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0"><TR><TD WIDTH="30" HEIGHT="30" FIXEDSIZE="TRUE"><IMG SRC="/home/user/SecOpsTM/threat_analysis/server/static/resources/icons/actor.svg" SCALE="TRUE"/></TD></TR><TR><TD>End User</TD></TR></TABLE>>, id="End_User"];
+    
+    "Knowledge Admin" [fixedsize=shape, shape=circle, style=filled, fillcolor="lightblue", label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0"><TR><TD WIDTH="30" HEIGHT="30" FIXEDSIZE="TRUE"><IMG SRC="/home/user/SecOpsTM/threat_analysis/server/static/resources/icons/actor.svg" SCALE="TRUE"/></TD></TR><TR><TD>Knowledge Admin</TD></TR></TABLE>>, id="Knowledge_Admin"];
+    
+    "External Attacker" [fixedsize=shape, shape=circle, style=filled, fillcolor="lightblue", label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0"><TR><TD WIDTH="30" HEIGHT="30" FIXEDSIZE="TRUE"><IMG SRC="/home/user/SecOpsTM/threat_analysis/server/static/resources/icons/actor.svg" SCALE="TRUE"/></TD></TR><TR><TD>External Attacker</TD></TR></TABLE>>, id="External_Attacker"];
+    
+    
+    "Chat Front End" [shape=box, style=filled, fillcolor="lightblue", label="Chat Front End", id="Chat_Front_End"];
+    
+    
+  }
+  
+  
+    
+  subgraph cluster_application_zone {
+    label="Application Zone";
+    "__hidden_node_application_zone" [style=invis, width=0, height=0, label=""];
+    fontsize=10;
+    style="rounded,filled,solid";
+    
+    fillcolor="lightyellow";
+    
+    
+    color="#2e7d32";
+    penwidth=2;
+    
+    
+    
+    "API Gateway" [shape=box, style=filled, fillcolor="lightblue", label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0"><TR><TD WIDTH="30" HEIGHT="30" FIXEDSIZE="TRUE"><IMG SRC="/home/user/SecOpsTM/threat_analysis/server/static/resources/icons/api-gateway.svg" SCALE="TRUE"/></TD></TR><TR><TD>API Gateway</TD></TR></TABLE>>, id="API_Gateway"];
+    
+    "Identity Provider" [shape=box, style=filled, fillcolor="lightblue", label="Identity Provider", id="Identity_Provider"];
+    
+    "RAG Orchestrator" [shape=box, style=filled, fillcolor="lightblue", label="RAG Orchestrator", id="RAG_Orchestrator"];
+    
+    "Guardrails Service" [shape=box, style=filled, fillcolor="lightblue", label="Guardrails Service", id="Guardrails_Service"];
+    
+    "Tool Gateway" [shape=box, style=filled, fillcolor="lightblue", label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0"><TR><TD WIDTH="30" HEIGHT="30" FIXEDSIZE="TRUE"><IMG SRC="/home/user/SecOpsTM/threat_analysis/server/static/resources/icons/api-gateway.svg" SCALE="TRUE"/></TD></TR><TR><TD>Tool Gateway</TD></TR></TABLE>>, id="Tool_Gateway"];
+    
+    "Secrets Manager" [shape=box, style=filled, fillcolor="lightblue", label="Secrets Manager", id="Secrets_Manager"];
+    
+    "Audit Log" [shape=box, style=filled, fillcolor="lightblue", label="Audit Log", id="Audit_Log"];
+    
+    
+  }
+  
+  
+    
+  subgraph cluster_data_and_tools_zone {
+    label="Data and Tools Zone";
+    "__hidden_node_data_and_tools_zone" [style=invis, width=0, height=0, label=""];
+    fontsize=10;
+    style="rounded,filled,solid";
+    
+    fillcolor="lightblue";
+    
+    
+    color="#2e7d32";
+    penwidth=2;
+    
+    
+    
+    "Vector Database" [shape=cylinder, style=filled, fillcolor="lightblue", label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0"><TR><TD WIDTH="30" HEIGHT="30" FIXEDSIZE="TRUE"><IMG SRC="/home/user/SecOpsTM/threat_analysis/server/static/resources/icons/database.svg" SCALE="TRUE"/></TD></TR><TR><TD>Vector Database</TD></TR></TABLE>>, id="Vector_Database"];
+    
+    "Document Store" [shape=box, style=filled, fillcolor="lightblue", label="Document Store", id="Document_Store"];
+    
+    "Ingestion Pipeline" [shape=box, style=filled, fillcolor="lightblue", label="Ingestion Pipeline", id="Ingestion_Pipeline"];
+    
+    "Conversation History" [shape=cylinder, style=filled, fillcolor="lightblue", label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0"><TR><TD WIDTH="30" HEIGHT="30" FIXEDSIZE="TRUE"><IMG SRC="/home/user/SecOpsTM/threat_analysis/server/static/resources/icons/database.svg" SCALE="TRUE"/></TD></TR><TR><TD>Conversation History</TD></TR></TABLE>>, id="Conversation_History"];
+    
+    "Customer Records API" [shape=box, style=filled, fillcolor="lightblue", label="Customer Records API", id="Customer_Records_API"];
+    
+    "Ticketing Service" [shape=box, style=filled, fillcolor="lightblue", label="Ticketing Service", id="Ticketing_Service"];
+    
+    
+  }
+  
+  
+    
+  subgraph cluster_llm_provider__external_ {
+    label="LLM Provider (External)";
+    "__hidden_node_llm_provider__external_" [style=invis, width=0, height=0, label=""];
+    fontsize=10;
+    style="rounded,filled,dashed";
+    
+    fillcolor="lightgray";
+    
+    
+    color="#c62828";
+    penwidth=2;
+    
+    
+    
+    "LLM Provider API" [shape=box, style=filled, fillcolor="lightblue", label="LLM Provider API", id="LLM_Provider_API"];
+    
+    
+  }
+  
+  
+
+  
+
+  
+
+  
+  "End User" -> "Chat Front End" [label="", label=<Load Chat UI<BR/>Protocol: HTTPS<BR/>🔒 Encrypted>, id="edge_End_User_Chat_Front_End", fontsize=7, class="protocol-HTTPS"];
+  
+  "Chat Front End" -> "Identity Provider" [label="", label=<User Sign-In<BR/>Protocol: HTTPS<BR/>Data: Access Tokens<BR/>🔒 Encrypted<BR/>🔐 Authenticated>, id="edge_Chat_Front_End_Identity_Provider", fontsize=7, class="protocol-HTTPS"];
+  
+  "Chat Front End" -> "API Gateway" [label="", label=<Send Chat Message<BR/>Protocol: HTTPS<BR/>Data: User Prompts<BR/>🔒 Encrypted<BR/>🔐 Authenticated>, id="edge_Chat_Front_End_API_Gateway", fontsize=7, class="protocol-HTTPS"];
+  
+  "Knowledge Admin" -> "API Gateway" [label="", label=<Upload Knowledge Documents<BR/>Protocol: HTTPS (upload)<BR/>Data: Knowledge Documents<BR/>🔒 Encrypted<BR/>🔐 Authenticated>, id="edge_Knowledge_Admin_API_Gateway", fontsize=7, class="protocol-HTTPS__upload_"];
+  
+  "External Attacker" -> "API Gateway" [label="", label=<Attacker Probing<BR/>Protocol: HTTPS (probe)<BR/>🔒 Encrypted>, id="edge_External_Attacker_API_Gateway", fontsize=7, class="protocol-HTTPS__probe_"];
+  
+  "External Attacker" -> "API Gateway" [label="", label=<Attacker Prompt Injection<BR/>Protocol: HTTPS (chat)<BR/>Data: User Prompts<BR/>🔒 Encrypted<BR/>🔐 Authenticated>, id="edge_External_Attacker_API_Gateway", fontsize=7, class="protocol-HTTPS__chat_"];
+  
+  "External Attacker" -> "API Gateway" [label="", label=<Attacker Poisoned Upload<BR/>Protocol: HTTPS (upload)<BR/>Data: Knowledge Documents<BR/>🔒 Encrypted<BR/>🔐 Authenticated>, id="edge_External_Attacker_API_Gateway", fontsize=7, class="protocol-HTTPS__upload_"];
+  
+  "API Gateway" -> "Identity Provider" [label="", label=<Validate Access Token<BR/>Protocol: HTTPS<BR/>Data: Access Tokens<BR/>🔒 Encrypted<BR/>🔐 Authenticated>, id="edge_API_Gateway_Identity_Provider", fontsize=7, class="protocol-HTTPS"];
+  
+  "API Gateway" -> "RAG Orchestrator" [label="", label=<Forward Chat Request<BR/>Protocol: HTTPS (mTLS)<BR/>Data: User Prompts<BR/>🔒 Encrypted<BR/>🔐 Authenticated>, id="edge_API_Gateway_RAG_Orchestrator", fontsize=7, class="protocol-HTTPS__mTLS_"];
+  
+  "API Gateway" -> "Chat Front End" [label="", label=<Stream Response to UI<BR/>Protocol: HTTPS (SSE)<BR/>Data: LLM Responses<BR/>🔒 Encrypted<BR/>🔐 Authenticated>, id="edge_API_Gateway_Chat_Front_End", fontsize=7, class="protocol-HTTPS__SSE_"];
+  
+  "API Gateway" -> "Document Store" [label="", label=<Route Document Upload<BR/>Protocol: HTTPS<BR/>Data: Knowledge Documents<BR/>🔒 Encrypted<BR/>🔐 Authenticated>, id="edge_API_Gateway_Document_Store", fontsize=7, class="protocol-HTTPS"];
+  
+  "RAG Orchestrator" -> "Guardrails Service" [dir="both", label="
+↔️ Bidirectional", label=<Screen Prompt and Output<BR/>Protocol: HTTPS (mTLS)<BR/>Data: Augmented Prompts<BR/>🔒 Encrypted<BR/>🔐 Authenticated>, id="edge_RAG_Orchestrator_Guardrails_Service", fontsize=7, class="protocol-HTTPS__mTLS_"];
+  
+  "RAG Orchestrator" -> "Vector Database" [label="", label=<Retrieve Context<BR/>Protocol: gRPC (TLS)<BR/>Data: Retrieved Context<BR/>🔒 Encrypted<BR/>🔐 Authenticated>, id="edge_RAG_Orchestrator_Vector_Database", fontsize=7, class="protocol-gRPC__TLS_"];
+  
+  "RAG Orchestrator" -> "LLM Provider API" [dir="both", label="
+↔️ Bidirectional", label=<Request Completion<BR/>Protocol: HTTPS<BR/>Data: Augmented Prompts<BR/>🔒 Encrypted<BR/>🔐 Authenticated>, id="edge_RAG_Orchestrator_LLM_Provider_API", fontsize=7, class="protocol-HTTPS"];
+  
+  "RAG Orchestrator" -> "LLM Provider API" [label="", label=<Embed Query<BR/>Protocol: HTTPS (embeddings)<BR/>Data: User Prompts<BR/>🔒 Encrypted<BR/>🔐 Authenticated>, id="edge_RAG_Orchestrator_LLM_Provider_API", fontsize=7, class="protocol-HTTPS__embeddings_"];
+  
+  "RAG Orchestrator" -> "Tool Gateway" [label="", label=<Dispatch Tool Call<BR/>Protocol: HTTPS (mTLS)<BR/>Data: Tool Call Requests<BR/>🔒 Encrypted<BR/>🔐 Authenticated>, id="edge_RAG_Orchestrator_Tool_Gateway", fontsize=7, class="protocol-HTTPS__mTLS_"];
+  
+  "Tool Gateway" -> "Customer Records API" [label="", label=<Tool Customer Lookup<BR/>Protocol: HTTPS<BR/>Data: Customer Records<BR/>🔒 Encrypted<BR/>🔐 Authenticated>, id="edge_Tool_Gateway_Customer_Records_API", fontsize=7, class="protocol-HTTPS"];
+  
+  "Tool Gateway" -> "Ticketing Service" [label="", label=<Tool Create Ticket<BR/>Protocol: HTTPS<BR/>Data: Service Tokens<BR/>🔒 Encrypted<BR/>🔐 Authenticated>, id="edge_Tool_Gateway_Ticketing_Service", fontsize=7, class="protocol-HTTPS"];
+  
+  "RAG Orchestrator" -> "Conversation History" [label="", label=<Load and Save History<BR/>Protocol: PostgreSQL (TLS)<BR/>Data: Conversation History<BR/>🔒 Encrypted<BR/>🔐 Authenticated>, id="edge_RAG_Orchestrator_Conversation_History", fontsize=7, class="protocol-PostgreSQL__TLS_"];
+  
+  "RAG Orchestrator" -> "Secrets Manager" [label="", label=<Fetch Secrets<BR/>Protocol: HTTPS<BR/>Data: LLM Provider API Key<BR/>🔒 Encrypted<BR/>🔐 Authenticated>, id="edge_RAG_Orchestrator_Secrets_Manager", fontsize=7, class="protocol-HTTPS"];
+  
+  "RAG Orchestrator" -> "Audit Log" [label="", label=<Log Prompts and Responses<BR/>Protocol: HTTPS<BR/>Data: Audit Logs<BR/>🔒 Encrypted<BR/>🔐 Authenticated>, id="edge_RAG_Orchestrator_Audit_Log", fontsize=7, class="protocol-HTTPS"];
+  
+  "Tool Gateway" -> "Audit Log" [label="", label=<Log Tool Calls<BR/>Protocol: HTTPS<BR/>Data: Audit Logs<BR/>🔒 Encrypted<BR/>🔐 Authenticated>, id="edge_Tool_Gateway_Audit_Log", fontsize=7, class="protocol-HTTPS"];
+  
+  "Ingestion Pipeline" -> "Document Store" [label="", label=<Read Source Documents<BR/>Protocol: HTTPS<BR/>Data: Knowledge Documents<BR/>🔒 Encrypted<BR/>🔐 Authenticated>, id="edge_Ingestion_Pipeline_Document_Store", fontsize=7, class="protocol-HTTPS"];
+  
+  "Ingestion Pipeline" -> "LLM Provider API" [label="", label=<Embed Document Chunks<BR/>Protocol: HTTPS<BR/>Data: Knowledge Documents<BR/>🔒 Encrypted<BR/>🔐 Authenticated>, id="edge_Ingestion_Pipeline_LLM_Provider_API", fontsize=7, class="protocol-HTTPS"];
+  
+  "Ingestion Pipeline" -> "Vector Database" [label="", label=<Upsert Embeddings<BR/>Protocol: gRPC (TLS)<BR/>Data: Document Embeddings<BR/>🔒 Encrypted<BR/>🔐 Authenticated>, id="edge_Ingestion_Pipeline_Vector_Database", fontsize=7, class="protocol-gRPC__TLS_"];
+  
+
+  
+}

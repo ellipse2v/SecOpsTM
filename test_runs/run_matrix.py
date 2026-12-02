@@ -79,8 +79,13 @@ services:
 (FIX / "empty_project").mkdir(exist_ok=True)
 
 
+ONLY = [x for x in os.environ.get("ONLY", "").split(",") if x]
+
+
 def run(cid, args, desc, expect=(0,), timeout=900, stdin=None, cwd=None):
     """Run one CLI case, capture output and move new output/ folders into the case dir."""
+    if ONLY and not any(cid.startswith(o) for o in ONLY):
+        return CASES / cid
     cdir = CASES / cid
     if cdir.exists():
         shutil.rmtree(cdir)
@@ -140,9 +145,10 @@ M = TPL / "Advanced_Cloud_WebApp" / "model.md"
 for fmt in ["all", "html", "json", "stix"]:
     run(f"format_{fmt}", TA + ["--model-file", M, "--no-ai", "--output-format", fmt], f"--output-format {fmt}")
 c = run("stdout_json", TA + ["--model-file", M, "--no-ai", "--stdout"], "--stdout JSON")
-try:
+if results and results[-1]["id"] == "stdout_json":
+  try:
     json.loads((c / "stdout.txt").read_text()); results[-1]["note"] = "stdout is valid JSON"
-except Exception as e:
+  except Exception as e:
     results[-1]["ok"] = False; results[-1]["note"] = f"stdout is NOT valid JSON: {e}"
 run("output_file_json", TA + ["--model-file", M, "--no-ai", "--output-format", "json", "--output-file", CASES / "output_file_json" / "custom" / "report.json"], "--output-file with json")
 run("output_file_html", TA + ["--model-file", M, "--no-ai", "--output-format", "html", "--output-file", CASES / "output_file_html" / "custom" / "report.html"], "--output-file with html")
@@ -163,7 +169,8 @@ for lvl in ["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"]:
 run("implemented_mitigations", TA + ["--model-file", M, "--no-ai", "--implemented-mitigations-file", ROOT / "tests/implemented_mitigations.txt"], "--implemented-mitigations-file")
 run("cve_definitions", TA + ["--model-file", M, "--no-ai", "--cve-definitions-file", ROOT / "tests/cve_definitions.yml"], "--cve-definitions-file")
 run("mitig_and_cve", TA + ["--model-file", M, "--no-ai", "--implemented-mitigations-file", ROOT / "tests/implemented_mitigations.txt", "--cve-definitions-file", ROOT / "tests/cve_definitions.yml"], "both files")
-run("missing_mitig_file", TA + ["--model-file", M, "--no-ai", "--implemented-mitigations-file", "nope.txt"], "nonexistent mitigations file", expect=(0, 1, 2))
+run("missing_mitig_file", TA + ["--model-file", M, "--no-ai", "--implemented-mitigations-file", "nope.txt"], "explicit nonexistent mitigations file (should warn or fail)", expect=(1, 2))
+run("missing_cve_file", TA + ["--model-file", M, "--no-ai", "--cve-definitions-file", "nope.yml"], "explicit nonexistent CVE file", expect=(0, 1, 2))
 
 # ── 6. Projects ─────────────────────────────────────────────────────────────
 for d in sorted((TPL / "projects").iterdir()):
@@ -199,7 +206,7 @@ run("ai_config_package", TA + ["--model-file", M, "--output-format", "json", "--
 run("ai_config_missing", TA + ["--model-file", M, "--output-format", "json", "--no-ai", "--ai-config-file", "nope.yaml"], "--ai-config-file missing", expect=(0, 1, 2))
 
 # ── 10. Diff & gate ─────────────────────────────────────────────────────────
-jA = find(CASES / "format_json", "*.json")
+jA = find(CASES / "format_json", "mitre_analysis_*.json")
 jB = find(CASES / "template_Simple_Monolithic_Web_Application", "mitre_analysis_*.json")
 jM = find(CASES / "implemented_mitigations", "mitre_analysis_*.json")
 run("diff_same", TA + ["--diff", jA, jA], "--diff identical reports")
@@ -213,14 +220,26 @@ run("gate_baseline_other", TA + ["--gate", jA, "--fail-on", "LOW", "--baseline",
 # accepted risks: accept every threat of the report
 rep = json.loads(jA.read_text())
 threats = rep.get("threats") or []
-acc = [{"stride_category": t.get("stride_category"), "target": t.get("target"),
-        "description": t.get("description"), "reason": "matrix test", "status": "accepted"} for t in threats]
 import yaml  # noqa: E402
+from threat_analysis.core.accepted_risks import compute_threat_key  # noqa: E402
+# key-based: accept every threat of the report
+acc = [{"threat_key": t.get("threat_key") or compute_threat_key(t), "decision": "accepted",
+        "rationale": "matrix test", "reviewer": "matrix"} for t in threats]
+# pattern-based: accept the first half
+pat = [{"stride_category": t.get("stride_category"), "target": t.get("target"),
+        "description_contains": (t.get("description") or "")[:40], "decision": "false_positive",
+        "rationale": "matrix test", "reviewer": "matrix"} for t in threats[: len(threats) // 2]]
+# wrong field name (status instead of decision): should be reported, not silently dropped
+bad = [{"stride_category": t.get("stride_category"), "target": t.get("target"),
+        "description_contains": (t.get("description") or "")[:40], "status": "accepted"} for t in threats]
 (FIX / "accepted_all.yaml").write_text(yaml.safe_dump(acc))
-(FIX / "accepted_half.yaml").write_text(yaml.safe_dump(acc[: len(acc) // 2]))
+(FIX / "accepted_half.yaml").write_text(yaml.safe_dump(pat))
+(FIX / "accepted_bad_field.yaml").write_text(yaml.safe_dump(bad))
 run("gate_accepted_all", TA + ["--gate", jA, "--fail-on", "LOW", "--accepted-risks", FIX / "accepted_all.yaml"], "--gate with all threats accepted → 0")
 run("gate_accepted_half", TA + ["--gate", jA, "--fail-on", "LOW", "--accepted-risks", FIX / "accepted_half.yaml"], "--gate with half accepted", expect=(0, 1))
 run("gate_baseline_and_accepted", TA + ["--gate", jA, "--fail-on", "LOW", "--baseline", jB, "--accepted-risks", FIX / "accepted_half.yaml"], "--gate baseline + accepted", expect=(0, 1))
+run("gate_accepted_bad_field", TA + ["--gate", jA, "--fail-on", "LOW", "--accepted-risks", FIX / "accepted_bad_field.yaml"], "--gate with malformed accepted-risks entries (status: instead of decision:)", expect=(1, 2))
+run("gate_not_a_report", TA + ["--gate", find(CASES / "format_json", "gdaf_summary.json"), "--fail-on", "LOW"], "--gate on a JSON that is not a threat report (should fail, not pass)", expect=(2,))
 run("gate_missing", TA + ["--gate", "nope.json"], "--gate missing report", expect=(2,))
 
 # ── 11. validate ────────────────────────────────────────────────────────────
@@ -243,6 +262,8 @@ run("download_data_noforce", TA + ["download-data"], "download-data without --fo
 
 # ── 14. Web server ──────────────────────────────────────────────────────────
 def server_case(cid, extra, port):
+    if ONLY and not any(cid.startswith(o) for o in ONLY):
+        return
     cdir = CASES / cid
     if cdir.exists():
         shutil.rmtree(cdir)
@@ -270,17 +291,22 @@ def server_case(cid, extra, port):
               ("POST", "/api/export", {"markdown": body_md, "format": "report"}),
               ("POST", "/api/export_json", {"markdown": body_md}),
               ("POST", "/api/export_navigator_stix", {"markdown": body_md}),
-              ("POST", "/api/export_attack_flow", {"markdown": body_md}),
+              ("POST", "/api/export_attack_flow", "MODEL_JSON"),
               ("POST", "/api/export_all", {"markdown": body_md}),
               ("POST", "/api/generate_all", {"markdown": body_md}),
               ("POST", "/api/diff_reports", {"old_report": json.loads(jA.read_text()), "new_report": json.loads(jB.read_text())})]
+    model_json = None
     for meth, path, payload in probes if up else []:
+        if payload == "MODEL_JSON":  # this endpoint takes the graphical model JSON
+            payload = model_json or {}
         try:
             req = urllib.request.Request(base + path, method=meth,
                                          data=json.dumps(payload).encode() if payload else None,
                                          headers={"Content-Type": "application/json"})
             r = urllib.request.urlopen(req, timeout=300)
             data = r.read()
+            if path == "/api/markdown_to_json":
+                model_json = json.loads(data).get("model_json")
             key = f"{meth} {path}" + (f" [{payload['format']}]" if payload and "format" in payload else "")
             checks[key] = r.status
             ext = "zip" if data[:2] == b"PK" else ("json" if data[:1] in b"{[" else "html")
@@ -312,6 +338,11 @@ server_case("server_simple", [], 5101)
 server_case("server_graphical", ["--graphical-editor"], 5102)
 
 # ── Summary ─────────────────────────────────────────────────────────────────
+if ONLY and (OUT / "results.json").exists():
+    new_ids = {r["id"] for r in results}
+    old = [r for r in json.loads((OUT / "results.json").read_text()) if r["id"] not in new_ids]
+    order = [r["id"] for r in json.loads((OUT / "results.json").read_text())]
+    results = sorted(old + results, key=lambda r: order.index(r["id"]) if r["id"] in order else 10**6)
 (OUT / "results.json").write_text(json.dumps(results, indent=2, default=str))
 lines = ["# SecOpsTM — CLI combination matrix", "",
          f"Total: {len(results)} cases — {sum(r['ok'] for r in results)} OK, {sum(not r['ok'] for r in results)} unexpected", "",

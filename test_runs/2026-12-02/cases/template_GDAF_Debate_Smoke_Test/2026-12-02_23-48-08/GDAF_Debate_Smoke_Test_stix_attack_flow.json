@@ -1,0 +1,350 @@
+{
+    "type": "bundle",
+    "id": "bundle--f4f9d986-ccad-4756-b358-c2917a7b4654",
+    "spec_version": "2.1",
+    "objects": [
+        {
+            "type": "extension-definition",
+            "id": "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4",
+            "spec_version": "2.1",
+            "created": "2022-08-02T19:34:35.143Z",
+            "modified": "2022-08-02T19:34:35.143Z",
+            "name": "Attack Flow",
+            "description": "Extends STIX 2.1 with features to create Attack Flows.",
+            "created_by_ref": "identity--a801796e-083a-40a2-be28-d7cbc84dbb67",
+            "schema": "https://center-for-threat-informed-defense.github.io/attack-flow/stix/attack-flow-schema-2.0.0.json",
+            "version": "2.0.0",
+            "extension_types": [
+                "new-sdo"
+            ]
+        },
+        {
+            "type": "identity",
+            "id": "identity--a801796e-083a-40a2-be28-d7cbc84dbb67",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:48:10.205582Z",
+            "modified": "2026-12-02T23:48:10.205594Z",
+            "name": "Threat Model Analysis Tool",
+            "identity_class": "tool"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--49edcab7-f27c-4121-94b9-33d2e78f4135",
+            "created": "2026-12-02T23:48:10.205602Z",
+            "modified": "2026-12-02T23:48:10.205604Z",
+            "name": "Untrusted actor External Attacker may attempt to inject malicious data or exploit vulnerabilities in connected systems.",
+            "description": "Untrusted actor External Attacker may attempt to inject malicious data or exploit vulnerabilities in connected systems.",
+            "technique_id": "T1190",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--d358402a-47fd-4f56-bcee-52871b628710"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--d358402a-47fd-4f56-bcee-52871b628710",
+            "created": "2026-12-02T23:48:10.205618Z",
+            "modified": "2026-12-02T23:48:10.205620Z",
+            "name": "External Attacker",
+            "description": "Asset targeted by threat: Untrusted actor External Attacker may attempt to inject malicious data or exploit vulnerabilities in connected systems.",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--8b7c30f3-99dd-46e5-ae3a-94069f14f184",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:48:10.205628Z",
+            "modified": "2026-12-02T23:48:10.205631Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--49edcab7-f27c-4121-94b9-33d2e78f4135",
+            "target_ref": "attack-asset--d358402a-47fd-4f56-bcee-52871b628710"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--8d9821ec-4e08-45a1-bc7a-982010a2be7f",
+            "created": "2026-12-02T23:48:10.205638Z",
+            "modified": "2026-12-02T23:48:10.205640Z",
+            "name": "Privilege abuse by actor External Attacker to gain unauthorized access or perform unauthorized actions",
+            "description": "Privilege abuse by actor External Attacker to gain unauthorized access or perform unauthorized actions",
+            "technique_id": "T1078",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--c9b9cb40-2598-431b-a9e8-735dcfd2dcd4"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--c9b9cb40-2598-431b-a9e8-735dcfd2dcd4",
+            "created": "2026-12-02T23:48:10.205646Z",
+            "modified": "2026-12-02T23:48:10.205648Z",
+            "name": "External Attacker",
+            "description": "Asset targeted by threat: Privilege abuse by actor External Attacker to gain unauthorized access or perform unauthorized actions",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--a5a1d913-1939-4609-8038-fecc4d9d6b58",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:48:10.205653Z",
+            "modified": "2026-12-02T23:48:10.205654Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--8d9821ec-4e08-45a1-bc7a-982010a2be7f",
+            "target_ref": "attack-asset--c9b9cb40-2598-431b-a9e8-735dcfd2dcd4"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--6a207b31-075b-4486-afac-95b38b610193",
+            "created": "2026-12-02T23:48:10.205660Z",
+            "modified": "2026-12-02T23:48:10.205661Z",
+            "name": "Potential for spoofing attacks on data crossing trust boundaries from External Attacker to Target Server without proper authentication",
+            "description": "Potential for spoofing attacks on data crossing trust boundaries from External Attacker to Target Server without proper authentication",
+            "technique_id": "T1557",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--b1e08f99-8d8c-4b8b-ad5c-6e4dbe8747fc"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--b1e08f99-8d8c-4b8b-ad5c-6e4dbe8747fc",
+            "created": "2026-12-02T23:48:10.205666Z",
+            "modified": "2026-12-02T23:48:10.205668Z",
+            "name": "AttackerToServer",
+            "description": "Asset targeted by threat: Potential for spoofing attacks on data crossing trust boundaries from External Attacker to Target Server without proper authentication",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--96b1ba08-8fb7-4c32-9135-b4abde0c3467",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:48:10.205673Z",
+            "modified": "2026-12-02T23:48:10.205674Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--6a207b31-075b-4486-afac-95b38b610193",
+            "target_ref": "attack-asset--b1e08f99-8d8c-4b8b-ad5c-6e4dbe8747fc"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--64364c0b-2a5a-4a73-8b86-d96757c0bb30",
+            "created": "2026-12-02T23:48:10.205680Z",
+            "modified": "2026-12-02T23:48:10.205681Z",
+            "name": "Spoofing of data from External Attacker to Target Server due to lack of authentication",
+            "description": "Spoofing of data from External Attacker to Target Server due to lack of authentication",
+            "technique_id": "T1557",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--3309fa02-090d-4866-b9fe-14a2bbbbdc43"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--3309fa02-090d-4866-b9fe-14a2bbbbdc43",
+            "created": "2026-12-02T23:48:10.205686Z",
+            "modified": "2026-12-02T23:48:10.205688Z",
+            "name": "AttackerToServer",
+            "description": "Asset targeted by threat: Spoofing of data from External Attacker to Target Server due to lack of authentication",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--743db22c-1d3a-419d-8d6f-fd1f64610e4d",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:48:10.205693Z",
+            "modified": "2026-12-02T23:48:10.205694Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--64364c0b-2a5a-4a73-8b86-d96757c0bb30",
+            "target_ref": "attack-asset--3309fa02-090d-4866-b9fe-14a2bbbbdc43"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--a0d3d2c4-f3d3-4268-9f08-80d587bbb1b8",
+            "created": "2026-12-02T23:48:10.205699Z",
+            "modified": "2026-12-02T23:48:10.205701Z",
+            "name": "Identity spoofing of the actor External Attacker via phishing or credential theft",
+            "description": "Identity spoofing of the actor External Attacker via phishing or credential theft",
+            "technique_id": "T1566",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--734841f1-d0ca-47a1-ad52-e644481f4c91"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--734841f1-d0ca-47a1-ad52-e644481f4c91",
+            "created": "2026-12-02T23:48:10.205705Z",
+            "modified": "2026-12-02T23:48:10.205707Z",
+            "name": "External Attacker",
+            "description": "Asset targeted by threat: Identity spoofing of the actor External Attacker via phishing or credential theft",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--ed3ced72-f1ea-4105-b056-46322ebe5ab0",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:48:10.205712Z",
+            "modified": "2026-12-02T23:48:10.205713Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--a0d3d2c4-f3d3-4268-9f08-80d587bbb1b8",
+            "target_ref": "attack-asset--734841f1-d0ca-47a1-ad52-e644481f4c91"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--e137619c-4d9f-4c99-aa9e-aa03fb5cfc97",
+            "created": "2026-12-02T23:48:10.205718Z",
+            "modified": "2026-12-02T23:48:10.205720Z",
+            "name": "Application-layer flood (HTTP requests or slow connections) exhausting web server Target Server",
+            "description": "Application-layer flood (HTTP requests or slow connections) exhausting web server Target Server",
+            "technique_id": "T1499.002",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--6277d749-0b13-4e2c-90b3-daaef5a9ff5f"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--6277d749-0b13-4e2c-90b3-daaef5a9ff5f",
+            "created": "2026-12-02T23:48:10.205725Z",
+            "modified": "2026-12-02T23:48:10.205726Z",
+            "name": "Target Server",
+            "description": "Asset targeted by threat: Application-layer flood (HTTP requests or slow connections) exhausting web server Target Server",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--09914e5e-6b6c-4dd6-b0c9-84ea43f9f693",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:48:10.205732Z",
+            "modified": "2026-12-02T23:48:10.205733Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--e137619c-4d9f-4c99-aa9e-aa03fb5cfc97",
+            "target_ref": "attack-asset--6277d749-0b13-4e2c-90b3-daaef5a9ff5f"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--ba62c8ae-139b-4755-8deb-30c18d5c7c52",
+            "created": "2026-12-02T23:48:10.205738Z",
+            "modified": "2026-12-02T23:48:10.205739Z",
+            "name": "Repudiation of critical actions performed by External Attacker due to insufficient logging or non-repudiation controls",
+            "description": "Repudiation of critical actions performed by External Attacker due to insufficient logging or non-repudiation controls",
+            "technique_id": "T1070",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--dc0c4e9d-be00-4907-8f29-e389c4c51a83"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--dc0c4e9d-be00-4907-8f29-e389c4c51a83",
+            "created": "2026-12-02T23:48:10.205744Z",
+            "modified": "2026-12-02T23:48:10.205746Z",
+            "name": "External Attacker",
+            "description": "Asset targeted by threat: Repudiation of critical actions performed by External Attacker due to insufficient logging or non-repudiation controls",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--743977be-602c-4126-adf0-370ccb2c445b",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:48:10.205750Z",
+            "modified": "2026-12-02T23:48:10.205752Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--ba62c8ae-139b-4755-8deb-30c18d5c7c52",
+            "target_ref": "attack-asset--dc0c4e9d-be00-4907-8f29-e389c4c51a83"
+        },
+        {
+            "type": "attack-flow",
+            "spec_version": "2.1",
+            "id": "attack-flow--4657caff-fe9c-4493-961e-f06b28eb1a70",
+            "created_by_ref": "identity--a801796e-083a-40a2-be28-d7cbc84dbb67",
+            "created": "2026-12-02T23:48:10.205759Z",
+            "modified": "2026-12-02T23:48:10.205761Z",
+            "name": "Attack Flow for GDAF Debate Smoke Test",
+            "description": "This Attack Flow was generated from the threat model 'GDAF Debate Smoke Test'.",
+            "scope": "attack-tree",
+            "start_refs": [
+                "attack-action--49edcab7-f27c-4121-94b9-33d2e78f4135",
+                "attack-action--8d9821ec-4e08-45a1-bc7a-982010a2be7f",
+                "attack-action--6a207b31-075b-4486-afac-95b38b610193",
+                "attack-action--64364c0b-2a5a-4a73-8b86-d96757c0bb30",
+                "attack-action--a0d3d2c4-f3d3-4268-9f08-80d587bbb1b8",
+                "attack-action--e137619c-4d9f-4c99-aa9e-aa03fb5cfc97",
+                "attack-action--ba62c8ae-139b-4755-8deb-30c18d5c7c52"
+            ],
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        }
+    ]
+}

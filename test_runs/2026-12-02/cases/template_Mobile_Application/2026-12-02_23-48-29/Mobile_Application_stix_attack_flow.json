@@ -1,0 +1,1726 @@
+{
+    "type": "bundle",
+    "id": "bundle--4937baf3-dd60-4ac0-bcb7-4af19ae3017c",
+    "spec_version": "2.1",
+    "objects": [
+        {
+            "type": "extension-definition",
+            "id": "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4",
+            "spec_version": "2.1",
+            "created": "2022-08-02T19:34:35.143Z",
+            "modified": "2022-08-02T19:34:35.143Z",
+            "name": "Attack Flow",
+            "description": "Extends STIX 2.1 with features to create Attack Flows.",
+            "created_by_ref": "identity--6be86cbb-6153-46ed-bd64-e377e33dcd83",
+            "schema": "https://center-for-threat-informed-defense.github.io/attack-flow/stix/attack-flow-schema-2.0.0.json",
+            "version": "2.0.0",
+            "extension_types": [
+                "new-sdo"
+            ]
+        },
+        {
+            "type": "identity",
+            "id": "identity--6be86cbb-6153-46ed-bd64-e377e33dcd83",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:48:31.801846Z",
+            "modified": "2026-12-02T23:48:31.801857Z",
+            "name": "Threat Model Analysis Tool",
+            "identity_class": "tool"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--06bb0e90-efc8-482c-b0cf-6f094a87da3a",
+            "created": "2026-12-02T23:48:31.801865Z",
+            "modified": "2026-12-02T23:48:31.801867Z",
+            "name": "Unauthorized privilege escalation on IdentityProvider due to misconfiguration or vulnerability",
+            "description": "Unauthorized privilege escalation on IdentityProvider due to misconfiguration or vulnerability",
+            "technique_id": "T1068",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--dcc171e5-ef5d-43a2-8d0a-da82b05e1357"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--dcc171e5-ef5d-43a2-8d0a-da82b05e1357",
+            "created": "2026-12-02T23:48:31.801875Z",
+            "modified": "2026-12-02T23:48:31.801877Z",
+            "name": "IdentityProvider",
+            "description": "Asset targeted by threat: Unauthorized privilege escalation on IdentityProvider due to misconfiguration or vulnerability",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--9181772b-7c1d-4704-9f82-b3a1c38b057c",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:48:31.801884Z",
+            "modified": "2026-12-02T23:48:31.801887Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--06bb0e90-efc8-482c-b0cf-6f094a87da3a",
+            "target_ref": "attack-asset--dcc171e5-ef5d-43a2-8d0a-da82b05e1357"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--8f2407cc-6a02-4550-a7f4-95acf5fc49c4",
+            "created": "2026-12-02T23:48:31.801894Z",
+            "modified": "2026-12-02T23:48:31.801896Z",
+            "name": "Unauthorized privilege escalation on Payment Gateway due to misconfiguration or vulnerability",
+            "description": "Unauthorized privilege escalation on Payment Gateway due to misconfiguration or vulnerability",
+            "technique_id": "T1068",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--8657cdfe-5cb0-48bb-931b-12dc2a28ced9"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--8657cdfe-5cb0-48bb-931b-12dc2a28ced9",
+            "created": "2026-12-02T23:48:31.801902Z",
+            "modified": "2026-12-02T23:48:31.801904Z",
+            "name": "Payment Gateway",
+            "description": "Asset targeted by threat: Unauthorized privilege escalation on Payment Gateway due to misconfiguration or vulnerability",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--78f84159-c8f5-468d-a2fb-cf03999a5ec8",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:48:31.801909Z",
+            "modified": "2026-12-02T23:48:31.801910Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--8f2407cc-6a02-4550-a7f4-95acf5fc49c4",
+            "target_ref": "attack-asset--8657cdfe-5cb0-48bb-931b-12dc2a28ced9"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--e706ef91-9a2e-4115-8f07-2015e17b1fec",
+            "created": "2026-12-02T23:48:31.801915Z",
+            "modified": "2026-12-02T23:48:31.801917Z",
+            "name": "Unpatched OS or software vulnerabilities on IdentityProvider leading to system compromise",
+            "description": "Unpatched OS or software vulnerabilities on IdentityProvider leading to system compromise",
+            "technique_id": "T1190",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--9e5bce51-5ce3-4817-830b-bbf7d203a38f"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--9e5bce51-5ce3-4817-830b-bbf7d203a38f",
+            "created": "2026-12-02T23:48:31.801922Z",
+            "modified": "2026-12-02T23:48:31.801924Z",
+            "name": "IdentityProvider",
+            "description": "Asset targeted by threat: Unpatched OS or software vulnerabilities on IdentityProvider leading to system compromise",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--cad4e677-478c-4969-9e77-75b208b588c7",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:48:31.801929Z",
+            "modified": "2026-12-02T23:48:31.801930Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--e706ef91-9a2e-4115-8f07-2015e17b1fec",
+            "target_ref": "attack-asset--9e5bce51-5ce3-4817-830b-bbf7d203a38f"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--b86ac263-6a78-472c-82e8-e458a22679df",
+            "created": "2026-12-02T23:48:31.801936Z",
+            "modified": "2026-12-02T23:48:31.801937Z",
+            "name": "Unpatched OS or software vulnerabilities on Payment Gateway leading to system compromise",
+            "description": "Unpatched OS or software vulnerabilities on Payment Gateway leading to system compromise",
+            "technique_id": "T1190",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--8c0aadc5-462e-49fa-b37e-46a63d16bb8e"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--8c0aadc5-462e-49fa-b37e-46a63d16bb8e",
+            "created": "2026-12-02T23:48:31.801942Z",
+            "modified": "2026-12-02T23:48:31.801944Z",
+            "name": "Payment Gateway",
+            "description": "Asset targeted by threat: Unpatched OS or software vulnerabilities on Payment Gateway leading to system compromise",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--e4172761-b125-4cdf-b332-83d962d35be2",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:48:31.801949Z",
+            "modified": "2026-12-02T23:48:31.801950Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--b86ac263-6a78-472c-82e8-e458a22679df",
+            "target_ref": "attack-asset--8c0aadc5-462e-49fa-b37e-46a63d16bb8e"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--59e5bd63-b6e6-4202-a747-f64b6a294969",
+            "created": "2026-12-02T23:48:31.801955Z",
+            "modified": "2026-12-02T23:48:31.801957Z",
+            "name": "Unauthorized privilege escalation on BackendServer due to misconfiguration or vulnerability",
+            "description": "Unauthorized privilege escalation on BackendServer due to misconfiguration or vulnerability",
+            "technique_id": "T1068",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--41081508-6d59-4a1a-8127-6a09f65d438a"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--41081508-6d59-4a1a-8127-6a09f65d438a",
+            "created": "2026-12-02T23:48:31.801962Z",
+            "modified": "2026-12-02T23:48:31.801963Z",
+            "name": "BackendServer",
+            "description": "Asset targeted by threat: Unauthorized privilege escalation on BackendServer due to misconfiguration or vulnerability",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--6c11568c-ca4c-45a0-a1cd-9d8699c2a9e4",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:48:31.801969Z",
+            "modified": "2026-12-02T23:48:31.801970Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--59e5bd63-b6e6-4202-a747-f64b6a294969",
+            "target_ref": "attack-asset--41081508-6d59-4a1a-8127-6a09f65d438a"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--1daec0c8-ba53-4907-b8cd-ab2225b8461f",
+            "created": "2026-12-02T23:48:31.801975Z",
+            "modified": "2026-12-02T23:48:31.801977Z",
+            "name": "Data corruption or tampering in BackendDatabase via unauthorized write access",
+            "description": "Data corruption or tampering in BackendDatabase via unauthorized write access",
+            "technique_id": "T1565.001",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--d9713902-221e-4b2a-8dcb-ec447323f5f1"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--d9713902-221e-4b2a-8dcb-ec447323f5f1",
+            "created": "2026-12-02T23:48:31.801982Z",
+            "modified": "2026-12-02T23:48:31.801983Z",
+            "name": "BackendDatabase",
+            "description": "Asset targeted by threat: Data corruption or tampering in BackendDatabase via unauthorized write access",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--55e6d0df-7e84-450e-96ac-7f8157173093",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:48:31.801988Z",
+            "modified": "2026-12-02T23:48:31.801990Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--1daec0c8-ba53-4907-b8cd-ab2225b8461f",
+            "target_ref": "attack-asset--d9713902-221e-4b2a-8dcb-ec447323f5f1"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--28d96e9e-b9b6-42af-91e9-472441ea0755",
+            "created": "2026-12-02T23:48:31.801995Z",
+            "modified": "2026-12-02T23:48:31.801996Z",
+            "name": "Unauthorized access to sensitive data stored in BackendDatabase leading to data breach",
+            "description": "Unauthorized access to sensitive data stored in BackendDatabase leading to data breach",
+            "technique_id": "T1213",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--93afa916-b44a-4f9e-98a9-be7862ecc20f"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--93afa916-b44a-4f9e-98a9-be7862ecc20f",
+            "created": "2026-12-02T23:48:31.802001Z",
+            "modified": "2026-12-02T23:48:31.802002Z",
+            "name": "BackendDatabase",
+            "description": "Asset targeted by threat: Unauthorized access to sensitive data stored in BackendDatabase leading to data breach",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--8dfbdb26-ad92-412b-82ee-5e9429449ef8",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:48:31.802007Z",
+            "modified": "2026-12-02T23:48:31.802009Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--28d96e9e-b9b6-42af-91e9-472441ea0755",
+            "target_ref": "attack-asset--93afa916-b44a-4f9e-98a9-be7862ecc20f"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--c93ffc5d-62ed-4f5e-9a08-1060dcc09dcd",
+            "created": "2026-12-02T23:48:31.802017Z",
+            "modified": "2026-12-02T23:48:31.802019Z",
+            "name": "Unauthorized privilege escalation on Mobile Application due to misconfiguration or vulnerability",
+            "description": "Unauthorized privilege escalation on Mobile Application due to misconfiguration or vulnerability",
+            "technique_id": "T1068",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--0e5fbcb7-e859-4039-9c9b-50fa3fc65086"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--0e5fbcb7-e859-4039-9c9b-50fa3fc65086",
+            "created": "2026-12-02T23:48:31.802026Z",
+            "modified": "2026-12-02T23:48:31.802027Z",
+            "name": "Mobile Application",
+            "description": "Asset targeted by threat: Unauthorized privilege escalation on Mobile Application due to misconfiguration or vulnerability",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--6b8eb327-6de7-420f-baac-d5541e0190cd",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:48:31.802039Z",
+            "modified": "2026-12-02T23:48:31.802041Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--c93ffc5d-62ed-4f5e-9a08-1060dcc09dcd",
+            "target_ref": "attack-asset--0e5fbcb7-e859-4039-9c9b-50fa3fc65086"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--8593e436-e6ee-4e3b-a8fa-46b9eaede240",
+            "created": "2026-12-02T23:48:31.802047Z",
+            "modified": "2026-12-02T23:48:31.802049Z",
+            "name": "Critical Elevation of Privilege: Unauthenticated data flow from BackendServer is allowed to interact with a critical database BackendDatabase.",
+            "description": "Critical Elevation of Privilege: Unauthenticated data flow from BackendServer is allowed to interact with a critical database BackendDatabase.",
+            "technique_id": "T1210",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--50f931f4-9e33-45be-90a0-cc3449b805f8"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--50f931f4-9e33-45be-90a0-cc3449b805f8",
+            "created": "2026-12-02T23:48:31.802054Z",
+            "modified": "2026-12-02T23:48:31.802055Z",
+            "name": "DB Request",
+            "description": "Asset targeted by threat: Critical Elevation of Privilege: Unauthenticated data flow from BackendServer is allowed to interact with a critical database BackendDatabase.",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--27ca484b-413f-43c1-8bf4-8a77a7fd59bb",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:48:31.802060Z",
+            "modified": "2026-12-02T23:48:31.802062Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--8593e436-e6ee-4e3b-a8fa-46b9eaede240",
+            "target_ref": "attack-asset--50f931f4-9e33-45be-90a0-cc3449b805f8"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--5f1c970b-ecce-43df-a21f-ba78ba05ee93",
+            "created": "2026-12-02T23:48:31.802067Z",
+            "modified": "2026-12-02T23:48:31.802068Z",
+            "name": "Unpatched OS or software vulnerabilities on BackendServer leading to system compromise",
+            "description": "Unpatched OS or software vulnerabilities on BackendServer leading to system compromise",
+            "technique_id": "T1190",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--b5c0aea2-e9ff-4162-948c-95ecb4c8826f"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--b5c0aea2-e9ff-4162-948c-95ecb4c8826f",
+            "created": "2026-12-02T23:48:31.802073Z",
+            "modified": "2026-12-02T23:48:31.802074Z",
+            "name": "BackendServer",
+            "description": "Asset targeted by threat: Unpatched OS or software vulnerabilities on BackendServer leading to system compromise",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--69aeaffd-c624-45c2-be61-b1f5bd8654cb",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:48:31.802079Z",
+            "modified": "2026-12-02T23:48:31.802081Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--5f1c970b-ecce-43df-a21f-ba78ba05ee93",
+            "target_ref": "attack-asset--b5c0aea2-e9ff-4162-948c-95ecb4c8826f"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--b3a0b021-efb5-468c-849a-cc5e4f9b0b71",
+            "created": "2026-12-02T23:48:31.802085Z",
+            "modified": "2026-12-02T23:48:31.802087Z",
+            "name": "Insecure security configuration or hardening on IdentityProvider leading to information exposure",
+            "description": "Insecure security configuration or hardening on IdentityProvider leading to information exposure",
+            "technique_id": "T1046",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--14e9cf2e-bafa-414c-b7e1-c4e6a4a8e6bd"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--14e9cf2e-bafa-414c-b7e1-c4e6a4a8e6bd",
+            "created": "2026-12-02T23:48:31.802091Z",
+            "modified": "2026-12-02T23:48:31.802093Z",
+            "name": "IdentityProvider",
+            "description": "Asset targeted by threat: Insecure security configuration or hardening on IdentityProvider leading to information exposure",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--4156c063-9068-467c-a699-034c4b5ef35c",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:48:31.802098Z",
+            "modified": "2026-12-02T23:48:31.802099Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--b3a0b021-efb5-468c-849a-cc5e4f9b0b71",
+            "target_ref": "attack-asset--14e9cf2e-bafa-414c-b7e1-c4e6a4a8e6bd"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--7f5e9b09-bbc5-47d3-b8f1-4171e0a28e8e",
+            "created": "2026-12-02T23:48:31.802104Z",
+            "modified": "2026-12-02T23:48:31.802106Z",
+            "name": "Insecure security configuration or hardening on Payment Gateway leading to information exposure",
+            "description": "Insecure security configuration or hardening on Payment Gateway leading to information exposure",
+            "technique_id": "T1046",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--08e53ccf-acac-4815-adbf-1a9738d94f7a"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--08e53ccf-acac-4815-adbf-1a9738d94f7a",
+            "created": "2026-12-02T23:48:31.802110Z",
+            "modified": "2026-12-02T23:48:31.802112Z",
+            "name": "Payment Gateway",
+            "description": "Asset targeted by threat: Insecure security configuration or hardening on Payment Gateway leading to information exposure",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--bb5af50e-d30b-4e1f-9cad-62814254a687",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:48:31.802117Z",
+            "modified": "2026-12-02T23:48:31.802119Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--7f5e9b09-bbc5-47d3-b8f1-4171e0a28e8e",
+            "target_ref": "attack-asset--08e53ccf-acac-4815-adbf-1a9738d94f7a"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--e1695594-0219-4f08-8afb-686f91029188",
+            "created": "2026-12-02T23:48:31.802124Z",
+            "modified": "2026-12-02T23:48:31.802126Z",
+            "name": "Weak or missing authentication on routes managed by API Gateway APIGateway, allowing unauthorized access to backend services.",
+            "description": "Weak or missing authentication on routes managed by API Gateway APIGateway, allowing unauthorized access to backend services.",
+            "technique_id": "T1190",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--51a57602-0cd6-418f-904b-eecb9222e9d0"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--51a57602-0cd6-418f-904b-eecb9222e9d0",
+            "created": "2026-12-02T23:48:31.802130Z",
+            "modified": "2026-12-02T23:48:31.802132Z",
+            "name": "APIGateway",
+            "description": "Asset targeted by threat: Weak or missing authentication on routes managed by API Gateway APIGateway, allowing unauthorized access to backend services.",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--43fad0de-ee90-497b-9d1f-67a655c75092",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:48:31.802136Z",
+            "modified": "2026-12-02T23:48:31.802138Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--e1695594-0219-4f08-8afb-686f91029188",
+            "target_ref": "attack-asset--51a57602-0cd6-418f-904b-eecb9222e9d0"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--7cb64b92-29b0-425b-ba53-9fd2fa9b7569",
+            "created": "2026-12-02T23:48:31.802143Z",
+            "modified": "2026-12-02T23:48:31.802144Z",
+            "name": "Lack of monitoring or logging on IdentityProvider, preventing detection of malicious activities and enabling repudiation",
+            "description": "Lack of monitoring or logging on IdentityProvider, preventing detection of malicious activities and enabling repudiation",
+            "technique_id": "T1070",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--93866658-c289-4e20-85e3-7ca78e082b1c"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--93866658-c289-4e20-85e3-7ca78e082b1c",
+            "created": "2026-12-02T23:48:31.802149Z",
+            "modified": "2026-12-02T23:48:31.802151Z",
+            "name": "IdentityProvider",
+            "description": "Asset targeted by threat: Lack of monitoring or logging on IdentityProvider, preventing detection of malicious activities and enabling repudiation",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--22364017-a591-4653-8c5c-d266f79ef5f9",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:48:31.802155Z",
+            "modified": "2026-12-02T23:48:31.802157Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--7cb64b92-29b0-425b-ba53-9fd2fa9b7569",
+            "target_ref": "attack-asset--93866658-c289-4e20-85e3-7ca78e082b1c"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--d084fcd3-5c3a-4a45-85ab-414e4fcff6c5",
+            "created": "2026-12-02T23:48:31.802161Z",
+            "modified": "2026-12-02T23:48:31.802163Z",
+            "name": "Lack of monitoring or logging on Payment Gateway, preventing detection of malicious activities and enabling repudiation",
+            "description": "Lack of monitoring or logging on Payment Gateway, preventing detection of malicious activities and enabling repudiation",
+            "technique_id": "T1070",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--9d580402-5675-4cfb-90cd-50a8be4047e3"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--9d580402-5675-4cfb-90cd-50a8be4047e3",
+            "created": "2026-12-02T23:48:31.802168Z",
+            "modified": "2026-12-02T23:48:31.802169Z",
+            "name": "Payment Gateway",
+            "description": "Asset targeted by threat: Lack of monitoring or logging on Payment Gateway, preventing detection of malicious activities and enabling repudiation",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--5d423d3b-bc72-4906-aabc-c413f6616ed7",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:48:31.802174Z",
+            "modified": "2026-12-02T23:48:31.802175Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--d084fcd3-5c3a-4a45-85ab-414e4fcff6c5",
+            "target_ref": "attack-asset--9d580402-5675-4cfb-90cd-50a8be4047e3"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--f830ccd8-3683-49f8-adb7-45e3b07c5a99",
+            "created": "2026-12-02T23:48:31.802180Z",
+            "modified": "2026-12-02T23:48:31.802182Z",
+            "name": "Unpatched OS or software vulnerabilities on Mobile Application leading to system compromise",
+            "description": "Unpatched OS or software vulnerabilities on Mobile Application leading to system compromise",
+            "technique_id": "T1190",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--fdafb89a-1580-4161-b4be-3f7c76464818"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--fdafb89a-1580-4161-b4be-3f7c76464818",
+            "created": "2026-12-02T23:48:31.802186Z",
+            "modified": "2026-12-02T23:48:31.802188Z",
+            "name": "Mobile Application",
+            "description": "Asset targeted by threat: Unpatched OS or software vulnerabilities on Mobile Application leading to system compromise",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--b0d7459e-60ca-4653-8b4a-1bbccec72d71",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:48:31.802193Z",
+            "modified": "2026-12-02T23:48:31.802194Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--f830ccd8-3683-49f8-adb7-45e3b07c5a99",
+            "target_ref": "attack-asset--fdafb89a-1580-4161-b4be-3f7c76464818"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--915e8670-409f-48f3-be57-b23c89fb9aa3",
+            "created": "2026-12-02T23:48:31.802199Z",
+            "modified": "2026-12-02T23:48:31.802200Z",
+            "name": "Data interception on an unencrypted channel from BackendServer to BackendDatabase (Man-in-the-Middle attack)",
+            "description": "Data interception on an unencrypted channel from BackendServer to BackendDatabase (Man-in-the-Middle attack)",
+            "technique_id": "T1040",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--7385432b-946e-4580-bd01-8811eb460182"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--7385432b-946e-4580-bd01-8811eb460182",
+            "created": "2026-12-02T23:48:31.802205Z",
+            "modified": "2026-12-02T23:48:31.802207Z",
+            "name": "DB Request",
+            "description": "Asset targeted by threat: Data interception on an unencrypted channel from BackendServer to BackendDatabase (Man-in-the-Middle attack)",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--0876fdf4-d78f-477a-94af-bddc1d1d9e0c",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:48:31.802212Z",
+            "modified": "2026-12-02T23:48:31.802213Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--915e8670-409f-48f3-be57-b23c89fb9aa3",
+            "target_ref": "attack-asset--7385432b-946e-4580-bd01-8811eb460182"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--5584a3a4-f141-4454-967a-0a2c325f28a1",
+            "created": "2026-12-02T23:48:31.802225Z",
+            "modified": "2026-12-02T23:48:31.802227Z",
+            "name": "Data interception on an unencrypted channel from BackendDatabase to BackendServer (Man-in-the-Middle attack)",
+            "description": "Data interception on an unencrypted channel from BackendDatabase to BackendServer (Man-in-the-Middle attack)",
+            "technique_id": "T1040",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--ae9be41d-f80a-4fdc-ab5e-f67e7fb9af7c"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--ae9be41d-f80a-4fdc-ab5e-f67e7fb9af7c",
+            "created": "2026-12-02T23:48:31.802233Z",
+            "modified": "2026-12-02T23:48:31.802235Z",
+            "name": "DB Response",
+            "description": "Asset targeted by threat: Data interception on an unencrypted channel from BackendDatabase to BackendServer (Man-in-the-Middle attack)",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--90d651c4-b569-4bd3-9f88-bd4a3e2bdc96",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:48:31.802239Z",
+            "modified": "2026-12-02T23:48:31.802241Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--5584a3a4-f141-4454-967a-0a2c325f28a1",
+            "target_ref": "attack-asset--ae9be41d-f80a-4fdc-ab5e-f67e7fb9af7c"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--924181fc-1141-491a-825f-ceac11f9e137",
+            "created": "2026-12-02T23:48:31.802246Z",
+            "modified": "2026-12-02T23:48:31.802248Z",
+            "name": "Privilege abuse by actor Mobile User to gain unauthorized access or perform unauthorized actions",
+            "description": "Privilege abuse by actor Mobile User to gain unauthorized access or perform unauthorized actions",
+            "technique_id": "T1078",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--cf848676-9f83-4b73-b7ab-2fe9dfb81905"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--cf848676-9f83-4b73-b7ab-2fe9dfb81905",
+            "created": "2026-12-02T23:48:31.802252Z",
+            "modified": "2026-12-02T23:48:31.802254Z",
+            "name": "Mobile User",
+            "description": "Asset targeted by threat: Privilege abuse by actor Mobile User to gain unauthorized access or perform unauthorized actions",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--ebc289a0-809d-4992-b723-abe05642b4e6",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:48:31.802259Z",
+            "modified": "2026-12-02T23:48:31.802260Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--924181fc-1141-491a-825f-ceac11f9e137",
+            "target_ref": "attack-asset--cf848676-9f83-4b73-b7ab-2fe9dfb81905"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--ddf2d998-6a7e-4cd7-8c1e-85282fc02b90",
+            "created": "2026-12-02T23:48:31.802265Z",
+            "modified": "2026-12-02T23:48:31.802267Z",
+            "name": "Improper rate limiting on API Gateway APIGateway, leading to Denial of Service.",
+            "description": "Improper rate limiting on API Gateway APIGateway, leading to Denial of Service.",
+            "technique_id": "T1499.003",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--f1ba2437-6bf5-496d-8a7c-f875d1b2f36d"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--f1ba2437-6bf5-496d-8a7c-f875d1b2f36d",
+            "created": "2026-12-02T23:48:31.802272Z",
+            "modified": "2026-12-02T23:48:31.802273Z",
+            "name": "APIGateway",
+            "description": "Asset targeted by threat: Improper rate limiting on API Gateway APIGateway, leading to Denial of Service.",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--ef869f53-0710-4df0-9864-f487793606b7",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:48:31.802278Z",
+            "modified": "2026-12-02T23:48:31.802280Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--ddf2d998-6a7e-4cd7-8c1e-85282fc02b90",
+            "target_ref": "attack-asset--f1ba2437-6bf5-496d-8a7c-f875d1b2f36d"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--46fcf968-5adf-4784-8410-06df765a1aeb",
+            "created": "2026-12-02T23:48:31.802284Z",
+            "modified": "2026-12-02T23:48:31.802286Z",
+            "name": "Potential for spoofing attacks on data crossing trust boundaries from Mobile Application to APIGateway without proper authentication",
+            "description": "Potential for spoofing attacks on data crossing trust boundaries from Mobile Application to APIGateway without proper authentication",
+            "technique_id": "T1557",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--884de395-13a6-4cfa-b589-78f3cc07dba4"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--884de395-13a6-4cfa-b589-78f3cc07dba4",
+            "created": "2026-12-02T23:48:31.802290Z",
+            "modified": "2026-12-02T23:48:31.802292Z",
+            "name": "API Data Request",
+            "description": "Asset targeted by threat: Potential for spoofing attacks on data crossing trust boundaries from Mobile Application to APIGateway without proper authentication",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--0289bdff-aa6e-4cf4-910f-f1d0c14ed6be",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:48:31.802297Z",
+            "modified": "2026-12-02T23:48:31.802298Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--46fcf968-5adf-4784-8410-06df765a1aeb",
+            "target_ref": "attack-asset--884de395-13a6-4cfa-b589-78f3cc07dba4"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--7eb2bd0b-08d7-4a18-bdb2-51cbfcb93e74",
+            "created": "2026-12-02T23:48:31.802303Z",
+            "modified": "2026-12-02T23:48:31.802305Z",
+            "name": "Potential for spoofing attacks on data crossing trust boundaries from APIGateway to Mobile Application without proper authentication",
+            "description": "Potential for spoofing attacks on data crossing trust boundaries from APIGateway to Mobile Application without proper authentication",
+            "technique_id": "T1557",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--7fdbb8ce-01f8-4179-bcda-58479204b65a"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--7fdbb8ce-01f8-4179-bcda-58479204b65a",
+            "created": "2026-12-02T23:48:31.802309Z",
+            "modified": "2026-12-02T23:48:31.802311Z",
+            "name": "API Response",
+            "description": "Asset targeted by threat: Potential for spoofing attacks on data crossing trust boundaries from APIGateway to Mobile Application without proper authentication",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--b4503dbe-98d5-4086-a94c-88f400e29f5c",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:48:31.802315Z",
+            "modified": "2026-12-02T23:48:31.802317Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--7eb2bd0b-08d7-4a18-bdb2-51cbfcb93e74",
+            "target_ref": "attack-asset--7fdbb8ce-01f8-4179-bcda-58479204b65a"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--edd3f317-0039-4282-b2bf-16314061dfac",
+            "created": "2026-12-02T23:48:31.802322Z",
+            "modified": "2026-12-02T23:48:31.802323Z",
+            "name": "Denial of Service against BackendDatabase through resource-intensive queries or excessive connections",
+            "description": "Denial of Service against BackendDatabase through resource-intensive queries or excessive connections",
+            "technique_id": "T1499.003",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--d854308e-a9f2-437c-aa8d-e77ec1d043fb"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--d854308e-a9f2-437c-aa8d-e77ec1d043fb",
+            "created": "2026-12-02T23:48:31.802327Z",
+            "modified": "2026-12-02T23:48:31.802329Z",
+            "name": "BackendDatabase",
+            "description": "Asset targeted by threat: Denial of Service against BackendDatabase through resource-intensive queries or excessive connections",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--ade2555b-c322-4e61-817e-abcdd583fa5d",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:48:31.802333Z",
+            "modified": "2026-12-02T23:48:31.802335Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--edd3f317-0039-4282-b2bf-16314061dfac",
+            "target_ref": "attack-asset--d854308e-a9f2-437c-aa8d-e77ec1d043fb"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--45e56080-bc59-44e5-a323-e7978dedb82a",
+            "created": "2026-12-02T23:48:31.802339Z",
+            "modified": "2026-12-02T23:48:31.802341Z",
+            "name": "Insecure security configuration or hardening on BackendServer leading to information exposure",
+            "description": "Insecure security configuration or hardening on BackendServer leading to information exposure",
+            "technique_id": "T1046",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--2677ffa7-16e4-4902-b7a5-9fcdebf440bd"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--2677ffa7-16e4-4902-b7a5-9fcdebf440bd",
+            "created": "2026-12-02T23:48:31.802346Z",
+            "modified": "2026-12-02T23:48:31.802347Z",
+            "name": "BackendServer",
+            "description": "Asset targeted by threat: Insecure security configuration or hardening on BackendServer leading to information exposure",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--d219e5f7-c6fd-4ad5-b46f-be06ab6b1929",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:48:31.802352Z",
+            "modified": "2026-12-02T23:48:31.802353Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--45e56080-bc59-44e5-a323-e7978dedb82a",
+            "target_ref": "attack-asset--2677ffa7-16e4-4902-b7a5-9fcdebf440bd"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--48ef1cfc-3f80-4908-8cf7-d98a7682d52f",
+            "created": "2026-12-02T23:48:31.802358Z",
+            "modified": "2026-12-02T23:48:31.802360Z",
+            "name": "Lack of monitoring or logging on BackendServer, preventing detection of malicious activities and enabling repudiation",
+            "description": "Lack of monitoring or logging on BackendServer, preventing detection of malicious activities and enabling repudiation",
+            "technique_id": "T1070",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--acaf1c01-e710-4a9c-87b4-7584fc469d4e"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--acaf1c01-e710-4a9c-87b4-7584fc469d4e",
+            "created": "2026-12-02T23:48:31.802364Z",
+            "modified": "2026-12-02T23:48:31.802366Z",
+            "name": "BackendServer",
+            "description": "Asset targeted by threat: Lack of monitoring or logging on BackendServer, preventing detection of malicious activities and enabling repudiation",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--99ad3cc4-a3f6-44e1-9b90-952b191ef51b",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:48:31.802371Z",
+            "modified": "2026-12-02T23:48:31.802373Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--48ef1cfc-3f80-4908-8cf7-d98a7682d52f",
+            "target_ref": "attack-asset--acaf1c01-e710-4a9c-87b4-7584fc469d4e"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--5ea985d0-377d-4608-b94e-c584caa53556",
+            "created": "2026-12-02T23:48:31.802378Z",
+            "modified": "2026-12-02T23:48:31.802379Z",
+            "name": "Insecure security configuration or hardening on Mobile Application leading to information exposure",
+            "description": "Insecure security configuration or hardening on Mobile Application leading to information exposure",
+            "technique_id": "T1046",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--a0f456fc-625b-43d9-bc85-e4c51a2ab1e8"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--a0f456fc-625b-43d9-bc85-e4c51a2ab1e8",
+            "created": "2026-12-02T23:48:31.802384Z",
+            "modified": "2026-12-02T23:48:31.802386Z",
+            "name": "Mobile Application",
+            "description": "Asset targeted by threat: Insecure security configuration or hardening on Mobile Application leading to information exposure",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--b89ce3c4-4665-4986-9ee0-893af1025bfb",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:48:31.802390Z",
+            "modified": "2026-12-02T23:48:31.802392Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--5ea985d0-377d-4608-b94e-c584caa53556",
+            "target_ref": "attack-asset--a0f456fc-625b-43d9-bc85-e4c51a2ab1e8"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--905e3909-9a6a-414d-a350-3a0b2f4de972",
+            "created": "2026-12-02T23:48:31.802397Z",
+            "modified": "2026-12-02T23:48:31.802399Z",
+            "name": "No audit trail of data changes in BackendDatabase, so modifications cannot be attributed to a user",
+            "description": "No audit trail of data changes in BackendDatabase, so modifications cannot be attributed to a user",
+            "technique_id": "T1070",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--b6467f71-9b9e-4957-9510-8da38019bccb"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--b6467f71-9b9e-4957-9510-8da38019bccb",
+            "created": "2026-12-02T23:48:31.802403Z",
+            "modified": "2026-12-02T23:48:31.802405Z",
+            "name": "BackendDatabase",
+            "description": "Asset targeted by threat: No audit trail of data changes in BackendDatabase, so modifications cannot be attributed to a user",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--cef0a0f2-02b1-43c3-903f-aed4710b8212",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:48:31.802409Z",
+            "modified": "2026-12-02T23:48:31.802410Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--905e3909-9a6a-414d-a350-3a0b2f4de972",
+            "target_ref": "attack-asset--b6467f71-9b9e-4957-9510-8da38019bccb"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--b723abb7-c810-430d-a7bc-692ce15bd2de",
+            "created": "2026-12-02T23:48:31.802415Z",
+            "modified": "2026-12-02T23:48:31.802417Z",
+            "name": "Spoofing of data from Mobile Application to IdentityProvider due to lack of authentication",
+            "description": "Spoofing of data from Mobile Application to IdentityProvider due to lack of authentication",
+            "technique_id": "T1557",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--7475e79a-29ea-42ca-bcd3-84da9f616309"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--7475e79a-29ea-42ca-bcd3-84da9f616309",
+            "created": "2026-12-02T23:48:31.802421Z",
+            "modified": "2026-12-02T23:48:31.802423Z",
+            "name": "Auth Request",
+            "description": "Asset targeted by threat: Spoofing of data from Mobile Application to IdentityProvider due to lack of authentication",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--1467d458-d5f7-40d6-b423-3823d0bd1e40",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:48:31.802428Z",
+            "modified": "2026-12-02T23:48:31.802429Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--b723abb7-c810-430d-a7bc-692ce15bd2de",
+            "target_ref": "attack-asset--7475e79a-29ea-42ca-bcd3-84da9f616309"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--c6e6a601-1a79-4360-bcab-6d942276d1aa",
+            "created": "2026-12-02T23:48:31.802434Z",
+            "modified": "2026-12-02T23:48:31.802436Z",
+            "name": "Spoofing of data from IdentityProvider to Mobile Application due to lack of authentication",
+            "description": "Spoofing of data from IdentityProvider to Mobile Application due to lack of authentication",
+            "technique_id": "T1557",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--e2c151bc-168c-4a5d-9160-8fed319a1b1e"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--e2c151bc-168c-4a5d-9160-8fed319a1b1e",
+            "created": "2026-12-02T23:48:31.802440Z",
+            "modified": "2026-12-02T23:48:31.802442Z",
+            "name": "Auth Token",
+            "description": "Asset targeted by threat: Spoofing of data from IdentityProvider to Mobile Application due to lack of authentication",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--5bbba30a-919b-44fc-a0ee-85de7309cb70",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:48:31.802446Z",
+            "modified": "2026-12-02T23:48:31.802448Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--c6e6a601-1a79-4360-bcab-6d942276d1aa",
+            "target_ref": "attack-asset--e2c151bc-168c-4a5d-9160-8fed319a1b1e"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--0178b349-92df-45f7-83c7-ef7b663ac9dc",
+            "created": "2026-12-02T23:48:31.802453Z",
+            "modified": "2026-12-02T23:48:31.802454Z",
+            "name": "Spoofing of data from Mobile Application to APIGateway due to lack of authentication",
+            "description": "Spoofing of data from Mobile Application to APIGateway due to lack of authentication",
+            "technique_id": "T1557",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--6a2882c8-b2b6-43fe-9b65-c457a98d9600"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--6a2882c8-b2b6-43fe-9b65-c457a98d9600",
+            "created": "2026-12-02T23:48:31.802459Z",
+            "modified": "2026-12-02T23:48:31.802461Z",
+            "name": "API Data Request",
+            "description": "Asset targeted by threat: Spoofing of data from Mobile Application to APIGateway due to lack of authentication",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--a308a0d2-2076-4c49-afa3-2262b118ef95",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:48:31.802465Z",
+            "modified": "2026-12-02T23:48:31.802467Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--0178b349-92df-45f7-83c7-ef7b663ac9dc",
+            "target_ref": "attack-asset--6a2882c8-b2b6-43fe-9b65-c457a98d9600"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--3dca1a85-fbab-4e23-985c-e67477732580",
+            "created": "2026-12-02T23:48:31.802471Z",
+            "modified": "2026-12-02T23:48:31.802472Z",
+            "name": "Spoofing of data from APIGateway to BackendServer due to lack of authentication",
+            "description": "Spoofing of data from APIGateway to BackendServer due to lack of authentication",
+            "technique_id": "T1557",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--e4998219-3002-4b40-afe6-1768c519bef5"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--e4998219-3002-4b40-afe6-1768c519bef5",
+            "created": "2026-12-02T23:48:31.802477Z",
+            "modified": "2026-12-02T23:48:31.802478Z",
+            "name": "Backend Request",
+            "description": "Asset targeted by threat: Spoofing of data from APIGateway to BackendServer due to lack of authentication",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--830c56a7-f716-488a-861a-6bb54046c87c",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:48:31.802482Z",
+            "modified": "2026-12-02T23:48:31.802484Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--3dca1a85-fbab-4e23-985c-e67477732580",
+            "target_ref": "attack-asset--e4998219-3002-4b40-afe6-1768c519bef5"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--359eae21-b918-4f08-a5a9-f6f2f610124f",
+            "created": "2026-12-02T23:48:31.802488Z",
+            "modified": "2026-12-02T23:48:31.802490Z",
+            "name": "Spoofing of data from BackendServer to BackendDatabase due to lack of authentication",
+            "description": "Spoofing of data from BackendServer to BackendDatabase due to lack of authentication",
+            "technique_id": "T1557",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--13e9945a-4058-4c96-b741-425a1d1871c2"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--13e9945a-4058-4c96-b741-425a1d1871c2",
+            "created": "2026-12-02T23:48:31.802494Z",
+            "modified": "2026-12-02T23:48:31.802496Z",
+            "name": "DB Request",
+            "description": "Asset targeted by threat: Spoofing of data from BackendServer to BackendDatabase due to lack of authentication",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--28116b94-640a-4f89-b96f-b0d2eddf9998",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:48:31.802500Z",
+            "modified": "2026-12-02T23:48:31.802502Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--359eae21-b918-4f08-a5a9-f6f2f610124f",
+            "target_ref": "attack-asset--13e9945a-4058-4c96-b741-425a1d1871c2"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--016447c4-a8d5-48a0-82b3-61a30f53bc8d",
+            "created": "2026-12-02T23:48:31.802506Z",
+            "modified": "2026-12-02T23:48:31.802508Z",
+            "name": "Spoofing of data from BackendDatabase to BackendServer due to lack of authentication",
+            "description": "Spoofing of data from BackendDatabase to BackendServer due to lack of authentication",
+            "technique_id": "T1557",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--77a0a9b8-11d0-4e03-a9cd-f2a267d6b8cb"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--77a0a9b8-11d0-4e03-a9cd-f2a267d6b8cb",
+            "created": "2026-12-02T23:48:31.802513Z",
+            "modified": "2026-12-02T23:48:31.802514Z",
+            "name": "DB Response",
+            "description": "Asset targeted by threat: Spoofing of data from BackendDatabase to BackendServer due to lack of authentication",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--62ac7b74-bca5-465e-9107-680f1c5d67db",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:48:31.802519Z",
+            "modified": "2026-12-02T23:48:31.802520Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--016447c4-a8d5-48a0-82b3-61a30f53bc8d",
+            "target_ref": "attack-asset--77a0a9b8-11d0-4e03-a9cd-f2a267d6b8cb"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--88def9ac-e122-4207-b2b1-51fd5e5ecefa",
+            "created": "2026-12-02T23:48:31.802525Z",
+            "modified": "2026-12-02T23:48:31.802526Z",
+            "name": "Spoofing of data from BackendServer to APIGateway due to lack of authentication",
+            "description": "Spoofing of data from BackendServer to APIGateway due to lack of authentication",
+            "technique_id": "T1557",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--a7938dd7-007a-43c4-9331-07f8e9b097ed"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--a7938dd7-007a-43c4-9331-07f8e9b097ed",
+            "created": "2026-12-02T23:48:31.802531Z",
+            "modified": "2026-12-02T23:48:31.802532Z",
+            "name": "Backend Response",
+            "description": "Asset targeted by threat: Spoofing of data from BackendServer to APIGateway due to lack of authentication",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--e528c940-641c-4900-b2ab-78a37c3a89aa",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:48:31.802537Z",
+            "modified": "2026-12-02T23:48:31.802539Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--88def9ac-e122-4207-b2b1-51fd5e5ecefa",
+            "target_ref": "attack-asset--a7938dd7-007a-43c4-9331-07f8e9b097ed"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--cb07ebe1-0acb-471d-892f-027a3332477e",
+            "created": "2026-12-02T23:48:31.802543Z",
+            "modified": "2026-12-02T23:48:31.802545Z",
+            "name": "Spoofing of data from APIGateway to Mobile Application due to lack of authentication",
+            "description": "Spoofing of data from APIGateway to Mobile Application due to lack of authentication",
+            "technique_id": "T1557",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--2732d424-6cca-4bfa-bad2-ebcab305b67e"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--2732d424-6cca-4bfa-bad2-ebcab305b67e",
+            "created": "2026-12-02T23:48:31.802549Z",
+            "modified": "2026-12-02T23:48:31.802550Z",
+            "name": "API Response",
+            "description": "Asset targeted by threat: Spoofing of data from APIGateway to Mobile Application due to lack of authentication",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--c3d8bd0e-4baf-4a7e-a527-965f30c41a4b",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:48:31.802555Z",
+            "modified": "2026-12-02T23:48:31.802556Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--cb07ebe1-0acb-471d-892f-027a3332477e",
+            "target_ref": "attack-asset--2732d424-6cca-4bfa-bad2-ebcab305b67e"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--c3d0b479-f40e-45b6-b32d-234cdde522e2",
+            "created": "2026-12-02T23:48:31.802560Z",
+            "modified": "2026-12-02T23:48:31.802562Z",
+            "name": "Spoofing of data from Mobile Application to Payment Gateway due to lack of authentication",
+            "description": "Spoofing of data from Mobile Application to Payment Gateway due to lack of authentication",
+            "technique_id": "T1557",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--81d76702-59b4-4912-bef6-010dde06dc67"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--81d76702-59b4-4912-bef6-010dde06dc67",
+            "created": "2026-12-02T23:48:31.802566Z",
+            "modified": "2026-12-02T23:48:31.802568Z",
+            "name": "Payment Request",
+            "description": "Asset targeted by threat: Spoofing of data from Mobile Application to Payment Gateway due to lack of authentication",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--246630f9-c665-48a9-8291-725e3cbb5186",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:48:31.802572Z",
+            "modified": "2026-12-02T23:48:31.802574Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--c3d0b479-f40e-45b6-b32d-234cdde522e2",
+            "target_ref": "attack-asset--81d76702-59b4-4912-bef6-010dde06dc67"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--11f64d18-843b-4ea2-a14e-69440813794c",
+            "created": "2026-12-02T23:48:31.802579Z",
+            "modified": "2026-12-02T23:48:31.802581Z",
+            "name": "Identity spoofing of the actor Mobile User via phishing or credential theft",
+            "description": "Identity spoofing of the actor Mobile User via phishing or credential theft",
+            "technique_id": "T1566",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--c6bf6f60-a67e-4bcf-b7cd-8d0ae7ee644e"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--c6bf6f60-a67e-4bcf-b7cd-8d0ae7ee644e",
+            "created": "2026-12-02T23:48:31.802585Z",
+            "modified": "2026-12-02T23:48:31.802587Z",
+            "name": "Mobile User",
+            "description": "Asset targeted by threat: Identity spoofing of the actor Mobile User via phishing or credential theft",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--1006e0ea-4732-4340-be7c-43d85560971a",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:48:31.802591Z",
+            "modified": "2026-12-02T23:48:31.802592Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--11f64d18-843b-4ea2-a14e-69440813794c",
+            "target_ref": "attack-asset--c6bf6f60-a67e-4bcf-b7cd-8d0ae7ee644e"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--db17c190-598b-43e8-98cf-0a1dcceffc01",
+            "created": "2026-12-02T23:48:31.802597Z",
+            "modified": "2026-12-02T23:48:31.802599Z",
+            "name": "Lack of monitoring or logging on Mobile Application, preventing detection of malicious activities and enabling repudiation",
+            "description": "Lack of monitoring or logging on Mobile Application, preventing detection of malicious activities and enabling repudiation",
+            "technique_id": "T1070",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--7bb9af76-1e10-4893-a544-bbcc10e07f8f"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--7bb9af76-1e10-4893-a544-bbcc10e07f8f",
+            "created": "2026-12-02T23:48:31.802603Z",
+            "modified": "2026-12-02T23:48:31.802605Z",
+            "name": "Mobile Application",
+            "description": "Asset targeted by threat: Lack of monitoring or logging on Mobile Application, preventing detection of malicious activities and enabling repudiation",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--380a4e11-7c36-4371-9071-e09867058483",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:48:31.802609Z",
+            "modified": "2026-12-02T23:48:31.802611Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--db17c190-598b-43e8-98cf-0a1dcceffc01",
+            "target_ref": "attack-asset--7bb9af76-1e10-4893-a544-bbcc10e07f8f"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--7cbc4f47-9b76-4992-8b30-5253cd39cd3b",
+            "created": "2026-12-02T23:48:31.802616Z",
+            "modified": "2026-12-02T23:48:31.802617Z",
+            "name": "Repudiation of critical actions performed by Mobile User due to insufficient logging or non-repudiation controls",
+            "description": "Repudiation of critical actions performed by Mobile User due to insufficient logging or non-repudiation controls",
+            "technique_id": "T1070",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--5ee2e673-521f-4eaa-9b25-d65d5ed6c964"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--5ee2e673-521f-4eaa-9b25-d65d5ed6c964",
+            "created": "2026-12-02T23:48:31.802622Z",
+            "modified": "2026-12-02T23:48:31.802623Z",
+            "name": "Mobile User",
+            "description": "Asset targeted by threat: Repudiation of critical actions performed by Mobile User due to insufficient logging or non-repudiation controls",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--886829ae-d9c6-41c4-bea4-f0e1f8fb7a0a",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:48:31.802628Z",
+            "modified": "2026-12-02T23:48:31.802630Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--7cbc4f47-9b76-4992-8b30-5253cd39cd3b",
+            "target_ref": "attack-asset--5ee2e673-521f-4eaa-9b25-d65d5ed6c964"
+        },
+        {
+            "type": "attack-flow",
+            "spec_version": "2.1",
+            "id": "attack-flow--d51f31b3-f128-4501-8c10-6a0583945584",
+            "created_by_ref": "identity--6be86cbb-6153-46ed-bd64-e377e33dcd83",
+            "created": "2026-12-02T23:48:31.802636Z",
+            "modified": "2026-12-02T23:48:31.802638Z",
+            "name": "Attack Flow for Mobile Application",
+            "description": "This Attack Flow was generated from the threat model 'Mobile Application'.",
+            "scope": "attack-tree",
+            "start_refs": [
+                "attack-action--06bb0e90-efc8-482c-b0cf-6f094a87da3a",
+                "attack-action--8f2407cc-6a02-4550-a7f4-95acf5fc49c4",
+                "attack-action--e706ef91-9a2e-4115-8f07-2015e17b1fec",
+                "attack-action--b86ac263-6a78-472c-82e8-e458a22679df",
+                "attack-action--59e5bd63-b6e6-4202-a747-f64b6a294969",
+                "attack-action--1daec0c8-ba53-4907-b8cd-ab2225b8461f",
+                "attack-action--28d96e9e-b9b6-42af-91e9-472441ea0755",
+                "attack-action--c93ffc5d-62ed-4f5e-9a08-1060dcc09dcd",
+                "attack-action--8593e436-e6ee-4e3b-a8fa-46b9eaede240",
+                "attack-action--5f1c970b-ecce-43df-a21f-ba78ba05ee93",
+                "attack-action--b3a0b021-efb5-468c-849a-cc5e4f9b0b71",
+                "attack-action--7f5e9b09-bbc5-47d3-b8f1-4171e0a28e8e",
+                "attack-action--e1695594-0219-4f08-8afb-686f91029188",
+                "attack-action--7cb64b92-29b0-425b-ba53-9fd2fa9b7569",
+                "attack-action--d084fcd3-5c3a-4a45-85ab-414e4fcff6c5",
+                "attack-action--f830ccd8-3683-49f8-adb7-45e3b07c5a99",
+                "attack-action--915e8670-409f-48f3-be57-b23c89fb9aa3",
+                "attack-action--5584a3a4-f141-4454-967a-0a2c325f28a1",
+                "attack-action--924181fc-1141-491a-825f-ceac11f9e137",
+                "attack-action--ddf2d998-6a7e-4cd7-8c1e-85282fc02b90",
+                "attack-action--46fcf968-5adf-4784-8410-06df765a1aeb",
+                "attack-action--7eb2bd0b-08d7-4a18-bdb2-51cbfcb93e74",
+                "attack-action--edd3f317-0039-4282-b2bf-16314061dfac",
+                "attack-action--45e56080-bc59-44e5-a323-e7978dedb82a",
+                "attack-action--48ef1cfc-3f80-4908-8cf7-d98a7682d52f",
+                "attack-action--5ea985d0-377d-4608-b94e-c584caa53556",
+                "attack-action--905e3909-9a6a-414d-a350-3a0b2f4de972",
+                "attack-action--b723abb7-c810-430d-a7bc-692ce15bd2de",
+                "attack-action--c6e6a601-1a79-4360-bcab-6d942276d1aa",
+                "attack-action--0178b349-92df-45f7-83c7-ef7b663ac9dc",
+                "attack-action--3dca1a85-fbab-4e23-985c-e67477732580",
+                "attack-action--359eae21-b918-4f08-a5a9-f6f2f610124f",
+                "attack-action--016447c4-a8d5-48a0-82b3-61a30f53bc8d",
+                "attack-action--88def9ac-e122-4207-b2b1-51fd5e5ecefa",
+                "attack-action--cb07ebe1-0acb-471d-892f-027a3332477e",
+                "attack-action--c3d0b479-f40e-45b6-b32d-234cdde522e2",
+                "attack-action--11f64d18-843b-4ea2-a14e-69440813794c",
+                "attack-action--db17c190-598b-43e8-98cf-0a1dcceffc01",
+                "attack-action--7cbc4f47-9b76-4992-8b30-5253cd39cd3b"
+            ],
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        }
+    ]
+}

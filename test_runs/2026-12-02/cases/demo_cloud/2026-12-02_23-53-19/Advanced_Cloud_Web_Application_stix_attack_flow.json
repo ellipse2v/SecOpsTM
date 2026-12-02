@@ -1,0 +1,1640 @@
+{
+    "type": "bundle",
+    "id": "bundle--8f419968-61a5-4008-9b20-6b4e0f2572cc",
+    "spec_version": "2.1",
+    "objects": [
+        {
+            "type": "extension-definition",
+            "id": "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4",
+            "spec_version": "2.1",
+            "created": "2022-08-02T19:34:35.143Z",
+            "modified": "2022-08-02T19:34:35.143Z",
+            "name": "Attack Flow",
+            "description": "Extends STIX 2.1 with features to create Attack Flows.",
+            "created_by_ref": "identity--82d6d8e0-c2c7-4e66-82b8-2f899eebb2f7",
+            "schema": "https://center-for-threat-informed-defense.github.io/attack-flow/stix/attack-flow-schema-2.0.0.json",
+            "version": "2.0.0",
+            "extension_types": [
+                "new-sdo"
+            ]
+        },
+        {
+            "type": "identity",
+            "id": "identity--82d6d8e0-c2c7-4e66-82b8-2f899eebb2f7",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:53:21.425651Z",
+            "modified": "2026-12-02T23:53:21.425671Z",
+            "name": "Threat Model Analysis Tool",
+            "identity_class": "tool"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--e81694e2-4776-4835-9c62-84fa8589f730",
+            "created": "2026-12-02T23:53:21.425679Z",
+            "modified": "2026-12-02T23:53:21.425681Z",
+            "name": "SQL injection vulnerability on Product Database allowing command execution or data manipulation",
+            "description": "SQL injection vulnerability on Product Database allowing command execution or data manipulation",
+            "technique_id": "T1190",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--f1f3c33c-3b41-46d2-bbd9-448725140da8"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--f1f3c33c-3b41-46d2-bbd9-448725140da8",
+            "created": "2026-12-02T23:53:21.425689Z",
+            "modified": "2026-12-02T23:53:21.425690Z",
+            "name": "Product Database",
+            "description": "Asset targeted by threat: SQL injection vulnerability on Product Database allowing command execution or data manipulation",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--15f2008a-1d38-4c09-b3d7-852fa54042e0",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:53:21.425698Z",
+            "modified": "2026-12-02T23:53:21.425700Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--e81694e2-4776-4835-9c62-84fa8589f730",
+            "target_ref": "attack-asset--f1f3c33c-3b41-46d2-bbd9-448725140da8"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--fa6f5844-7c27-4944-a37e-19bda789b53e",
+            "created": "2026-12-02T23:53:21.425708Z",
+            "modified": "2026-12-02T23:53:21.425710Z",
+            "name": "Unauthorized privilege escalation on Auth Service due to misconfiguration or vulnerability",
+            "description": "Unauthorized privilege escalation on Auth Service due to misconfiguration or vulnerability",
+            "technique_id": "T1068",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--d4d759e2-1be7-4754-8094-b209a452160e"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--d4d759e2-1be7-4754-8094-b209a452160e",
+            "created": "2026-12-02T23:53:21.425716Z",
+            "modified": "2026-12-02T23:53:21.425718Z",
+            "name": "Auth Service",
+            "description": "Asset targeted by threat: Unauthorized privilege escalation on Auth Service due to misconfiguration or vulnerability",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--522349d6-a8b2-4796-8a79-b0293de31280",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:53:21.425723Z",
+            "modified": "2026-12-02T23:53:21.425725Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--fa6f5844-7c27-4944-a37e-19bda789b53e",
+            "target_ref": "attack-asset--d4d759e2-1be7-4754-8094-b209a452160e"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--b34fbeb1-e0b7-40ed-8668-2a1d4b869332",
+            "created": "2026-12-02T23:53:21.425731Z",
+            "modified": "2026-12-02T23:53:21.425733Z",
+            "name": "Unauthorized privilege escalation on Product Microservice due to misconfiguration or vulnerability",
+            "description": "Unauthorized privilege escalation on Product Microservice due to misconfiguration or vulnerability",
+            "technique_id": "T1068",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--9b402c59-c0af-45d1-900f-a610dee77c69"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--9b402c59-c0af-45d1-900f-a610dee77c69",
+            "created": "2026-12-02T23:53:21.425738Z",
+            "modified": "2026-12-02T23:53:21.425740Z",
+            "name": "Product Microservice",
+            "description": "Asset targeted by threat: Unauthorized privilege escalation on Product Microservice due to misconfiguration or vulnerability",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--d90f62ca-d2e4-4352-a4e3-f533ba33e867",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:53:21.425746Z",
+            "modified": "2026-12-02T23:53:21.425748Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--b34fbeb1-e0b7-40ed-8668-2a1d4b869332",
+            "target_ref": "attack-asset--9b402c59-c0af-45d1-900f-a610dee77c69"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--c3108635-a750-45ab-a2ae-4a7442f3ad55",
+            "created": "2026-12-02T23:53:21.425753Z",
+            "modified": "2026-12-02T23:53:21.425755Z",
+            "name": "Data corruption or tampering in Product Database via unauthorized write access",
+            "description": "Data corruption or tampering in Product Database via unauthorized write access",
+            "technique_id": "T1565.001",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--43b8282d-c19f-4b0f-a959-134d30d86844"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--43b8282d-c19f-4b0f-a959-134d30d86844",
+            "created": "2026-12-02T23:53:21.425761Z",
+            "modified": "2026-12-02T23:53:21.425763Z",
+            "name": "Product Database",
+            "description": "Asset targeted by threat: Data corruption or tampering in Product Database via unauthorized write access",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--546a783e-da9f-42ff-8def-2540d1016acc",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:53:21.425768Z",
+            "modified": "2026-12-02T23:53:21.425770Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--c3108635-a750-45ab-a2ae-4a7442f3ad55",
+            "target_ref": "attack-asset--43b8282d-c19f-4b0f-a959-134d30d86844"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--ec3d1824-0101-4e6a-8a01-f8571bf771a5",
+            "created": "2026-12-02T23:53:21.425775Z",
+            "modified": "2026-12-02T23:53:21.425777Z",
+            "name": "Container escape vulnerability on Auth Service, allowing an attacker to gain access to the underlying host.",
+            "description": "Container escape vulnerability on Auth Service, allowing an attacker to gain access to the underlying host.",
+            "technique_id": "T1611",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--62f3f93f-eb7e-4120-9d47-635da100824d"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--62f3f93f-eb7e-4120-9d47-635da100824d",
+            "created": "2026-12-02T23:53:21.425782Z",
+            "modified": "2026-12-02T23:53:21.425784Z",
+            "name": "Auth Service",
+            "description": "Asset targeted by threat: Container escape vulnerability on Auth Service, allowing an attacker to gain access to the underlying host.",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--e4632248-55c4-4efa-88b1-169a92fff7ff",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:53:21.425789Z",
+            "modified": "2026-12-02T23:53:21.425791Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--ec3d1824-0101-4e6a-8a01-f8571bf771a5",
+            "target_ref": "attack-asset--62f3f93f-eb7e-4120-9d47-635da100824d"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--7e4c0ef4-c77a-4b94-a862-4822d0bbd893",
+            "created": "2026-12-02T23:53:21.425797Z",
+            "modified": "2026-12-02T23:53:21.425798Z",
+            "name": "Unauthorized access to sensitive data stored in Product Database leading to data breach",
+            "description": "Unauthorized access to sensitive data stored in Product Database leading to data breach",
+            "technique_id": "T1213",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--33769945-46a8-4638-a903-820c0c13e097"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--33769945-46a8-4638-a903-820c0c13e097",
+            "created": "2026-12-02T23:53:21.425804Z",
+            "modified": "2026-12-02T23:53:21.425806Z",
+            "name": "Product Database",
+            "description": "Asset targeted by threat: Unauthorized access to sensitive data stored in Product Database leading to data breach",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--29c2aefb-c84a-43e5-856a-21fb2230dc7f",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:53:21.425811Z",
+            "modified": "2026-12-02T23:53:21.425813Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--7e4c0ef4-c77a-4b94-a862-4822d0bbd893",
+            "target_ref": "attack-asset--33769945-46a8-4638-a903-820c0c13e097"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--0f60ba40-f47e-4985-9ee3-9d88a631ca8c",
+            "created": "2026-12-02T23:53:21.425819Z",
+            "modified": "2026-12-02T23:53:21.425821Z",
+            "name": "Credentials in dataflow from Product Microservice to Product Database are sent over an unencrypted channel.",
+            "description": "Credentials in dataflow from Product Microservice to Product Database are sent over an unencrypted channel.",
+            "technique_id": "T1040",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--96e1d2e9-8290-4357-829d-725d99d60d63"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--96e1d2e9-8290-4357-829d-725d99d60d63",
+            "created": "2026-12-02T23:53:21.425827Z",
+            "modified": "2026-12-02T23:53:21.425829Z",
+            "name": "ProductSvcToDB",
+            "description": "Asset targeted by threat: Credentials in dataflow from Product Microservice to Product Database are sent over an unencrypted channel.",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--e7f0f104-ed0a-4329-bcf3-7c1ebc883128",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:53:21.425834Z",
+            "modified": "2026-12-02T23:53:21.425835Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--0f60ba40-f47e-4985-9ee3-9d88a631ca8c",
+            "target_ref": "attack-asset--96e1d2e9-8290-4357-829d-725d99d60d63"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--e8ee51ef-b12d-44d4-8fe9-a23ac46ce5c1",
+            "created": "2026-12-02T23:53:21.425862Z",
+            "modified": "2026-12-02T23:53:21.425865Z",
+            "name": "Unpatched OS or software vulnerabilities on Auth Service leading to system compromise",
+            "description": "Unpatched OS or software vulnerabilities on Auth Service leading to system compromise",
+            "technique_id": "T1190",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--955639ec-8799-4576-8452-4d222f7772f1"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--955639ec-8799-4576-8452-4d222f7772f1",
+            "created": "2026-12-02T23:53:21.425872Z",
+            "modified": "2026-12-02T23:53:21.425874Z",
+            "name": "Auth Service",
+            "description": "Asset targeted by threat: Unpatched OS or software vulnerabilities on Auth Service leading to system compromise",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--4c6dfe16-8ac0-409b-924f-5e14b847e319",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:53:21.425880Z",
+            "modified": "2026-12-02T23:53:21.425881Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--e8ee51ef-b12d-44d4-8fe9-a23ac46ce5c1",
+            "target_ref": "attack-asset--955639ec-8799-4576-8452-4d222f7772f1"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--f137061b-899d-4ea6-8b74-0a28a0a2300b",
+            "created": "2026-12-02T23:53:21.425887Z",
+            "modified": "2026-12-02T23:53:21.425889Z",
+            "name": "Lateral movement from management server CI/CD Server to other systems in the network for further compromise.",
+            "description": "Lateral movement from management server CI/CD Server to other systems in the network for further compromise.",
+            "technique_id": "T1072",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--7ce594ef-2d05-4f8f-97ba-a6c9cb9ff048"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--7ce594ef-2d05-4f8f-97ba-a6c9cb9ff048",
+            "created": "2026-12-02T23:53:21.425894Z",
+            "modified": "2026-12-02T23:53:21.425896Z",
+            "name": "CI/CD Server",
+            "description": "Asset targeted by threat: Lateral movement from management server CI/CD Server to other systems in the network for further compromise.",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--c61f43c6-27e3-4473-a2a7-2efe11685f64",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:53:21.425901Z",
+            "modified": "2026-12-02T23:53:21.425903Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--f137061b-899d-4ea6-8b74-0a28a0a2300b",
+            "target_ref": "attack-asset--7ce594ef-2d05-4f8f-97ba-a6c9cb9ff048"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--4f24aef7-92a2-4bf1-813b-d1b552cc8795",
+            "created": "2026-12-02T23:53:21.425909Z",
+            "modified": "2026-12-02T23:53:21.425910Z",
+            "name": "Container escape vulnerability on Product Microservice, allowing an attacker to gain access to the underlying host.",
+            "description": "Container escape vulnerability on Product Microservice, allowing an attacker to gain access to the underlying host.",
+            "technique_id": "T1611",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--913d8f71-0d9c-4169-bf7e-5b6655aa2244"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--913d8f71-0d9c-4169-bf7e-5b6655aa2244",
+            "created": "2026-12-02T23:53:21.425915Z",
+            "modified": "2026-12-02T23:53:21.425916Z",
+            "name": "Product Microservice",
+            "description": "Asset targeted by threat: Container escape vulnerability on Product Microservice, allowing an attacker to gain access to the underlying host.",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--1816e1d9-be67-45e9-aea3-1a0014223371",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:53:21.425922Z",
+            "modified": "2026-12-02T23:53:21.425923Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--4f24aef7-92a2-4bf1-813b-d1b552cc8795",
+            "target_ref": "attack-asset--913d8f71-0d9c-4169-bf7e-5b6655aa2244"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--0092950d-c8fa-4125-8c0a-2d5f718b0b4d",
+            "created": "2026-12-02T23:53:21.425930Z",
+            "modified": "2026-12-02T23:53:21.425931Z",
+            "name": "Unpatched OS or software vulnerabilities on Product Microservice leading to system compromise",
+            "description": "Unpatched OS or software vulnerabilities on Product Microservice leading to system compromise",
+            "technique_id": "T1190",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--29ee0ce1-7b96-430e-91e6-9a245fc8743d"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--29ee0ce1-7b96-430e-91e6-9a245fc8743d",
+            "created": "2026-12-02T23:53:21.425936Z",
+            "modified": "2026-12-02T23:53:21.425938Z",
+            "name": "Product Microservice",
+            "description": "Asset targeted by threat: Unpatched OS or software vulnerabilities on Product Microservice leading to system compromise",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--6e07086c-3ad8-4017-b133-fc1ab26a03da",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:53:21.425943Z",
+            "modified": "2026-12-02T23:53:21.425944Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--0092950d-c8fa-4125-8c0a-2d5f718b0b4d",
+            "target_ref": "attack-asset--29ee0ce1-7b96-430e-91e6-9a245fc8743d"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--84fb9db0-f1fd-4542-8883-b37a52e6ca10",
+            "created": "2026-12-02T23:53:21.425949Z",
+            "modified": "2026-12-02T23:53:21.425951Z",
+            "name": "Untrusted actor End User may attempt to inject malicious data or exploit vulnerabilities in connected systems.",
+            "description": "Untrusted actor End User may attempt to inject malicious data or exploit vulnerabilities in connected systems.",
+            "technique_id": "T1190",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--b9241dca-9a53-4800-91d9-993ed263f0a7"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--b9241dca-9a53-4800-91d9-993ed263f0a7",
+            "created": "2026-12-02T23:53:21.425955Z",
+            "modified": "2026-12-02T23:53:21.425958Z",
+            "name": "End User",
+            "description": "Asset targeted by threat: Untrusted actor End User may attempt to inject malicious data or exploit vulnerabilities in connected systems.",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--b2dbfe37-1497-4102-adf0-5531d537b99b",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:53:21.425963Z",
+            "modified": "2026-12-02T23:53:21.425965Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--84fb9db0-f1fd-4542-8883-b37a52e6ca10",
+            "target_ref": "attack-asset--b9241dca-9a53-4800-91d9-993ed263f0a7"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--e0465758-9f69-4581-80ed-87df5d1097c1",
+            "created": "2026-12-02T23:53:21.425970Z",
+            "modified": "2026-12-02T23:53:21.425972Z",
+            "name": "Weak or missing authentication on routes managed by API Gateway API Gateway, allowing unauthorized access to backend services.",
+            "description": "Weak or missing authentication on routes managed by API Gateway API Gateway, allowing unauthorized access to backend services.",
+            "technique_id": "T1190",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--616200ee-710d-4d2f-a557-ee0f8f5139af"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--616200ee-710d-4d2f-a557-ee0f8f5139af",
+            "created": "2026-12-02T23:53:21.425977Z",
+            "modified": "2026-12-02T23:53:21.425979Z",
+            "name": "API Gateway",
+            "description": "Asset targeted by threat: Weak or missing authentication on routes managed by API Gateway API Gateway, allowing unauthorized access to backend services.",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--a0b54e3a-ac9f-45f3-9943-f80d0c5e5a8b",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:53:21.425984Z",
+            "modified": "2026-12-02T23:53:21.425985Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--e0465758-9f69-4581-80ed-87df5d1097c1",
+            "target_ref": "attack-asset--616200ee-710d-4d2f-a557-ee0f8f5139af"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--72face87-efb5-4f7b-89bd-a3a9953519db",
+            "created": "2026-12-02T23:53:21.425991Z",
+            "modified": "2026-12-02T23:53:21.425993Z",
+            "name": "Insecure security configuration or hardening on Auth Service leading to information exposure",
+            "description": "Insecure security configuration or hardening on Auth Service leading to information exposure",
+            "technique_id": "T1046",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--7a9ce979-ddc2-4b5b-b7b1-a59c8c6ce05b"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--7a9ce979-ddc2-4b5b-b7b1-a59c8c6ce05b",
+            "created": "2026-12-02T23:53:21.425998Z",
+            "modified": "2026-12-02T23:53:21.426000Z",
+            "name": "Auth Service",
+            "description": "Asset targeted by threat: Insecure security configuration or hardening on Auth Service leading to information exposure",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--e79b9694-842b-4dbd-9c9d-8fcbd305453d",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:53:21.426005Z",
+            "modified": "2026-12-02T23:53:21.426007Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--72face87-efb5-4f7b-89bd-a3a9953519db",
+            "target_ref": "attack-asset--7a9ce979-ddc2-4b5b-b7b1-a59c8c6ce05b"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--1b618280-d6a8-457b-aa56-df74d3166eff",
+            "created": "2026-12-02T23:53:21.426012Z",
+            "modified": "2026-12-02T23:53:21.426014Z",
+            "name": "Data interception on an unencrypted channel from Product Microservice to Product Database (Man-in-the-Middle attack)",
+            "description": "Data interception on an unencrypted channel from Product Microservice to Product Database (Man-in-the-Middle attack)",
+            "technique_id": "T1040",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--34d107e5-83f5-4034-b1f6-0eed58866ade"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--34d107e5-83f5-4034-b1f6-0eed58866ade",
+            "created": "2026-12-02T23:53:21.426019Z",
+            "modified": "2026-12-02T23:53:21.426021Z",
+            "name": "ProductSvcToDB",
+            "description": "Asset targeted by threat: Data interception on an unencrypted channel from Product Microservice to Product Database (Man-in-the-Middle attack)",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--28841c17-2a75-4543-a9f5-17057bdcf6de",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:53:21.426026Z",
+            "modified": "2026-12-02T23:53:21.426028Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--1b618280-d6a8-457b-aa56-df74d3166eff",
+            "target_ref": "attack-asset--34d107e5-83f5-4034-b1f6-0eed58866ade"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--8fb3532f-53c1-445f-9df7-9f58a94b8639",
+            "created": "2026-12-02T23:53:21.426033Z",
+            "modified": "2026-12-02T23:53:21.426035Z",
+            "name": "Privilege abuse by actor End User to gain unauthorized access or perform unauthorized actions",
+            "description": "Privilege abuse by actor End User to gain unauthorized access or perform unauthorized actions",
+            "technique_id": "T1078",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--ec0df915-38a6-40c6-884a-225ee8a07f98"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--ec0df915-38a6-40c6-884a-225ee8a07f98",
+            "created": "2026-12-02T23:53:21.426041Z",
+            "modified": "2026-12-02T23:53:21.426042Z",
+            "name": "End User",
+            "description": "Asset targeted by threat: Privilege abuse by actor End User to gain unauthorized access or perform unauthorized actions",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--59105f3b-6274-4f89-b2f3-7e569acd14a0",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:53:21.426047Z",
+            "modified": "2026-12-02T23:53:21.426049Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--8fb3532f-53c1-445f-9df7-9f58a94b8639",
+            "target_ref": "attack-asset--ec0df915-38a6-40c6-884a-225ee8a07f98"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--af34fd57-12ff-4118-b937-6c28d971611e",
+            "created": "2026-12-02T23:53:21.426054Z",
+            "modified": "2026-12-02T23:53:21.426056Z",
+            "name": "Privilege abuse by actor DevOps Engineer to gain unauthorized access or perform unauthorized actions",
+            "description": "Privilege abuse by actor DevOps Engineer to gain unauthorized access or perform unauthorized actions",
+            "technique_id": "T1078",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--97864d15-f7ec-40bd-86e1-e8ebe51c10c7"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--97864d15-f7ec-40bd-86e1-e8ebe51c10c7",
+            "created": "2026-12-02T23:53:21.426061Z",
+            "modified": "2026-12-02T23:53:21.426063Z",
+            "name": "DevOps Engineer",
+            "description": "Asset targeted by threat: Privilege abuse by actor DevOps Engineer to gain unauthorized access or perform unauthorized actions",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--1c2cf6f8-8a6f-4b1c-acc3-0d0a56052349",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:53:21.426068Z",
+            "modified": "2026-12-02T23:53:21.426070Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--af34fd57-12ff-4118-b937-6c28d971611e",
+            "target_ref": "attack-asset--97864d15-f7ec-40bd-86e1-e8ebe51c10c7"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--94ee56a6-4522-46f3-bad5-e87a112e6249",
+            "created": "2026-12-02T23:53:21.426075Z",
+            "modified": "2026-12-02T23:53:21.426077Z",
+            "name": "Actor End User uses single-factor authentication (credentials only), increasing risk from phishing and credential stuffing.",
+            "description": "Actor End User uses single-factor authentication (credentials only), increasing risk from phishing and credential stuffing.",
+            "technique_id": "T1110.004",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--53e7058d-e3a6-4048-b6d4-887a9245b024"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--53e7058d-e3a6-4048-b6d4-887a9245b024",
+            "created": "2026-12-02T23:53:21.426081Z",
+            "modified": "2026-12-02T23:53:21.426083Z",
+            "name": "End User",
+            "description": "Asset targeted by threat: Actor End User uses single-factor authentication (credentials only), increasing risk from phishing and credential stuffing.",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--cffd99a6-b136-4915-a34d-1be763e66bd3",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:53:21.426088Z",
+            "modified": "2026-12-02T23:53:21.426089Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--94ee56a6-4522-46f3-bad5-e87a112e6249",
+            "target_ref": "attack-asset--53e7058d-e3a6-4048-b6d4-887a9245b024"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--37c42b16-2efd-413d-b99e-12a2e4c50bab",
+            "created": "2026-12-02T23:53:21.426094Z",
+            "modified": "2026-12-02T23:53:21.426096Z",
+            "name": "Denial of Service against Product Database through resource-intensive queries or excessive connections",
+            "description": "Denial of Service against Product Database through resource-intensive queries or excessive connections",
+            "technique_id": "T1499.003",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--9232415e-83ff-4dfc-a60d-6f3a7894d281"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--9232415e-83ff-4dfc-a60d-6f3a7894d281",
+            "created": "2026-12-02T23:53:21.426101Z",
+            "modified": "2026-12-02T23:53:21.426102Z",
+            "name": "Product Database",
+            "description": "Asset targeted by threat: Denial of Service against Product Database through resource-intensive queries or excessive connections",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--dce438e7-9580-4de0-9cc6-f1d3543c145c",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:53:21.426107Z",
+            "modified": "2026-12-02T23:53:21.426109Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--37c42b16-2efd-413d-b99e-12a2e4c50bab",
+            "target_ref": "attack-asset--9232415e-83ff-4dfc-a60d-6f3a7894d281"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--9f8069d5-1961-44ff-b7cc-d2a18e045b5b",
+            "created": "2026-12-02T23:53:21.426114Z",
+            "modified": "2026-12-02T23:53:21.426116Z",
+            "name": "Lack of monitoring or logging on Auth Service, preventing detection of malicious activities and enabling repudiation",
+            "description": "Lack of monitoring or logging on Auth Service, preventing detection of malicious activities and enabling repudiation",
+            "technique_id": "T1070",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--206f3417-6913-4578-8920-64daaa3eaa86"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--206f3417-6913-4578-8920-64daaa3eaa86",
+            "created": "2026-12-02T23:53:21.426120Z",
+            "modified": "2026-12-02T23:53:21.426122Z",
+            "name": "Auth Service",
+            "description": "Asset targeted by threat: Lack of monitoring or logging on Auth Service, preventing detection of malicious activities and enabling repudiation",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--7408a637-5b78-4ffc-bc0d-ed12b418fbc4",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:53:21.426127Z",
+            "modified": "2026-12-02T23:53:21.426129Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--9f8069d5-1961-44ff-b7cc-d2a18e045b5b",
+            "target_ref": "attack-asset--206f3417-6913-4578-8920-64daaa3eaa86"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--77dd06a5-7702-498b-850f-ed93e2f5cb96",
+            "created": "2026-12-02T23:53:21.426134Z",
+            "modified": "2026-12-02T23:53:21.426136Z",
+            "name": "Insecure security configuration or hardening on Product Microservice leading to information exposure",
+            "description": "Insecure security configuration or hardening on Product Microservice leading to information exposure",
+            "technique_id": "T1046",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--adf21e42-cbff-4ce1-bc01-59550a1f38ad"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--adf21e42-cbff-4ce1-bc01-59550a1f38ad",
+            "created": "2026-12-02T23:53:21.426140Z",
+            "modified": "2026-12-02T23:53:21.426142Z",
+            "name": "Product Microservice",
+            "description": "Asset targeted by threat: Insecure security configuration or hardening on Product Microservice leading to information exposure",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--5b232996-6cd6-4a63-8032-76bf2c126e42",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:53:21.426147Z",
+            "modified": "2026-12-02T23:53:21.426149Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--77dd06a5-7702-498b-850f-ed93e2f5cb96",
+            "target_ref": "attack-asset--adf21e42-cbff-4ce1-bc01-59550a1f38ad"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--e4c7a108-0e1e-41dc-bd8a-3503fced36dd",
+            "created": "2026-12-02T23:53:21.426154Z",
+            "modified": "2026-12-02T23:53:21.426156Z",
+            "name": "Event injection vulnerability in serverless function API Gateway, leading to arbitrary code execution.",
+            "description": "Event injection vulnerability in serverless function API Gateway, leading to arbitrary code execution.",
+            "technique_id": "T1648",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--eaec4a73-7705-4f5e-9d31-d54351ed13e5"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--eaec4a73-7705-4f5e-9d31-d54351ed13e5",
+            "created": "2026-12-02T23:53:21.426161Z",
+            "modified": "2026-12-02T23:53:21.426163Z",
+            "name": "API Gateway",
+            "description": "Asset targeted by threat: Event injection vulnerability in serverless function API Gateway, leading to arbitrary code execution.",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--b96ad594-3e2e-4cab-8a4e-e141e705f02b",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:53:21.426174Z",
+            "modified": "2026-12-02T23:53:21.426176Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--e4c7a108-0e1e-41dc-bd8a-3503fced36dd",
+            "target_ref": "attack-asset--eaec4a73-7705-4f5e-9d31-d54351ed13e5"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--52eeb72c-e462-43fe-80ff-9b56ef2006b3",
+            "created": "2026-12-02T23:53:21.426183Z",
+            "modified": "2026-12-02T23:53:21.426184Z",
+            "name": "Improper rate limiting on API Gateway API Gateway, leading to Denial of Service.",
+            "description": "Improper rate limiting on API Gateway API Gateway, leading to Denial of Service.",
+            "technique_id": "T1499.003",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--762d11a1-160a-48b3-afb9-09853053f896"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--762d11a1-160a-48b3-afb9-09853053f896",
+            "created": "2026-12-02T23:53:21.426189Z",
+            "modified": "2026-12-02T23:53:21.426191Z",
+            "name": "API Gateway",
+            "description": "Asset targeted by threat: Improper rate limiting on API Gateway API Gateway, leading to Denial of Service.",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--da353ea7-bfd4-4672-ad52-c51bdd079664",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:53:21.426196Z",
+            "modified": "2026-12-02T23:53:21.426198Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--52eeb72c-e462-43fe-80ff-9b56ef2006b3",
+            "target_ref": "attack-asset--762d11a1-160a-48b3-afb9-09853053f896"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--f04eee90-de6a-4685-857c-c9e7ef77cafe",
+            "created": "2026-12-02T23:53:21.426203Z",
+            "modified": "2026-12-02T23:53:21.426205Z",
+            "name": "Lack of monitoring or logging on Product Microservice, preventing detection of malicious activities and enabling repudiation",
+            "description": "Lack of monitoring or logging on Product Microservice, preventing detection of malicious activities and enabling repudiation",
+            "technique_id": "T1070",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--c9e7c01f-e066-489f-897d-ed22ae05629b"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--c9e7c01f-e066-489f-897d-ed22ae05629b",
+            "created": "2026-12-02T23:53:21.426210Z",
+            "modified": "2026-12-02T23:53:21.426212Z",
+            "name": "Product Microservice",
+            "description": "Asset targeted by threat: Lack of monitoring or logging on Product Microservice, preventing detection of malicious activities and enabling repudiation",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--7df471d3-1b6f-4b00-8368-2e72f40f2304",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:53:21.426217Z",
+            "modified": "2026-12-02T23:53:21.426219Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--f04eee90-de6a-4685-857c-c9e7ef77cafe",
+            "target_ref": "attack-asset--c9e7c01f-e066-489f-897d-ed22ae05629b"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--bd599b19-8a12-427d-a803-f30210a1b0ab",
+            "created": "2026-12-02T23:53:21.426224Z",
+            "modified": "2026-12-02T23:53:21.426226Z",
+            "name": "Weak SSL/TLS configuration or ciphers used by CDN Load Balancer leading to information disclosure",
+            "description": "Weak SSL/TLS configuration or ciphers used by CDN Load Balancer leading to information disclosure",
+            "technique_id": "T1557",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--16a4be57-a09b-4f50-85d2-817ed66517cc"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--16a4be57-a09b-4f50-85d2-817ed66517cc",
+            "created": "2026-12-02T23:53:21.426231Z",
+            "modified": "2026-12-02T23:53:21.426233Z",
+            "name": "CDN Load Balancer",
+            "description": "Asset targeted by threat: Weak SSL/TLS configuration or ciphers used by CDN Load Balancer leading to information disclosure",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--9a4be880-ab61-4b1b-9aa7-8ab5463d9572",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:53:21.426237Z",
+            "modified": "2026-12-02T23:53:21.426239Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--bd599b19-8a12-427d-a803-f30210a1b0ab",
+            "target_ref": "attack-asset--16a4be57-a09b-4f50-85d2-817ed66517cc"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--7eb821f8-6e05-4787-bbe4-8f68e03f7784",
+            "created": "2026-12-02T23:53:21.426244Z",
+            "modified": "2026-12-02T23:53:21.426246Z",
+            "name": "Volumetric network flood saturating load balancer CDN Load Balancer and every service behind it",
+            "description": "Volumetric network flood saturating load balancer CDN Load Balancer and every service behind it",
+            "technique_id": "T1498.001",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--bb3b1718-e756-4fb1-9cb4-3bf240b4220f"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--bb3b1718-e756-4fb1-9cb4-3bf240b4220f",
+            "created": "2026-12-02T23:53:21.426251Z",
+            "modified": "2026-12-02T23:53:21.426253Z",
+            "name": "CDN Load Balancer",
+            "description": "Asset targeted by threat: Volumetric network flood saturating load balancer CDN Load Balancer and every service behind it",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--a87df508-99ed-4e1f-81ee-7d965ec7c82b",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:53:21.426258Z",
+            "modified": "2026-12-02T23:53:21.426260Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--7eb821f8-6e05-4787-bbe4-8f68e03f7784",
+            "target_ref": "attack-asset--bb3b1718-e756-4fb1-9cb4-3bf240b4220f"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--0bcb654f-50e5-420f-9772-5fa794670bab",
+            "created": "2026-12-02T23:53:21.426265Z",
+            "modified": "2026-12-02T23:53:21.426267Z",
+            "name": "No audit trail of data changes in Product Database, so modifications cannot be attributed to a user",
+            "description": "No audit trail of data changes in Product Database, so modifications cannot be attributed to a user",
+            "technique_id": "T1070",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--e7fe7f6b-0286-44c9-81dc-e30d96aed72e"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--e7fe7f6b-0286-44c9-81dc-e30d96aed72e",
+            "created": "2026-12-02T23:53:21.426271Z",
+            "modified": "2026-12-02T23:53:21.426273Z",
+            "name": "Product Database",
+            "description": "Asset targeted by threat: No audit trail of data changes in Product Database, so modifications cannot be attributed to a user",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--47365b6e-7af6-4cc6-9f9b-185c4ffae405",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:53:21.426278Z",
+            "modified": "2026-12-02T23:53:21.426280Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--0bcb654f-50e5-420f-9772-5fa794670bab",
+            "target_ref": "attack-asset--e7fe7f6b-0286-44c9-81dc-e30d96aed72e"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--b620d9d0-8b9e-46df-a652-3e4116d33a4a",
+            "created": "2026-12-02T23:53:21.426285Z",
+            "modified": "2026-12-02T23:53:21.426287Z",
+            "name": "Session hijacking or fixation attack against the CDN Load Balancer leading to unauthorized access",
+            "description": "Session hijacking or fixation attack against the CDN Load Balancer leading to unauthorized access",
+            "technique_id": "T1539",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--aa990a0b-0847-4a9a-8c88-e4a2042b54b7"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--aa990a0b-0847-4a9a-8c88-e4a2042b54b7",
+            "created": "2026-12-02T23:53:21.426292Z",
+            "modified": "2026-12-02T23:53:21.426293Z",
+            "name": "CDN Load Balancer",
+            "description": "Asset targeted by threat: Session hijacking or fixation attack against the CDN Load Balancer leading to unauthorized access",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--e80957cb-2b35-4d62-8a94-8b15837a16b0",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:53:21.426298Z",
+            "modified": "2026-12-02T23:53:21.426300Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--b620d9d0-8b9e-46df-a652-3e4116d33a4a",
+            "target_ref": "attack-asset--aa990a0b-0847-4a9a-8c88-e4a2042b54b7"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--ad113651-1ccf-40d6-9f82-73cd1332b185",
+            "created": "2026-12-02T23:53:21.426304Z",
+            "modified": "2026-12-02T23:53:21.426306Z",
+            "name": "Spoofing of Product Microservice towards Product Database with stolen or guessed credentials (single-factor authentication)",
+            "description": "Spoofing of Product Microservice towards Product Database with stolen or guessed credentials (single-factor authentication)",
+            "technique_id": "T1078",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--1bd0678f-4828-48c5-9120-43d18af9c506"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--1bd0678f-4828-48c5-9120-43d18af9c506",
+            "created": "2026-12-02T23:53:21.426311Z",
+            "modified": "2026-12-02T23:53:21.426313Z",
+            "name": "ProductSvcToDB",
+            "description": "Asset targeted by threat: Spoofing of Product Microservice towards Product Database with stolen or guessed credentials (single-factor authentication)",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--246f3575-e1c4-44ac-82e0-32eccf97262c",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:53:21.426318Z",
+            "modified": "2026-12-02T23:53:21.426320Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--ad113651-1ccf-40d6-9f82-73cd1332b185",
+            "target_ref": "attack-asset--1bd0678f-4828-48c5-9120-43d18af9c506"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--622475a1-dfda-4c4a-aae8-8722da6bd596",
+            "created": "2026-12-02T23:53:21.426325Z",
+            "modified": "2026-12-02T23:53:21.426326Z",
+            "name": "Spoofing of CI/CD Server towards Product Microservice with stolen or guessed credentials (single-factor authentication)",
+            "description": "Spoofing of CI/CD Server towards Product Microservice with stolen or guessed credentials (single-factor authentication)",
+            "technique_id": "T1078",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--55ac8e15-f2fc-4a4e-9407-9473fa06e15b"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--55ac8e15-f2fc-4a4e-9407-9473fa06e15b",
+            "created": "2026-12-02T23:53:21.426331Z",
+            "modified": "2026-12-02T23:53:21.426333Z",
+            "name": "CICDToProductSvc",
+            "description": "Asset targeted by threat: Spoofing of CI/CD Server towards Product Microservice with stolen or guessed credentials (single-factor authentication)",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--60df52a7-7833-4911-8492-5addae5f5c16",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:53:21.426337Z",
+            "modified": "2026-12-02T23:53:21.426339Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--622475a1-dfda-4c4a-aae8-8722da6bd596",
+            "target_ref": "attack-asset--55ac8e15-f2fc-4a4e-9407-9473fa06e15b"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--36726300-0027-4460-86b9-57dd8813cb9c",
+            "created": "2026-12-02T23:53:21.426344Z",
+            "modified": "2026-12-02T23:53:21.426346Z",
+            "name": "Identity spoofing of the actor End User via phishing or credential theft",
+            "description": "Identity spoofing of the actor End User via phishing or credential theft",
+            "technique_id": "T1566",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--e88d96f5-e3da-47ec-93b6-a113943f3a69"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--e88d96f5-e3da-47ec-93b6-a113943f3a69",
+            "created": "2026-12-02T23:53:21.426351Z",
+            "modified": "2026-12-02T23:53:21.426353Z",
+            "name": "End User",
+            "description": "Asset targeted by threat: Identity spoofing of the actor End User via phishing or credential theft",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--ecc27b25-fc7d-461b-9cd5-696dbad8a39a",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:53:21.426357Z",
+            "modified": "2026-12-02T23:53:21.426359Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--36726300-0027-4460-86b9-57dd8813cb9c",
+            "target_ref": "attack-asset--e88d96f5-e3da-47ec-93b6-a113943f3a69"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--88f6d983-d6ed-4155-8c33-c35213294a01",
+            "created": "2026-12-02T23:53:21.426365Z",
+            "modified": "2026-12-02T23:53:21.426366Z",
+            "name": "Identity spoofing of the actor DevOps Engineer via phishing or credential theft",
+            "description": "Identity spoofing of the actor DevOps Engineer via phishing or credential theft",
+            "technique_id": "T1566",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--0f9439a4-6bfd-4a21-9b47-d299cc8e7fc4"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--0f9439a4-6bfd-4a21-9b47-d299cc8e7fc4",
+            "created": "2026-12-02T23:53:21.426371Z",
+            "modified": "2026-12-02T23:53:21.426373Z",
+            "name": "DevOps Engineer",
+            "description": "Asset targeted by threat: Identity spoofing of the actor DevOps Engineer via phishing or credential theft",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--6ef89793-1e04-4a55-8533-1a092ec4b029",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:53:21.426378Z",
+            "modified": "2026-12-02T23:53:21.426379Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--88f6d983-d6ed-4155-8c33-c35213294a01",
+            "target_ref": "attack-asset--0f9439a4-6bfd-4a21-9b47-d299cc8e7fc4"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--50161d1f-340c-4d09-8688-1861da0a5707",
+            "created": "2026-12-02T23:53:21.426384Z",
+            "modified": "2026-12-02T23:53:21.426385Z",
+            "name": "Spoofing of End User towards API Gateway by replaying a stolen or leaked token",
+            "description": "Spoofing of End User towards API Gateway by replaying a stolen or leaked token",
+            "technique_id": "T1550.001",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--da7dfaae-fda3-43c3-a4e4-5a614459e01b"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--da7dfaae-fda3-43c3-a4e4-5a614459e01b",
+            "created": "2026-12-02T23:53:21.426390Z",
+            "modified": "2026-12-02T23:53:21.426392Z",
+            "name": "UserToGateway",
+            "description": "Asset targeted by threat: Spoofing of End User towards API Gateway by replaying a stolen or leaked token",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--284f6a2f-4c5e-45ea-a56a-fbf1f77a1b11",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:53:21.426396Z",
+            "modified": "2026-12-02T23:53:21.426398Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--50161d1f-340c-4d09-8688-1861da0a5707",
+            "target_ref": "attack-asset--da7dfaae-fda3-43c3-a4e4-5a614459e01b"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--aa3f88aa-98b3-457c-8478-78cc0a3cff80",
+            "created": "2026-12-02T23:53:21.426403Z",
+            "modified": "2026-12-02T23:53:21.426405Z",
+            "name": "Spoofing of API Gateway towards Auth Service by replaying a stolen or leaked token",
+            "description": "Spoofing of API Gateway towards Auth Service by replaying a stolen or leaked token",
+            "technique_id": "T1550.001",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--23c3a3e3-7cff-478b-bd00-3a43612a3774"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--23c3a3e3-7cff-478b-bd00-3a43612a3774",
+            "created": "2026-12-02T23:53:21.426409Z",
+            "modified": "2026-12-02T23:53:21.426411Z",
+            "name": "GatewayToAuth",
+            "description": "Asset targeted by threat: Spoofing of API Gateway towards Auth Service by replaying a stolen or leaked token",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--bb7b45bf-a34b-45ee-bcb7-1db715ffffe6",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:53:21.426416Z",
+            "modified": "2026-12-02T23:53:21.426417Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--aa3f88aa-98b3-457c-8478-78cc0a3cff80",
+            "target_ref": "attack-asset--23c3a3e3-7cff-478b-bd00-3a43612a3774"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--9b75456f-8bc2-43e8-94d2-7c7f4d81a626",
+            "created": "2026-12-02T23:53:21.426422Z",
+            "modified": "2026-12-02T23:53:21.426424Z",
+            "name": "Spoofing of API Gateway towards Product Microservice by replaying a stolen or leaked token",
+            "description": "Spoofing of API Gateway towards Product Microservice by replaying a stolen or leaked token",
+            "technique_id": "T1550.001",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--0f2121e3-c135-4359-a78e-998c426b1942"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--0f2121e3-c135-4359-a78e-998c426b1942",
+            "created": "2026-12-02T23:53:21.426428Z",
+            "modified": "2026-12-02T23:53:21.426430Z",
+            "name": "GatewayToProductSvc",
+            "description": "Asset targeted by threat: Spoofing of API Gateway towards Product Microservice by replaying a stolen or leaked token",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--f74a417b-e008-49e0-a48e-d91fb707e8a8",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:53:21.426435Z",
+            "modified": "2026-12-02T23:53:21.426436Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--9b75456f-8bc2-43e8-94d2-7c7f4d81a626",
+            "target_ref": "attack-asset--0f2121e3-c135-4359-a78e-998c426b1942"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--8a5f3782-69c6-4cb1-98c1-aaf7d430c9e1",
+            "created": "2026-12-02T23:53:21.426442Z",
+            "modified": "2026-12-02T23:53:21.426443Z",
+            "name": "Repudiation of critical actions performed by End User due to insufficient logging or non-repudiation controls",
+            "description": "Repudiation of critical actions performed by End User due to insufficient logging or non-repudiation controls",
+            "technique_id": "T1070",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--8b1bdec1-2e8d-45f5-900e-e6671eeb6293"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--8b1bdec1-2e8d-45f5-900e-e6671eeb6293",
+            "created": "2026-12-02T23:53:21.426448Z",
+            "modified": "2026-12-02T23:53:21.426449Z",
+            "name": "End User",
+            "description": "Asset targeted by threat: Repudiation of critical actions performed by End User due to insufficient logging or non-repudiation controls",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--30e74ad5-13cf-48b5-896d-e1b667984324",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:53:21.426455Z",
+            "modified": "2026-12-02T23:53:21.426457Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--8a5f3782-69c6-4cb1-98c1-aaf7d430c9e1",
+            "target_ref": "attack-asset--8b1bdec1-2e8d-45f5-900e-e6671eeb6293"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--66ab6bac-7b42-4111-a6c0-08c5a954bd52",
+            "created": "2026-12-02T23:53:21.426463Z",
+            "modified": "2026-12-02T23:53:21.426464Z",
+            "name": "Repudiation of critical actions performed by DevOps Engineer due to insufficient logging or non-repudiation controls",
+            "description": "Repudiation of critical actions performed by DevOps Engineer due to insufficient logging or non-repudiation controls",
+            "technique_id": "T1070",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--eaeeb9f7-c3af-497d-a9f2-411cde9814f1"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--eaeeb9f7-c3af-497d-a9f2-411cde9814f1",
+            "created": "2026-12-02T23:53:21.426469Z",
+            "modified": "2026-12-02T23:53:21.426471Z",
+            "name": "DevOps Engineer",
+            "description": "Asset targeted by threat: Repudiation of critical actions performed by DevOps Engineer due to insufficient logging or non-repudiation controls",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--eadb9097-be85-46a0-b863-48ca2a7db68e",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:53:21.426476Z",
+            "modified": "2026-12-02T23:53:21.426478Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--66ab6bac-7b42-4111-a6c0-08c5a954bd52",
+            "target_ref": "attack-asset--eaeeb9f7-c3af-497d-a9f2-411cde9814f1"
+        },
+        {
+            "type": "attack-flow",
+            "spec_version": "2.1",
+            "id": "attack-flow--27d33c91-c170-41d9-862c-d7d9fa392c8b",
+            "created_by_ref": "identity--82d6d8e0-c2c7-4e66-82b8-2f899eebb2f7",
+            "created": "2026-12-02T23:53:21.426484Z",
+            "modified": "2026-12-02T23:53:21.426485Z",
+            "name": "Attack Flow for Advanced Cloud Web Application",
+            "description": "This Attack Flow was generated from the threat model 'Advanced Cloud Web Application'.",
+            "scope": "attack-tree",
+            "start_refs": [
+                "attack-action--e81694e2-4776-4835-9c62-84fa8589f730",
+                "attack-action--fa6f5844-7c27-4944-a37e-19bda789b53e",
+                "attack-action--b34fbeb1-e0b7-40ed-8668-2a1d4b869332",
+                "attack-action--c3108635-a750-45ab-a2ae-4a7442f3ad55",
+                "attack-action--ec3d1824-0101-4e6a-8a01-f8571bf771a5",
+                "attack-action--7e4c0ef4-c77a-4b94-a862-4822d0bbd893",
+                "attack-action--0f60ba40-f47e-4985-9ee3-9d88a631ca8c",
+                "attack-action--e8ee51ef-b12d-44d4-8fe9-a23ac46ce5c1",
+                "attack-action--f137061b-899d-4ea6-8b74-0a28a0a2300b",
+                "attack-action--4f24aef7-92a2-4bf1-813b-d1b552cc8795",
+                "attack-action--0092950d-c8fa-4125-8c0a-2d5f718b0b4d",
+                "attack-action--84fb9db0-f1fd-4542-8883-b37a52e6ca10",
+                "attack-action--e0465758-9f69-4581-80ed-87df5d1097c1",
+                "attack-action--72face87-efb5-4f7b-89bd-a3a9953519db",
+                "attack-action--1b618280-d6a8-457b-aa56-df74d3166eff",
+                "attack-action--8fb3532f-53c1-445f-9df7-9f58a94b8639",
+                "attack-action--af34fd57-12ff-4118-b937-6c28d971611e",
+                "attack-action--94ee56a6-4522-46f3-bad5-e87a112e6249",
+                "attack-action--37c42b16-2efd-413d-b99e-12a2e4c50bab",
+                "attack-action--9f8069d5-1961-44ff-b7cc-d2a18e045b5b",
+                "attack-action--77dd06a5-7702-498b-850f-ed93e2f5cb96",
+                "attack-action--e4c7a108-0e1e-41dc-bd8a-3503fced36dd",
+                "attack-action--52eeb72c-e462-43fe-80ff-9b56ef2006b3",
+                "attack-action--f04eee90-de6a-4685-857c-c9e7ef77cafe",
+                "attack-action--bd599b19-8a12-427d-a803-f30210a1b0ab",
+                "attack-action--7eb821f8-6e05-4787-bbe4-8f68e03f7784",
+                "attack-action--0bcb654f-50e5-420f-9772-5fa794670bab",
+                "attack-action--b620d9d0-8b9e-46df-a652-3e4116d33a4a",
+                "attack-action--ad113651-1ccf-40d6-9f82-73cd1332b185",
+                "attack-action--622475a1-dfda-4c4a-aae8-8722da6bd596",
+                "attack-action--36726300-0027-4460-86b9-57dd8813cb9c",
+                "attack-action--88f6d983-d6ed-4155-8c33-c35213294a01",
+                "attack-action--50161d1f-340c-4d09-8688-1861da0a5707",
+                "attack-action--aa3f88aa-98b3-457c-8478-78cc0a3cff80",
+                "attack-action--9b75456f-8bc2-43e8-94d2-7c7f4d81a626",
+                "attack-action--8a5f3782-69c6-4cb1-98c1-aaf7d430c9e1",
+                "attack-action--66ab6bac-7b42-4111-a6c0-08c5a954bd52"
+            ],
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        }
+    ]
+}

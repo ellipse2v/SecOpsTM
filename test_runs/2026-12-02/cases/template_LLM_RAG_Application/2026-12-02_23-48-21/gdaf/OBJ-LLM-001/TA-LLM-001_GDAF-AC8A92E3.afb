@@ -1,0 +1,1971 @@
+{
+  "schema": "attack_flow_v2",
+  "theme": "dark_theme",
+  "objects": [
+    {
+      "id": "flow",
+      "instance": "fb045f60-13a3-4252-8124-03a7cd6a5a30",
+      "properties": [
+        [
+          "name",
+          "LLM / RAG Application | Indirect Prompt Injection Leading to Customer Data Exfiltration | Prompt Injection Attacker"
+        ],
+        [
+          "description",
+          "External Attacker \u2192 API Gateway \u2192 RAG Orchestrator \u2192 Conversation History \u2192 Indirect Prompt Injection Leading to Customer Data Exfiltration"
+        ],
+        [
+          "author",
+          [
+            [
+              "name",
+              "SecOpsTM GDAF"
+            ],
+            [
+              "identity_class",
+              "system"
+            ],
+            [
+              "contact_information",
+              ""
+            ]
+          ]
+        ],
+        [
+          "scope",
+          "incident"
+        ],
+        [
+          "external_references",
+          []
+        ],
+        [
+          "created",
+          {
+            "time": "2026-12-02T23:48:24.335955+00:00",
+            "zone": "UTC"
+          }
+        ]
+      ],
+      "objects": [
+        "5e0d6640-137e-4e90-8f6d-cc7286475a0f",
+        "d9ce043b-828c-4657-8934-95e5c04cea28",
+        "b103f183-f71f-44af-b446-e2285a98ea26",
+        "e90c4e96-1782-4b36-95e9-a20507a4ba62",
+        "b7e8fa17-2bf1-4606-8bd8-73e5bd4809df",
+        "a486099c-be73-4e4d-95db-4114e3680798",
+        "306554ad-2d82-4dab-b7a8-9dfaa635dbcf",
+        "c48a4cbf-6445-4712-80fb-6571133c3796",
+        "1054fa32-c694-4342-a658-5f8c1b829a80",
+        "606e2d8f-e857-4d50-8b45-be14ec3715a0",
+        "73271f85-024a-41d2-afa2-e654768a09fb",
+        "7607aca5-d20c-420e-b60f-e87ab6d20b4c",
+        "54999a8a-5d17-4618-8eec-50ea02b493bc",
+        "8347677b-37e1-4bd4-b040-694128605302",
+        "515e62ee-05fc-4fac-8aa7-535c4871031d",
+        "de0c4d57-f7c0-4c3c-8151-29831f9bced3",
+        "7721380e-2800-47e3-b923-45de912339cf",
+        "b5fc0681-4e5c-4446-bd31-3a35fa5f9d3e",
+        "b95c6961-1d10-4e98-874a-8bb888da8fb3",
+        "30af9ef9-bb71-482a-a3c6-1fb864aaab60",
+        "7485eb24-8338-41ce-902b-059088b54308",
+        "ea4469d4-0f40-4c92-bad4-4efaed7514c6",
+        "264d6195-47e8-4cb8-b587-908847153047",
+        "3237459f-3747-4278-ab1e-6c0ca7d2ce7f",
+        "4564ffe0-dc7a-49d1-855e-f4cb1818109f",
+        "de165fac-6acf-459c-a514-41f39bb72213",
+        "38836803-e81d-4626-9dc5-80eb271dcd86",
+        "4477df5c-4c6c-4fda-acd4-ab50f89e117e",
+        "8d42f85f-5eea-4769-a383-efa6a4fbdc4e",
+        "1cf514e7-cb1f-4dbc-9b23-90d887b8cecb",
+        "5e337a61-9cbc-4fa2-9f76-25aff0df0811",
+        "aac5d396-4c7a-4082-bb5b-7c20149cb5e9",
+        "b7da9158-f30f-43e1-84db-43f37fb4d5d5"
+      ]
+    },
+    {
+      "id": "asset",
+      "instance": "5e0d6640-137e-4e90-8f6d-cc7286475a0f",
+      "properties": [
+        [
+          "name",
+          "Entry: External Attacker"
+        ],
+        [
+          "description",
+          "Attacker entry point \u2014 Prompt Injection Attacker (medium)"
+        ]
+      ],
+      "anchors": {
+        "0": "6b2879b2-49d2-468a-9b82-88b123bd6aeb",
+        "30": "ed1d886c-14b6-46c1-8cf7-5735fc1bc403",
+        "60": "d2dc49e7-87f5-4652-a084-e7aeabf75230",
+        "90": "a14f5f0e-269a-4e17-a976-b07cec9c3ca5",
+        "120": "c75bc28a-8759-49d2-a9ee-052af0cd1dee",
+        "150": "305ef155-ca0a-4d86-9f79-fab09ddc8884",
+        "180": "6d35891e-e707-4e03-b3d1-0fe7a41c342b",
+        "210": "4ccd4e28-9c84-43a6-acf3-ebacc37bc550",
+        "240": "4cee7379-cdbd-427d-b2b3-97e00db5b121",
+        "270": "0f6ece24-68ad-407c-aff9-82310c7fa1d6",
+        "300": "b67dfdda-110b-4b68-9a54-686c43049bc8",
+        "330": "eb71a9b9-f21e-499a-9450-0c7d74a2ec13"
+      }
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "6b2879b2-49d2-468a-9b82-88b123bd6aeb",
+      "latches": [
+        "0b6014d2-3cd7-4a4b-8ea5-b4fc5e2f4840",
+        "9e15832b-b15e-43fe-937f-d84682eeb46a",
+        "7f03fcc5-1155-4b51-a30d-96b0ab17a218"
+      ]
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "ed1d886c-14b6-46c1-8cf7-5735fc1bc403",
+      "latches": []
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "d2dc49e7-87f5-4652-a084-e7aeabf75230",
+      "latches": []
+    },
+    {
+      "id": "vertical_anchor",
+      "instance": "a14f5f0e-269a-4e17-a976-b07cec9c3ca5",
+      "latches": []
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "c75bc28a-8759-49d2-a9ee-052af0cd1dee",
+      "latches": []
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "305ef155-ca0a-4d86-9f79-fab09ddc8884",
+      "latches": []
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "6d35891e-e707-4e03-b3d1-0fe7a41c342b",
+      "latches": []
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "4ccd4e28-9c84-43a6-acf3-ebacc37bc550",
+      "latches": []
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "4cee7379-cdbd-427d-b2b3-97e00db5b121",
+      "latches": []
+    },
+    {
+      "id": "vertical_anchor",
+      "instance": "0f6ece24-68ad-407c-aff9-82310c7fa1d6",
+      "latches": []
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "b67dfdda-110b-4b68-9a54-686c43049bc8",
+      "latches": []
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "eb71a9b9-f21e-499a-9450-0c7d74a2ec13",
+      "latches": []
+    },
+    {
+      "id": "action",
+      "instance": "d9ce043b-828c-4657-8934-95e5c04cea28",
+      "properties": [
+        [
+          "name",
+          "Valid Accounts"
+        ],
+        [
+          "ttp",
+          [
+            [
+              "tactic",
+              "defense-evasion"
+            ],
+            [
+              "technique",
+              "T1078"
+            ]
+          ]
+        ],
+        [
+          "description",
+          "Valid Accounts (T1078) \u2014 platform match, primary tactic, hop position, actor TTP, no-auth asset, no-MFA, service:https"
+        ]
+      ],
+      "anchors": {
+        "0": "91dab106-54a6-4330-a3bb-abdff2427999",
+        "30": "568a7aef-04c2-4ed2-982e-1f90f22716df",
+        "60": "2c8a070b-9833-49e3-91d3-f0fddc787a83",
+        "90": "7cba044b-62a1-4e98-82d7-9507e8d64dd7",
+        "120": "7b9e522e-247f-467d-98c5-e4831841e4c2",
+        "150": "fab86b97-1202-4dc9-b0dc-c9b60ef0e75b",
+        "180": "041cdbb4-63c3-4517-a195-e6c79995ecac",
+        "210": "e5c7f49b-49ac-4ff4-95da-826e8b531498",
+        "240": "9e89d41e-ef72-4479-a63f-c9e50001e900",
+        "270": "fb903858-608c-4f4e-9499-9002741740eb",
+        "300": "e6c057a6-e65d-4b88-a8e1-ea105b9f24aa",
+        "330": "b7725460-fe17-403d-959a-72197568cf5c"
+      }
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "91dab106-54a6-4330-a3bb-abdff2427999",
+      "latches": [
+        "f590b716-267d-4517-a8e4-7296a24e308d"
+      ]
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "568a7aef-04c2-4ed2-982e-1f90f22716df",
+      "latches": []
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "2c8a070b-9833-49e3-91d3-f0fddc787a83",
+      "latches": []
+    },
+    {
+      "id": "vertical_anchor",
+      "instance": "7cba044b-62a1-4e98-82d7-9507e8d64dd7",
+      "latches": []
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "7b9e522e-247f-467d-98c5-e4831841e4c2",
+      "latches": []
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "fab86b97-1202-4dc9-b0dc-c9b60ef0e75b",
+      "latches": []
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "041cdbb4-63c3-4517-a195-e6c79995ecac",
+      "latches": [
+        "362d26a1-9021-4bca-8012-c4678421f1c2"
+      ]
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "e5c7f49b-49ac-4ff4-95da-826e8b531498",
+      "latches": []
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "9e89d41e-ef72-4479-a63f-c9e50001e900",
+      "latches": []
+    },
+    {
+      "id": "vertical_anchor",
+      "instance": "fb903858-608c-4f4e-9499-9002741740eb",
+      "latches": []
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "e6c057a6-e65d-4b88-a8e1-ea105b9f24aa",
+      "latches": []
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "b7725460-fe17-403d-959a-72197568cf5c",
+      "latches": []
+    },
+    {
+      "id": "action",
+      "instance": "b103f183-f71f-44af-b446-e2285a98ea26",
+      "properties": [
+        [
+          "name",
+          "Exploit Public-Facing Application"
+        ],
+        [
+          "ttp",
+          [
+            [
+              "tactic",
+              "initial-access"
+            ],
+            [
+              "technique",
+              "T1190"
+            ]
+          ]
+        ],
+        [
+          "description",
+          "Exploit Public-Facing Application (T1190) \u2014 platform match, primary tactic, hop position, actor TTP, no-auth asset, no-MFA, service:https"
+        ]
+      ],
+      "anchors": {
+        "0": "4319e05e-79e2-40e5-8f1c-67a8ac4e9b2e",
+        "30": "3559c35d-285a-4bad-a185-21d719981f56",
+        "60": "b071c86a-9672-47f6-9b7b-bec7d56ec70a",
+        "90": "b36b869a-f368-416c-b7f8-428a03e65825",
+        "120": "66b37345-b6f8-4208-a21f-47b7a1db722c",
+        "150": "a477675d-0158-4c2d-b8e1-a6a51e38b907",
+        "180": "8ac66e5c-6cdf-4541-91da-1a3ca0644f07",
+        "210": "6587ac30-7e3f-4ab1-a81f-5c8ae23b20be",
+        "240": "a58bc0b3-a566-46cd-a308-45bc5e9ca329",
+        "270": "f3a2f5b7-7e91-4ea4-904b-c0e43edea3d3",
+        "300": "85e76a5d-91db-4d5f-a215-d28bbe3bd07a",
+        "330": "f11326d1-231a-4c51-8a76-a3d0327faa98"
+      }
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "4319e05e-79e2-40e5-8f1c-67a8ac4e9b2e",
+      "latches": [
+        "b2e8a40a-ad5e-4e97-af19-3f41a93d4190"
+      ]
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "3559c35d-285a-4bad-a185-21d719981f56",
+      "latches": []
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "b071c86a-9672-47f6-9b7b-bec7d56ec70a",
+      "latches": []
+    },
+    {
+      "id": "vertical_anchor",
+      "instance": "b36b869a-f368-416c-b7f8-428a03e65825",
+      "latches": []
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "66b37345-b6f8-4208-a21f-47b7a1db722c",
+      "latches": []
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "a477675d-0158-4c2d-b8e1-a6a51e38b907",
+      "latches": []
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "8ac66e5c-6cdf-4541-91da-1a3ca0644f07",
+      "latches": [
+        "690d04b5-c486-48d8-a442-0c29ba0a72c4"
+      ]
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "6587ac30-7e3f-4ab1-a81f-5c8ae23b20be",
+      "latches": []
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "a58bc0b3-a566-46cd-a308-45bc5e9ca329",
+      "latches": []
+    },
+    {
+      "id": "vertical_anchor",
+      "instance": "f3a2f5b7-7e91-4ea4-904b-c0e43edea3d3",
+      "latches": []
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "85e76a5d-91db-4d5f-a215-d28bbe3bd07a",
+      "latches": []
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "f11326d1-231a-4c51-8a76-a3d0327faa98",
+      "latches": []
+    },
+    {
+      "id": "action",
+      "instance": "e90c4e96-1782-4b36-95e9-a20507a4ba62",
+      "properties": [
+        [
+          "name",
+          "Content Injection"
+        ],
+        [
+          "ttp",
+          [
+            [
+              "tactic",
+              "command-and-control"
+            ],
+            [
+              "technique",
+              "T1659"
+            ]
+          ]
+        ],
+        [
+          "description",
+          "Content Injection (T1659) \u2014 platform match, primary tactic, hop position, actor TTP, no-auth asset, no-MFA, service:https"
+        ]
+      ],
+      "anchors": {
+        "0": "84ce44ca-8596-4d81-a5f2-b08d1a426e57",
+        "30": "b1c212bf-d4ef-4935-bc74-c42e0e33db96",
+        "60": "5a484505-2557-4260-b430-39ef3c3c870e",
+        "90": "f348cc7a-ace4-47f9-a9c2-8dcfe7732690",
+        "120": "295e1b54-3223-4c32-8e2e-318ee836ea99",
+        "150": "1a13a98d-d02f-4991-b053-2416813e496e",
+        "180": "c7c6ba23-63f2-48f9-98a6-e14b7f7869a4",
+        "210": "573defc0-d195-43a3-8898-087c3595f30e",
+        "240": "18b14c6d-0f34-40b9-864c-8aaa3ad58d2e",
+        "270": "8cffbe33-d6a6-4514-b482-9521625f5eb9",
+        "300": "dd73d35a-ec07-4cff-9bf6-560967bf7b24",
+        "330": "ce020974-2189-4bef-b202-c6fabb9c84f8"
+      }
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "84ce44ca-8596-4d81-a5f2-b08d1a426e57",
+      "latches": [
+        "c760b6fb-408a-44e6-a657-fe549f7f5d50"
+      ]
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "b1c212bf-d4ef-4935-bc74-c42e0e33db96",
+      "latches": []
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "5a484505-2557-4260-b430-39ef3c3c870e",
+      "latches": []
+    },
+    {
+      "id": "vertical_anchor",
+      "instance": "f348cc7a-ace4-47f9-a9c2-8dcfe7732690",
+      "latches": []
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "295e1b54-3223-4c32-8e2e-318ee836ea99",
+      "latches": []
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "1a13a98d-d02f-4991-b053-2416813e496e",
+      "latches": []
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "c7c6ba23-63f2-48f9-98a6-e14b7f7869a4",
+      "latches": [
+        "36003e47-0f22-4d73-99f4-dd7ba57a8586"
+      ]
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "573defc0-d195-43a3-8898-087c3595f30e",
+      "latches": []
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "18b14c6d-0f34-40b9-864c-8aaa3ad58d2e",
+      "latches": []
+    },
+    {
+      "id": "vertical_anchor",
+      "instance": "8cffbe33-d6a6-4514-b482-9521625f5eb9",
+      "latches": []
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "dd73d35a-ec07-4cff-9bf6-560967bf7b24",
+      "latches": []
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "ce020974-2189-4bef-b202-c6fabb9c84f8",
+      "latches": []
+    },
+    {
+      "id": "asset",
+      "instance": "b7e8fa17-2bf1-4606-8bd8-73e5bd4809df",
+      "properties": [
+        [
+          "name",
+          "API Gateway"
+        ],
+        [
+          "description",
+          "[api-gateway] https (probe) \u2014 no authentication \u2014 platform match, primary tactic, hop position, actor TTP, no-auth asset, no-MFA, service:https"
+        ]
+      ],
+      "anchors": {
+        "0": "e99cd71f-08c9-4692-a19f-0164405368c5",
+        "30": "902e1c21-d336-47bd-8ce8-986766dc4cc2",
+        "60": "4752a07b-3a2b-419e-bbb9-5b6a88d300e2",
+        "90": "28efd9fe-cec5-4d8f-aff6-1b385f0a7ee7",
+        "120": "27221d68-0ece-47d0-b7ac-f7d26948fde1",
+        "150": "5251250f-11b7-452a-ac88-52f81a5e782b",
+        "180": "e83d67f4-4b46-4281-b6e5-c3407b8c14c2",
+        "210": "fd7382d4-1e45-4535-a3eb-0fb44a0f8af1",
+        "240": "9b6505fc-5366-449e-8cbf-0259d10841f9",
+        "270": "06912aa4-f558-4afa-985c-926d804f115b",
+        "300": "74510971-31cb-47b2-a9e1-c30d33d55796",
+        "330": "bb578963-ca6e-4b94-bce2-5d9eae26f63e"
+      }
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "e99cd71f-08c9-4692-a19f-0164405368c5",
+      "latches": [
+        "2dfbf51b-4681-4144-81e6-5fcd3b49ab57",
+        "b50309df-91d9-4aef-a040-8c5bee2a05a7",
+        "6bc02b63-92b2-4dfe-949f-ba1ab0c5ac08"
+      ]
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "902e1c21-d336-47bd-8ce8-986766dc4cc2",
+      "latches": []
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "4752a07b-3a2b-419e-bbb9-5b6a88d300e2",
+      "latches": []
+    },
+    {
+      "id": "vertical_anchor",
+      "instance": "28efd9fe-cec5-4d8f-aff6-1b385f0a7ee7",
+      "latches": []
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "27221d68-0ece-47d0-b7ac-f7d26948fde1",
+      "latches": []
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "5251250f-11b7-452a-ac88-52f81a5e782b",
+      "latches": []
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "e83d67f4-4b46-4281-b6e5-c3407b8c14c2",
+      "latches": [
+        "b93fee2a-e3a3-4f68-a3e7-f7c44cdfd908",
+        "3cd53d28-4390-44fb-bfa2-844c01052c85",
+        "479125d5-f57b-4457-bc09-edf24ad0148a"
+      ]
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "fd7382d4-1e45-4535-a3eb-0fb44a0f8af1",
+      "latches": []
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "9b6505fc-5366-449e-8cbf-0259d10841f9",
+      "latches": []
+    },
+    {
+      "id": "vertical_anchor",
+      "instance": "06912aa4-f558-4afa-985c-926d804f115b",
+      "latches": []
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "74510971-31cb-47b2-a9e1-c30d33d55796",
+      "latches": []
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "bb578963-ca6e-4b94-bce2-5d9eae26f63e",
+      "latches": []
+    },
+    {
+      "id": "dynamic_line",
+      "instance": "a486099c-be73-4e4d-95db-4114e3680798",
+      "source": "0b6014d2-3cd7-4a4b-8ea5-b4fc5e2f4840",
+      "target": "362d26a1-9021-4bca-8012-c4678421f1c2",
+      "handles": [
+        "7c0974a6-b6d1-4d14-a52d-539d60099afd"
+      ]
+    },
+    {
+      "id": "generic_latch",
+      "instance": "0b6014d2-3cd7-4a4b-8ea5-b4fc5e2f4840"
+    },
+    {
+      "id": "generic_latch",
+      "instance": "362d26a1-9021-4bca-8012-c4678421f1c2"
+    },
+    {
+      "id": "generic_handle",
+      "instance": "7c0974a6-b6d1-4d14-a52d-539d60099afd"
+    },
+    {
+      "id": "dynamic_line",
+      "instance": "306554ad-2d82-4dab-b7a8-9dfaa635dbcf",
+      "source": "9e15832b-b15e-43fe-937f-d84682eeb46a",
+      "target": "690d04b5-c486-48d8-a442-0c29ba0a72c4",
+      "handles": [
+        "2780386c-af5d-412c-a05e-cd68c9da2a4e"
+      ]
+    },
+    {
+      "id": "generic_latch",
+      "instance": "9e15832b-b15e-43fe-937f-d84682eeb46a"
+    },
+    {
+      "id": "generic_latch",
+      "instance": "690d04b5-c486-48d8-a442-0c29ba0a72c4"
+    },
+    {
+      "id": "generic_handle",
+      "instance": "2780386c-af5d-412c-a05e-cd68c9da2a4e"
+    },
+    {
+      "id": "dynamic_line",
+      "instance": "c48a4cbf-6445-4712-80fb-6571133c3796",
+      "source": "7f03fcc5-1155-4b51-a30d-96b0ab17a218",
+      "target": "36003e47-0f22-4d73-99f4-dd7ba57a8586",
+      "handles": [
+        "734652e5-a825-40b4-9fd6-f5d1cf86c70a"
+      ]
+    },
+    {
+      "id": "generic_latch",
+      "instance": "7f03fcc5-1155-4b51-a30d-96b0ab17a218"
+    },
+    {
+      "id": "generic_latch",
+      "instance": "36003e47-0f22-4d73-99f4-dd7ba57a8586"
+    },
+    {
+      "id": "generic_handle",
+      "instance": "734652e5-a825-40b4-9fd6-f5d1cf86c70a"
+    },
+    {
+      "id": "dynamic_line",
+      "instance": "1054fa32-c694-4342-a658-5f8c1b829a80",
+      "source": "f590b716-267d-4517-a8e4-7296a24e308d",
+      "target": "b93fee2a-e3a3-4f68-a3e7-f7c44cdfd908",
+      "handles": [
+        "a0c8017e-0be6-447d-8f03-5f14c8ce926c"
+      ]
+    },
+    {
+      "id": "generic_latch",
+      "instance": "f590b716-267d-4517-a8e4-7296a24e308d"
+    },
+    {
+      "id": "generic_latch",
+      "instance": "b93fee2a-e3a3-4f68-a3e7-f7c44cdfd908"
+    },
+    {
+      "id": "generic_handle",
+      "instance": "a0c8017e-0be6-447d-8f03-5f14c8ce926c"
+    },
+    {
+      "id": "dynamic_line",
+      "instance": "606e2d8f-e857-4d50-8b45-be14ec3715a0",
+      "source": "b2e8a40a-ad5e-4e97-af19-3f41a93d4190",
+      "target": "3cd53d28-4390-44fb-bfa2-844c01052c85",
+      "handles": [
+        "fa68146f-56e8-4471-a1d7-ae2bb571a001"
+      ]
+    },
+    {
+      "id": "generic_latch",
+      "instance": "b2e8a40a-ad5e-4e97-af19-3f41a93d4190"
+    },
+    {
+      "id": "generic_latch",
+      "instance": "3cd53d28-4390-44fb-bfa2-844c01052c85"
+    },
+    {
+      "id": "generic_handle",
+      "instance": "fa68146f-56e8-4471-a1d7-ae2bb571a001"
+    },
+    {
+      "id": "dynamic_line",
+      "instance": "73271f85-024a-41d2-afa2-e654768a09fb",
+      "source": "c760b6fb-408a-44e6-a657-fe549f7f5d50",
+      "target": "479125d5-f57b-4457-bc09-edf24ad0148a",
+      "handles": [
+        "fa87d0c0-6bdc-446f-a08c-f09b835a04a9"
+      ]
+    },
+    {
+      "id": "generic_latch",
+      "instance": "c760b6fb-408a-44e6-a657-fe549f7f5d50"
+    },
+    {
+      "id": "generic_latch",
+      "instance": "479125d5-f57b-4457-bc09-edf24ad0148a"
+    },
+    {
+      "id": "generic_handle",
+      "instance": "fa87d0c0-6bdc-446f-a08c-f09b835a04a9"
+    },
+    {
+      "id": "action",
+      "instance": "7607aca5-d20c-420e-b60f-e87ab6d20b4c",
+      "properties": [
+        [
+          "name",
+          "Valid Accounts"
+        ],
+        [
+          "ttp",
+          [
+            [
+              "tactic",
+              "defense-evasion"
+            ],
+            [
+              "technique",
+              "T1078"
+            ]
+          ]
+        ],
+        [
+          "description",
+          "Valid Accounts (T1078) \u2014 platform match, primary tactic, hop position, actor TTP, no-MFA, service:https"
+        ]
+      ],
+      "anchors": {
+        "0": "e232f57c-e27e-459b-a81e-88c1f4ca6087",
+        "30": "7f920bce-db83-43fe-9245-629829bbc787",
+        "60": "890b59ba-3274-40fd-9e0d-7d6eedfb0280",
+        "90": "fc41343d-b51d-4e4c-9763-ceb35bf5f9e0",
+        "120": "ad906be9-0c5a-4564-9326-542f1c5e1e31",
+        "150": "7a7b4c82-e305-420b-ae59-26bce100b2d5",
+        "180": "d7a98289-ab21-4de0-9564-1e47202dff9b",
+        "210": "0b7c2623-a5b7-4c74-bade-a5de4baa89b0",
+        "240": "77c52781-0519-4131-ab93-b97703790cbb",
+        "270": "52313a4e-d6e8-40b5-91a5-4553a1887675",
+        "300": "b2495ca9-116c-4ab9-bac8-f1870d2cb84e",
+        "330": "22cafad4-1cd7-47c5-a198-1af7eeaef9b2"
+      }
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "e232f57c-e27e-459b-a81e-88c1f4ca6087",
+      "latches": [
+        "70eb7f50-90c9-4a3d-a7cf-818814d8e170"
+      ]
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "7f920bce-db83-43fe-9245-629829bbc787",
+      "latches": []
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "890b59ba-3274-40fd-9e0d-7d6eedfb0280",
+      "latches": []
+    },
+    {
+      "id": "vertical_anchor",
+      "instance": "fc41343d-b51d-4e4c-9763-ceb35bf5f9e0",
+      "latches": []
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "ad906be9-0c5a-4564-9326-542f1c5e1e31",
+      "latches": []
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "7a7b4c82-e305-420b-ae59-26bce100b2d5",
+      "latches": []
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "d7a98289-ab21-4de0-9564-1e47202dff9b",
+      "latches": [
+        "7b2ba4d8-1d18-4aea-be0c-3413ea6bce09"
+      ]
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "0b7c2623-a5b7-4c74-bade-a5de4baa89b0",
+      "latches": []
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "77c52781-0519-4131-ab93-b97703790cbb",
+      "latches": []
+    },
+    {
+      "id": "vertical_anchor",
+      "instance": "52313a4e-d6e8-40b5-91a5-4553a1887675",
+      "latches": []
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "b2495ca9-116c-4ab9-bac8-f1870d2cb84e",
+      "latches": []
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "22cafad4-1cd7-47c5-a198-1af7eeaef9b2",
+      "latches": []
+    },
+    {
+      "id": "action",
+      "instance": "54999a8a-5d17-4618-8eec-50ea02b493bc",
+      "properties": [
+        [
+          "name",
+          "Exploit Public-Facing Application"
+        ],
+        [
+          "ttp",
+          [
+            [
+              "tactic",
+              "initial-access"
+            ],
+            [
+              "technique",
+              "T1190"
+            ]
+          ]
+        ],
+        [
+          "description",
+          "Exploit Public-Facing Application (T1190) \u2014 platform match, primary tactic, actor TTP, no-MFA, service:https"
+        ]
+      ],
+      "anchors": {
+        "0": "48b71c8e-76bb-402d-b232-84cf10ec4f1f",
+        "30": "33d116ef-5689-4ec2-9610-0a705ebd57ac",
+        "60": "a859a6f9-1fb2-47f4-ba71-eaf2f9b3f450",
+        "90": "4621efe2-fac7-4380-bd60-79c28e85fcf3",
+        "120": "18b7e275-453b-4881-910c-5f1ea224488b",
+        "150": "c90c27e6-4654-470e-942e-db6685bc4950",
+        "180": "245fb588-c0ae-478a-b1b6-7ebcc5af2886",
+        "210": "6969f5aa-9a63-40b7-aabb-32e2d345bf71",
+        "240": "df7b9bff-5fbf-45e1-9053-ee623b79235e",
+        "270": "7f221dc2-a3ac-456c-9ce7-d5d9392ec76e",
+        "300": "52de74dc-c601-46e5-b29e-76b5bb64fd35",
+        "330": "5f4cebbd-5b6f-48bc-af4d-b2f16b3deab9"
+      }
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "48b71c8e-76bb-402d-b232-84cf10ec4f1f",
+      "latches": [
+        "13e1f510-dedb-4e23-a89b-d7eb972a304c"
+      ]
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "33d116ef-5689-4ec2-9610-0a705ebd57ac",
+      "latches": []
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "a859a6f9-1fb2-47f4-ba71-eaf2f9b3f450",
+      "latches": []
+    },
+    {
+      "id": "vertical_anchor",
+      "instance": "4621efe2-fac7-4380-bd60-79c28e85fcf3",
+      "latches": []
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "18b7e275-453b-4881-910c-5f1ea224488b",
+      "latches": []
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "c90c27e6-4654-470e-942e-db6685bc4950",
+      "latches": []
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "245fb588-c0ae-478a-b1b6-7ebcc5af2886",
+      "latches": [
+        "e944e286-fbcb-4c03-871b-4e1cd38c9d50"
+      ]
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "6969f5aa-9a63-40b7-aabb-32e2d345bf71",
+      "latches": []
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "df7b9bff-5fbf-45e1-9053-ee623b79235e",
+      "latches": []
+    },
+    {
+      "id": "vertical_anchor",
+      "instance": "7f221dc2-a3ac-456c-9ce7-d5d9392ec76e",
+      "latches": []
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "52de74dc-c601-46e5-b29e-76b5bb64fd35",
+      "latches": []
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "5f4cebbd-5b6f-48bc-af4d-b2f16b3deab9",
+      "latches": []
+    },
+    {
+      "id": "action",
+      "instance": "8347677b-37e1-4bd4-b040-694128605302",
+      "properties": [
+        [
+          "name",
+          "Content Injection"
+        ],
+        [
+          "ttp",
+          [
+            [
+              "tactic",
+              "command-and-control"
+            ],
+            [
+              "technique",
+              "T1659"
+            ]
+          ]
+        ],
+        [
+          "description",
+          "Content Injection (T1659) \u2014 platform match, primary tactic, actor TTP, no-MFA, service:https"
+        ]
+      ],
+      "anchors": {
+        "0": "f3f4cf13-e7f9-48b1-b831-cff054f9753b",
+        "30": "24d539f1-0e57-47a3-aff4-fc03c08578b3",
+        "60": "5ddbf2dc-8e1a-4d27-af47-35d80fd2b3c4",
+        "90": "ba73ada0-5bce-4797-aba1-15c7fc005ce0",
+        "120": "92b2fecb-db61-495d-9572-ebed9c9cadc9",
+        "150": "5358477a-8878-448d-bbd0-18320751c559",
+        "180": "5a950277-87e0-4cd4-90ef-d7b183ba37c7",
+        "210": "cf0f6dc6-9c3d-419e-a336-592a005b6f55",
+        "240": "d5a804d0-5061-4fab-8887-2063211d481b",
+        "270": "28b8ff8d-a108-4473-94f5-95fcb20cea9a",
+        "300": "7e25e51a-2dfb-4ece-907d-85b07f4ff41f",
+        "330": "709e3b77-c1f1-4a90-81a1-c7e5f65ae28a"
+      }
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "f3f4cf13-e7f9-48b1-b831-cff054f9753b",
+      "latches": [
+        "0c9deba6-e618-415c-92eb-f8813796c783"
+      ]
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "24d539f1-0e57-47a3-aff4-fc03c08578b3",
+      "latches": []
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "5ddbf2dc-8e1a-4d27-af47-35d80fd2b3c4",
+      "latches": []
+    },
+    {
+      "id": "vertical_anchor",
+      "instance": "ba73ada0-5bce-4797-aba1-15c7fc005ce0",
+      "latches": []
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "92b2fecb-db61-495d-9572-ebed9c9cadc9",
+      "latches": []
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "5358477a-8878-448d-bbd0-18320751c559",
+      "latches": []
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "5a950277-87e0-4cd4-90ef-d7b183ba37c7",
+      "latches": [
+        "4b82cc61-4c09-443e-8d05-12b2ea72a2fb"
+      ]
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "cf0f6dc6-9c3d-419e-a336-592a005b6f55",
+      "latches": []
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "d5a804d0-5061-4fab-8887-2063211d481b",
+      "latches": []
+    },
+    {
+      "id": "vertical_anchor",
+      "instance": "28b8ff8d-a108-4473-94f5-95fcb20cea9a",
+      "latches": []
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "7e25e51a-2dfb-4ece-907d-85b07f4ff41f",
+      "latches": []
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "709e3b77-c1f1-4a90-81a1-c7e5f65ae28a",
+      "latches": []
+    },
+    {
+      "id": "asset",
+      "instance": "515e62ee-05fc-4fac-8aa7-535c4871031d",
+      "properties": [
+        [
+          "name",
+          "RAG Orchestrator"
+        ],
+        [
+          "description",
+          "[microservice] https (mtls) \u2014 authenticated + encrypted \u2014 platform match, primary tactic, hop position, actor TTP, no-MFA, service:https"
+        ]
+      ],
+      "anchors": {
+        "0": "225ed0c5-732a-469d-9124-d7c43eb6a50d",
+        "30": "7671b3ea-c3d8-4174-9f76-d919c5d9c659",
+        "60": "9ef225a2-d697-46df-84e2-a66db6ef8ec9",
+        "90": "75c595fb-7046-4d26-9365-378c50c5746c",
+        "120": "ea67c18e-44d1-49f6-a954-1196c44ce057",
+        "150": "ccc4750a-0f8b-4dac-94f1-18909398a5f7",
+        "180": "efe07dea-5050-452c-b5ad-570b609478cd",
+        "210": "508785d9-0c17-4aec-911d-eb778a83a65d",
+        "240": "35b9638e-1b68-49e4-abc9-e7c8603e9db7",
+        "270": "5102e189-67c1-423f-84de-442b3995744a",
+        "300": "7fc4c0e9-63f8-4cf6-a6fd-b35e5ef8b1b3",
+        "330": "e2cdca36-af83-4e7e-9828-43cff6938620"
+      }
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "225ed0c5-732a-469d-9124-d7c43eb6a50d",
+      "latches": [
+        "d65787b7-c34c-4070-91eb-a16e34e4bffe",
+        "1bfda363-e2bc-4726-af12-f343d72056d2",
+        "a227695e-f5e8-49e8-9954-73b231a0bffb"
+      ]
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "7671b3ea-c3d8-4174-9f76-d919c5d9c659",
+      "latches": []
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "9ef225a2-d697-46df-84e2-a66db6ef8ec9",
+      "latches": []
+    },
+    {
+      "id": "vertical_anchor",
+      "instance": "75c595fb-7046-4d26-9365-378c50c5746c",
+      "latches": []
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "ea67c18e-44d1-49f6-a954-1196c44ce057",
+      "latches": []
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "ccc4750a-0f8b-4dac-94f1-18909398a5f7",
+      "latches": []
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "efe07dea-5050-452c-b5ad-570b609478cd",
+      "latches": [
+        "0c9fc7e5-9107-4bf8-84b6-998dc211972e",
+        "30bdd661-14db-4c9e-92ae-421de2c48b54",
+        "f37f5275-52aa-4b92-845c-63e364f64c77"
+      ]
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "508785d9-0c17-4aec-911d-eb778a83a65d",
+      "latches": []
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "35b9638e-1b68-49e4-abc9-e7c8603e9db7",
+      "latches": []
+    },
+    {
+      "id": "vertical_anchor",
+      "instance": "5102e189-67c1-423f-84de-442b3995744a",
+      "latches": []
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "7fc4c0e9-63f8-4cf6-a6fd-b35e5ef8b1b3",
+      "latches": []
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "e2cdca36-af83-4e7e-9828-43cff6938620",
+      "latches": []
+    },
+    {
+      "id": "dynamic_line",
+      "instance": "de0c4d57-f7c0-4c3c-8151-29831f9bced3",
+      "source": "2dfbf51b-4681-4144-81e6-5fcd3b49ab57",
+      "target": "7b2ba4d8-1d18-4aea-be0c-3413ea6bce09",
+      "handles": [
+        "d2957ace-b074-4983-ac8b-102a3ab7ceb7"
+      ]
+    },
+    {
+      "id": "generic_latch",
+      "instance": "2dfbf51b-4681-4144-81e6-5fcd3b49ab57"
+    },
+    {
+      "id": "generic_latch",
+      "instance": "7b2ba4d8-1d18-4aea-be0c-3413ea6bce09"
+    },
+    {
+      "id": "generic_handle",
+      "instance": "d2957ace-b074-4983-ac8b-102a3ab7ceb7"
+    },
+    {
+      "id": "dynamic_line",
+      "instance": "7721380e-2800-47e3-b923-45de912339cf",
+      "source": "b50309df-91d9-4aef-a040-8c5bee2a05a7",
+      "target": "e944e286-fbcb-4c03-871b-4e1cd38c9d50",
+      "handles": [
+        "863f1914-6426-479b-a9cf-96cc7ffc4c71"
+      ]
+    },
+    {
+      "id": "generic_latch",
+      "instance": "b50309df-91d9-4aef-a040-8c5bee2a05a7"
+    },
+    {
+      "id": "generic_latch",
+      "instance": "e944e286-fbcb-4c03-871b-4e1cd38c9d50"
+    },
+    {
+      "id": "generic_handle",
+      "instance": "863f1914-6426-479b-a9cf-96cc7ffc4c71"
+    },
+    {
+      "id": "dynamic_line",
+      "instance": "b5fc0681-4e5c-4446-bd31-3a35fa5f9d3e",
+      "source": "6bc02b63-92b2-4dfe-949f-ba1ab0c5ac08",
+      "target": "4b82cc61-4c09-443e-8d05-12b2ea72a2fb",
+      "handles": [
+        "afff4050-81e1-4116-81fa-329344caa859"
+      ]
+    },
+    {
+      "id": "generic_latch",
+      "instance": "6bc02b63-92b2-4dfe-949f-ba1ab0c5ac08"
+    },
+    {
+      "id": "generic_latch",
+      "instance": "4b82cc61-4c09-443e-8d05-12b2ea72a2fb"
+    },
+    {
+      "id": "generic_handle",
+      "instance": "afff4050-81e1-4116-81fa-329344caa859"
+    },
+    {
+      "id": "dynamic_line",
+      "instance": "b95c6961-1d10-4e98-874a-8bb888da8fb3",
+      "source": "70eb7f50-90c9-4a3d-a7cf-818814d8e170",
+      "target": "0c9fc7e5-9107-4bf8-84b6-998dc211972e",
+      "handles": [
+        "bb3fc008-f210-4587-99af-ba6c6dcaacbb"
+      ]
+    },
+    {
+      "id": "generic_latch",
+      "instance": "70eb7f50-90c9-4a3d-a7cf-818814d8e170"
+    },
+    {
+      "id": "generic_latch",
+      "instance": "0c9fc7e5-9107-4bf8-84b6-998dc211972e"
+    },
+    {
+      "id": "generic_handle",
+      "instance": "bb3fc008-f210-4587-99af-ba6c6dcaacbb"
+    },
+    {
+      "id": "dynamic_line",
+      "instance": "30af9ef9-bb71-482a-a3c6-1fb864aaab60",
+      "source": "13e1f510-dedb-4e23-a89b-d7eb972a304c",
+      "target": "30bdd661-14db-4c9e-92ae-421de2c48b54",
+      "handles": [
+        "5c5fabf1-c73d-4cde-9eec-cb1521da485d"
+      ]
+    },
+    {
+      "id": "generic_latch",
+      "instance": "13e1f510-dedb-4e23-a89b-d7eb972a304c"
+    },
+    {
+      "id": "generic_latch",
+      "instance": "30bdd661-14db-4c9e-92ae-421de2c48b54"
+    },
+    {
+      "id": "generic_handle",
+      "instance": "5c5fabf1-c73d-4cde-9eec-cb1521da485d"
+    },
+    {
+      "id": "dynamic_line",
+      "instance": "7485eb24-8338-41ce-902b-059088b54308",
+      "source": "0c9deba6-e618-415c-92eb-f8813796c783",
+      "target": "f37f5275-52aa-4b92-845c-63e364f64c77",
+      "handles": [
+        "7bbb654b-58b9-4c1e-b73f-085cee40e3aa"
+      ]
+    },
+    {
+      "id": "generic_latch",
+      "instance": "0c9deba6-e618-415c-92eb-f8813796c783"
+    },
+    {
+      "id": "generic_latch",
+      "instance": "f37f5275-52aa-4b92-845c-63e364f64c77"
+    },
+    {
+      "id": "generic_handle",
+      "instance": "7bbb654b-58b9-4c1e-b73f-085cee40e3aa"
+    },
+    {
+      "id": "action",
+      "instance": "ea4469d4-0f40-4c92-bad4-4efaed7514c6",
+      "properties": [
+        [
+          "name",
+          "Data Transfer Size Limits"
+        ],
+        [
+          "ttp",
+          [
+            [
+              "tactic",
+              "exfiltration"
+            ],
+            [
+              "technique",
+              "T1030"
+            ]
+          ]
+        ],
+        [
+          "description",
+          "Data Transfer Size Limits (T1030) \u2014 platform match, primary tactic, hop position, key technique"
+        ]
+      ],
+      "anchors": {
+        "0": "68227b06-cf60-4096-935c-15412d6b6722",
+        "30": "a891fe7d-2a3d-4d56-83e1-d300b138718d",
+        "60": "df905c98-3a8f-4b58-bdc1-459d3e3d524a",
+        "90": "6c4d2019-e4fc-43d4-9e2c-1fe356a629a5",
+        "120": "f9591cc7-c210-4de5-99c3-98ec003a1112",
+        "150": "17942d33-2cf8-40e7-8c61-f0097760b863",
+        "180": "0f5d8434-9d27-408b-a8eb-cbcd4d01e223",
+        "210": "1805b838-eb5d-49cb-9624-a206fd205c65",
+        "240": "493a59fd-4cef-4453-a37b-e1d370c266cd",
+        "270": "1081d843-557f-4fe2-8962-6a7349d0bd8d",
+        "300": "eb4ca620-c8a6-4115-88b8-4a5af1572832",
+        "330": "ddb8d114-81f1-48d9-936b-16b9ac359cbd"
+      }
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "68227b06-cf60-4096-935c-15412d6b6722",
+      "latches": [
+        "03307be9-7778-4662-9fd3-66ec1e9ab2be"
+      ]
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "a891fe7d-2a3d-4d56-83e1-d300b138718d",
+      "latches": []
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "df905c98-3a8f-4b58-bdc1-459d3e3d524a",
+      "latches": []
+    },
+    {
+      "id": "vertical_anchor",
+      "instance": "6c4d2019-e4fc-43d4-9e2c-1fe356a629a5",
+      "latches": []
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "f9591cc7-c210-4de5-99c3-98ec003a1112",
+      "latches": []
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "17942d33-2cf8-40e7-8c61-f0097760b863",
+      "latches": []
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "0f5d8434-9d27-408b-a8eb-cbcd4d01e223",
+      "latches": [
+        "7546730d-3542-4611-92c7-0e4c9721134b"
+      ]
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "1805b838-eb5d-49cb-9624-a206fd205c65",
+      "latches": []
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "493a59fd-4cef-4453-a37b-e1d370c266cd",
+      "latches": []
+    },
+    {
+      "id": "vertical_anchor",
+      "instance": "1081d843-557f-4fe2-8962-6a7349d0bd8d",
+      "latches": []
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "eb4ca620-c8a6-4115-88b8-4a5af1572832",
+      "latches": []
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "ddb8d114-81f1-48d9-936b-16b9ac359cbd",
+      "latches": []
+    },
+    {
+      "id": "action",
+      "instance": "264d6195-47e8-4cb8-b587-908847153047",
+      "properties": [
+        [
+          "name",
+          "Exfiltration Over Alternative Protocol"
+        ],
+        [
+          "ttp",
+          [
+            [
+              "tactic",
+              "exfiltration"
+            ],
+            [
+              "technique",
+              "T1048"
+            ]
+          ]
+        ],
+        [
+          "description",
+          "Exfiltration Over Alternative Protocol (T1048) \u2014 platform match, primary tactic, hop position, key technique"
+        ]
+      ],
+      "anchors": {
+        "0": "6a6ba10b-607d-4251-8012-004758d6f651",
+        "30": "600e6c75-d0f5-4614-9093-65b47895065f",
+        "60": "36eccad2-5764-4540-8542-9673de014c17",
+        "90": "8a8d213d-7692-4518-8025-5a42d753a1bc",
+        "120": "c7326171-1810-4683-b46f-d42b72dd1a43",
+        "150": "ad3e4353-3a6c-4ac6-bdb1-a0f9c02ed1c3",
+        "180": "1501f01c-b015-4eed-aa2a-1d7b2845f272",
+        "210": "b2a75a41-8519-4f5e-ade5-662a89120ef7",
+        "240": "ed408da3-79cc-4a38-8a7d-3c13f7d97286",
+        "270": "916d4e4b-4cc1-44b7-abe6-cc3167f95e45",
+        "300": "c1034cdc-6ad7-4713-bc42-06af92816edb",
+        "330": "8e948a52-ba21-49fe-bf16-e17633d628d6"
+      }
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "6a6ba10b-607d-4251-8012-004758d6f651",
+      "latches": [
+        "e43374ff-d2cd-49f8-a6cc-80d8bf414fb8"
+      ]
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "600e6c75-d0f5-4614-9093-65b47895065f",
+      "latches": []
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "36eccad2-5764-4540-8542-9673de014c17",
+      "latches": []
+    },
+    {
+      "id": "vertical_anchor",
+      "instance": "8a8d213d-7692-4518-8025-5a42d753a1bc",
+      "latches": []
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "c7326171-1810-4683-b46f-d42b72dd1a43",
+      "latches": []
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "ad3e4353-3a6c-4ac6-bdb1-a0f9c02ed1c3",
+      "latches": []
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "1501f01c-b015-4eed-aa2a-1d7b2845f272",
+      "latches": [
+        "02b80207-1ede-45ce-be5d-0139468d1d1f"
+      ]
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "b2a75a41-8519-4f5e-ade5-662a89120ef7",
+      "latches": []
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "ed408da3-79cc-4a38-8a7d-3c13f7d97286",
+      "latches": []
+    },
+    {
+      "id": "vertical_anchor",
+      "instance": "916d4e4b-4cc1-44b7-abe6-cc3167f95e45",
+      "latches": []
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "c1034cdc-6ad7-4713-bc42-06af92816edb",
+      "latches": []
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "8e948a52-ba21-49fe-bf16-e17633d628d6",
+      "latches": []
+    },
+    {
+      "id": "action",
+      "instance": "3237459f-3747-4278-ab1e-6c0ca7d2ce7f",
+      "properties": [
+        [
+          "name",
+          "Input Capture"
+        ],
+        [
+          "ttp",
+          [
+            [
+              "tactic",
+              "collection"
+            ],
+            [
+              "technique",
+              "T1056"
+            ]
+          ]
+        ],
+        [
+          "description",
+          "Input Capture (T1056) \u2014 platform match, primary tactic, hop position, credentials-stored"
+        ]
+      ],
+      "anchors": {
+        "0": "19965064-29b2-47bf-99ac-dcea83b3affa",
+        "30": "d2e81119-9eaa-487c-b237-fc19b8625e37",
+        "60": "044daa68-7e20-4fc5-a761-f797375d9083",
+        "90": "239ab02f-5165-4b93-898b-796e4fa4908f",
+        "120": "8f59da83-ea95-4e56-8317-1cae1ba0b511",
+        "150": "ac1e3fa1-d624-43c3-ae15-29184274c6e2",
+        "180": "d4e207f9-dac8-4ddf-9901-e7b46a8fdd2c",
+        "210": "bd2551dc-35cc-433c-bd3b-4b8b39d69d63",
+        "240": "a3ab80ff-3167-41fd-a94f-f4bddc6305bc",
+        "270": "37b0a154-ef97-4400-9cb5-fa2f0bb31617",
+        "300": "928622bc-8f8f-4159-a517-01d619419317",
+        "330": "c3e35ca4-0da1-4025-a97d-76ce08029797"
+      }
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "19965064-29b2-47bf-99ac-dcea83b3affa",
+      "latches": [
+        "550a953e-7362-4f8a-88d5-696eccc93de1"
+      ]
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "d2e81119-9eaa-487c-b237-fc19b8625e37",
+      "latches": []
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "044daa68-7e20-4fc5-a761-f797375d9083",
+      "latches": []
+    },
+    {
+      "id": "vertical_anchor",
+      "instance": "239ab02f-5165-4b93-898b-796e4fa4908f",
+      "latches": []
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "8f59da83-ea95-4e56-8317-1cae1ba0b511",
+      "latches": []
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "ac1e3fa1-d624-43c3-ae15-29184274c6e2",
+      "latches": []
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "d4e207f9-dac8-4ddf-9901-e7b46a8fdd2c",
+      "latches": [
+        "94fc398c-5b4d-41f3-b12d-1b9160381465"
+      ]
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "bd2551dc-35cc-433c-bd3b-4b8b39d69d63",
+      "latches": []
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "a3ab80ff-3167-41fd-a94f-f4bddc6305bc",
+      "latches": []
+    },
+    {
+      "id": "vertical_anchor",
+      "instance": "37b0a154-ef97-4400-9cb5-fa2f0bb31617",
+      "latches": []
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "928622bc-8f8f-4159-a517-01d619419317",
+      "latches": []
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "c3e35ca4-0da1-4025-a97d-76ce08029797",
+      "latches": []
+    },
+    {
+      "id": "asset",
+      "instance": "4564ffe0-dc7a-49d1-855e-f4cb1818109f",
+      "properties": [
+        [
+          "name",
+          "Conversation History"
+        ],
+        [
+          "description",
+          "[database] postgresql (tls) \u2014 authenticated + encrypted \u2014 platform match, primary tactic, hop position, key technique"
+        ]
+      ],
+      "anchors": {
+        "0": "4e8133a7-7c8c-4157-a4d4-5921be4684b6",
+        "30": "f848e068-4f20-4c4a-8861-6413135d2467",
+        "60": "77722bac-d283-494f-a154-c9f5a7208af6",
+        "90": "73c5b231-db18-4640-afdf-9bd3392eeacf",
+        "120": "e3416340-88bb-42ec-b4d2-20c3d114f46c",
+        "150": "9482da80-9843-437c-abf7-6b5a87801947",
+        "180": "7742e272-3e79-4f17-88a6-9aff3e335469",
+        "210": "7be6467e-2ec9-47db-893a-152204471f3e",
+        "240": "49fa549e-62ad-46a0-81f9-a640a07765ca",
+        "270": "45abcf1e-160c-416f-933b-659954dbc47f",
+        "300": "800e6d3c-b476-4b1f-bc1a-cec507d6b057",
+        "330": "3222f8d5-1e15-4664-b842-626bfb300347"
+      }
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "4e8133a7-7c8c-4157-a4d4-5921be4684b6",
+      "latches": [
+        "4648cb2e-4a6d-48c5-85c0-43ea8131ec7a"
+      ]
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "f848e068-4f20-4c4a-8861-6413135d2467",
+      "latches": []
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "77722bac-d283-494f-a154-c9f5a7208af6",
+      "latches": []
+    },
+    {
+      "id": "vertical_anchor",
+      "instance": "73c5b231-db18-4640-afdf-9bd3392eeacf",
+      "latches": []
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "e3416340-88bb-42ec-b4d2-20c3d114f46c",
+      "latches": []
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "9482da80-9843-437c-abf7-6b5a87801947",
+      "latches": []
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "7742e272-3e79-4f17-88a6-9aff3e335469",
+      "latches": [
+        "cc444c43-3352-41c3-9ed8-eaf094ea50a6",
+        "006dc5e3-687b-4f89-8921-205ca4ee21b0",
+        "4238f049-7a60-4f17-bc3b-1e8489bd1fb0"
+      ]
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "7be6467e-2ec9-47db-893a-152204471f3e",
+      "latches": []
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "49fa549e-62ad-46a0-81f9-a640a07765ca",
+      "latches": []
+    },
+    {
+      "id": "vertical_anchor",
+      "instance": "45abcf1e-160c-416f-933b-659954dbc47f",
+      "latches": []
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "800e6d3c-b476-4b1f-bc1a-cec507d6b057",
+      "latches": []
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "3222f8d5-1e15-4664-b842-626bfb300347",
+      "latches": []
+    },
+    {
+      "id": "dynamic_line",
+      "instance": "de165fac-6acf-459c-a514-41f39bb72213",
+      "source": "d65787b7-c34c-4070-91eb-a16e34e4bffe",
+      "target": "7546730d-3542-4611-92c7-0e4c9721134b",
+      "handles": [
+        "738c6245-3467-4f92-b3b5-d88ca0088302"
+      ]
+    },
+    {
+      "id": "generic_latch",
+      "instance": "d65787b7-c34c-4070-91eb-a16e34e4bffe"
+    },
+    {
+      "id": "generic_latch",
+      "instance": "7546730d-3542-4611-92c7-0e4c9721134b"
+    },
+    {
+      "id": "generic_handle",
+      "instance": "738c6245-3467-4f92-b3b5-d88ca0088302"
+    },
+    {
+      "id": "dynamic_line",
+      "instance": "38836803-e81d-4626-9dc5-80eb271dcd86",
+      "source": "1bfda363-e2bc-4726-af12-f343d72056d2",
+      "target": "02b80207-1ede-45ce-be5d-0139468d1d1f",
+      "handles": [
+        "6cc7f7bd-f0e7-4095-98cc-549384eac8fb"
+      ]
+    },
+    {
+      "id": "generic_latch",
+      "instance": "1bfda363-e2bc-4726-af12-f343d72056d2"
+    },
+    {
+      "id": "generic_latch",
+      "instance": "02b80207-1ede-45ce-be5d-0139468d1d1f"
+    },
+    {
+      "id": "generic_handle",
+      "instance": "6cc7f7bd-f0e7-4095-98cc-549384eac8fb"
+    },
+    {
+      "id": "dynamic_line",
+      "instance": "4477df5c-4c6c-4fda-acd4-ab50f89e117e",
+      "source": "a227695e-f5e8-49e8-9954-73b231a0bffb",
+      "target": "94fc398c-5b4d-41f3-b12d-1b9160381465",
+      "handles": [
+        "adadb129-6d30-4215-834e-cc545dbccf62"
+      ]
+    },
+    {
+      "id": "generic_latch",
+      "instance": "a227695e-f5e8-49e8-9954-73b231a0bffb"
+    },
+    {
+      "id": "generic_latch",
+      "instance": "94fc398c-5b4d-41f3-b12d-1b9160381465"
+    },
+    {
+      "id": "generic_handle",
+      "instance": "adadb129-6d30-4215-834e-cc545dbccf62"
+    },
+    {
+      "id": "dynamic_line",
+      "instance": "8d42f85f-5eea-4769-a383-efa6a4fbdc4e",
+      "source": "03307be9-7778-4662-9fd3-66ec1e9ab2be",
+      "target": "cc444c43-3352-41c3-9ed8-eaf094ea50a6",
+      "handles": [
+        "dd155f8e-858b-412d-903b-7053d5694809"
+      ]
+    },
+    {
+      "id": "generic_latch",
+      "instance": "03307be9-7778-4662-9fd3-66ec1e9ab2be"
+    },
+    {
+      "id": "generic_latch",
+      "instance": "cc444c43-3352-41c3-9ed8-eaf094ea50a6"
+    },
+    {
+      "id": "generic_handle",
+      "instance": "dd155f8e-858b-412d-903b-7053d5694809"
+    },
+    {
+      "id": "dynamic_line",
+      "instance": "1cf514e7-cb1f-4dbc-9b23-90d887b8cecb",
+      "source": "e43374ff-d2cd-49f8-a6cc-80d8bf414fb8",
+      "target": "006dc5e3-687b-4f89-8921-205ca4ee21b0",
+      "handles": [
+        "93773df9-99a3-4bc9-b93c-e25a793638e8"
+      ]
+    },
+    {
+      "id": "generic_latch",
+      "instance": "e43374ff-d2cd-49f8-a6cc-80d8bf414fb8"
+    },
+    {
+      "id": "generic_latch",
+      "instance": "006dc5e3-687b-4f89-8921-205ca4ee21b0"
+    },
+    {
+      "id": "generic_handle",
+      "instance": "93773df9-99a3-4bc9-b93c-e25a793638e8"
+    },
+    {
+      "id": "dynamic_line",
+      "instance": "5e337a61-9cbc-4fa2-9f76-25aff0df0811",
+      "source": "550a953e-7362-4f8a-88d5-696eccc93de1",
+      "target": "4238f049-7a60-4f17-bc3b-1e8489bd1fb0",
+      "handles": [
+        "3a8e8310-6283-44f7-a7c0-3bfc35ab6752"
+      ]
+    },
+    {
+      "id": "generic_latch",
+      "instance": "550a953e-7362-4f8a-88d5-696eccc93de1"
+    },
+    {
+      "id": "generic_latch",
+      "instance": "4238f049-7a60-4f17-bc3b-1e8489bd1fb0"
+    },
+    {
+      "id": "generic_handle",
+      "instance": "3a8e8310-6283-44f7-a7c0-3bfc35ab6752"
+    },
+    {
+      "id": "asset",
+      "instance": "aac5d396-4c7a-4082-bb5b-7c20149cb5e9",
+      "properties": [
+        [
+          "name",
+          "[Objective] Indirect Prompt Injection Leading to Customer Data Exfiltration"
+        ],
+        [
+          "description",
+          "Objective: Indirect Prompt Injection Leading to Customer Data Exfiltration\nImpact: GDPR breach notification, loss of customer trust, regulatory fines\nRisk: HIGH (score 3.17)"
+        ]
+      ],
+      "anchors": {
+        "0": "5fa58a70-c194-4e91-ac85-212ed423ead0",
+        "30": "87d1a646-3058-4a63-ac96-c73130445d6d",
+        "60": "42e3ca44-4ef3-4a9d-8977-61fbdd4925c0",
+        "90": "a3215d20-f7a4-4d07-b35c-3d07370fc930",
+        "120": "6d1bdfbe-b79d-4e8b-aa6f-d99ea394cbd1",
+        "150": "b6f03d00-9168-406f-91ed-cf457ba2fe88",
+        "180": "1ba870ee-9a86-4b4f-9fa1-775e84398601",
+        "210": "1fd43a4c-9f72-48af-a176-451f549e0aba",
+        "240": "3bd2d4b0-a261-45fe-89f1-03abb1d77693",
+        "270": "58f7db49-76f3-4309-92b7-220c6f9c7c8f",
+        "300": "fef2e5f3-d976-4360-8ef3-147536f50290",
+        "330": "38c9f2d8-e558-43ae-b417-29ed7800f1fb"
+      }
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "5fa58a70-c194-4e91-ac85-212ed423ead0",
+      "latches": []
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "87d1a646-3058-4a63-ac96-c73130445d6d",
+      "latches": []
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "42e3ca44-4ef3-4a9d-8977-61fbdd4925c0",
+      "latches": []
+    },
+    {
+      "id": "vertical_anchor",
+      "instance": "a3215d20-f7a4-4d07-b35c-3d07370fc930",
+      "latches": []
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "6d1bdfbe-b79d-4e8b-aa6f-d99ea394cbd1",
+      "latches": []
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "b6f03d00-9168-406f-91ed-cf457ba2fe88",
+      "latches": []
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "1ba870ee-9a86-4b4f-9fa1-775e84398601",
+      "latches": [
+        "f79badd3-ba33-468f-954c-0ae9b82aeb2c"
+      ]
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "1fd43a4c-9f72-48af-a176-451f549e0aba",
+      "latches": []
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "3bd2d4b0-a261-45fe-89f1-03abb1d77693",
+      "latches": []
+    },
+    {
+      "id": "vertical_anchor",
+      "instance": "58f7db49-76f3-4309-92b7-220c6f9c7c8f",
+      "latches": []
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "fef2e5f3-d976-4360-8ef3-147536f50290",
+      "latches": []
+    },
+    {
+      "id": "horizontal_anchor",
+      "instance": "38c9f2d8-e558-43ae-b417-29ed7800f1fb",
+      "latches": []
+    },
+    {
+      "id": "dynamic_line",
+      "instance": "b7da9158-f30f-43e1-84db-43f37fb4d5d5",
+      "source": "4648cb2e-4a6d-48c5-85c0-43ea8131ec7a",
+      "target": "f79badd3-ba33-468f-954c-0ae9b82aeb2c",
+      "handles": [
+        "679737b1-fb4c-434e-8390-773c9abb0667"
+      ]
+    },
+    {
+      "id": "generic_latch",
+      "instance": "4648cb2e-4a6d-48c5-85c0-43ea8131ec7a"
+    },
+    {
+      "id": "generic_latch",
+      "instance": "f79badd3-ba33-468f-954c-0ae9b82aeb2c"
+    },
+    {
+      "id": "generic_handle",
+      "instance": "679737b1-fb4c-434e-8390-773c9abb0667"
+    }
+  ],
+  "layout": {
+    "5e0d6640-137e-4e90-8f6d-cc7286475a0f": [
+      0,
+      0
+    ],
+    "d9ce043b-828c-4657-8934-95e5c04cea28": [
+      360,
+      -220
+    ],
+    "b103f183-f71f-44af-b446-e2285a98ea26": [
+      360,
+      0
+    ],
+    "e90c4e96-1782-4b36-95e9-a20507a4ba62": [
+      360,
+      220
+    ],
+    "b7e8fa17-2bf1-4606-8bd8-73e5bd4809df": [
+      720,
+      0
+    ],
+    "7607aca5-d20c-420e-b60f-e87ab6d20b4c": [
+      1080,
+      -220
+    ],
+    "54999a8a-5d17-4618-8eec-50ea02b493bc": [
+      1080,
+      0
+    ],
+    "8347677b-37e1-4bd4-b040-694128605302": [
+      1080,
+      220
+    ],
+    "515e62ee-05fc-4fac-8aa7-535c4871031d": [
+      1440,
+      0
+    ],
+    "ea4469d4-0f40-4c92-bad4-4efaed7514c6": [
+      1800,
+      -220
+    ],
+    "264d6195-47e8-4cb8-b587-908847153047": [
+      1800,
+      0
+    ],
+    "3237459f-3747-4278-ab1e-6c0ca7d2ce7f": [
+      1800,
+      220
+    ],
+    "4564ffe0-dc7a-49d1-855e-f4cb1818109f": [
+      2160,
+      0
+    ],
+    "aac5d396-4c7a-4082-bb5b-7c20149cb5e9": [
+      2520,
+      0
+    ]
+  },
+  "camera": {
+    "x": 0,
+    "y": 0,
+    "k": 0.7
+  },
+  "_gdaf_meta": {
+    "scenario_id": "GDAF-AC8A92E3",
+    "objective_id": "OBJ-LLM-001",
+    "actor_id": "TA-LLM-001",
+    "path_score": 3.17,
+    "risk_level": "HIGH",
+    "unacceptable_risk": false,
+    "hop_count": 3
+  }
+}

@@ -1,0 +1,221 @@
+{
+    "type": "bundle",
+    "id": "bundle--c76be0a6-5d2d-4c5b-aea0-f323eb3aad3a",
+    "spec_version": "2.1",
+    "objects": [
+        {
+            "type": "extension-definition",
+            "id": "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4",
+            "spec_version": "2.1",
+            "created": "2022-08-02T19:34:35.143Z",
+            "modified": "2022-08-02T19:34:35.143Z",
+            "name": "Attack Flow",
+            "description": "Extends STIX 2.1 with features to create Attack Flows.",
+            "created_by_ref": "identity--720a56b3-221a-4820-bfeb-799f9fd29b75",
+            "schema": "https://center-for-threat-informed-defense.github.io/attack-flow/stix/attack-flow-schema-2.0.0.json",
+            "version": "2.0.0",
+            "extension_types": [
+                "new-sdo"
+            ]
+        },
+        {
+            "type": "identity",
+            "id": "identity--720a56b3-221a-4820-bfeb-799f9fd29b75",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:50:49.331724Z",
+            "modified": "2026-12-02T23:50:49.331738Z",
+            "name": "Threat Model Analysis Tool",
+            "identity_class": "tool"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--35a7546a-d1d6-4f9f-ae66-458c46bb1035",
+            "created": "2026-12-02T23:50:49.331747Z",
+            "modified": "2026-12-02T23:50:49.331749Z",
+            "name": "Data corruption or tampering in Database via unauthorized write access",
+            "description": "Data corruption or tampering in Database via unauthorized write access",
+            "technique_id": "T1565.001",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--796505ee-bbf3-4477-b2f7-6382dea3db14"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--796505ee-bbf3-4477-b2f7-6382dea3db14",
+            "created": "2026-12-02T23:50:49.331757Z",
+            "modified": "2026-12-02T23:50:49.331759Z",
+            "name": "Database",
+            "description": "Asset targeted by threat: Data corruption or tampering in Database via unauthorized write access",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--7547efbd-b79c-406e-87b7-d87728908c67",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:50:49.331766Z",
+            "modified": "2026-12-02T23:50:49.331768Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--35a7546a-d1d6-4f9f-ae66-458c46bb1035",
+            "target_ref": "attack-asset--796505ee-bbf3-4477-b2f7-6382dea3db14"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--f2ff42d0-3ed5-4163-b348-8c1d80715a2f",
+            "created": "2026-12-02T23:50:49.331777Z",
+            "modified": "2026-12-02T23:50:49.331779Z",
+            "name": "Unauthorized access to sensitive data stored in Database leading to data breach",
+            "description": "Unauthorized access to sensitive data stored in Database leading to data breach",
+            "technique_id": "T1213",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--37c12b97-19f0-4be1-8ae1-92102549ceba"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--37c12b97-19f0-4be1-8ae1-92102549ceba",
+            "created": "2026-12-02T23:50:49.331786Z",
+            "modified": "2026-12-02T23:50:49.331787Z",
+            "name": "Database",
+            "description": "Asset targeted by threat: Unauthorized access to sensitive data stored in Database leading to data breach",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--e60cbd30-073d-4c46-b1d2-8bcce0c9fb77",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:50:49.331793Z",
+            "modified": "2026-12-02T23:50:49.331795Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--f2ff42d0-3ed5-4163-b348-8c1d80715a2f",
+            "target_ref": "attack-asset--37c12b97-19f0-4be1-8ae1-92102549ceba"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--e5b02e6b-6740-4db2-8660-e4811f067dbf",
+            "created": "2026-12-02T23:50:49.331801Z",
+            "modified": "2026-12-02T23:50:49.331803Z",
+            "name": "Denial of Service against Database through resource-intensive queries or excessive connections",
+            "description": "Denial of Service against Database through resource-intensive queries or excessive connections",
+            "technique_id": "T1499.003",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--fa514ec8-d003-4d70-b8d8-1dbd68fba32e"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--fa514ec8-d003-4d70-b8d8-1dbd68fba32e",
+            "created": "2026-12-02T23:50:49.331809Z",
+            "modified": "2026-12-02T23:50:49.331811Z",
+            "name": "Database",
+            "description": "Asset targeted by threat: Denial of Service against Database through resource-intensive queries or excessive connections",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--89c491c9-31aa-469d-996f-1f45eaaab52f",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:50:49.331815Z",
+            "modified": "2026-12-02T23:50:49.331817Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--e5b02e6b-6740-4db2-8660-e4811f067dbf",
+            "target_ref": "attack-asset--fa514ec8-d003-4d70-b8d8-1dbd68fba32e"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--6afc586d-49cf-4b3b-8218-350570391f9f",
+            "created": "2026-12-02T23:50:49.331852Z",
+            "modified": "2026-12-02T23:50:49.331854Z",
+            "name": "No audit trail of data changes in Database, so modifications cannot be attributed to a user",
+            "description": "No audit trail of data changes in Database, so modifications cannot be attributed to a user",
+            "technique_id": "T1070",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--b860d397-82d3-4023-878f-8c19ca231ab5"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--b860d397-82d3-4023-878f-8c19ca231ab5",
+            "created": "2026-12-02T23:50:49.331861Z",
+            "modified": "2026-12-02T23:50:49.331863Z",
+            "name": "Database",
+            "description": "Asset targeted by threat: No audit trail of data changes in Database, so modifications cannot be attributed to a user",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--b0098c6f-b8cf-40b2-bf41-15220154ce33",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:50:49.331868Z",
+            "modified": "2026-12-02T23:50:49.331870Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--6afc586d-49cf-4b3b-8218-350570391f9f",
+            "target_ref": "attack-asset--b860d397-82d3-4023-878f-8c19ca231ab5"
+        },
+        {
+            "type": "attack-flow",
+            "spec_version": "2.1",
+            "id": "attack-flow--0c4dc46b-6e6d-47ce-8d81-88fc4ba58143",
+            "created_by_ref": "identity--720a56b3-221a-4820-bfeb-799f9fd29b75",
+            "created": "2026-12-02T23:50:49.331878Z",
+            "modified": "2026-12-02T23:50:49.331879Z",
+            "name": "Attack Flow for model",
+            "description": "This Attack Flow was generated from the threat model 'model'.",
+            "scope": "attack-tree",
+            "start_refs": [
+                "attack-action--35a7546a-d1d6-4f9f-ae66-458c46bb1035",
+                "attack-action--f2ff42d0-3ed5-4163-b348-8c1d80715a2f",
+                "attack-action--e5b02e6b-6740-4db2-8660-e4811f067dbf",
+                "attack-action--6afc586d-49cf-4b3b-8218-350570391f9f"
+            ],
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        }
+    ]
+}

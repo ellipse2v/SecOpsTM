@@ -1,0 +1,68 @@
+{
+  "model": "GDAF Summary",
+  "scenarios": [
+    {
+      "scenario_id": "GDAF-ACB9A22B",
+      "objective": "Domain Compromise via Kerberoasting",
+      "actor": "Rogue System Administrator",
+      "entry_point": "Employee",
+      "target": "DomainController",
+      "hops": 1,
+      "path_score": 6.41,
+      "risk_level": "CRITICAL",
+      "unacceptable_risk": true,
+      "techniques": [
+        {
+          "hop": "DomainController",
+          "tech_id": "T1003.001",
+          "tech_name": "LSASS Memory"
+        }
+      ]
+    },
+    {
+      "scenario_id": "GDAF-D5796F06",
+      "objective": "Domain Compromise via Kerberoasting",
+      "actor": "Rogue System Administrator",
+      "entry_point": "System Administrator",
+      "target": "DomainController",
+      "hops": 1,
+      "path_score": 6.41,
+      "risk_level": "CRITICAL",
+      "unacceptable_risk": true,
+      "techniques": [
+        {
+          "hop": "DomainController",
+          "tech_id": "T1003.001",
+          "tech_name": "LSASS Memory"
+        }
+      ]
+    },
+    {
+      "scenario_id": "GDAF-0DC5462E",
+      "objective": "Sensitive Data Exfiltration from File Server",
+      "actor": "Rogue System Administrator",
+      "entry_point": "Employee",
+      "target": "File Server",
+      "hops": 1,
+      "path_score": 4.56,
+      "risk_level": "MEDIUM",
+      "unacceptable_risk": false,
+      "techniques": [
+        {
+          "hop": "File Server",
+          "tech_id": "T1039",
+          "tech_name": "Data from Network Shared Drive"
+        }
+      ]
+    }
+  ],
+  "files": {
+    "OBJ-ENT-001/TA-ENT-002": [
+      "TA-ENT-002_GDAF-ACB9A22B.afb",
+      "TA-ENT-002_GDAF-D5796F06.afb"
+    ],
+    "OBJ-ENT-003/TA-ENT-002": [
+      "TA-ENT-002_GDAF-0DC5462E.afb"
+    ]
+  }
+}

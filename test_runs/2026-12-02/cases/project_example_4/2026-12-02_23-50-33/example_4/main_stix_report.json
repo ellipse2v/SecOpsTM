@@ -1,0 +1,1898 @@
+{
+    "type": "bundle",
+    "id": "bundle--4d718c66-7fe1-442a-8611-9b94e2adfd9f",
+    "spec_version": "2.1",
+    "objects": [
+        {
+            "type": "extension-definition",
+            "id": "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4",
+            "spec_version": "2.1",
+            "created": "2022-08-02T19:34:35.143Z",
+            "modified": "2022-08-02T19:34:35.143Z",
+            "name": "Attack Flow",
+            "description": "Extends STIX 2.1 with features to create Attack Flows.",
+            "created_by_ref": "identity--187bb86b-5f20-4591-80a7-6fdba71e1380",
+            "schema": "https://center-for-threat-informed-defense.github.io/attack-flow/stix/attack-flow-schema-2.0.0.json",
+            "version": "2.0.0",
+            "extension_types": [
+                "new-sdo"
+            ]
+        },
+        {
+            "type": "identity",
+            "id": "identity--187bb86b-5f20-4591-80a7-6fdba71e1380",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:50:35.631776Z",
+            "modified": "2026-12-02T23:50:35.631789Z",
+            "name": "Threat Model Analysis Tool",
+            "identity_class": "tool"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--f12c7400-27e0-4778-9e1b-2d7c4efadfd9",
+            "created": "2026-12-02T23:50:35.631798Z",
+            "modified": "2026-12-02T23:50:35.631801Z",
+            "name": "Vulnerability in the management interface of WAF leading to critical privilege escalation",
+            "description": "Vulnerability in the management interface of WAF leading to critical privilege escalation",
+            "technique_id": "T1190",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--1941a96c-7926-48ef-8321-4dd396858f30"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--1941a96c-7926-48ef-8321-4dd396858f30",
+            "created": "2026-12-02T23:50:35.631809Z",
+            "modified": "2026-12-02T23:50:35.631811Z",
+            "name": "WAF",
+            "description": "Asset targeted by threat: Vulnerability in the management interface of WAF leading to critical privilege escalation",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--6fabbcd7-5f9e-43cf-925b-06c33603fabf",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:50:35.631843Z",
+            "modified": "2026-12-02T23:50:35.631847Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--f12c7400-27e0-4778-9e1b-2d7c4efadfd9",
+            "target_ref": "attack-asset--1941a96c-7926-48ef-8321-4dd396858f30"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--3398c562-430f-4d4b-a5b7-930a4904becc",
+            "created": "2026-12-02T23:50:35.631857Z",
+            "modified": "2026-12-02T23:50:35.631860Z",
+            "name": "Unauthorized privilege escalation on PaymentAPI due to misconfiguration or vulnerability",
+            "description": "Unauthorized privilege escalation on PaymentAPI due to misconfiguration or vulnerability",
+            "technique_id": "T1068",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--cf2779ff-c2d2-44cc-a8c2-8c9f45fbf3e8"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--cf2779ff-c2d2-44cc-a8c2-8c9f45fbf3e8",
+            "created": "2026-12-02T23:50:35.631867Z",
+            "modified": "2026-12-02T23:50:35.631868Z",
+            "name": "PaymentAPI",
+            "description": "Asset targeted by threat: Unauthorized privilege escalation on PaymentAPI due to misconfiguration or vulnerability",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--4127a0cf-971e-4244-8247-9b4ab3c8ae0f",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:50:35.631875Z",
+            "modified": "2026-12-02T23:50:35.631876Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--3398c562-430f-4d4b-a5b7-930a4904becc",
+            "target_ref": "attack-asset--cf2779ff-c2d2-44cc-a8c2-8c9f45fbf3e8"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--7250d02c-a957-4d44-933f-eb2ca9a015a7",
+            "created": "2026-12-02T23:50:35.631883Z",
+            "modified": "2026-12-02T23:50:35.631884Z",
+            "name": "Unauthorized privilege escalation on FraudEngine due to misconfiguration or vulnerability",
+            "description": "Unauthorized privilege escalation on FraudEngine due to misconfiguration or vulnerability",
+            "technique_id": "T1068",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--7dc9d89a-18cc-480a-95ee-70ab4dd64e07"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--7dc9d89a-18cc-480a-95ee-70ab4dd64e07",
+            "created": "2026-12-02T23:50:35.631890Z",
+            "modified": "2026-12-02T23:50:35.631891Z",
+            "name": "FraudEngine",
+            "description": "Asset targeted by threat: Unauthorized privilege escalation on FraudEngine due to misconfiguration or vulnerability",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--4ffa275a-2985-45b5-aa2c-6852d0bd43a9",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:50:35.631896Z",
+            "modified": "2026-12-02T23:50:35.631898Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--7250d02c-a957-4d44-933f-eb2ca9a015a7",
+            "target_ref": "attack-asset--7dc9d89a-18cc-480a-95ee-70ab4dd64e07"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--a444b356-347e-4682-8bb0-ceef8e8ed705",
+            "created": "2026-12-02T23:50:35.631904Z",
+            "modified": "2026-12-02T23:50:35.631906Z",
+            "name": "Data corruption or tampering in CardVault via unauthorized write access",
+            "description": "Data corruption or tampering in CardVault via unauthorized write access",
+            "technique_id": "T1565.001",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--ba3a9a5e-5ad7-4b56-b4d3-276c1e0f2f4b"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--ba3a9a5e-5ad7-4b56-b4d3-276c1e0f2f4b",
+            "created": "2026-12-02T23:50:35.631911Z",
+            "modified": "2026-12-02T23:50:35.631913Z",
+            "name": "CardVault",
+            "description": "Asset targeted by threat: Data corruption or tampering in CardVault via unauthorized write access",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--1411b5ae-1efa-46f6-bed2-5fb3eab9ed8c",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:50:35.631918Z",
+            "modified": "2026-12-02T23:50:35.631919Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--a444b356-347e-4682-8bb0-ceef8e8ed705",
+            "target_ref": "attack-asset--ba3a9a5e-5ad7-4b56-b4d3-276c1e0f2f4b"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--aa653ce7-3cdc-4929-b0df-213094a6a5d8",
+            "created": "2026-12-02T23:50:35.631925Z",
+            "modified": "2026-12-02T23:50:35.631927Z",
+            "name": "Unauthorized access to sensitive data stored in CardVault leading to data breach",
+            "description": "Unauthorized access to sensitive data stored in CardVault leading to data breach",
+            "technique_id": "T1213",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--536c3224-fbd2-4467-ad02-fb5ada91247f"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--536c3224-fbd2-4467-ad02-fb5ada91247f",
+            "created": "2026-12-02T23:50:35.631932Z",
+            "modified": "2026-12-02T23:50:35.631934Z",
+            "name": "CardVault",
+            "description": "Asset targeted by threat: Unauthorized access to sensitive data stored in CardVault leading to data breach",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--cd4bad8a-6f94-4412-86a2-c3183c31c13b",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:50:35.631939Z",
+            "modified": "2026-12-02T23:50:35.631940Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--aa653ce7-3cdc-4929-b0df-213094a6a5d8",
+            "target_ref": "attack-asset--536c3224-fbd2-4467-ad02-fb5ada91247f"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--663c3844-929f-4fb7-876d-bc0e6e5420e2",
+            "created": "2026-12-02T23:50:35.631946Z",
+            "modified": "2026-12-02T23:50:35.631947Z",
+            "name": "Unpatched OS or software vulnerabilities on PaymentAPI leading to system compromise",
+            "description": "Unpatched OS or software vulnerabilities on PaymentAPI leading to system compromise",
+            "technique_id": "T1190",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--10b71d19-3197-44c0-bb56-aebbb9f5a3ec"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--10b71d19-3197-44c0-bb56-aebbb9f5a3ec",
+            "created": "2026-12-02T23:50:35.631952Z",
+            "modified": "2026-12-02T23:50:35.631953Z",
+            "name": "PaymentAPI",
+            "description": "Asset targeted by threat: Unpatched OS or software vulnerabilities on PaymentAPI leading to system compromise",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--0174a16b-1c73-4d46-b602-6ef50a8937a6",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:50:35.631959Z",
+            "modified": "2026-12-02T23:50:35.631961Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--663c3844-929f-4fb7-876d-bc0e6e5420e2",
+            "target_ref": "attack-asset--10b71d19-3197-44c0-bb56-aebbb9f5a3ec"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--2ce6dcc0-384a-4357-be17-2df424702d6b",
+            "created": "2026-12-02T23:50:35.631967Z",
+            "modified": "2026-12-02T23:50:35.631968Z",
+            "name": "Sensitive data transmitted in cleartext from APIGateway to PaymentAPI, leading to critical information disclosure",
+            "description": "Sensitive data transmitted in cleartext from APIGateway to PaymentAPI, leading to critical information disclosure",
+            "technique_id": "T1040",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--ab2df629-6797-4f06-bf3d-b1aa56b8f84e"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--ab2df629-6797-4f06-bf3d-b1aa56b8f84e",
+            "created": "2026-12-02T23:50:35.631973Z",
+            "modified": "2026-12-02T23:50:35.631975Z",
+            "name": "GatewayToPayment",
+            "description": "Asset targeted by threat: Sensitive data transmitted in cleartext from APIGateway to PaymentAPI, leading to critical information disclosure",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--bc948a02-b8b9-44ef-bec9-2d6bebbffa33",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:50:35.631980Z",
+            "modified": "2026-12-02T23:50:35.631981Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--2ce6dcc0-384a-4357-be17-2df424702d6b",
+            "target_ref": "attack-asset--ab2df629-6797-4f06-bf3d-b1aa56b8f84e"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--53765158-1eaf-4b3a-ae54-62a24737d156",
+            "created": "2026-12-02T23:50:35.631990Z",
+            "modified": "2026-12-02T23:50:35.631992Z",
+            "name": "Credentials in dataflow from APIGateway to PaymentAPI are sent over an unencrypted channel.",
+            "description": "Credentials in dataflow from APIGateway to PaymentAPI are sent over an unencrypted channel.",
+            "technique_id": "T1040",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--45435eb0-e269-4f3e-96c2-dea55ff23a08"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--45435eb0-e269-4f3e-96c2-dea55ff23a08",
+            "created": "2026-12-02T23:50:35.631998Z",
+            "modified": "2026-12-02T23:50:35.631999Z",
+            "name": "GatewayToPayment",
+            "description": "Asset targeted by threat: Credentials in dataflow from APIGateway to PaymentAPI are sent over an unencrypted channel.",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--4fc56e0a-4d56-43e4-962b-4cc115b26535",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:50:35.632006Z",
+            "modified": "2026-12-02T23:50:35.632007Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--53765158-1eaf-4b3a-ae54-62a24737d156",
+            "target_ref": "attack-asset--45435eb0-e269-4f3e-96c2-dea55ff23a08"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--bddd9628-e280-41b2-98f6-6aa432bfbcfa",
+            "created": "2026-12-02T23:50:35.632021Z",
+            "modified": "2026-12-02T23:50:35.632023Z",
+            "name": "Sensitive data transmitted in cleartext from APIGateway to FraudEngine, leading to critical information disclosure",
+            "description": "Sensitive data transmitted in cleartext from APIGateway to FraudEngine, leading to critical information disclosure",
+            "technique_id": "T1040",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--3652a982-f30d-47e9-a8b7-46ffb5409629"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--3652a982-f30d-47e9-a8b7-46ffb5409629",
+            "created": "2026-12-02T23:50:35.632029Z",
+            "modified": "2026-12-02T23:50:35.632030Z",
+            "name": "GatewayToFraud",
+            "description": "Asset targeted by threat: Sensitive data transmitted in cleartext from APIGateway to FraudEngine, leading to critical information disclosure",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--285ebd79-9f33-4a5a-9fc9-e9f1c0c78c79",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:50:35.632035Z",
+            "modified": "2026-12-02T23:50:35.632037Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--bddd9628-e280-41b2-98f6-6aa432bfbcfa",
+            "target_ref": "attack-asset--3652a982-f30d-47e9-a8b7-46ffb5409629"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--39d93279-a362-43db-9fb9-94db7d464413",
+            "created": "2026-12-02T23:50:35.632042Z",
+            "modified": "2026-12-02T23:50:35.632044Z",
+            "name": "Sensitive data transmitted in cleartext from PaymentAPI to CardVault, leading to critical information disclosure",
+            "description": "Sensitive data transmitted in cleartext from PaymentAPI to CardVault, leading to critical information disclosure",
+            "technique_id": "T1040",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--5a5a8923-4011-4d2a-bddd-3358c3197ae0"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--5a5a8923-4011-4d2a-bddd-3358c3197ae0",
+            "created": "2026-12-02T23:50:35.632048Z",
+            "modified": "2026-12-02T23:50:35.632050Z",
+            "name": "PaymentToVault",
+            "description": "Asset targeted by threat: Sensitive data transmitted in cleartext from PaymentAPI to CardVault, leading to critical information disclosure",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--3182e4e6-9a5f-4c24-8932-6601e4bb8d07",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:50:35.632055Z",
+            "modified": "2026-12-02T23:50:35.632056Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--39d93279-a362-43db-9fb9-94db7d464413",
+            "target_ref": "attack-asset--5a5a8923-4011-4d2a-bddd-3358c3197ae0"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--64995a0a-833f-4337-bd61-52bd61b1677a",
+            "created": "2026-12-02T23:50:35.632061Z",
+            "modified": "2026-12-02T23:50:35.632063Z",
+            "name": "Unpatched OS or software vulnerabilities on FraudEngine leading to system compromise",
+            "description": "Unpatched OS or software vulnerabilities on FraudEngine leading to system compromise",
+            "technique_id": "T1190",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--8332c3ec-a6bf-465c-a12e-fdf10bd66505"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--8332c3ec-a6bf-465c-a12e-fdf10bd66505",
+            "created": "2026-12-02T23:50:35.632067Z",
+            "modified": "2026-12-02T23:50:35.632069Z",
+            "name": "FraudEngine",
+            "description": "Asset targeted by threat: Unpatched OS or software vulnerabilities on FraudEngine leading to system compromise",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--e34d1c31-6507-411c-9fe9-b8e96f49777c",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:50:35.632073Z",
+            "modified": "2026-12-02T23:50:35.632074Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--64995a0a-833f-4337-bd61-52bd61b1677a",
+            "target_ref": "attack-asset--8332c3ec-a6bf-465c-a12e-fdf10bd66505"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--2a88d64b-91a2-472d-8072-9143dc1d919b",
+            "created": "2026-12-02T23:50:35.632080Z",
+            "modified": "2026-12-02T23:50:35.632082Z",
+            "name": "Firewall rule misconfiguration allowing unintended traffic to bypass WAF and reach internal networks",
+            "description": "Firewall rule misconfiguration allowing unintended traffic to bypass WAF and reach internal networks",
+            "technique_id": "T1599",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--7f09be13-4465-4aa5-a2bf-ada063bc64ba"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--7f09be13-4465-4aa5-a2bf-ada063bc64ba",
+            "created": "2026-12-02T23:50:35.632088Z",
+            "modified": "2026-12-02T23:50:35.632089Z",
+            "name": "WAF",
+            "description": "Asset targeted by threat: Firewall rule misconfiguration allowing unintended traffic to bypass WAF and reach internal networks",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--adb3cf03-c17d-4d1c-8b0c-542ac265c3ff",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:50:35.632094Z",
+            "modified": "2026-12-02T23:50:35.632095Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--2a88d64b-91a2-472d-8072-9143dc1d919b",
+            "target_ref": "attack-asset--7f09be13-4465-4aa5-a2bf-ada063bc64ba"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--9de0f4bc-c2ce-471d-94f9-fe81fad66d00",
+            "created": "2026-12-02T23:50:35.632101Z",
+            "modified": "2026-12-02T23:50:35.632102Z",
+            "name": "Untrusted actor MerchantAPI may attempt to inject malicious data or exploit vulnerabilities in connected systems.",
+            "description": "Untrusted actor MerchantAPI may attempt to inject malicious data or exploit vulnerabilities in connected systems.",
+            "technique_id": "T1190",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--3ad25402-28e5-40ce-9662-308814fe70b2"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--3ad25402-28e5-40ce-9662-308814fe70b2",
+            "created": "2026-12-02T23:50:35.632107Z",
+            "modified": "2026-12-02T23:50:35.632109Z",
+            "name": "MerchantAPI",
+            "description": "Asset targeted by threat: Untrusted actor MerchantAPI may attempt to inject malicious data or exploit vulnerabilities in connected systems.",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--7c029b23-f4f2-4671-830d-90793def09d9",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:50:35.632113Z",
+            "modified": "2026-12-02T23:50:35.632115Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--9de0f4bc-c2ce-471d-94f9-fe81fad66d00",
+            "target_ref": "attack-asset--3ad25402-28e5-40ce-9662-308814fe70b2"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--855f3ad0-b59a-4894-9919-f276ae8f3c29",
+            "created": "2026-12-02T23:50:35.632121Z",
+            "modified": "2026-12-02T23:50:35.632123Z",
+            "name": "Untrusted actor CardHolder may attempt to inject malicious data or exploit vulnerabilities in connected systems.",
+            "description": "Untrusted actor CardHolder may attempt to inject malicious data or exploit vulnerabilities in connected systems.",
+            "technique_id": "T1190",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--41521468-7306-48fe-9df4-582cf806c52d"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--41521468-7306-48fe-9df4-582cf806c52d",
+            "created": "2026-12-02T23:50:35.632128Z",
+            "modified": "2026-12-02T23:50:35.632129Z",
+            "name": "CardHolder",
+            "description": "Asset targeted by threat: Untrusted actor CardHolder may attempt to inject malicious data or exploit vulnerabilities in connected systems.",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--f4080e8f-fcbd-4779-a050-270100ec2d21",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:50:35.632134Z",
+            "modified": "2026-12-02T23:50:35.632136Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--855f3ad0-b59a-4894-9919-f276ae8f3c29",
+            "target_ref": "attack-asset--41521468-7306-48fe-9df4-582cf806c52d"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--c3ec9ab0-4fed-48c9-a2f4-90c939d2b2b7",
+            "created": "2026-12-02T23:50:35.632142Z",
+            "modified": "2026-12-02T23:50:35.632143Z",
+            "name": "Untrusted actor ExternalAttacker may attempt to inject malicious data or exploit vulnerabilities in connected systems.",
+            "description": "Untrusted actor ExternalAttacker may attempt to inject malicious data or exploit vulnerabilities in connected systems.",
+            "technique_id": "T1190",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--d60bf0b0-9256-4214-9bb1-321f1f9c64ce"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--d60bf0b0-9256-4214-9bb1-321f1f9c64ce",
+            "created": "2026-12-02T23:50:35.632148Z",
+            "modified": "2026-12-02T23:50:35.632149Z",
+            "name": "ExternalAttacker",
+            "description": "Asset targeted by threat: Untrusted actor ExternalAttacker may attempt to inject malicious data or exploit vulnerabilities in connected systems.",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--951a858e-fa04-4639-92c8-6c95438ab1f9",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:50:35.632154Z",
+            "modified": "2026-12-02T23:50:35.632156Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--c3ec9ab0-4fed-48c9-a2f4-90c939d2b2b7",
+            "target_ref": "attack-asset--d60bf0b0-9256-4214-9bb1-321f1f9c64ce"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--153994d8-5928-49ab-9b8a-4335608f7186",
+            "created": "2026-12-02T23:50:35.632161Z",
+            "modified": "2026-12-02T23:50:35.632163Z",
+            "name": "Untrusted actor ComplianceAuditor may attempt to inject malicious data or exploit vulnerabilities in connected systems.",
+            "description": "Untrusted actor ComplianceAuditor may attempt to inject malicious data or exploit vulnerabilities in connected systems.",
+            "technique_id": "T1190",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--63bbe145-62ad-4b16-906b-e6ebf9581fcc"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--63bbe145-62ad-4b16-906b-e6ebf9581fcc",
+            "created": "2026-12-02T23:50:35.632167Z",
+            "modified": "2026-12-02T23:50:35.632169Z",
+            "name": "ComplianceAuditor",
+            "description": "Asset targeted by threat: Untrusted actor ComplianceAuditor may attempt to inject malicious data or exploit vulnerabilities in connected systems.",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--bcdf8a43-57d6-4809-ae7f-b06bb49ea417",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:50:35.632174Z",
+            "modified": "2026-12-02T23:50:35.632175Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--153994d8-5928-49ab-9b8a-4335608f7186",
+            "target_ref": "attack-asset--63bbe145-62ad-4b16-906b-e6ebf9581fcc"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--43c97203-bd46-4eab-bab0-d3881a7bb3fc",
+            "created": "2026-12-02T23:50:35.632180Z",
+            "modified": "2026-12-02T23:50:35.632182Z",
+            "name": "Denial of Service against CardVault through resource-intensive queries or excessive connections",
+            "description": "Denial of Service against CardVault through resource-intensive queries or excessive connections",
+            "technique_id": "T1499.003",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--cfeb2cf3-11e3-4339-89b5-0bc99e341947"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--cfeb2cf3-11e3-4339-89b5-0bc99e341947",
+            "created": "2026-12-02T23:50:35.632186Z",
+            "modified": "2026-12-02T23:50:35.632188Z",
+            "name": "CardVault",
+            "description": "Asset targeted by threat: Denial of Service against CardVault through resource-intensive queries or excessive connections",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--02d7cea0-29e1-465c-b169-40a83d199f1e",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:50:35.632192Z",
+            "modified": "2026-12-02T23:50:35.632194Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--43c97203-bd46-4eab-bab0-d3881a7bb3fc",
+            "target_ref": "attack-asset--cfeb2cf3-11e3-4339-89b5-0bc99e341947"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--31f49028-d3e6-489c-b706-5ce082e02684",
+            "created": "2026-12-02T23:50:35.632199Z",
+            "modified": "2026-12-02T23:50:35.632201Z",
+            "name": "Application-layer flood (HTTP requests or slow connections) exhausting web server APIGateway",
+            "description": "Application-layer flood (HTTP requests or slow connections) exhausting web server APIGateway",
+            "technique_id": "T1499.002",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--f587e394-c258-421f-9e85-ca313a685109"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--f587e394-c258-421f-9e85-ca313a685109",
+            "created": "2026-12-02T23:50:35.632206Z",
+            "modified": "2026-12-02T23:50:35.632208Z",
+            "name": "APIGateway",
+            "description": "Asset targeted by threat: Application-layer flood (HTTP requests or slow connections) exhausting web server APIGateway",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--3594a8d9-e6d4-42c5-ac3c-0dd5863e3626",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:50:35.632213Z",
+            "modified": "2026-12-02T23:50:35.632215Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--31f49028-d3e6-489c-b706-5ce082e02684",
+            "target_ref": "attack-asset--f587e394-c258-421f-9e85-ca313a685109"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--c645776f-0159-42dc-81ef-021e509045b0",
+            "created": "2026-12-02T23:50:35.632220Z",
+            "modified": "2026-12-02T23:50:35.632221Z",
+            "name": "Insecure security configuration or hardening on PaymentAPI leading to information exposure",
+            "description": "Insecure security configuration or hardening on PaymentAPI leading to information exposure",
+            "technique_id": "T1046",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--34f887d0-1027-4e45-9d15-c176ad1b436c"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--34f887d0-1027-4e45-9d15-c176ad1b436c",
+            "created": "2026-12-02T23:50:35.632227Z",
+            "modified": "2026-12-02T23:50:35.632229Z",
+            "name": "PaymentAPI",
+            "description": "Asset targeted by threat: Insecure security configuration or hardening on PaymentAPI leading to information exposure",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--acf3b7fe-fc34-4b5c-8b86-54f696cb0e74",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:50:35.632249Z",
+            "modified": "2026-12-02T23:50:35.632251Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--c645776f-0159-42dc-81ef-021e509045b0",
+            "target_ref": "attack-asset--34f887d0-1027-4e45-9d15-c176ad1b436c"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--fe74f32f-7939-4625-aede-705b705dd7c1",
+            "created": "2026-12-02T23:50:35.632257Z",
+            "modified": "2026-12-02T23:50:35.632259Z",
+            "name": "Data interception on an unencrypted channel from APIGateway to PaymentAPI (Man-in-the-Middle attack)",
+            "description": "Data interception on an unencrypted channel from APIGateway to PaymentAPI (Man-in-the-Middle attack)",
+            "technique_id": "T1040",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--9a2a482a-4438-40c1-8af3-697113c35073"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--9a2a482a-4438-40c1-8af3-697113c35073",
+            "created": "2026-12-02T23:50:35.632263Z",
+            "modified": "2026-12-02T23:50:35.632265Z",
+            "name": "GatewayToPayment",
+            "description": "Asset targeted by threat: Data interception on an unencrypted channel from APIGateway to PaymentAPI (Man-in-the-Middle attack)",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--9c8d0ad0-21c6-4441-bf79-c506323ce36a",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:50:35.632269Z",
+            "modified": "2026-12-02T23:50:35.632271Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--fe74f32f-7939-4625-aede-705b705dd7c1",
+            "target_ref": "attack-asset--9a2a482a-4438-40c1-8af3-697113c35073"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--99536c95-b4d5-4bc3-8dea-4d70b17b3526",
+            "created": "2026-12-02T23:50:35.632276Z",
+            "modified": "2026-12-02T23:50:35.632278Z",
+            "name": "Data interception on an unencrypted channel from APIGateway to FraudEngine (Man-in-the-Middle attack)",
+            "description": "Data interception on an unencrypted channel from APIGateway to FraudEngine (Man-in-the-Middle attack)",
+            "technique_id": "T1040",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--82608258-2224-4800-83cd-4d26c82054d7"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--82608258-2224-4800-83cd-4d26c82054d7",
+            "created": "2026-12-02T23:50:35.632282Z",
+            "modified": "2026-12-02T23:50:35.632284Z",
+            "name": "GatewayToFraud",
+            "description": "Asset targeted by threat: Data interception on an unencrypted channel from APIGateway to FraudEngine (Man-in-the-Middle attack)",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--9aeae9ef-f0bc-45ea-a04e-8a29058c4d7f",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:50:35.632289Z",
+            "modified": "2026-12-02T23:50:35.632290Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--99536c95-b4d5-4bc3-8dea-4d70b17b3526",
+            "target_ref": "attack-asset--82608258-2224-4800-83cd-4d26c82054d7"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--57a217d3-9ee5-44b2-b535-e4321291d313",
+            "created": "2026-12-02T23:50:35.632296Z",
+            "modified": "2026-12-02T23:50:35.632297Z",
+            "name": "Data interception on an unencrypted channel from PaymentAPI to CardVault (Man-in-the-Middle attack)",
+            "description": "Data interception on an unencrypted channel from PaymentAPI to CardVault (Man-in-the-Middle attack)",
+            "technique_id": "T1040",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--912b65c0-b8c7-4130-a6b9-693f87326d85"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--912b65c0-b8c7-4130-a6b9-693f87326d85",
+            "created": "2026-12-02T23:50:35.632302Z",
+            "modified": "2026-12-02T23:50:35.632303Z",
+            "name": "PaymentToVault",
+            "description": "Asset targeted by threat: Data interception on an unencrypted channel from PaymentAPI to CardVault (Man-in-the-Middle attack)",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--79547cc9-2c35-442b-88b3-e190e1f91c00",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:50:35.632308Z",
+            "modified": "2026-12-02T23:50:35.632309Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--57a217d3-9ee5-44b2-b535-e4321291d313",
+            "target_ref": "attack-asset--912b65c0-b8c7-4130-a6b9-693f87326d85"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--4fb88e9c-6b8a-4e91-a3ea-5cc9143857af",
+            "created": "2026-12-02T23:50:35.632314Z",
+            "modified": "2026-12-02T23:50:35.632315Z",
+            "name": "Privilege abuse by actor MerchantAPI to gain unauthorized access or perform unauthorized actions",
+            "description": "Privilege abuse by actor MerchantAPI to gain unauthorized access or perform unauthorized actions",
+            "technique_id": "T1078",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--1ff9823c-7819-47d3-85a1-8e67a477c504"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--1ff9823c-7819-47d3-85a1-8e67a477c504",
+            "created": "2026-12-02T23:50:35.632320Z",
+            "modified": "2026-12-02T23:50:35.632321Z",
+            "name": "MerchantAPI",
+            "description": "Asset targeted by threat: Privilege abuse by actor MerchantAPI to gain unauthorized access or perform unauthorized actions",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--abf33059-73f0-4ea5-a441-ec8970a60b1a",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:50:35.632326Z",
+            "modified": "2026-12-02T23:50:35.632327Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--4fb88e9c-6b8a-4e91-a3ea-5cc9143857af",
+            "target_ref": "attack-asset--1ff9823c-7819-47d3-85a1-8e67a477c504"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--06d0c898-d01e-468b-97f7-748486a210c7",
+            "created": "2026-12-02T23:50:35.632333Z",
+            "modified": "2026-12-02T23:50:35.632334Z",
+            "name": "Privilege abuse by actor CardHolder to gain unauthorized access or perform unauthorized actions",
+            "description": "Privilege abuse by actor CardHolder to gain unauthorized access or perform unauthorized actions",
+            "technique_id": "T1078",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--ef66ae34-b3e4-43c1-8deb-6c3276ef7acd"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--ef66ae34-b3e4-43c1-8deb-6c3276ef7acd",
+            "created": "2026-12-02T23:50:35.632338Z",
+            "modified": "2026-12-02T23:50:35.632340Z",
+            "name": "CardHolder",
+            "description": "Asset targeted by threat: Privilege abuse by actor CardHolder to gain unauthorized access or perform unauthorized actions",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--b71f72a4-803c-4f2f-a647-ec2178818ced",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:50:35.632345Z",
+            "modified": "2026-12-02T23:50:35.632347Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--06d0c898-d01e-468b-97f7-748486a210c7",
+            "target_ref": "attack-asset--ef66ae34-b3e4-43c1-8deb-6c3276ef7acd"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--f3820db0-9425-4e2e-afcb-76d4dcfd0290",
+            "created": "2026-12-02T23:50:35.632353Z",
+            "modified": "2026-12-02T23:50:35.632355Z",
+            "name": "Privilege abuse by actor ExternalAttacker to gain unauthorized access or perform unauthorized actions",
+            "description": "Privilege abuse by actor ExternalAttacker to gain unauthorized access or perform unauthorized actions",
+            "technique_id": "T1078",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--e4fbc1ad-60e8-4f23-affa-5d8a3a04cb12"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--e4fbc1ad-60e8-4f23-affa-5d8a3a04cb12",
+            "created": "2026-12-02T23:50:35.632362Z",
+            "modified": "2026-12-02T23:50:35.632364Z",
+            "name": "ExternalAttacker",
+            "description": "Asset targeted by threat: Privilege abuse by actor ExternalAttacker to gain unauthorized access or perform unauthorized actions",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--11cf1040-df7b-4944-8151-a0a48f050af4",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:50:35.632370Z",
+            "modified": "2026-12-02T23:50:35.632373Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--f3820db0-9425-4e2e-afcb-76d4dcfd0290",
+            "target_ref": "attack-asset--e4fbc1ad-60e8-4f23-affa-5d8a3a04cb12"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--a2cbd715-c15f-4530-9641-f28bdc738aa4",
+            "created": "2026-12-02T23:50:35.632380Z",
+            "modified": "2026-12-02T23:50:35.632383Z",
+            "name": "Privilege abuse by actor ComplianceAuditor to gain unauthorized access or perform unauthorized actions",
+            "description": "Privilege abuse by actor ComplianceAuditor to gain unauthorized access or perform unauthorized actions",
+            "technique_id": "T1078",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--a452ee95-d2ed-4a51-afc4-dfee56fb4966"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--a452ee95-d2ed-4a51-afc4-dfee56fb4966",
+            "created": "2026-12-02T23:50:35.632389Z",
+            "modified": "2026-12-02T23:50:35.632391Z",
+            "name": "ComplianceAuditor",
+            "description": "Asset targeted by threat: Privilege abuse by actor ComplianceAuditor to gain unauthorized access or perform unauthorized actions",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--ce0ee6e5-f43e-450e-9b72-bb8f0cb3ba42",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:50:35.632398Z",
+            "modified": "2026-12-02T23:50:35.632400Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--a2cbd715-c15f-4530-9641-f28bdc738aa4",
+            "target_ref": "attack-asset--a452ee95-d2ed-4a51-afc4-dfee56fb4966"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--f2e65b6e-c938-437d-b335-e40076e711b3",
+            "created": "2026-12-02T23:50:35.632407Z",
+            "modified": "2026-12-02T23:50:35.632410Z",
+            "name": "Actor CardHolder uses single-factor authentication (credentials only), increasing risk from phishing and credential stuffing.",
+            "description": "Actor CardHolder uses single-factor authentication (credentials only), increasing risk from phishing and credential stuffing.",
+            "technique_id": "T1110.004",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--d2f0c40a-cfb4-451a-bb47-d57a4e2f2e4f"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--d2f0c40a-cfb4-451a-bb47-d57a4e2f2e4f",
+            "created": "2026-12-02T23:50:35.632416Z",
+            "modified": "2026-12-02T23:50:35.632419Z",
+            "name": "CardHolder",
+            "description": "Asset targeted by threat: Actor CardHolder uses single-factor authentication (credentials only), increasing risk from phishing and credential stuffing.",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--159559d1-adbc-4128-a762-8cbf2a632f6f",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:50:35.632425Z",
+            "modified": "2026-12-02T23:50:35.632427Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--f2e65b6e-c938-437d-b335-e40076e711b3",
+            "target_ref": "attack-asset--d2f0c40a-cfb4-451a-bb47-d57a4e2f2e4f"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--f5d3fdde-714b-4871-b245-4bbaf820295d",
+            "created": "2026-12-02T23:50:35.632435Z",
+            "modified": "2026-12-02T23:50:35.632437Z",
+            "name": "Insecure security configuration or hardening on FraudEngine leading to information exposure",
+            "description": "Insecure security configuration or hardening on FraudEngine leading to information exposure",
+            "technique_id": "T1046",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--ad91b713-2399-4cff-b826-eaa0978d24f2"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--ad91b713-2399-4cff-b826-eaa0978d24f2",
+            "created": "2026-12-02T23:50:35.632444Z",
+            "modified": "2026-12-02T23:50:35.632447Z",
+            "name": "FraudEngine",
+            "description": "Asset targeted by threat: Insecure security configuration or hardening on FraudEngine leading to information exposure",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--cc48f79f-4add-4a94-a2a4-5eaf2dc6ac3c",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:50:35.632454Z",
+            "modified": "2026-12-02T23:50:35.632457Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--f5d3fdde-714b-4871-b245-4bbaf820295d",
+            "target_ref": "attack-asset--ad91b713-2399-4cff-b826-eaa0978d24f2"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--34e60584-bad5-467f-a261-da9a189aae47",
+            "created": "2026-12-02T23:50:35.632465Z",
+            "modified": "2026-12-02T23:50:35.632467Z",
+            "name": "Lack of monitoring or logging on PaymentAPI, preventing detection of malicious activities and enabling repudiation",
+            "description": "Lack of monitoring or logging on PaymentAPI, preventing detection of malicious activities and enabling repudiation",
+            "technique_id": "T1070",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--bf8ba64b-9a08-4737-9621-efe89074142a"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--bf8ba64b-9a08-4737-9621-efe89074142a",
+            "created": "2026-12-02T23:50:35.632474Z",
+            "modified": "2026-12-02T23:50:35.632477Z",
+            "name": "PaymentAPI",
+            "description": "Asset targeted by threat: Lack of monitoring or logging on PaymentAPI, preventing detection of malicious activities and enabling repudiation",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--026458ad-aa48-4e1e-9ee4-1bec68e84d22",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:50:35.632484Z",
+            "modified": "2026-12-02T23:50:35.632486Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--34e60584-bad5-467f-a261-da9a189aae47",
+            "target_ref": "attack-asset--bf8ba64b-9a08-4737-9621-efe89074142a"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--529d6bdd-98a5-4b08-9926-fa934bfb0284",
+            "created": "2026-12-02T23:50:35.632494Z",
+            "modified": "2026-12-02T23:50:35.632496Z",
+            "name": "No audit trail of data changes in CardVault, so modifications cannot be attributed to a user",
+            "description": "No audit trail of data changes in CardVault, so modifications cannot be attributed to a user",
+            "technique_id": "T1070",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--a6cbbd4c-26ec-43fe-bf67-73a0391ed10b"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--a6cbbd4c-26ec-43fe-bf67-73a0391ed10b",
+            "created": "2026-12-02T23:50:35.632502Z",
+            "modified": "2026-12-02T23:50:35.632505Z",
+            "name": "CardVault",
+            "description": "Asset targeted by threat: No audit trail of data changes in CardVault, so modifications cannot be attributed to a user",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--8dcfdb19-f92a-4af5-825d-ca5eb7e6fb00",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:50:35.632511Z",
+            "modified": "2026-12-02T23:50:35.632513Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--529d6bdd-98a5-4b08-9926-fa934bfb0284",
+            "target_ref": "attack-asset--a6cbbd4c-26ec-43fe-bf67-73a0391ed10b"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--20c3b907-086b-43a7-94c9-bb1d90e8282c",
+            "created": "2026-12-02T23:50:35.632521Z",
+            "modified": "2026-12-02T23:50:35.632523Z",
+            "name": "Privilege abuse by actor PlatformEngineer to gain unauthorized access or perform unauthorized actions",
+            "description": "Privilege abuse by actor PlatformEngineer to gain unauthorized access or perform unauthorized actions",
+            "technique_id": "T1078",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--a6ef17fe-bcf3-4a76-9f3e-92f14dd6cb7a"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--a6ef17fe-bcf3-4a76-9f3e-92f14dd6cb7a",
+            "created": "2026-12-02T23:50:35.632529Z",
+            "modified": "2026-12-02T23:50:35.632532Z",
+            "name": "PlatformEngineer",
+            "description": "Asset targeted by threat: Privilege abuse by actor PlatformEngineer to gain unauthorized access or perform unauthorized actions",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--49fcc3db-d452-4ddf-96f6-21a344651922",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:50:35.632540Z",
+            "modified": "2026-12-02T23:50:35.632543Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--20c3b907-086b-43a7-94c9-bb1d90e8282c",
+            "target_ref": "attack-asset--a6ef17fe-bcf3-4a76-9f3e-92f14dd6cb7a"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--60d8a150-bfc0-4357-bd07-84dd9a22c05d",
+            "created": "2026-12-02T23:50:35.632552Z",
+            "modified": "2026-12-02T23:50:35.632554Z",
+            "name": "Lack of monitoring or logging on FraudEngine, preventing detection of malicious activities and enabling repudiation",
+            "description": "Lack of monitoring or logging on FraudEngine, preventing detection of malicious activities and enabling repudiation",
+            "technique_id": "T1070",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--69134287-90e3-4fb1-8a14-dcd49a6d789b"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--69134287-90e3-4fb1-8a14-dcd49a6d789b",
+            "created": "2026-12-02T23:50:35.632561Z",
+            "modified": "2026-12-02T23:50:35.632563Z",
+            "name": "FraudEngine",
+            "description": "Asset targeted by threat: Lack of monitoring or logging on FraudEngine, preventing detection of malicious activities and enabling repudiation",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--dcfe7d08-7f84-474c-9a90-3c8c8fa8e241",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:50:35.632570Z",
+            "modified": "2026-12-02T23:50:35.632572Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--60d8a150-bfc0-4357-bd07-84dd9a22c05d",
+            "target_ref": "attack-asset--69134287-90e3-4fb1-8a14-dcd49a6d789b"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--a4d379d0-0670-49af-94a1-64f0a8624976",
+            "created": "2026-12-02T23:50:35.632578Z",
+            "modified": "2026-12-02T23:50:35.632579Z",
+            "name": "Spoofing of APIGateway towards PaymentAPI with stolen or guessed credentials (single-factor authentication)",
+            "description": "Spoofing of APIGateway towards PaymentAPI with stolen or guessed credentials (single-factor authentication)",
+            "technique_id": "T1078",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--2463fb91-650f-4e3e-af61-146b78e576a5"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--2463fb91-650f-4e3e-af61-146b78e576a5",
+            "created": "2026-12-02T23:50:35.632584Z",
+            "modified": "2026-12-02T23:50:35.632586Z",
+            "name": "GatewayToPayment",
+            "description": "Asset targeted by threat: Spoofing of APIGateway towards PaymentAPI with stolen or guessed credentials (single-factor authentication)",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--8d426435-0de6-4267-a01c-6e54dc5cce5b",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:50:35.632591Z",
+            "modified": "2026-12-02T23:50:35.632592Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--a4d379d0-0670-49af-94a1-64f0a8624976",
+            "target_ref": "attack-asset--2463fb91-650f-4e3e-af61-146b78e576a5"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--4b56dce9-5881-4268-b9b0-44f4ea0ba06a",
+            "created": "2026-12-02T23:50:35.632598Z",
+            "modified": "2026-12-02T23:50:35.632599Z",
+            "name": "Identity spoofing of the actor MerchantAPI via phishing or credential theft",
+            "description": "Identity spoofing of the actor MerchantAPI via phishing or credential theft",
+            "technique_id": "T1566",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--51bb29d8-b3b8-4252-bbee-c8a8d58dd681"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--51bb29d8-b3b8-4252-bbee-c8a8d58dd681",
+            "created": "2026-12-02T23:50:35.632604Z",
+            "modified": "2026-12-02T23:50:35.632606Z",
+            "name": "MerchantAPI",
+            "description": "Asset targeted by threat: Identity spoofing of the actor MerchantAPI via phishing or credential theft",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--a37d38a1-42ed-4521-a23d-9008ffd87b29",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:50:35.632610Z",
+            "modified": "2026-12-02T23:50:35.632611Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--4b56dce9-5881-4268-b9b0-44f4ea0ba06a",
+            "target_ref": "attack-asset--51bb29d8-b3b8-4252-bbee-c8a8d58dd681"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--d75b8625-3909-4d66-985b-4d5e6e06c042",
+            "created": "2026-12-02T23:50:35.632616Z",
+            "modified": "2026-12-02T23:50:35.632618Z",
+            "name": "Identity spoofing of the actor CardHolder via phishing or credential theft",
+            "description": "Identity spoofing of the actor CardHolder via phishing or credential theft",
+            "technique_id": "T1566",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--f7448d55-f321-41d9-aac8-22de5f318cca"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--f7448d55-f321-41d9-aac8-22de5f318cca",
+            "created": "2026-12-02T23:50:35.632623Z",
+            "modified": "2026-12-02T23:50:35.632624Z",
+            "name": "CardHolder",
+            "description": "Asset targeted by threat: Identity spoofing of the actor CardHolder via phishing or credential theft",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--f54c509d-9337-405a-8742-90b32bec3f03",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:50:35.632629Z",
+            "modified": "2026-12-02T23:50:35.632630Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--d75b8625-3909-4d66-985b-4d5e6e06c042",
+            "target_ref": "attack-asset--f7448d55-f321-41d9-aac8-22de5f318cca"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--13bb4547-42cc-4e2f-8f7b-5d74f632c098",
+            "created": "2026-12-02T23:50:35.632635Z",
+            "modified": "2026-12-02T23:50:35.632637Z",
+            "name": "Identity spoofing of the actor ExternalAttacker via phishing or credential theft",
+            "description": "Identity spoofing of the actor ExternalAttacker via phishing or credential theft",
+            "technique_id": "T1566",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--a9657920-fa4c-42e8-b1bc-b652667fcae0"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--a9657920-fa4c-42e8-b1bc-b652667fcae0",
+            "created": "2026-12-02T23:50:35.632642Z",
+            "modified": "2026-12-02T23:50:35.632644Z",
+            "name": "ExternalAttacker",
+            "description": "Asset targeted by threat: Identity spoofing of the actor ExternalAttacker via phishing or credential theft",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--d60e3250-439f-402b-828f-86d43ed0da0f",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:50:35.632648Z",
+            "modified": "2026-12-02T23:50:35.632650Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--13bb4547-42cc-4e2f-8f7b-5d74f632c098",
+            "target_ref": "attack-asset--a9657920-fa4c-42e8-b1bc-b652667fcae0"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--c10bbec5-1643-4e33-915b-5f3a94ae6142",
+            "created": "2026-12-02T23:50:35.632655Z",
+            "modified": "2026-12-02T23:50:35.632657Z",
+            "name": "Identity spoofing of the actor ComplianceAuditor via phishing or credential theft",
+            "description": "Identity spoofing of the actor ComplianceAuditor via phishing or credential theft",
+            "technique_id": "T1566",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--9d9276db-42ce-4278-a3e3-70b006fe4750"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--9d9276db-42ce-4278-a3e3-70b006fe4750",
+            "created": "2026-12-02T23:50:35.632662Z",
+            "modified": "2026-12-02T23:50:35.632663Z",
+            "name": "ComplianceAuditor",
+            "description": "Asset targeted by threat: Identity spoofing of the actor ComplianceAuditor via phishing or credential theft",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--1d0b278e-b9b9-45b2-8a1a-acce8cf8e363",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:50:35.632668Z",
+            "modified": "2026-12-02T23:50:35.632670Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--c10bbec5-1643-4e33-915b-5f3a94ae6142",
+            "target_ref": "attack-asset--9d9276db-42ce-4278-a3e3-70b006fe4750"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--e1615d92-64e2-4498-b580-bd8d5125a346",
+            "created": "2026-12-02T23:50:35.632674Z",
+            "modified": "2026-12-02T23:50:35.632676Z",
+            "name": "Identity spoofing of the actor PlatformEngineer via phishing or credential theft",
+            "description": "Identity spoofing of the actor PlatformEngineer via phishing or credential theft",
+            "technique_id": "T1566",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--248be030-ee83-46c0-b2c7-2361823b1fd6"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--248be030-ee83-46c0-b2c7-2361823b1fd6",
+            "created": "2026-12-02T23:50:35.632681Z",
+            "modified": "2026-12-02T23:50:35.632682Z",
+            "name": "PlatformEngineer",
+            "description": "Asset targeted by threat: Identity spoofing of the actor PlatformEngineer via phishing or credential theft",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--c1cb74d7-bba6-498a-989d-6d0fa5ad57a4",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:50:35.632687Z",
+            "modified": "2026-12-02T23:50:35.632688Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--e1615d92-64e2-4498-b580-bd8d5125a346",
+            "target_ref": "attack-asset--248be030-ee83-46c0-b2c7-2361823b1fd6"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--47b53b6c-50e6-4956-87c6-1b7a90c0c3cd",
+            "created": "2026-12-02T23:50:35.632694Z",
+            "modified": "2026-12-02T23:50:35.632695Z",
+            "name": "Repudiation of critical actions performed by MerchantAPI due to insufficient logging or non-repudiation controls",
+            "description": "Repudiation of critical actions performed by MerchantAPI due to insufficient logging or non-repudiation controls",
+            "technique_id": "T1070",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--69c2e79d-f5e1-4eda-9b77-96f1612d22c8"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--69c2e79d-f5e1-4eda-9b77-96f1612d22c8",
+            "created": "2026-12-02T23:50:35.632700Z",
+            "modified": "2026-12-02T23:50:35.632702Z",
+            "name": "MerchantAPI",
+            "description": "Asset targeted by threat: Repudiation of critical actions performed by MerchantAPI due to insufficient logging or non-repudiation controls",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--8f678634-6c58-4c28-a0f2-01dc9a8337d8",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:50:35.632707Z",
+            "modified": "2026-12-02T23:50:35.632709Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--47b53b6c-50e6-4956-87c6-1b7a90c0c3cd",
+            "target_ref": "attack-asset--69c2e79d-f5e1-4eda-9b77-96f1612d22c8"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--b7b457da-21c6-4477-91a5-e847b8a6d6fc",
+            "created": "2026-12-02T23:50:35.632714Z",
+            "modified": "2026-12-02T23:50:35.632715Z",
+            "name": "Repudiation of critical actions performed by CardHolder due to insufficient logging or non-repudiation controls",
+            "description": "Repudiation of critical actions performed by CardHolder due to insufficient logging or non-repudiation controls",
+            "technique_id": "T1070",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--33e565e8-f3a3-48a5-89e0-d24f9655312c"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--33e565e8-f3a3-48a5-89e0-d24f9655312c",
+            "created": "2026-12-02T23:50:35.632720Z",
+            "modified": "2026-12-02T23:50:35.632722Z",
+            "name": "CardHolder",
+            "description": "Asset targeted by threat: Repudiation of critical actions performed by CardHolder due to insufficient logging or non-repudiation controls",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--4e42bea4-0647-4727-a86a-2b07452c9b74",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:50:35.632726Z",
+            "modified": "2026-12-02T23:50:35.632728Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--b7b457da-21c6-4477-91a5-e847b8a6d6fc",
+            "target_ref": "attack-asset--33e565e8-f3a3-48a5-89e0-d24f9655312c"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--5dc67e63-c3d2-4170-8d37-19e61cdb1e47",
+            "created": "2026-12-02T23:50:35.632733Z",
+            "modified": "2026-12-02T23:50:35.632734Z",
+            "name": "Repudiation of critical actions performed by ExternalAttacker due to insufficient logging or non-repudiation controls",
+            "description": "Repudiation of critical actions performed by ExternalAttacker due to insufficient logging or non-repudiation controls",
+            "technique_id": "T1070",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--a7c0a745-da05-4737-b907-700a170a0c00"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--a7c0a745-da05-4737-b907-700a170a0c00",
+            "created": "2026-12-02T23:50:35.632739Z",
+            "modified": "2026-12-02T23:50:35.632740Z",
+            "name": "ExternalAttacker",
+            "description": "Asset targeted by threat: Repudiation of critical actions performed by ExternalAttacker due to insufficient logging or non-repudiation controls",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--0cc37695-ffff-4137-8dbd-3ed548b98fd8",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:50:35.632745Z",
+            "modified": "2026-12-02T23:50:35.632747Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--5dc67e63-c3d2-4170-8d37-19e61cdb1e47",
+            "target_ref": "attack-asset--a7c0a745-da05-4737-b907-700a170a0c00"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--ea66d7ab-7b33-46b2-acfa-ffd65c2b3a09",
+            "created": "2026-12-02T23:50:35.632751Z",
+            "modified": "2026-12-02T23:50:35.632753Z",
+            "name": "Repudiation of critical actions performed by ComplianceAuditor due to insufficient logging or non-repudiation controls",
+            "description": "Repudiation of critical actions performed by ComplianceAuditor due to insufficient logging or non-repudiation controls",
+            "technique_id": "T1070",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--47e789a7-e4cd-498d-b7da-9d10b1a1a4ff"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--47e789a7-e4cd-498d-b7da-9d10b1a1a4ff",
+            "created": "2026-12-02T23:50:35.632758Z",
+            "modified": "2026-12-02T23:50:35.632760Z",
+            "name": "ComplianceAuditor",
+            "description": "Asset targeted by threat: Repudiation of critical actions performed by ComplianceAuditor due to insufficient logging or non-repudiation controls",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--a25f33c9-25d4-4981-a888-aa51495c2d60",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:50:35.632764Z",
+            "modified": "2026-12-02T23:50:35.632766Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--ea66d7ab-7b33-46b2-acfa-ffd65c2b3a09",
+            "target_ref": "attack-asset--47e789a7-e4cd-498d-b7da-9d10b1a1a4ff"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--16560401-c831-47ea-b0cb-58e6ad9f9212",
+            "created": "2026-12-02T23:50:35.632770Z",
+            "modified": "2026-12-02T23:50:35.632772Z",
+            "name": "Repudiation of critical actions performed by PlatformEngineer due to insufficient logging or non-repudiation controls",
+            "description": "Repudiation of critical actions performed by PlatformEngineer due to insufficient logging or non-repudiation controls",
+            "technique_id": "T1070",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--2f093cb1-a235-41af-a6f9-dc41b633e8c2"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--2f093cb1-a235-41af-a6f9-dc41b633e8c2",
+            "created": "2026-12-02T23:50:35.632776Z",
+            "modified": "2026-12-02T23:50:35.632778Z",
+            "name": "PlatformEngineer",
+            "description": "Asset targeted by threat: Repudiation of critical actions performed by PlatformEngineer due to insufficient logging or non-repudiation controls",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--95311c74-2ce5-45a4-921b-351b081cb266",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:50:35.632782Z",
+            "modified": "2026-12-02T23:50:35.632784Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--16560401-c831-47ea-b0cb-58e6ad9f9212",
+            "target_ref": "attack-asset--2f093cb1-a235-41af-a6f9-dc41b633e8c2"
+        },
+        {
+            "type": "attack-flow",
+            "spec_version": "2.1",
+            "id": "attack-flow--3d50ac5e-d282-4e08-8510-3a54e794fac8",
+            "created_by_ref": "identity--187bb86b-5f20-4591-80a7-6fdba71e1380",
+            "created": "2026-12-02T23:50:35.632791Z",
+            "modified": "2026-12-02T23:50:35.632793Z",
+            "name": "Attack Flow for main",
+            "description": "This Attack Flow was generated from the threat model 'main'.",
+            "scope": "attack-tree",
+            "start_refs": [
+                "attack-action--f12c7400-27e0-4778-9e1b-2d7c4efadfd9",
+                "attack-action--3398c562-430f-4d4b-a5b7-930a4904becc",
+                "attack-action--7250d02c-a957-4d44-933f-eb2ca9a015a7",
+                "attack-action--a444b356-347e-4682-8bb0-ceef8e8ed705",
+                "attack-action--aa653ce7-3cdc-4929-b0df-213094a6a5d8",
+                "attack-action--663c3844-929f-4fb7-876d-bc0e6e5420e2",
+                "attack-action--2ce6dcc0-384a-4357-be17-2df424702d6b",
+                "attack-action--53765158-1eaf-4b3a-ae54-62a24737d156",
+                "attack-action--bddd9628-e280-41b2-98f6-6aa432bfbcfa",
+                "attack-action--39d93279-a362-43db-9fb9-94db7d464413",
+                "attack-action--64995a0a-833f-4337-bd61-52bd61b1677a",
+                "attack-action--2a88d64b-91a2-472d-8072-9143dc1d919b",
+                "attack-action--9de0f4bc-c2ce-471d-94f9-fe81fad66d00",
+                "attack-action--855f3ad0-b59a-4894-9919-f276ae8f3c29",
+                "attack-action--c3ec9ab0-4fed-48c9-a2f4-90c939d2b2b7",
+                "attack-action--153994d8-5928-49ab-9b8a-4335608f7186",
+                "attack-action--43c97203-bd46-4eab-bab0-d3881a7bb3fc",
+                "attack-action--31f49028-d3e6-489c-b706-5ce082e02684",
+                "attack-action--c645776f-0159-42dc-81ef-021e509045b0",
+                "attack-action--fe74f32f-7939-4625-aede-705b705dd7c1",
+                "attack-action--99536c95-b4d5-4bc3-8dea-4d70b17b3526",
+                "attack-action--57a217d3-9ee5-44b2-b535-e4321291d313",
+                "attack-action--4fb88e9c-6b8a-4e91-a3ea-5cc9143857af",
+                "attack-action--06d0c898-d01e-468b-97f7-748486a210c7",
+                "attack-action--f3820db0-9425-4e2e-afcb-76d4dcfd0290",
+                "attack-action--a2cbd715-c15f-4530-9641-f28bdc738aa4",
+                "attack-action--f2e65b6e-c938-437d-b335-e40076e711b3",
+                "attack-action--f5d3fdde-714b-4871-b245-4bbaf820295d",
+                "attack-action--34e60584-bad5-467f-a261-da9a189aae47",
+                "attack-action--529d6bdd-98a5-4b08-9926-fa934bfb0284",
+                "attack-action--20c3b907-086b-43a7-94c9-bb1d90e8282c",
+                "attack-action--60d8a150-bfc0-4357-bd07-84dd9a22c05d",
+                "attack-action--a4d379d0-0670-49af-94a1-64f0a8624976",
+                "attack-action--4b56dce9-5881-4268-b9b0-44f4ea0ba06a",
+                "attack-action--d75b8625-3909-4d66-985b-4d5e6e06c042",
+                "attack-action--13bb4547-42cc-4e2f-8f7b-5d74f632c098",
+                "attack-action--c10bbec5-1643-4e33-915b-5f3a94ae6142",
+                "attack-action--e1615d92-64e2-4498-b580-bd8d5125a346",
+                "attack-action--47b53b6c-50e6-4956-87c6-1b7a90c0c3cd",
+                "attack-action--b7b457da-21c6-4477-91a5-e847b8a6d6fc",
+                "attack-action--5dc67e63-c3d2-4170-8d37-19e61cdb1e47",
+                "attack-action--ea66d7ab-7b33-46b2-acfa-ffd65c2b3a09",
+                "attack-action--16560401-c831-47ea-b0cb-58e6ad9f9212"
+            ],
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        }
+    ]
+}

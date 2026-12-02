@@ -1,0 +1,651 @@
+{
+    "type": "bundle",
+    "id": "bundle--50f86535-7f09-496e-b87e-105f64d7e439",
+    "spec_version": "2.1",
+    "objects": [
+        {
+            "type": "extension-definition",
+            "id": "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4",
+            "spec_version": "2.1",
+            "created": "2022-08-02T19:34:35.143Z",
+            "modified": "2022-08-02T19:34:35.143Z",
+            "name": "Attack Flow",
+            "description": "Extends STIX 2.1 with features to create Attack Flows.",
+            "created_by_ref": "identity--aac594ab-cd8e-4abd-b4b9-b73765c66948",
+            "schema": "https://center-for-threat-informed-defense.github.io/attack-flow/stix/attack-flow-schema-2.0.0.json",
+            "version": "2.0.0",
+            "extension_types": [
+                "new-sdo"
+            ]
+        },
+        {
+            "type": "identity",
+            "id": "identity--aac594ab-cd8e-4abd-b4b9-b73765c66948",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:50:25.080562Z",
+            "modified": "2026-12-02T23:50:25.080573Z",
+            "name": "Threat Model Analysis Tool",
+            "identity_class": "tool"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--aea90791-f576-4c9b-a22c-5466ab4ce957",
+            "created": "2026-12-02T23:50:25.080582Z",
+            "modified": "2026-12-02T23:50:25.080584Z",
+            "name": "Unauthorized privilege escalation on WebApp due to misconfiguration or vulnerability",
+            "description": "Unauthorized privilege escalation on WebApp due to misconfiguration or vulnerability",
+            "technique_id": "T1068",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--f69cc923-b47e-4e40-94b2-2e4d81c263ab"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--f69cc923-b47e-4e40-94b2-2e4d81c263ab",
+            "created": "2026-12-02T23:50:25.080593Z",
+            "modified": "2026-12-02T23:50:25.080595Z",
+            "name": "WebApp",
+            "description": "Asset targeted by threat: Unauthorized privilege escalation on WebApp due to misconfiguration or vulnerability",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--0c3f6496-7576-475e-8ccd-28cb7de480da",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:50:25.080604Z",
+            "modified": "2026-12-02T23:50:25.080606Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--aea90791-f576-4c9b-a22c-5466ab4ce957",
+            "target_ref": "attack-asset--f69cc923-b47e-4e40-94b2-2e4d81c263ab"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--e696af3e-0c60-444e-96b3-e0e2617cccf5",
+            "created": "2026-12-02T23:50:25.080615Z",
+            "modified": "2026-12-02T23:50:25.080617Z",
+            "name": "Unauthorized privilege escalation on BackendServices due to misconfiguration or vulnerability",
+            "description": "Unauthorized privilege escalation on BackendServices due to misconfiguration or vulnerability",
+            "technique_id": "T1068",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--c365c5a1-236a-4103-92d8-26e4a6be1647"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--c365c5a1-236a-4103-92d8-26e4a6be1647",
+            "created": "2026-12-02T23:50:25.080623Z",
+            "modified": "2026-12-02T23:50:25.080625Z",
+            "name": "BackendServices",
+            "description": "Asset targeted by threat: Unauthorized privilege escalation on BackendServices due to misconfiguration or vulnerability",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--76d3f517-26d1-4f3d-bd73-245a7fd78216",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:50:25.080631Z",
+            "modified": "2026-12-02T23:50:25.080633Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--e696af3e-0c60-444e-96b3-e0e2617cccf5",
+            "target_ref": "attack-asset--c365c5a1-236a-4103-92d8-26e4a6be1647"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--d425c665-1c8f-4210-9af8-5021d32911f9",
+            "created": "2026-12-02T23:50:25.080640Z",
+            "modified": "2026-12-02T23:50:25.080641Z",
+            "name": "Unpatched OS or software vulnerabilities on WebApp leading to system compromise",
+            "description": "Unpatched OS or software vulnerabilities on WebApp leading to system compromise",
+            "technique_id": "T1190",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--82b3ff1b-af83-4fde-99de-3d0f5f960e90"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--82b3ff1b-af83-4fde-99de-3d0f5f960e90",
+            "created": "2026-12-02T23:50:25.080647Z",
+            "modified": "2026-12-02T23:50:25.080649Z",
+            "name": "WebApp",
+            "description": "Asset targeted by threat: Unpatched OS or software vulnerabilities on WebApp leading to system compromise",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--9acfb2f1-68bb-4343-a12a-a4ff006c8db8",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:50:25.080654Z",
+            "modified": "2026-12-02T23:50:25.080656Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--d425c665-1c8f-4210-9af8-5021d32911f9",
+            "target_ref": "attack-asset--82b3ff1b-af83-4fde-99de-3d0f5f960e90"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--c4b6554d-2ff1-41e9-b792-f1de8e1d4de3",
+            "created": "2026-12-02T23:50:25.080663Z",
+            "modified": "2026-12-02T23:50:25.080665Z",
+            "name": "Unpatched OS or software vulnerabilities on BackendServices leading to system compromise",
+            "description": "Unpatched OS or software vulnerabilities on BackendServices leading to system compromise",
+            "technique_id": "T1190",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--9012fdbf-90d2-48e8-8bbd-9f06f5bde00a"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--9012fdbf-90d2-48e8-8bbd-9f06f5bde00a",
+            "created": "2026-12-02T23:50:25.080670Z",
+            "modified": "2026-12-02T23:50:25.080672Z",
+            "name": "BackendServices",
+            "description": "Asset targeted by threat: Unpatched OS or software vulnerabilities on BackendServices leading to system compromise",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--cd181523-e3ea-43f4-9bd8-412fb93b4604",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:50:25.080678Z",
+            "modified": "2026-12-02T23:50:25.080679Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--c4b6554d-2ff1-41e9-b792-f1de8e1d4de3",
+            "target_ref": "attack-asset--9012fdbf-90d2-48e8-8bbd-9f06f5bde00a"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--c46bcc50-7612-46d6-84ea-791f0a17b4c4",
+            "created": "2026-12-02T23:50:25.080684Z",
+            "modified": "2026-12-02T23:50:25.080686Z",
+            "name": "Data interception on an unencrypted channel from WebApp to BackendServices (Man-in-the-Middle attack)",
+            "description": "Data interception on an unencrypted channel from WebApp to BackendServices (Man-in-the-Middle attack)",
+            "technique_id": "T1040",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--16c0f55b-1ed6-4fb1-bf17-09b4fa12e5eb"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--16c0f55b-1ed6-4fb1-bf17-09b4fa12e5eb",
+            "created": "2026-12-02T23:50:25.080692Z",
+            "modified": "2026-12-02T23:50:25.080694Z",
+            "name": "WebAppToBackend",
+            "description": "Asset targeted by threat: Data interception on an unencrypted channel from WebApp to BackendServices (Man-in-the-Middle attack)",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--467fc3b9-c402-4b8b-b072-b320890c1004",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:50:25.080699Z",
+            "modified": "2026-12-02T23:50:25.080701Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--c46bcc50-7612-46d6-84ea-791f0a17b4c4",
+            "target_ref": "attack-asset--16c0f55b-1ed6-4fb1-bf17-09b4fa12e5eb"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--ee5e6a1b-6b31-4ddf-965d-bda0fa169c09",
+            "created": "2026-12-02T23:50:25.080707Z",
+            "modified": "2026-12-02T23:50:25.080708Z",
+            "name": "Privilege abuse by actor User to gain unauthorized access or perform unauthorized actions",
+            "description": "Privilege abuse by actor User to gain unauthorized access or perform unauthorized actions",
+            "technique_id": "T1078",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--5a1033fb-e7d1-4593-9a18-43091bd2f026"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--5a1033fb-e7d1-4593-9a18-43091bd2f026",
+            "created": "2026-12-02T23:50:25.080714Z",
+            "modified": "2026-12-02T23:50:25.080715Z",
+            "name": "User",
+            "description": "Asset targeted by threat: Privilege abuse by actor User to gain unauthorized access or perform unauthorized actions",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--18938add-c7b3-4892-830f-d2191b7ca478",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:50:25.080721Z",
+            "modified": "2026-12-02T23:50:25.080723Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--ee5e6a1b-6b31-4ddf-965d-bda0fa169c09",
+            "target_ref": "attack-asset--5a1033fb-e7d1-4593-9a18-43091bd2f026"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--7c0384e5-85b1-44c8-9cc5-fc29333ac6d6",
+            "created": "2026-12-02T23:50:25.080729Z",
+            "modified": "2026-12-02T23:50:25.080731Z",
+            "name": "Insecure security configuration or hardening on WebApp leading to information exposure",
+            "description": "Insecure security configuration or hardening on WebApp leading to information exposure",
+            "technique_id": "T1046",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--35fee1a2-2753-45e5-a7e7-5e1a5eca6c39"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--35fee1a2-2753-45e5-a7e7-5e1a5eca6c39",
+            "created": "2026-12-02T23:50:25.080737Z",
+            "modified": "2026-12-02T23:50:25.080738Z",
+            "name": "WebApp",
+            "description": "Asset targeted by threat: Insecure security configuration or hardening on WebApp leading to information exposure",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--5afcd1cb-ae1e-4d09-9910-bb1e8813a4a2",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:50:25.080743Z",
+            "modified": "2026-12-02T23:50:25.080745Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--7c0384e5-85b1-44c8-9cc5-fc29333ac6d6",
+            "target_ref": "attack-asset--35fee1a2-2753-45e5-a7e7-5e1a5eca6c39"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--66f0f58a-d539-4c39-b926-d1831dd6fbe3",
+            "created": "2026-12-02T23:50:25.080754Z",
+            "modified": "2026-12-02T23:50:25.080756Z",
+            "name": "Insecure security configuration or hardening on BackendServices leading to information exposure",
+            "description": "Insecure security configuration or hardening on BackendServices leading to information exposure",
+            "technique_id": "T1046",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--0c869f7c-b675-41d5-926e-3f108cef5675"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--0c869f7c-b675-41d5-926e-3f108cef5675",
+            "created": "2026-12-02T23:50:25.080763Z",
+            "modified": "2026-12-02T23:50:25.080765Z",
+            "name": "BackendServices",
+            "description": "Asset targeted by threat: Insecure security configuration or hardening on BackendServices leading to information exposure",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--792b008a-6f98-4e54-b1ac-65cac006b522",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:50:25.080771Z",
+            "modified": "2026-12-02T23:50:25.080773Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--66f0f58a-d539-4c39-b926-d1831dd6fbe3",
+            "target_ref": "attack-asset--0c869f7c-b675-41d5-926e-3f108cef5675"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--fd131730-19f1-491d-967f-cc6f3672149b",
+            "created": "2026-12-02T23:50:25.080780Z",
+            "modified": "2026-12-02T23:50:25.080782Z",
+            "name": "Spoofing of data from User to WebApp due to lack of authentication",
+            "description": "Spoofing of data from User to WebApp due to lack of authentication",
+            "technique_id": "T1557",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--37c7934f-ef69-48ca-89cb-f14105dcba60"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--37c7934f-ef69-48ca-89cb-f14105dcba60",
+            "created": "2026-12-02T23:50:25.080788Z",
+            "modified": "2026-12-02T23:50:25.080790Z",
+            "name": "UserToWebApp",
+            "description": "Asset targeted by threat: Spoofing of data from User to WebApp due to lack of authentication",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--f355c2c1-9e3a-42ec-ab87-d5d11e81c6db",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:50:25.080795Z",
+            "modified": "2026-12-02T23:50:25.080797Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--fd131730-19f1-491d-967f-cc6f3672149b",
+            "target_ref": "attack-asset--37c7934f-ef69-48ca-89cb-f14105dcba60"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--6d275fc9-37f0-4daa-bcc2-43a691f0ffa4",
+            "created": "2026-12-02T23:50:25.080802Z",
+            "modified": "2026-12-02T23:50:25.080804Z",
+            "name": "Spoofing of data from WebApp to BackendServices due to lack of authentication",
+            "description": "Spoofing of data from WebApp to BackendServices due to lack of authentication",
+            "technique_id": "T1557",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--21cc6f47-0c50-4959-bbfc-e72b771aa92a"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--21cc6f47-0c50-4959-bbfc-e72b771aa92a",
+            "created": "2026-12-02T23:50:25.080809Z",
+            "modified": "2026-12-02T23:50:25.080811Z",
+            "name": "WebAppToBackend",
+            "description": "Asset targeted by threat: Spoofing of data from WebApp to BackendServices due to lack of authentication",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--d2459ab9-9180-4b4b-ad78-ace43f968165",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:50:25.080837Z",
+            "modified": "2026-12-02T23:50:25.080841Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--6d275fc9-37f0-4daa-bcc2-43a691f0ffa4",
+            "target_ref": "attack-asset--21cc6f47-0c50-4959-bbfc-e72b771aa92a"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--feed240b-521d-41cf-b427-f25c0034cb9c",
+            "created": "2026-12-02T23:50:25.080850Z",
+            "modified": "2026-12-02T23:50:25.080852Z",
+            "name": "Identity spoofing of the actor User via phishing or credential theft",
+            "description": "Identity spoofing of the actor User via phishing or credential theft",
+            "technique_id": "T1566",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--cc156cf9-dfb4-40c4-84e6-723587474a99"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--cc156cf9-dfb4-40c4-84e6-723587474a99",
+            "created": "2026-12-02T23:50:25.080858Z",
+            "modified": "2026-12-02T23:50:25.080860Z",
+            "name": "User",
+            "description": "Asset targeted by threat: Identity spoofing of the actor User via phishing or credential theft",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--a0cc09b8-2822-4fe1-95a1-a80245705afd",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:50:25.080865Z",
+            "modified": "2026-12-02T23:50:25.080867Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--feed240b-521d-41cf-b427-f25c0034cb9c",
+            "target_ref": "attack-asset--cc156cf9-dfb4-40c4-84e6-723587474a99"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--d73f12e5-c24b-4891-834b-6eaf43177891",
+            "created": "2026-12-02T23:50:25.080872Z",
+            "modified": "2026-12-02T23:50:25.080873Z",
+            "name": "Lack of monitoring or logging on WebApp, preventing detection of malicious activities and enabling repudiation",
+            "description": "Lack of monitoring or logging on WebApp, preventing detection of malicious activities and enabling repudiation",
+            "technique_id": "T1070",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--e327d8ff-3441-466c-8e88-92db5565b119"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--e327d8ff-3441-466c-8e88-92db5565b119",
+            "created": "2026-12-02T23:50:25.080879Z",
+            "modified": "2026-12-02T23:50:25.080881Z",
+            "name": "WebApp",
+            "description": "Asset targeted by threat: Lack of monitoring or logging on WebApp, preventing detection of malicious activities and enabling repudiation",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--557e1c80-acc7-4de1-9187-38ec2c8e52af",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:50:25.080886Z",
+            "modified": "2026-12-02T23:50:25.080887Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--d73f12e5-c24b-4891-834b-6eaf43177891",
+            "target_ref": "attack-asset--e327d8ff-3441-466c-8e88-92db5565b119"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--d95a31fb-bc54-4ff8-917b-e3934f7c31b1",
+            "created": "2026-12-02T23:50:25.080892Z",
+            "modified": "2026-12-02T23:50:25.080894Z",
+            "name": "Lack of monitoring or logging on BackendServices, preventing detection of malicious activities and enabling repudiation",
+            "description": "Lack of monitoring or logging on BackendServices, preventing detection of malicious activities and enabling repudiation",
+            "technique_id": "T1070",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--779e7358-11ed-4d22-8842-680fea735f30"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--779e7358-11ed-4d22-8842-680fea735f30",
+            "created": "2026-12-02T23:50:25.080899Z",
+            "modified": "2026-12-02T23:50:25.080901Z",
+            "name": "BackendServices",
+            "description": "Asset targeted by threat: Lack of monitoring or logging on BackendServices, preventing detection of malicious activities and enabling repudiation",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--056f2956-504a-4189-a277-bd7c1dd80a24",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:50:25.080906Z",
+            "modified": "2026-12-02T23:50:25.080908Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--d95a31fb-bc54-4ff8-917b-e3934f7c31b1",
+            "target_ref": "attack-asset--779e7358-11ed-4d22-8842-680fea735f30"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--d0bbf4e7-f6f3-47ed-87e9-f15c27b36466",
+            "created": "2026-12-02T23:50:25.080914Z",
+            "modified": "2026-12-02T23:50:25.080915Z",
+            "name": "Repudiation of critical actions performed by User due to insufficient logging or non-repudiation controls",
+            "description": "Repudiation of critical actions performed by User due to insufficient logging or non-repudiation controls",
+            "technique_id": "T1070",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--f4f67a71-1a1d-4198-8598-3a3e840e1671"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--f4f67a71-1a1d-4198-8598-3a3e840e1671",
+            "created": "2026-12-02T23:50:25.080921Z",
+            "modified": "2026-12-02T23:50:25.080922Z",
+            "name": "User",
+            "description": "Asset targeted by threat: Repudiation of critical actions performed by User due to insufficient logging or non-repudiation controls",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--18c82a66-d623-41fe-bb22-f0a97c105afe",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:50:25.080927Z",
+            "modified": "2026-12-02T23:50:25.080929Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--d0bbf4e7-f6f3-47ed-87e9-f15c27b36466",
+            "target_ref": "attack-asset--f4f67a71-1a1d-4198-8598-3a3e840e1671"
+        },
+        {
+            "type": "attack-flow",
+            "spec_version": "2.1",
+            "id": "attack-flow--840cf9cd-370d-4ee7-be66-48921991a2b1",
+            "created_by_ref": "identity--aac594ab-cd8e-4abd-b4b9-b73765c66948",
+            "created": "2026-12-02T23:50:25.080934Z",
+            "modified": "2026-12-02T23:50:25.080937Z",
+            "name": "Attack Flow for main",
+            "description": "This Attack Flow was generated from the threat model 'main'.",
+            "scope": "attack-tree",
+            "start_refs": [
+                "attack-action--aea90791-f576-4c9b-a22c-5466ab4ce957",
+                "attack-action--e696af3e-0c60-444e-96b3-e0e2617cccf5",
+                "attack-action--d425c665-1c8f-4210-9af8-5021d32911f9",
+                "attack-action--c4b6554d-2ff1-41e9-b792-f1de8e1d4de3",
+                "attack-action--c46bcc50-7612-46d6-84ea-791f0a17b4c4",
+                "attack-action--ee5e6a1b-6b31-4ddf-965d-bda0fa169c09",
+                "attack-action--7c0384e5-85b1-44c8-9cc5-fc29333ac6d6",
+                "attack-action--66f0f58a-d539-4c39-b926-d1831dd6fbe3",
+                "attack-action--fd131730-19f1-491d-967f-cc6f3672149b",
+                "attack-action--6d275fc9-37f0-4daa-bcc2-43a691f0ffa4",
+                "attack-action--feed240b-521d-41cf-b427-f25c0034cb9c",
+                "attack-action--d73f12e5-c24b-4891-834b-6eaf43177891",
+                "attack-action--d95a31fb-bc54-4ff8-917b-e3934f7c31b1",
+                "attack-action--d0bbf4e7-f6f3-47ed-87e9-f15c27b36466"
+            ],
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        }
+    ]
+}

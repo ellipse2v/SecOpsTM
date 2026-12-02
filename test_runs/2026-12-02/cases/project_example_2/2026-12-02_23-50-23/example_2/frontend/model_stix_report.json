@@ -1,0 +1,350 @@
+{
+    "type": "bundle",
+    "id": "bundle--1a5fe2d8-9dae-44e5-b7a5-024330125eb8",
+    "spec_version": "2.1",
+    "objects": [
+        {
+            "type": "extension-definition",
+            "id": "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4",
+            "spec_version": "2.1",
+            "created": "2022-08-02T19:34:35.143Z",
+            "modified": "2022-08-02T19:34:35.143Z",
+            "name": "Attack Flow",
+            "description": "Extends STIX 2.1 with features to create Attack Flows.",
+            "created_by_ref": "identity--f9fc4b15-8ae2-43ce-9f9c-40350d9ca1da",
+            "schema": "https://center-for-threat-informed-defense.github.io/attack-flow/stix/attack-flow-schema-2.0.0.json",
+            "version": "2.0.0",
+            "extension_types": [
+                "new-sdo"
+            ]
+        },
+        {
+            "type": "identity",
+            "id": "identity--f9fc4b15-8ae2-43ce-9f9c-40350d9ca1da",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:50:25.214057Z",
+            "modified": "2026-12-02T23:50:25.214069Z",
+            "name": "Threat Model Analysis Tool",
+            "identity_class": "tool"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--dac67651-3709-49db-92c1-89e07b7a3614",
+            "created": "2026-12-02T23:50:25.214079Z",
+            "modified": "2026-12-02T23:50:25.214082Z",
+            "name": "Data interception on an unencrypted channel from LoadBalancer to WebServer (Man-in-the-Middle attack)",
+            "description": "Data interception on an unencrypted channel from LoadBalancer to WebServer (Man-in-the-Middle attack)",
+            "technique_id": "T1040",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--ed9c5cb0-78fc-43ee-96f3-336540d945a2"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--ed9c5cb0-78fc-43ee-96f3-336540d945a2",
+            "created": "2026-12-02T23:50:25.214089Z",
+            "modified": "2026-12-02T23:50:25.214091Z",
+            "name": "LBtoWeb",
+            "description": "Asset targeted by threat: Data interception on an unencrypted channel from LoadBalancer to WebServer (Man-in-the-Middle attack)",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--91111475-b08a-4e93-8872-11d1523fa662",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:50:25.214097Z",
+            "modified": "2026-12-02T23:50:25.214099Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--dac67651-3709-49db-92c1-89e07b7a3614",
+            "target_ref": "attack-asset--ed9c5cb0-78fc-43ee-96f3-336540d945a2"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--4417b193-1b54-46d0-a6fa-94d5fe6afa38",
+            "created": "2026-12-02T23:50:25.214105Z",
+            "modified": "2026-12-02T23:50:25.214107Z",
+            "name": "Weak SSL/TLS configuration or ciphers used by LoadBalancer leading to information disclosure",
+            "description": "Weak SSL/TLS configuration or ciphers used by LoadBalancer leading to information disclosure",
+            "technique_id": "T1557",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--7aa0bf8b-6763-4ab2-9139-5cbdfdc46895"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--7aa0bf8b-6763-4ab2-9139-5cbdfdc46895",
+            "created": "2026-12-02T23:50:25.214112Z",
+            "modified": "2026-12-02T23:50:25.214114Z",
+            "name": "LoadBalancer",
+            "description": "Asset targeted by threat: Weak SSL/TLS configuration or ciphers used by LoadBalancer leading to information disclosure",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--1ac0e795-7d76-42b1-b0bf-f3bafdaebbf2",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:50:25.214119Z",
+            "modified": "2026-12-02T23:50:25.214121Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--4417b193-1b54-46d0-a6fa-94d5fe6afa38",
+            "target_ref": "attack-asset--7aa0bf8b-6763-4ab2-9139-5cbdfdc46895"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--5c0808ea-b8c0-4bcc-a9d6-4d361b79278a",
+            "created": "2026-12-02T23:50:25.214126Z",
+            "modified": "2026-12-02T23:50:25.214128Z",
+            "name": "Application-layer flood (HTTP requests or slow connections) exhausting web server WebServer",
+            "description": "Application-layer flood (HTTP requests or slow connections) exhausting web server WebServer",
+            "technique_id": "T1499.002",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--0c5393db-e1fe-4f29-8481-1b0f4f5dc88a"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--0c5393db-e1fe-4f29-8481-1b0f4f5dc88a",
+            "created": "2026-12-02T23:50:25.214134Z",
+            "modified": "2026-12-02T23:50:25.214136Z",
+            "name": "WebServer",
+            "description": "Asset targeted by threat: Application-layer flood (HTTP requests or slow connections) exhausting web server WebServer",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--33b02a2d-32b0-49cf-978a-ad5270ef3f66",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:50:25.214141Z",
+            "modified": "2026-12-02T23:50:25.214143Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--5c0808ea-b8c0-4bcc-a9d6-4d361b79278a",
+            "target_ref": "attack-asset--0c5393db-e1fe-4f29-8481-1b0f4f5dc88a"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--dd475198-4798-4097-9407-c01c26be07a3",
+            "created": "2026-12-02T23:50:25.214148Z",
+            "modified": "2026-12-02T23:50:25.214150Z",
+            "name": "Volumetric network flood saturating load balancer LoadBalancer and every service behind it",
+            "description": "Volumetric network flood saturating load balancer LoadBalancer and every service behind it",
+            "technique_id": "T1498.001",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--5bb2797d-218a-4f3e-8bc2-cb0bdb7964ff"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--5bb2797d-218a-4f3e-8bc2-cb0bdb7964ff",
+            "created": "2026-12-02T23:50:25.214155Z",
+            "modified": "2026-12-02T23:50:25.214156Z",
+            "name": "LoadBalancer",
+            "description": "Asset targeted by threat: Volumetric network flood saturating load balancer LoadBalancer and every service behind it",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--fad2a811-5549-4d96-a0cc-85c5571a28de",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:50:25.214161Z",
+            "modified": "2026-12-02T23:50:25.214163Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--dd475198-4798-4097-9407-c01c26be07a3",
+            "target_ref": "attack-asset--5bb2797d-218a-4f3e-8bc2-cb0bdb7964ff"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--33300423-063f-404c-8c96-4bd5d3c819a0",
+            "created": "2026-12-02T23:50:25.214168Z",
+            "modified": "2026-12-02T23:50:25.214170Z",
+            "name": "Session hijacking or fixation attack against the LoadBalancer leading to unauthorized access",
+            "description": "Session hijacking or fixation attack against the LoadBalancer leading to unauthorized access",
+            "technique_id": "T1539",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--b06508f1-129e-4bf2-b642-793cb4d52155"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--b06508f1-129e-4bf2-b642-793cb4d52155",
+            "created": "2026-12-02T23:50:25.214175Z",
+            "modified": "2026-12-02T23:50:25.214176Z",
+            "name": "LoadBalancer",
+            "description": "Asset targeted by threat: Session hijacking or fixation attack against the LoadBalancer leading to unauthorized access",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--9a5729e4-fec0-4793-add8-3fc23b1260a2",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:50:25.214182Z",
+            "modified": "2026-12-02T23:50:25.214183Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--33300423-063f-404c-8c96-4bd5d3c819a0",
+            "target_ref": "attack-asset--b06508f1-129e-4bf2-b642-793cb4d52155"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--3592c72a-a9d1-4a33-a647-b9cdbffceeeb",
+            "created": "2026-12-02T23:50:25.214188Z",
+            "modified": "2026-12-02T23:50:25.214190Z",
+            "name": "Spoofing of data from WebServer to LoadBalancer due to lack of authentication",
+            "description": "Spoofing of data from WebServer to LoadBalancer due to lack of authentication",
+            "technique_id": "T1557",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--8dd970e4-1fc6-4285-b7e6-f2fe915f41fb"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--8dd970e4-1fc6-4285-b7e6-f2fe915f41fb",
+            "created": "2026-12-02T23:50:25.214195Z",
+            "modified": "2026-12-02T23:50:25.214196Z",
+            "name": "EntryToLB",
+            "description": "Asset targeted by threat: Spoofing of data from WebServer to LoadBalancer due to lack of authentication",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--a8de1e53-1ad7-4995-b4d9-1fdf62c083ec",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:50:25.214201Z",
+            "modified": "2026-12-02T23:50:25.214203Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--3592c72a-a9d1-4a33-a647-b9cdbffceeeb",
+            "target_ref": "attack-asset--8dd970e4-1fc6-4285-b7e6-f2fe915f41fb"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--ea99a21e-1e5b-4d83-9d37-e2566bf303c4",
+            "created": "2026-12-02T23:50:25.214209Z",
+            "modified": "2026-12-02T23:50:25.214210Z",
+            "name": "Spoofing of data from LoadBalancer to WebServer due to lack of authentication",
+            "description": "Spoofing of data from LoadBalancer to WebServer due to lack of authentication",
+            "technique_id": "T1557",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--c1976ee5-22b4-472a-a4a3-33c6975915f4"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--c1976ee5-22b4-472a-a4a3-33c6975915f4",
+            "created": "2026-12-02T23:50:25.214215Z",
+            "modified": "2026-12-02T23:50:25.214217Z",
+            "name": "LBtoWeb",
+            "description": "Asset targeted by threat: Spoofing of data from LoadBalancer to WebServer due to lack of authentication",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--925ace05-6f49-4eb1-bda0-a5d249180184",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:50:25.214222Z",
+            "modified": "2026-12-02T23:50:25.214223Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--ea99a21e-1e5b-4d83-9d37-e2566bf303c4",
+            "target_ref": "attack-asset--c1976ee5-22b4-472a-a4a3-33c6975915f4"
+        },
+        {
+            "type": "attack-flow",
+            "spec_version": "2.1",
+            "id": "attack-flow--c922c242-5209-4e03-9f5b-49952d3e8c28",
+            "created_by_ref": "identity--f9fc4b15-8ae2-43ce-9f9c-40350d9ca1da",
+            "created": "2026-12-02T23:50:25.214229Z",
+            "modified": "2026-12-02T23:50:25.214231Z",
+            "name": "Attack Flow for model",
+            "description": "This Attack Flow was generated from the threat model 'model'.",
+            "scope": "attack-tree",
+            "start_refs": [
+                "attack-action--dac67651-3709-49db-92c1-89e07b7a3614",
+                "attack-action--4417b193-1b54-46d0-a6fa-94d5fe6afa38",
+                "attack-action--5c0808ea-b8c0-4bcc-a9d6-4d361b79278a",
+                "attack-action--dd475198-4798-4097-9407-c01c26be07a3",
+                "attack-action--33300423-063f-404c-8c96-4bd5d3c819a0",
+                "attack-action--3592c72a-a9d1-4a33-a647-b9cdbffceeeb",
+                "attack-action--ea99a21e-1e5b-4d83-9d37-e2566bf303c4"
+            ],
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        }
+    ]
+}

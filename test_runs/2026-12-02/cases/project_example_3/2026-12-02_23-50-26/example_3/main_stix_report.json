@@ -1,0 +1,1640 @@
+{
+    "type": "bundle",
+    "id": "bundle--14e2e0a0-ead7-42fe-8044-82dc2927a435",
+    "spec_version": "2.1",
+    "objects": [
+        {
+            "type": "extension-definition",
+            "id": "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4",
+            "spec_version": "2.1",
+            "created": "2022-08-02T19:34:35.143Z",
+            "modified": "2022-08-02T19:34:35.143Z",
+            "name": "Attack Flow",
+            "description": "Extends STIX 2.1 with features to create Attack Flows.",
+            "created_by_ref": "identity--6068b9b9-1b43-4fdf-a5c2-da48d2c811cd",
+            "schema": "https://center-for-threat-informed-defense.github.io/attack-flow/stix/attack-flow-schema-2.0.0.json",
+            "version": "2.0.0",
+            "extension_types": [
+                "new-sdo"
+            ]
+        },
+        {
+            "type": "identity",
+            "id": "identity--6068b9b9-1b43-4fdf-a5c2-da48d2c811cd",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:50:28.779151Z",
+            "modified": "2026-12-02T23:50:28.779166Z",
+            "name": "Threat Model Analysis Tool",
+            "identity_class": "tool"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--b3a566d6-e229-4164-9104-9e1a78c81f3c",
+            "created": "2026-12-02T23:50:28.779177Z",
+            "modified": "2026-12-02T23:50:28.779179Z",
+            "name": "Vulnerability in the management interface of DMZTier leading to critical privilege escalation",
+            "description": "Vulnerability in the management interface of DMZTier leading to critical privilege escalation",
+            "technique_id": "T1190",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--5bc253c4-4e2f-4c6c-9f8f-9c0252f8c8e8"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--5bc253c4-4e2f-4c6c-9f8f-9c0252f8c8e8",
+            "created": "2026-12-02T23:50:28.779187Z",
+            "modified": "2026-12-02T23:50:28.779188Z",
+            "name": "DMZTier",
+            "description": "Asset targeted by threat: Vulnerability in the management interface of DMZTier leading to critical privilege escalation",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--e83e40c0-d53a-4ff3-8a6d-dac2727a7bbb",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:50:28.779195Z",
+            "modified": "2026-12-02T23:50:28.779198Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--b3a566d6-e229-4164-9104-9e1a78c81f3c",
+            "target_ref": "attack-asset--5bc253c4-4e2f-4c6c-9f8f-9c0252f8c8e8"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--ad062a9b-d536-44b1-bd05-7409c2e0a9d7",
+            "created": "2026-12-02T23:50:28.779205Z",
+            "modified": "2026-12-02T23:50:28.779208Z",
+            "name": "Unauthorized privilege escalation on BackendServices due to misconfiguration or vulnerability",
+            "description": "Unauthorized privilege escalation on BackendServices due to misconfiguration or vulnerability",
+            "technique_id": "T1068",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--77ba4abf-29bd-4b7f-8b87-70803c2c92ea"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--77ba4abf-29bd-4b7f-8b87-70803c2c92ea",
+            "created": "2026-12-02T23:50:28.779213Z",
+            "modified": "2026-12-02T23:50:28.779215Z",
+            "name": "BackendServices",
+            "description": "Asset targeted by threat: Unauthorized privilege escalation on BackendServices due to misconfiguration or vulnerability",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--e0b022c9-d81a-409f-819f-218504a85a50",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:50:28.779221Z",
+            "modified": "2026-12-02T23:50:28.779223Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--ad062a9b-d536-44b1-bd05-7409c2e0a9d7",
+            "target_ref": "attack-asset--77ba4abf-29bd-4b7f-8b87-70803c2c92ea"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--e8acaa09-d85e-4da0-b78e-4a439dc793f2",
+            "created": "2026-12-02T23:50:28.779229Z",
+            "modified": "2026-12-02T23:50:28.779231Z",
+            "name": "Data corruption or tampering in DatabaseCluster via unauthorized write access",
+            "description": "Data corruption or tampering in DatabaseCluster via unauthorized write access",
+            "technique_id": "T1565.001",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--10e19147-c04a-4597-8272-325bbc1fe86f"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--10e19147-c04a-4597-8272-325bbc1fe86f",
+            "created": "2026-12-02T23:50:28.779237Z",
+            "modified": "2026-12-02T23:50:28.779238Z",
+            "name": "DatabaseCluster",
+            "description": "Asset targeted by threat: Data corruption or tampering in DatabaseCluster via unauthorized write access",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--8c16cfb1-6de7-49c5-9fa6-7ffc97995b0b",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:50:28.779243Z",
+            "modified": "2026-12-02T23:50:28.779245Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--e8acaa09-d85e-4da0-b78e-4a439dc793f2",
+            "target_ref": "attack-asset--10e19147-c04a-4597-8272-325bbc1fe86f"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--3db17404-850d-46ab-9e53-44227382165b",
+            "created": "2026-12-02T23:50:28.779251Z",
+            "modified": "2026-12-02T23:50:28.779252Z",
+            "name": "Unauthorized access to sensitive data stored in DatabaseCluster leading to data breach",
+            "description": "Unauthorized access to sensitive data stored in DatabaseCluster leading to data breach",
+            "technique_id": "T1213",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--5e49a270-c37e-443d-86a7-361ffdb80f34"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--5e49a270-c37e-443d-86a7-361ffdb80f34",
+            "created": "2026-12-02T23:50:28.779257Z",
+            "modified": "2026-12-02T23:50:28.779259Z",
+            "name": "DatabaseCluster",
+            "description": "Asset targeted by threat: Unauthorized access to sensitive data stored in DatabaseCluster leading to data breach",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--62525214-f73f-4e81-9ae4-fe271e1d02a0",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:50:28.779264Z",
+            "modified": "2026-12-02T23:50:28.779266Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--3db17404-850d-46ab-9e53-44227382165b",
+            "target_ref": "attack-asset--5e49a270-c37e-443d-86a7-361ffdb80f34"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--8ede8f9a-e9aa-4ca8-a1f9-c5db0230315b",
+            "created": "2026-12-02T23:50:28.779271Z",
+            "modified": "2026-12-02T23:50:28.779273Z",
+            "name": "Sensitive data transmitted in cleartext from DMZTier to BackendServices, leading to critical information disclosure",
+            "description": "Sensitive data transmitted in cleartext from DMZTier to BackendServices, leading to critical information disclosure",
+            "technique_id": "T1040",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--bb02dd7a-eb86-4f0b-9f62-e077f33e4199"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--bb02dd7a-eb86-4f0b-9f62-e077f33e4199",
+            "created": "2026-12-02T23:50:28.779278Z",
+            "modified": "2026-12-02T23:50:28.779280Z",
+            "name": "DMZToBackend",
+            "description": "Asset targeted by threat: Sensitive data transmitted in cleartext from DMZTier to BackendServices, leading to critical information disclosure",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--224d72c3-c336-41a8-90b6-47e758d4ddb3",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:50:28.779285Z",
+            "modified": "2026-12-02T23:50:28.779286Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--8ede8f9a-e9aa-4ca8-a1f9-c5db0230315b",
+            "target_ref": "attack-asset--bb02dd7a-eb86-4f0b-9f62-e077f33e4199"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--850e847f-ca1b-4517-a03a-30ba197d9f1b",
+            "created": "2026-12-02T23:50:28.779293Z",
+            "modified": "2026-12-02T23:50:28.779294Z",
+            "name": "Credentials in dataflow from DMZTier to BackendServices are sent over an unencrypted channel.",
+            "description": "Credentials in dataflow from DMZTier to BackendServices are sent over an unencrypted channel.",
+            "technique_id": "T1040",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--34c145a0-6998-4e4a-99a8-d8f037998b59"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--34c145a0-6998-4e4a-99a8-d8f037998b59",
+            "created": "2026-12-02T23:50:28.779299Z",
+            "modified": "2026-12-02T23:50:28.779301Z",
+            "name": "DMZToBackend",
+            "description": "Asset targeted by threat: Credentials in dataflow from DMZTier to BackendServices are sent over an unencrypted channel.",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--6adb62ea-a058-4b6d-b4ce-7092dd1fbc3d",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:50:28.779306Z",
+            "modified": "2026-12-02T23:50:28.779308Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--850e847f-ca1b-4517-a03a-30ba197d9f1b",
+            "target_ref": "attack-asset--34c145a0-6998-4e4a-99a8-d8f037998b59"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--9c94c5f8-3496-4aea-9c44-6b47e99fa1da",
+            "created": "2026-12-02T23:50:28.779315Z",
+            "modified": "2026-12-02T23:50:28.779317Z",
+            "name": "Sensitive data transmitted in cleartext from BackendServices to DatabaseCluster, leading to critical information disclosure",
+            "description": "Sensitive data transmitted in cleartext from BackendServices to DatabaseCluster, leading to critical information disclosure",
+            "technique_id": "T1040",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--f20cad52-8918-4718-aee1-59a6029c4263"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--f20cad52-8918-4718-aee1-59a6029c4263",
+            "created": "2026-12-02T23:50:28.779322Z",
+            "modified": "2026-12-02T23:50:28.779324Z",
+            "name": "BackendToDatabase",
+            "description": "Asset targeted by threat: Sensitive data transmitted in cleartext from BackendServices to DatabaseCluster, leading to critical information disclosure",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--f0b6e58a-7c60-4136-b6c2-3f19ccd1ab32",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:50:28.779329Z",
+            "modified": "2026-12-02T23:50:28.779330Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--9c94c5f8-3496-4aea-9c44-6b47e99fa1da",
+            "target_ref": "attack-asset--f20cad52-8918-4718-aee1-59a6029c4263"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--417ac598-ab84-4c7a-a3ab-831e521223ca",
+            "created": "2026-12-02T23:50:28.779338Z",
+            "modified": "2026-12-02T23:50:28.779340Z",
+            "name": "Credentials in dataflow from BackendServices to DatabaseCluster are sent over an unencrypted channel.",
+            "description": "Credentials in dataflow from BackendServices to DatabaseCluster are sent over an unencrypted channel.",
+            "technique_id": "T1040",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--f439c532-82f0-4e3a-82be-dfb1b2c79413"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--f439c532-82f0-4e3a-82be-dfb1b2c79413",
+            "created": "2026-12-02T23:50:28.779346Z",
+            "modified": "2026-12-02T23:50:28.779347Z",
+            "name": "BackendToDatabase",
+            "description": "Asset targeted by threat: Credentials in dataflow from BackendServices to DatabaseCluster are sent over an unencrypted channel.",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--f407f609-a54e-453f-9b26-debf16d17a3b",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:50:28.779353Z",
+            "modified": "2026-12-02T23:50:28.779355Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--417ac598-ab84-4c7a-a3ab-831e521223ca",
+            "target_ref": "attack-asset--f439c532-82f0-4e3a-82be-dfb1b2c79413"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--23be7770-543b-417f-8d19-0d4c201b973f",
+            "created": "2026-12-02T23:50:28.779361Z",
+            "modified": "2026-12-02T23:50:28.779362Z",
+            "name": "Unpatched OS or software vulnerabilities on BackendServices leading to system compromise",
+            "description": "Unpatched OS or software vulnerabilities on BackendServices leading to system compromise",
+            "technique_id": "T1190",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--fdbeb6ef-0838-4451-b75a-4d9ae4a8555d"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--fdbeb6ef-0838-4451-b75a-4d9ae4a8555d",
+            "created": "2026-12-02T23:50:28.779367Z",
+            "modified": "2026-12-02T23:50:28.779369Z",
+            "name": "BackendServices",
+            "description": "Asset targeted by threat: Unpatched OS or software vulnerabilities on BackendServices leading to system compromise",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--4d11e4c6-df83-4997-87d8-c1c62c26c4f0",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:50:28.779374Z",
+            "modified": "2026-12-02T23:50:28.779376Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--23be7770-543b-417f-8d19-0d4c201b973f",
+            "target_ref": "attack-asset--fdbeb6ef-0838-4451-b75a-4d9ae4a8555d"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--d04161f4-5f13-426e-b744-2ee291064dfc",
+            "created": "2026-12-02T23:50:28.779382Z",
+            "modified": "2026-12-02T23:50:28.779384Z",
+            "name": "Firewall rule misconfiguration allowing unintended traffic to bypass DMZTier and reach internal networks",
+            "description": "Firewall rule misconfiguration allowing unintended traffic to bypass DMZTier and reach internal networks",
+            "technique_id": "T1599",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--b66764bb-aa84-4d63-ae0f-58e40f2d11d6"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--b66764bb-aa84-4d63-ae0f-58e40f2d11d6",
+            "created": "2026-12-02T23:50:28.779390Z",
+            "modified": "2026-12-02T23:50:28.779392Z",
+            "name": "DMZTier",
+            "description": "Asset targeted by threat: Firewall rule misconfiguration allowing unintended traffic to bypass DMZTier and reach internal networks",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--88341c6a-c831-4ebb-a1f2-fc78e0285978",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:50:28.779397Z",
+            "modified": "2026-12-02T23:50:28.779399Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--d04161f4-5f13-426e-b744-2ee291064dfc",
+            "target_ref": "attack-asset--b66764bb-aa84-4d63-ae0f-58e40f2d11d6"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--d1060020-a969-475e-a0b9-2ec6d513fe87",
+            "created": "2026-12-02T23:50:28.779404Z",
+            "modified": "2026-12-02T23:50:28.779406Z",
+            "name": "Untrusted actor Customer may attempt to inject malicious data or exploit vulnerabilities in connected systems.",
+            "description": "Untrusted actor Customer may attempt to inject malicious data or exploit vulnerabilities in connected systems.",
+            "technique_id": "T1190",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--64d5ed2a-247f-4d97-b0a1-363603dc91e1"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--64d5ed2a-247f-4d97-b0a1-363603dc91e1",
+            "created": "2026-12-02T23:50:28.779411Z",
+            "modified": "2026-12-02T23:50:28.779413Z",
+            "name": "Customer",
+            "description": "Asset targeted by threat: Untrusted actor Customer may attempt to inject malicious data or exploit vulnerabilities in connected systems.",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--f295f8c2-b415-499f-ad92-c9fb8382dc8a",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:50:28.779418Z",
+            "modified": "2026-12-02T23:50:28.779419Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--d1060020-a969-475e-a0b9-2ec6d513fe87",
+            "target_ref": "attack-asset--64d5ed2a-247f-4d97-b0a1-363603dc91e1"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--01a455e8-a239-4553-b8c5-1458afbd90a3",
+            "created": "2026-12-02T23:50:28.779425Z",
+            "modified": "2026-12-02T23:50:28.779426Z",
+            "name": "Untrusted actor External Attacker may attempt to inject malicious data or exploit vulnerabilities in connected systems.",
+            "description": "Untrusted actor External Attacker may attempt to inject malicious data or exploit vulnerabilities in connected systems.",
+            "technique_id": "T1190",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--81f57166-cfac-4b86-98b8-a488cc6a965b"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--81f57166-cfac-4b86-98b8-a488cc6a965b",
+            "created": "2026-12-02T23:50:28.779431Z",
+            "modified": "2026-12-02T23:50:28.779433Z",
+            "name": "External Attacker",
+            "description": "Asset targeted by threat: Untrusted actor External Attacker may attempt to inject malicious data or exploit vulnerabilities in connected systems.",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--2168a90f-7b00-43ad-867b-28e6c4ff7f9c",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:50:28.779438Z",
+            "modified": "2026-12-02T23:50:28.779439Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--01a455e8-a239-4553-b8c5-1458afbd90a3",
+            "target_ref": "attack-asset--81f57166-cfac-4b86-98b8-a488cc6a965b"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--dd62f61f-7483-455d-86b8-aae201d777dd",
+            "created": "2026-12-02T23:50:28.779445Z",
+            "modified": "2026-12-02T23:50:28.779446Z",
+            "name": "Untrusted actor Payment Processor may attempt to inject malicious data or exploit vulnerabilities in connected systems.",
+            "description": "Untrusted actor Payment Processor may attempt to inject malicious data or exploit vulnerabilities in connected systems.",
+            "technique_id": "T1190",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--76a0a611-3f13-4c9b-b276-678ca5b9ea9e"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--76a0a611-3f13-4c9b-b276-678ca5b9ea9e",
+            "created": "2026-12-02T23:50:28.779451Z",
+            "modified": "2026-12-02T23:50:28.779453Z",
+            "name": "Payment Processor",
+            "description": "Asset targeted by threat: Untrusted actor Payment Processor may attempt to inject malicious data or exploit vulnerabilities in connected systems.",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--50298b3d-d0c0-4af7-a13a-8015aa3ef1fa",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:50:28.779459Z",
+            "modified": "2026-12-02T23:50:28.779461Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--dd62f61f-7483-455d-86b8-aae201d777dd",
+            "target_ref": "attack-asset--76a0a611-3f13-4c9b-b276-678ca5b9ea9e"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--b25df23a-e116-4608-8c07-ee92074cd668",
+            "created": "2026-12-02T23:50:28.779466Z",
+            "modified": "2026-12-02T23:50:28.779468Z",
+            "name": "Denial of Service against DatabaseCluster through resource-intensive queries or excessive connections",
+            "description": "Denial of Service against DatabaseCluster through resource-intensive queries or excessive connections",
+            "technique_id": "T1499.003",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--1ca7dc6a-47d3-4505-ac6a-5134d3fd02ed"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--1ca7dc6a-47d3-4505-ac6a-5134d3fd02ed",
+            "created": "2026-12-02T23:50:28.779472Z",
+            "modified": "2026-12-02T23:50:28.779474Z",
+            "name": "DatabaseCluster",
+            "description": "Asset targeted by threat: Denial of Service against DatabaseCluster through resource-intensive queries or excessive connections",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--a348c61a-3a7f-4e2e-ab14-10b34913fcda",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:50:28.779478Z",
+            "modified": "2026-12-02T23:50:28.779480Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--b25df23a-e116-4608-8c07-ee92074cd668",
+            "target_ref": "attack-asset--1ca7dc6a-47d3-4505-ac6a-5134d3fd02ed"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--dea21167-bf91-4188-b3b9-7040375ea5f2",
+            "created": "2026-12-02T23:50:28.779493Z",
+            "modified": "2026-12-02T23:50:28.779495Z",
+            "name": "Data interception on an unencrypted channel from DMZTier to BackendServices (Man-in-the-Middle attack)",
+            "description": "Data interception on an unencrypted channel from DMZTier to BackendServices (Man-in-the-Middle attack)",
+            "technique_id": "T1040",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--f6bc1d9f-2d9b-46d6-ad19-e2194108db35"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--f6bc1d9f-2d9b-46d6-ad19-e2194108db35",
+            "created": "2026-12-02T23:50:28.779501Z",
+            "modified": "2026-12-02T23:50:28.779502Z",
+            "name": "DMZToBackend",
+            "description": "Asset targeted by threat: Data interception on an unencrypted channel from DMZTier to BackendServices (Man-in-the-Middle attack)",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--9b9491ee-71c3-452e-93d3-f3b52e52d923",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:50:28.779507Z",
+            "modified": "2026-12-02T23:50:28.779509Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--dea21167-bf91-4188-b3b9-7040375ea5f2",
+            "target_ref": "attack-asset--f6bc1d9f-2d9b-46d6-ad19-e2194108db35"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--f976a5c0-66ac-475d-bc05-7c44b8320f84",
+            "created": "2026-12-02T23:50:28.779515Z",
+            "modified": "2026-12-02T23:50:28.779517Z",
+            "name": "Data interception on an unencrypted channel from BackendServices to DatabaseCluster (Man-in-the-Middle attack)",
+            "description": "Data interception on an unencrypted channel from BackendServices to DatabaseCluster (Man-in-the-Middle attack)",
+            "technique_id": "T1040",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--b9e11630-8eca-4018-9362-5cc07071b05a"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--b9e11630-8eca-4018-9362-5cc07071b05a",
+            "created": "2026-12-02T23:50:28.779522Z",
+            "modified": "2026-12-02T23:50:28.779524Z",
+            "name": "BackendToDatabase",
+            "description": "Asset targeted by threat: Data interception on an unencrypted channel from BackendServices to DatabaseCluster (Man-in-the-Middle attack)",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--f9fb9a04-3414-4c27-af75-e175b77252d5",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:50:28.779529Z",
+            "modified": "2026-12-02T23:50:28.779531Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--f976a5c0-66ac-475d-bc05-7c44b8320f84",
+            "target_ref": "attack-asset--b9e11630-8eca-4018-9362-5cc07071b05a"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--97d20af7-1a17-44b6-97f1-0e1506030169",
+            "created": "2026-12-02T23:50:28.779536Z",
+            "modified": "2026-12-02T23:50:28.779538Z",
+            "name": "Privilege abuse by actor Customer to gain unauthorized access or perform unauthorized actions",
+            "description": "Privilege abuse by actor Customer to gain unauthorized access or perform unauthorized actions",
+            "technique_id": "T1078",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--a063cce1-0160-49c6-9e9e-24e790005a3f"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--a063cce1-0160-49c6-9e9e-24e790005a3f",
+            "created": "2026-12-02T23:50:28.779543Z",
+            "modified": "2026-12-02T23:50:28.779545Z",
+            "name": "Customer",
+            "description": "Asset targeted by threat: Privilege abuse by actor Customer to gain unauthorized access or perform unauthorized actions",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--751f5e9b-12d7-4dda-a1c7-136cd37187fc",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:50:28.779549Z",
+            "modified": "2026-12-02T23:50:28.779551Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--97d20af7-1a17-44b6-97f1-0e1506030169",
+            "target_ref": "attack-asset--a063cce1-0160-49c6-9e9e-24e790005a3f"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--a1ff170a-70ea-4679-a626-7c2bd5f782c5",
+            "created": "2026-12-02T23:50:28.779557Z",
+            "modified": "2026-12-02T23:50:28.779558Z",
+            "name": "Privilege abuse by actor External Attacker to gain unauthorized access or perform unauthorized actions",
+            "description": "Privilege abuse by actor External Attacker to gain unauthorized access or perform unauthorized actions",
+            "technique_id": "T1078",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--973cc488-5c0b-4267-b8cf-d3d1d19224f4"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--973cc488-5c0b-4267-b8cf-d3d1d19224f4",
+            "created": "2026-12-02T23:50:28.779563Z",
+            "modified": "2026-12-02T23:50:28.779565Z",
+            "name": "External Attacker",
+            "description": "Asset targeted by threat: Privilege abuse by actor External Attacker to gain unauthorized access or perform unauthorized actions",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--5165c2bc-5641-40dd-92dd-50d78b1ca661",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:50:28.779569Z",
+            "modified": "2026-12-02T23:50:28.779571Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--a1ff170a-70ea-4679-a626-7c2bd5f782c5",
+            "target_ref": "attack-asset--973cc488-5c0b-4267-b8cf-d3d1d19224f4"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--d584f1b5-4f26-4001-8934-2ff87b9527d6",
+            "created": "2026-12-02T23:50:28.779576Z",
+            "modified": "2026-12-02T23:50:28.779578Z",
+            "name": "Privilege abuse by actor Payment Processor to gain unauthorized access or perform unauthorized actions",
+            "description": "Privilege abuse by actor Payment Processor to gain unauthorized access or perform unauthorized actions",
+            "technique_id": "T1078",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--57ff7d21-1293-402d-91a2-9cbb357fffb6"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--57ff7d21-1293-402d-91a2-9cbb357fffb6",
+            "created": "2026-12-02T23:50:28.779583Z",
+            "modified": "2026-12-02T23:50:28.779585Z",
+            "name": "Payment Processor",
+            "description": "Asset targeted by threat: Privilege abuse by actor Payment Processor to gain unauthorized access or perform unauthorized actions",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--108af3c3-e176-4527-a763-2be6dae74a52",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:50:28.779589Z",
+            "modified": "2026-12-02T23:50:28.779591Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--d584f1b5-4f26-4001-8934-2ff87b9527d6",
+            "target_ref": "attack-asset--57ff7d21-1293-402d-91a2-9cbb357fffb6"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--04e45658-d50c-4514-9052-ac19d57a0143",
+            "created": "2026-12-02T23:50:28.779596Z",
+            "modified": "2026-12-02T23:50:28.779598Z",
+            "name": "Actor Customer uses single-factor authentication (credentials only), increasing risk from phishing and credential stuffing.",
+            "description": "Actor Customer uses single-factor authentication (credentials only), increasing risk from phishing and credential stuffing.",
+            "technique_id": "T1110.004",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--9ed44fe9-00be-4e15-8305-6b6b3c346db5"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--9ed44fe9-00be-4e15-8305-6b6b3c346db5",
+            "created": "2026-12-02T23:50:28.779603Z",
+            "modified": "2026-12-02T23:50:28.779604Z",
+            "name": "Customer",
+            "description": "Asset targeted by threat: Actor Customer uses single-factor authentication (credentials only), increasing risk from phishing and credential stuffing.",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--def5d8fc-2370-4dbd-aedf-50521feda40d",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:50:28.779609Z",
+            "modified": "2026-12-02T23:50:28.779611Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--04e45658-d50c-4514-9052-ac19d57a0143",
+            "target_ref": "attack-asset--9ed44fe9-00be-4e15-8305-6b6b3c346db5"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--f6334eac-2677-4ec2-9b4f-89c870c2945a",
+            "created": "2026-12-02T23:50:28.779616Z",
+            "modified": "2026-12-02T23:50:28.779618Z",
+            "name": "Application-layer flood (HTTP requests or slow connections) exhausting web server WebApp",
+            "description": "Application-layer flood (HTTP requests or slow connections) exhausting web server WebApp",
+            "technique_id": "T1499.002",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--f79fb27d-26e1-4e3d-9386-b5f9ba554846"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--f79fb27d-26e1-4e3d-9386-b5f9ba554846",
+            "created": "2026-12-02T23:50:28.779623Z",
+            "modified": "2026-12-02T23:50:28.779624Z",
+            "name": "WebApp",
+            "description": "Asset targeted by threat: Application-layer flood (HTTP requests or slow connections) exhausting web server WebApp",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--d588f845-d024-4905-ae38-7640548635db",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:50:28.779630Z",
+            "modified": "2026-12-02T23:50:28.779632Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--f6334eac-2677-4ec2-9b4f-89c870c2945a",
+            "target_ref": "attack-asset--f79fb27d-26e1-4e3d-9386-b5f9ba554846"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--01a3aec0-8c10-45d6-a55c-0870557bd55a",
+            "created": "2026-12-02T23:50:28.779637Z",
+            "modified": "2026-12-02T23:50:28.779639Z",
+            "name": "Insecure security configuration or hardening on BackendServices leading to information exposure",
+            "description": "Insecure security configuration or hardening on BackendServices leading to information exposure",
+            "technique_id": "T1046",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--37ffd973-fa7b-48b4-ba21-a4559cb344d8"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--37ffd973-fa7b-48b4-ba21-a4559cb344d8",
+            "created": "2026-12-02T23:50:28.779643Z",
+            "modified": "2026-12-02T23:50:28.779645Z",
+            "name": "BackendServices",
+            "description": "Asset targeted by threat: Insecure security configuration or hardening on BackendServices leading to information exposure",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--de099b5e-41af-43e0-b184-3240ad111f5a",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:50:28.779650Z",
+            "modified": "2026-12-02T23:50:28.779652Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--01a3aec0-8c10-45d6-a55c-0870557bd55a",
+            "target_ref": "attack-asset--37ffd973-fa7b-48b4-ba21-a4559cb344d8"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--320a293e-054f-48ef-9db1-6763037539ae",
+            "created": "2026-12-02T23:50:28.779657Z",
+            "modified": "2026-12-02T23:50:28.779658Z",
+            "name": "Spoofing of Customer towards WebApp with stolen or guessed credentials (single-factor authentication)",
+            "description": "Spoofing of Customer towards WebApp with stolen or guessed credentials (single-factor authentication)",
+            "technique_id": "T1078",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--02688cf4-2e45-4ef7-b617-3eae4305add1"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--02688cf4-2e45-4ef7-b617-3eae4305add1",
+            "created": "2026-12-02T23:50:28.779663Z",
+            "modified": "2026-12-02T23:50:28.779665Z",
+            "name": "CustomerToWebApp",
+            "description": "Asset targeted by threat: Spoofing of Customer towards WebApp with stolen or guessed credentials (single-factor authentication)",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--559db417-5442-4d9c-bef5-dc69936e44fc",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:50:28.779669Z",
+            "modified": "2026-12-02T23:50:28.779671Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--320a293e-054f-48ef-9db1-6763037539ae",
+            "target_ref": "attack-asset--02688cf4-2e45-4ef7-b617-3eae4305add1"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--88167690-e8f2-46ac-b085-af88b9febf10",
+            "created": "2026-12-02T23:50:28.779676Z",
+            "modified": "2026-12-02T23:50:28.779677Z",
+            "name": "Spoofing of WebApp towards DMZTier with stolen or guessed credentials (single-factor authentication)",
+            "description": "Spoofing of WebApp towards DMZTier with stolen or guessed credentials (single-factor authentication)",
+            "technique_id": "T1078",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--fa387a89-8f52-4f5a-b699-10f845b50226"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--fa387a89-8f52-4f5a-b699-10f845b50226",
+            "created": "2026-12-02T23:50:28.779682Z",
+            "modified": "2026-12-02T23:50:28.779683Z",
+            "name": "WebAppToDMZ",
+            "description": "Asset targeted by threat: Spoofing of WebApp towards DMZTier with stolen or guessed credentials (single-factor authentication)",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--bf4d945d-7b32-466d-badc-503521b9e286",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:50:28.779688Z",
+            "modified": "2026-12-02T23:50:28.779690Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--88167690-e8f2-46ac-b085-af88b9febf10",
+            "target_ref": "attack-asset--fa387a89-8f52-4f5a-b699-10f845b50226"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--49bca56b-ddea-43db-8ede-94acfd637e11",
+            "created": "2026-12-02T23:50:28.779695Z",
+            "modified": "2026-12-02T23:50:28.779697Z",
+            "name": "No audit trail of data changes in DatabaseCluster, so modifications cannot be attributed to a user",
+            "description": "No audit trail of data changes in DatabaseCluster, so modifications cannot be attributed to a user",
+            "technique_id": "T1070",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--cd2813b8-0827-4474-803c-66e2d01df1f8"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--cd2813b8-0827-4474-803c-66e2d01df1f8",
+            "created": "2026-12-02T23:50:28.779702Z",
+            "modified": "2026-12-02T23:50:28.779703Z",
+            "name": "DatabaseCluster",
+            "description": "Asset targeted by threat: No audit trail of data changes in DatabaseCluster, so modifications cannot be attributed to a user",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--86cdba40-32cc-45de-838f-05ac6499261d",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:50:28.779708Z",
+            "modified": "2026-12-02T23:50:28.779709Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--49bca56b-ddea-43db-8ede-94acfd637e11",
+            "target_ref": "attack-asset--cd2813b8-0827-4474-803c-66e2d01df1f8"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--38323cb3-09ff-4678-9447-8ada7e3a8672",
+            "created": "2026-12-02T23:50:28.779715Z",
+            "modified": "2026-12-02T23:50:28.779717Z",
+            "name": "Privilege abuse by actor Platform Admin to gain unauthorized access or perform unauthorized actions",
+            "description": "Privilege abuse by actor Platform Admin to gain unauthorized access or perform unauthorized actions",
+            "technique_id": "T1078",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--75a273ef-0e17-44a6-bbff-e411eabbd643"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--75a273ef-0e17-44a6-bbff-e411eabbd643",
+            "created": "2026-12-02T23:50:28.779721Z",
+            "modified": "2026-12-02T23:50:28.779723Z",
+            "name": "Platform Admin",
+            "description": "Asset targeted by threat: Privilege abuse by actor Platform Admin to gain unauthorized access or perform unauthorized actions",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--b65a75e1-cc92-4abb-8acd-addd2b95c18a",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:50:28.779728Z",
+            "modified": "2026-12-02T23:50:28.779729Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--38323cb3-09ff-4678-9447-8ada7e3a8672",
+            "target_ref": "attack-asset--75a273ef-0e17-44a6-bbff-e411eabbd643"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--befbbb7e-4866-438d-9b06-4fed0bd4ba78",
+            "created": "2026-12-02T23:50:28.779734Z",
+            "modified": "2026-12-02T23:50:28.779735Z",
+            "name": "Lack of monitoring or logging on BackendServices, preventing detection of malicious activities and enabling repudiation",
+            "description": "Lack of monitoring or logging on BackendServices, preventing detection of malicious activities and enabling repudiation",
+            "technique_id": "T1070",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--cc3af0d0-7c55-4d4a-a754-d6b3c10d7994"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--cc3af0d0-7c55-4d4a-a754-d6b3c10d7994",
+            "created": "2026-12-02T23:50:28.779740Z",
+            "modified": "2026-12-02T23:50:28.779742Z",
+            "name": "BackendServices",
+            "description": "Asset targeted by threat: Lack of monitoring or logging on BackendServices, preventing detection of malicious activities and enabling repudiation",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--f2328b43-3999-42ac-9ef6-4e677a1c27e4",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:50:28.779746Z",
+            "modified": "2026-12-02T23:50:28.779748Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--befbbb7e-4866-438d-9b06-4fed0bd4ba78",
+            "target_ref": "attack-asset--cc3af0d0-7c55-4d4a-a754-d6b3c10d7994"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--e970f37d-2287-4f06-a405-15eb4abb5b96",
+            "created": "2026-12-02T23:50:28.779752Z",
+            "modified": "2026-12-02T23:50:28.779754Z",
+            "name": "Spoofing of DMZTier towards BackendServices with stolen or guessed credentials (single-factor authentication)",
+            "description": "Spoofing of DMZTier towards BackendServices with stolen or guessed credentials (single-factor authentication)",
+            "technique_id": "T1078",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--54ea43e1-48c4-4c2f-8c49-eb4c5a0ed6d0"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--54ea43e1-48c4-4c2f-8c49-eb4c5a0ed6d0",
+            "created": "2026-12-02T23:50:28.779758Z",
+            "modified": "2026-12-02T23:50:28.779760Z",
+            "name": "DMZToBackend",
+            "description": "Asset targeted by threat: Spoofing of DMZTier towards BackendServices with stolen or guessed credentials (single-factor authentication)",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--65d4ac45-2147-4a14-98b2-fd5c9fb2ce82",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:50:28.779764Z",
+            "modified": "2026-12-02T23:50:28.779766Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--e970f37d-2287-4f06-a405-15eb4abb5b96",
+            "target_ref": "attack-asset--54ea43e1-48c4-4c2f-8c49-eb4c5a0ed6d0"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--25d270d5-94ed-40a5-9899-ed46ea7f0588",
+            "created": "2026-12-02T23:50:28.779771Z",
+            "modified": "2026-12-02T23:50:28.779773Z",
+            "name": "Spoofing of BackendServices towards DatabaseCluster with stolen or guessed credentials (single-factor authentication)",
+            "description": "Spoofing of BackendServices towards DatabaseCluster with stolen or guessed credentials (single-factor authentication)",
+            "technique_id": "T1078",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--a314c0a3-740c-4d9a-a71c-47f1c2d452bf"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--a314c0a3-740c-4d9a-a71c-47f1c2d452bf",
+            "created": "2026-12-02T23:50:28.779777Z",
+            "modified": "2026-12-02T23:50:28.779779Z",
+            "name": "BackendToDatabase",
+            "description": "Asset targeted by threat: Spoofing of BackendServices towards DatabaseCluster with stolen or guessed credentials (single-factor authentication)",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--0aea1060-f6ba-4972-b76a-d76fc5a5c9e3",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:50:28.779783Z",
+            "modified": "2026-12-02T23:50:28.779785Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--25d270d5-94ed-40a5-9899-ed46ea7f0588",
+            "target_ref": "attack-asset--a314c0a3-740c-4d9a-a71c-47f1c2d452bf"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--87d9e3cb-6edc-436d-b33a-c214037eecf5",
+            "created": "2026-12-02T23:50:28.779790Z",
+            "modified": "2026-12-02T23:50:28.779792Z",
+            "name": "Identity spoofing of the actor Customer via phishing or credential theft",
+            "description": "Identity spoofing of the actor Customer via phishing or credential theft",
+            "technique_id": "T1566",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--dbcffc27-5290-4565-b70e-e281268fdf2e"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--dbcffc27-5290-4565-b70e-e281268fdf2e",
+            "created": "2026-12-02T23:50:28.779796Z",
+            "modified": "2026-12-02T23:50:28.779798Z",
+            "name": "Customer",
+            "description": "Asset targeted by threat: Identity spoofing of the actor Customer via phishing or credential theft",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--6391ea44-3691-4823-9962-b2b785c15f31",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:50:28.779802Z",
+            "modified": "2026-12-02T23:50:28.779803Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--87d9e3cb-6edc-436d-b33a-c214037eecf5",
+            "target_ref": "attack-asset--dbcffc27-5290-4565-b70e-e281268fdf2e"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--579f83fc-7bc6-497f-b417-54010b6d0526",
+            "created": "2026-12-02T23:50:28.779808Z",
+            "modified": "2026-12-02T23:50:28.779810Z",
+            "name": "Identity spoofing of the actor External Attacker via phishing or credential theft",
+            "description": "Identity spoofing of the actor External Attacker via phishing or credential theft",
+            "technique_id": "T1566",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--d623342f-d80f-4c02-868c-73d786fa14b1"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--d623342f-d80f-4c02-868c-73d786fa14b1",
+            "created": "2026-12-02T23:50:28.779815Z",
+            "modified": "2026-12-02T23:50:28.779834Z",
+            "name": "External Attacker",
+            "description": "Asset targeted by threat: Identity spoofing of the actor External Attacker via phishing or credential theft",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--5cddc2de-3680-4573-9303-5ad0df48e0cb",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:50:28.779843Z",
+            "modified": "2026-12-02T23:50:28.779846Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--579f83fc-7bc6-497f-b417-54010b6d0526",
+            "target_ref": "attack-asset--d623342f-d80f-4c02-868c-73d786fa14b1"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--f1d198d0-0830-4568-a007-b38e335bb76d",
+            "created": "2026-12-02T23:50:28.779854Z",
+            "modified": "2026-12-02T23:50:28.779856Z",
+            "name": "Identity spoofing of the actor Payment Processor via phishing or credential theft",
+            "description": "Identity spoofing of the actor Payment Processor via phishing or credential theft",
+            "technique_id": "T1566",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--b08445d4-c3b5-48d9-9d00-df42b9f0c5e6"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--b08445d4-c3b5-48d9-9d00-df42b9f0c5e6",
+            "created": "2026-12-02T23:50:28.779861Z",
+            "modified": "2026-12-02T23:50:28.779863Z",
+            "name": "Payment Processor",
+            "description": "Asset targeted by threat: Identity spoofing of the actor Payment Processor via phishing or credential theft",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--e76d12c4-9b6c-4c9d-b9d9-66c588a2d769",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:50:28.779868Z",
+            "modified": "2026-12-02T23:50:28.779870Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--f1d198d0-0830-4568-a007-b38e335bb76d",
+            "target_ref": "attack-asset--b08445d4-c3b5-48d9-9d00-df42b9f0c5e6"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--24f4dce2-d446-490f-aa60-d30b8ba4cd75",
+            "created": "2026-12-02T23:50:28.779875Z",
+            "modified": "2026-12-02T23:50:28.779876Z",
+            "name": "Identity spoofing of the actor Platform Admin via phishing or credential theft",
+            "description": "Identity spoofing of the actor Platform Admin via phishing or credential theft",
+            "technique_id": "T1566",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--89bb354a-fc3a-4968-965c-48bfce15b9f4"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--89bb354a-fc3a-4968-965c-48bfce15b9f4",
+            "created": "2026-12-02T23:50:28.779881Z",
+            "modified": "2026-12-02T23:50:28.779883Z",
+            "name": "Platform Admin",
+            "description": "Asset targeted by threat: Identity spoofing of the actor Platform Admin via phishing or credential theft",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--439f4b51-f9fa-4395-b572-4b6e0fbd9e6a",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:50:28.779887Z",
+            "modified": "2026-12-02T23:50:28.779889Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--24f4dce2-d446-490f-aa60-d30b8ba4cd75",
+            "target_ref": "attack-asset--89bb354a-fc3a-4968-965c-48bfce15b9f4"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--3b5f8dd0-94a9-44f4-af26-d678b302b28a",
+            "created": "2026-12-02T23:50:28.779895Z",
+            "modified": "2026-12-02T23:50:28.779896Z",
+            "name": "Repudiation of critical actions performed by Customer due to insufficient logging or non-repudiation controls",
+            "description": "Repudiation of critical actions performed by Customer due to insufficient logging or non-repudiation controls",
+            "technique_id": "T1070",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--3da408b0-5f15-4ebb-8043-6e7ae091d004"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--3da408b0-5f15-4ebb-8043-6e7ae091d004",
+            "created": "2026-12-02T23:50:28.779901Z",
+            "modified": "2026-12-02T23:50:28.779903Z",
+            "name": "Customer",
+            "description": "Asset targeted by threat: Repudiation of critical actions performed by Customer due to insufficient logging or non-repudiation controls",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--ff6db507-c92c-43ee-8384-90b6f24b6fef",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:50:28.779907Z",
+            "modified": "2026-12-02T23:50:28.779909Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--3b5f8dd0-94a9-44f4-af26-d678b302b28a",
+            "target_ref": "attack-asset--3da408b0-5f15-4ebb-8043-6e7ae091d004"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--2ae5a42d-3b98-4ba9-9f38-7081dc3df524",
+            "created": "2026-12-02T23:50:28.779914Z",
+            "modified": "2026-12-02T23:50:28.779916Z",
+            "name": "Repudiation of critical actions performed by External Attacker due to insufficient logging or non-repudiation controls",
+            "description": "Repudiation of critical actions performed by External Attacker due to insufficient logging or non-repudiation controls",
+            "technique_id": "T1070",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--c66acb4f-9c1c-4e61-be61-818fff170fb6"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--c66acb4f-9c1c-4e61-be61-818fff170fb6",
+            "created": "2026-12-02T23:50:28.779920Z",
+            "modified": "2026-12-02T23:50:28.779922Z",
+            "name": "External Attacker",
+            "description": "Asset targeted by threat: Repudiation of critical actions performed by External Attacker due to insufficient logging or non-repudiation controls",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--7b7f3978-4d33-43ef-a6fd-eb635bd788de",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:50:28.779927Z",
+            "modified": "2026-12-02T23:50:28.779928Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--2ae5a42d-3b98-4ba9-9f38-7081dc3df524",
+            "target_ref": "attack-asset--c66acb4f-9c1c-4e61-be61-818fff170fb6"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--d37ee46b-cce9-4a58-94cd-bf6d2a2c1919",
+            "created": "2026-12-02T23:50:28.779932Z",
+            "modified": "2026-12-02T23:50:28.779934Z",
+            "name": "Repudiation of critical actions performed by Payment Processor due to insufficient logging or non-repudiation controls",
+            "description": "Repudiation of critical actions performed by Payment Processor due to insufficient logging or non-repudiation controls",
+            "technique_id": "T1070",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--fd102065-e1b4-4be0-8e61-4c97939a6594"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--fd102065-e1b4-4be0-8e61-4c97939a6594",
+            "created": "2026-12-02T23:50:28.779939Z",
+            "modified": "2026-12-02T23:50:28.779940Z",
+            "name": "Payment Processor",
+            "description": "Asset targeted by threat: Repudiation of critical actions performed by Payment Processor due to insufficient logging or non-repudiation controls",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--13b871a7-7cc9-4e1a-af99-b333d77925e8",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:50:28.779944Z",
+            "modified": "2026-12-02T23:50:28.779946Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--d37ee46b-cce9-4a58-94cd-bf6d2a2c1919",
+            "target_ref": "attack-asset--fd102065-e1b4-4be0-8e61-4c97939a6594"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--493b3e07-a9e8-419f-a315-9a1ad094455d",
+            "created": "2026-12-02T23:50:28.779951Z",
+            "modified": "2026-12-02T23:50:28.779953Z",
+            "name": "Repudiation of critical actions performed by Platform Admin due to insufficient logging or non-repudiation controls",
+            "description": "Repudiation of critical actions performed by Platform Admin due to insufficient logging or non-repudiation controls",
+            "technique_id": "T1070",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--0816271a-f285-4304-a827-8b69ba3fde9c"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--0816271a-f285-4304-a827-8b69ba3fde9c",
+            "created": "2026-12-02T23:50:28.779958Z",
+            "modified": "2026-12-02T23:50:28.779960Z",
+            "name": "Platform Admin",
+            "description": "Asset targeted by threat: Repudiation of critical actions performed by Platform Admin due to insufficient logging or non-repudiation controls",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--5444c0d0-0514-4e95-b865-972d2d62d77d",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:50:28.779964Z",
+            "modified": "2026-12-02T23:50:28.779966Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--493b3e07-a9e8-419f-a315-9a1ad094455d",
+            "target_ref": "attack-asset--0816271a-f285-4304-a827-8b69ba3fde9c"
+        },
+        {
+            "type": "attack-flow",
+            "spec_version": "2.1",
+            "id": "attack-flow--29a0f7bb-5ed5-40e9-a38f-27fcc530f99e",
+            "created_by_ref": "identity--6068b9b9-1b43-4fdf-a5c2-da48d2c811cd",
+            "created": "2026-12-02T23:50:28.779971Z",
+            "modified": "2026-12-02T23:50:28.779973Z",
+            "name": "Attack Flow for main",
+            "description": "This Attack Flow was generated from the threat model 'main'.",
+            "scope": "attack-tree",
+            "start_refs": [
+                "attack-action--b3a566d6-e229-4164-9104-9e1a78c81f3c",
+                "attack-action--ad062a9b-d536-44b1-bd05-7409c2e0a9d7",
+                "attack-action--e8acaa09-d85e-4da0-b78e-4a439dc793f2",
+                "attack-action--3db17404-850d-46ab-9e53-44227382165b",
+                "attack-action--8ede8f9a-e9aa-4ca8-a1f9-c5db0230315b",
+                "attack-action--850e847f-ca1b-4517-a03a-30ba197d9f1b",
+                "attack-action--9c94c5f8-3496-4aea-9c44-6b47e99fa1da",
+                "attack-action--417ac598-ab84-4c7a-a3ab-831e521223ca",
+                "attack-action--23be7770-543b-417f-8d19-0d4c201b973f",
+                "attack-action--d04161f4-5f13-426e-b744-2ee291064dfc",
+                "attack-action--d1060020-a969-475e-a0b9-2ec6d513fe87",
+                "attack-action--01a455e8-a239-4553-b8c5-1458afbd90a3",
+                "attack-action--dd62f61f-7483-455d-86b8-aae201d777dd",
+                "attack-action--b25df23a-e116-4608-8c07-ee92074cd668",
+                "attack-action--dea21167-bf91-4188-b3b9-7040375ea5f2",
+                "attack-action--f976a5c0-66ac-475d-bc05-7c44b8320f84",
+                "attack-action--97d20af7-1a17-44b6-97f1-0e1506030169",
+                "attack-action--a1ff170a-70ea-4679-a626-7c2bd5f782c5",
+                "attack-action--d584f1b5-4f26-4001-8934-2ff87b9527d6",
+                "attack-action--04e45658-d50c-4514-9052-ac19d57a0143",
+                "attack-action--f6334eac-2677-4ec2-9b4f-89c870c2945a",
+                "attack-action--01a3aec0-8c10-45d6-a55c-0870557bd55a",
+                "attack-action--320a293e-054f-48ef-9db1-6763037539ae",
+                "attack-action--88167690-e8f2-46ac-b085-af88b9febf10",
+                "attack-action--49bca56b-ddea-43db-8ede-94acfd637e11",
+                "attack-action--38323cb3-09ff-4678-9447-8ada7e3a8672",
+                "attack-action--befbbb7e-4866-438d-9b06-4fed0bd4ba78",
+                "attack-action--e970f37d-2287-4f06-a405-15eb4abb5b96",
+                "attack-action--25d270d5-94ed-40a5-9899-ed46ea7f0588",
+                "attack-action--87d9e3cb-6edc-436d-b33a-c214037eecf5",
+                "attack-action--579f83fc-7bc6-497f-b417-54010b6d0526",
+                "attack-action--f1d198d0-0830-4568-a007-b38e335bb76d",
+                "attack-action--24f4dce2-d446-490f-aa60-d30b8ba4cd75",
+                "attack-action--3b5f8dd0-94a9-44f4-af26-d678b302b28a",
+                "attack-action--2ae5a42d-3b98-4ba9-9f38-7081dc3df524",
+                "attack-action--d37ee46b-cce9-4a58-94cd-bf6d2a2c1919",
+                "attack-action--493b3e07-a9e8-419f-a315-9a1ad094455d"
+            ],
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        }
+    ]
+}

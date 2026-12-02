@@ -1,0 +1,307 @@
+{
+    "type": "bundle",
+    "id": "bundle--adefd4f3-9812-42d9-b837-9f7dba4e8caf",
+    "spec_version": "2.1",
+    "objects": [
+        {
+            "type": "extension-definition",
+            "id": "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4",
+            "spec_version": "2.1",
+            "created": "2022-08-02T19:34:35.143Z",
+            "modified": "2022-08-02T19:34:35.143Z",
+            "name": "Attack Flow",
+            "description": "Extends STIX 2.1 with features to create Attack Flows.",
+            "created_by_ref": "identity--691d6a55-a7dc-48c8-ab87-2cf085059816",
+            "schema": "https://center-for-threat-informed-defense.github.io/attack-flow/stix/attack-flow-schema-2.0.0.json",
+            "version": "2.0.0",
+            "extension_types": [
+                "new-sdo"
+            ]
+        },
+        {
+            "type": "identity",
+            "id": "identity--691d6a55-a7dc-48c8-ab87-2cf085059816",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:50:46.099635Z",
+            "modified": "2026-12-02T23:50:46.099647Z",
+            "name": "Threat Model Analysis Tool",
+            "identity_class": "tool"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--d584d510-264d-4764-968e-de833862de72",
+            "created": "2026-12-02T23:50:46.099656Z",
+            "modified": "2026-12-02T23:50:46.099658Z",
+            "name": "Unauthorized privilege escalation on NormalService due to misconfiguration or vulnerability",
+            "description": "Unauthorized privilege escalation on NormalService due to misconfiguration or vulnerability",
+            "technique_id": "T1068",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--0008a306-b9a2-4507-b24c-f1ad501b1ef1"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--0008a306-b9a2-4507-b24c-f1ad501b1ef1",
+            "created": "2026-12-02T23:50:46.099669Z",
+            "modified": "2026-12-02T23:50:46.099671Z",
+            "name": "NormalService",
+            "description": "Asset targeted by threat: Unauthorized privilege escalation on NormalService due to misconfiguration or vulnerability",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--01932782-8e80-48f6-8b30-47347e5b91f1",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:50:46.099678Z",
+            "modified": "2026-12-02T23:50:46.099680Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--d584d510-264d-4764-968e-de833862de72",
+            "target_ref": "attack-asset--0008a306-b9a2-4507-b24c-f1ad501b1ef1"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--4eb26a12-dbd6-4bec-aa54-77de9e4e7b02",
+            "created": "2026-12-02T23:50:46.099689Z",
+            "modified": "2026-12-02T23:50:46.099691Z",
+            "name": "Weak or missing authentication on routes managed by API Gateway APIService, allowing unauthorized access to backend services.",
+            "description": "Weak or missing authentication on routes managed by API Gateway APIService, allowing unauthorized access to backend services.",
+            "technique_id": "T1190",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--0c1fabec-727a-42b4-b125-fe22a90cace4"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--0c1fabec-727a-42b4-b125-fe22a90cace4",
+            "created": "2026-12-02T23:50:46.099697Z",
+            "modified": "2026-12-02T23:50:46.099699Z",
+            "name": "APIService",
+            "description": "Asset targeted by threat: Weak or missing authentication on routes managed by API Gateway APIService, allowing unauthorized access to backend services.",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--e765277d-8605-4a7f-a795-44e32daa6f82",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:50:46.099706Z",
+            "modified": "2026-12-02T23:50:46.099708Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--4eb26a12-dbd6-4bec-aa54-77de9e4e7b02",
+            "target_ref": "attack-asset--0c1fabec-727a-42b4-b125-fe22a90cace4"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--4361e08e-f042-4666-9983-c6650c4c6088",
+            "created": "2026-12-02T23:50:46.099714Z",
+            "modified": "2026-12-02T23:50:46.099716Z",
+            "name": "Unpatched OS or software vulnerabilities on NormalService leading to system compromise",
+            "description": "Unpatched OS or software vulnerabilities on NormalService leading to system compromise",
+            "technique_id": "T1190",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--8a18bb08-6680-499e-a95a-fa1ab314bc8c"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--8a18bb08-6680-499e-a95a-fa1ab314bc8c",
+            "created": "2026-12-02T23:50:46.099722Z",
+            "modified": "2026-12-02T23:50:46.099724Z",
+            "name": "NormalService",
+            "description": "Asset targeted by threat: Unpatched OS or software vulnerabilities on NormalService leading to system compromise",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--01a274b8-b010-48dd-a4da-694b3a93184b",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:50:46.099730Z",
+            "modified": "2026-12-02T23:50:46.099731Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--4361e08e-f042-4666-9983-c6650c4c6088",
+            "target_ref": "attack-asset--8a18bb08-6680-499e-a95a-fa1ab314bc8c"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--5381f96a-4a10-4800-ba7c-1bfeb6a2bca0",
+            "created": "2026-12-02T23:50:46.099737Z",
+            "modified": "2026-12-02T23:50:46.099739Z",
+            "name": "Improper rate limiting on API Gateway APIService, leading to Denial of Service.",
+            "description": "Improper rate limiting on API Gateway APIService, leading to Denial of Service.",
+            "technique_id": "T1499.003",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--7e3a2c90-7aaa-481a-8fb1-245b2cfda572"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--7e3a2c90-7aaa-481a-8fb1-245b2cfda572",
+            "created": "2026-12-02T23:50:46.099744Z",
+            "modified": "2026-12-02T23:50:46.099746Z",
+            "name": "APIService",
+            "description": "Asset targeted by threat: Improper rate limiting on API Gateway APIService, leading to Denial of Service.",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--bdd3b64a-bfb3-4ddf-b216-ff57ceef4b8c",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:50:46.099751Z",
+            "modified": "2026-12-02T23:50:46.099753Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--5381f96a-4a10-4800-ba7c-1bfeb6a2bca0",
+            "target_ref": "attack-asset--7e3a2c90-7aaa-481a-8fb1-245b2cfda572"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--03996ea6-5718-4fe1-88ec-bfe2e5a14a73",
+            "created": "2026-12-02T23:50:46.099759Z",
+            "modified": "2026-12-02T23:50:46.099760Z",
+            "name": "Insecure security configuration or hardening on NormalService leading to information exposure",
+            "description": "Insecure security configuration or hardening on NormalService leading to information exposure",
+            "technique_id": "T1046",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--8f6d9bbd-f757-44fc-a216-2d833b52fc46"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--8f6d9bbd-f757-44fc-a216-2d833b52fc46",
+            "created": "2026-12-02T23:50:46.099766Z",
+            "modified": "2026-12-02T23:50:46.099768Z",
+            "name": "NormalService",
+            "description": "Asset targeted by threat: Insecure security configuration or hardening on NormalService leading to information exposure",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--e3929370-b9e7-4dce-a8bc-43d974256b0c",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:50:46.099773Z",
+            "modified": "2026-12-02T23:50:46.099775Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--03996ea6-5718-4fe1-88ec-bfe2e5a14a73",
+            "target_ref": "attack-asset--8f6d9bbd-f757-44fc-a216-2d833b52fc46"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--c624aa7b-6f81-433c-9287-bcf4e2265377",
+            "created": "2026-12-02T23:50:46.099781Z",
+            "modified": "2026-12-02T23:50:46.099783Z",
+            "name": "Lack of monitoring or logging on NormalService, preventing detection of malicious activities and enabling repudiation",
+            "description": "Lack of monitoring or logging on NormalService, preventing detection of malicious activities and enabling repudiation",
+            "technique_id": "T1070",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "asset_refs": [
+                "attack-asset--968a376d-53ef-407b-98b5-0244d84cd048"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--968a376d-53ef-407b-98b5-0244d84cd048",
+            "created": "2026-12-02T23:50:46.099787Z",
+            "modified": "2026-12-02T23:50:46.099789Z",
+            "name": "NormalService",
+            "description": "Asset targeted by threat: Lack of monitoring or logging on NormalService, preventing detection of malicious activities and enabling repudiation",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--d19e52c7-0cfb-42c3-b375-c045ad92b936",
+            "spec_version": "2.1",
+            "created": "2026-12-02T23:50:46.099794Z",
+            "modified": "2026-12-02T23:50:46.099796Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--c624aa7b-6f81-433c-9287-bcf4e2265377",
+            "target_ref": "attack-asset--968a376d-53ef-407b-98b5-0244d84cd048"
+        },
+        {
+            "type": "attack-flow",
+            "spec_version": "2.1",
+            "id": "attack-flow--ac5ea2fc-0659-4147-9b66-38dd76c76e8d",
+            "created_by_ref": "identity--691d6a55-a7dc-48c8-ab87-2cf085059816",
+            "created": "2026-12-02T23:50:46.099801Z",
+            "modified": "2026-12-02T23:50:46.099803Z",
+            "name": "Attack Flow for main",
+            "description": "This Attack Flow was generated from the threat model 'main'.",
+            "scope": "attack-tree",
+            "start_refs": [
+                "attack-action--d584d510-264d-4764-968e-de833862de72",
+                "attack-action--4eb26a12-dbd6-4bec-aa54-77de9e4e7b02",
+                "attack-action--4361e08e-f042-4666-9983-c6650c4c6088",
+                "attack-action--5381f96a-4a10-4800-ba7c-1bfeb6a2bca0",
+                "attack-action--03996ea6-5718-4fe1-88ec-bfe2e5a14a73",
+                "attack-action--c624aa7b-6f81-433c-9287-bcf4e2265377"
+            ],
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        }
+    ]
+}
