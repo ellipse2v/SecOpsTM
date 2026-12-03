@@ -1,9 +1,10 @@
 # test_runs
 
-`run_matrix.py` runs every SecOpsTM CLI combination and keeps each run's artifacts.
+`run_matrix.py` runs every SecOpsTM CLI combination (124 cases) and keeps each run's artifacts.
 
-    python test_runs/run_matrix.py test_runs/<date>          # full run (~6 min)
+    python test_runs/run_matrix.py test_runs/<date>                    # full run (~6 min)
     ONLY=gate_,diff_ python test_runs/run_matrix.py test_runs/<date>   # rerun a subset
 
-Per run: `index.html` (links to every report/diagram), `SUMMARY.md`, `results.json`,
-`FINDINGS.md`, and `cases/<id>/` with `cmd.txt`, `stdout.txt`, `stderr.txt` and the output folder.
+A run writes `SUMMARY.md`, `results.json` and `cases/<id>/` (command, logs, output folder).
+Only the summary, findings, fixtures and a few small samples are committed: the full
+`cases/` folder is about 530 MB, so regenerate it locally to browse every report.

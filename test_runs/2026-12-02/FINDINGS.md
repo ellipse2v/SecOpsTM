@@ -10,14 +10,14 @@ download-data, web server with 20 HTTP routes). 122 behave as expected.
 report with zero threats. Pointing a pipeline at the wrong JSON (e.g. the first `*.json` of the
 output folder, which is what happened in this run's first pass) turns the gate green silently.
 Suggested fix: exit 2 when `threats` is missing (or `schema_version` absent).
-Case: `cases/gate_not_a_report`.
+Output: `samples/finding1_gate_not_a_report.txt`.
 
 ## 2. Explicit `--implemented-mitigations-file` that does not exist is ignored silently
 `--implemented-mitigations-file nope.txt` → exit 0, no warning at all; the report is produced as if
 no mitigation were implemented. The CVE equivalent (`--cve-definitions-file nope.yml`) logs a
 WARNING, and `--ai-config-file` exits 1 for an explicit missing path for the same reason
 ("a typo would otherwise ... exit 0"). Suggested fix: warn or exit 1 when the path is explicit.
-Case: `cases/missing_mitig_file`.
+Command: `samples/finding2_missing_mitig_cmd.txt`.
 
 ## Notes (not bugs)
 - Without an API key the AI step fails its health check, the run still exits 0 with rule-engine
