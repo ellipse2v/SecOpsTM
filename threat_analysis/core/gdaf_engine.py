@@ -27,12 +27,14 @@ import hashlib
 import logging
 import yaml
 from collections import deque
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 from threat_analysis.core.asset_technique_mapper import AssetTechniqueMapper, ScoredTechnique
 from threat_analysis.core.bom_loader import BOMLoader
+from threat_analysis.core.cve_service import ctid_attack_mapping
+from threat_analysis.core import technique_states
 
 logger = logging.getLogger(__name__)
 
@@ -106,6 +108,12 @@ class AttackHop:
     is_authenticated: bool
     hop_score: float  # sum of top technique scores × vulnerability weight
     hop_position: str  # "entry" | "intermediate" | "target"
+    # Attacker state (core/technique_states.py): techniques run first to obtain the
+    # lead technique's preconditions, what the hop gives the attacker, and any
+    # precondition no enabler could provide.
+    enablers: List[str] = field(default_factory=list)
+    grants: List[str] = field(default_factory=list)
+    unmet: List[str] = field(default_factory=list)
 
 
 @dataclass
@@ -127,6 +135,7 @@ class AttackScenario:
     detection_coverage: float  # 0.0 (no detection controls mapped)
     unacceptable_risk: bool
     min_technique_score: float = 0.8  # threshold for OR-branch rendering in .afb
+    actor_entry_preference: str = ""  # sets the attacker's starting state
     path_score_pre_debate: Optional[float] = None  # set by RedBlueDebateEngine; None if never debated
     debate_factor: float = 1.0  # multiplier applied to path_score by RedBlueDebateEngine
 
@@ -490,6 +499,13 @@ class GDAFEngine:
                 # CVE exposure signal — used by hop_weight below
                 known_cves = bom.get("known_cves") or bom.get("active_cves") or []
                 node["cve_count"] = len(known_cves)
+                # Techniques MITRE CTID mapped these CVEs to: they rank first on this hop.
+                node["cve_techniques"] = sorted({
+                    tech
+                    for cve in known_cves
+                    for techs in ctid_attack_mapping().get(str(cve).upper(), {}).values()
+                    for tech in techs
+                })
                 # Store BOM metadata for reference
                 node["bom"] = bom
 
@@ -680,6 +696,11 @@ class GDAFEngine:
         capable_tactics = actor.get("capable_tactics", None)
         hops: List[AttackHop] = []
         hop_detection_coverages: List[float] = []
+        # What the attacker holds so far, and the lead techniques already used:
+        # each hop's lead is chosen with its preconditions in mind (see
+        # _pick_lead) instead of independently of the previous hops.
+        state = technique_states.start_state(actor.get("entry_preference"))
+        used_leads: set = set()
 
         for i, (node_name, edge) in enumerate(path):
             # Skip the very first entry (that's the attacker actor, not a hop target)
@@ -717,10 +738,20 @@ class GDAFEngine:
                 hop_position=hop_pos,
                 actor_known_ttps=known_ttps,
                 actor_capable_tactics=capable_tactics,
-                top_k=3,
+                top_k=self._LEAD_POOL,
                 services=node_services,
                 credentials_stored=node_credentials,
+                cve_techniques=node.get("cve_techniques"),
             )
+            techniques, enablers, unmet = self._pick_lead(
+                techniques, node_name, state, used_leads, is_entry=(hop_pos == "entry"),
+            )
+            hop_grants: List[str] = []
+            for e in enablers:
+                hop_grants += state.gain(e, node_name)
+            if techniques:
+                used_leads.add(techniques[0].id)
+                hop_grants += state.gain(techniques[0].id, node_name)
 
             # Compute hop risk weight from vulnerability signals
             hop_weight = 1.0
@@ -760,6 +791,9 @@ class GDAFEngine:
                 is_authenticated=edge.get("is_authenticated", False),
                 hop_score=round(hop_score, 2),
                 hop_position=hop_pos,
+                enablers=enablers,
+                grants=hop_grants,
+                unmet=unmet,
             ))
 
         if not hops:
@@ -813,7 +847,47 @@ class GDAFEngine:
             detection_coverage=round(avg_detection, 2),
             unacceptable_risk=path_score >= acceptable_risk,
             min_technique_score=getattr(self, "_min_technique_score", 0.8),
+            actor_entry_preference=str(actor.get("entry_preference", "") or ""),
         )
+
+    # Candidates the lead technique is chosen from, techniques kept per hop, and the
+    # score cost of each enabler step and of repeating a lead already on the path.
+    _LEAD_POOL = 6
+    _HOP_TECHNIQUES = 3
+    _ENABLER_COST = 0.2
+    _REPEAT_COST = 0.5
+
+    def _pick_lead(
+        self,
+        techniques: List[ScoredTechnique],
+        node_name: str,
+        state: "technique_states.AttackerState",
+        used_leads: set,
+        is_entry: bool,
+    ) -> Tuple[List[ScoredTechnique], List[str], List[str]]:
+        """Choose the hop's lead technique given what the attacker already holds.
+
+        Effective score = mapper score − cost per enabler step needed − cost if the
+        technique already led an earlier hop. The lead goes first, followed by the
+        next best techniques (OR branches in the .afb). Returns (techniques,
+        enablers for the lead, preconditions still unmet).
+        """
+        if not techniques:
+            return [], [], []
+        pool_ids = [t.id for t in techniques]
+        best = None
+        for t in techniques:
+            enablers, unmet = technique_states.plan_enablers(
+                t.id, node_name, state, is_entry, preferred=pool_ids,
+            )
+            eff = (t.score - self._ENABLER_COST * len(enablers)
+                   - (self._REPEAT_COST if t.id in used_leads else 0.0)
+                   - (1.0 if unmet else 0.0))
+            if best is None or eff > best[0]:
+                best = (eff, t, enablers, unmet)
+        _, lead, enablers, unmet = best
+        rest = [t for t in techniques if t is not lead and t.id not in enablers]
+        return [lead] + rest[: self._HOP_TECHNIQUES - 1], enablers, unmet
 
     def _cia_score(self, node: Dict) -> float:
         """Compute normalized CIA score 0.0–1.0 from node attributes."""

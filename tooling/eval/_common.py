@@ -57,6 +57,9 @@ def _freeze_hop(h: AttackHop) -> Dict[str, Any]:
         "is_authenticated": h.is_authenticated,
         "hop_score": h.hop_score,
         "hop_position": h.hop_position,
+        "enablers": list(h.enablers),
+        "grants": list(h.grants),
+        "unmet": list(h.unmet),
     }
 
 
@@ -82,6 +85,7 @@ def freeze(scenarios: List[AttackScenario]) -> List[Dict[str, Any]]:
             "detection_coverage": s.detection_coverage,
             "unacceptable_risk": s.unacceptable_risk,
             "min_technique_score": s.min_technique_score,
+            "actor_entry_preference": s.actor_entry_preference,
         })
     return out
 
@@ -104,6 +108,9 @@ def _thaw_hop(d: Dict[str, Any]) -> AttackHop:
         is_authenticated=bool(d.get("is_authenticated", False)),
         hop_score=d.get("hop_score", 0.0),
         hop_position=d.get("hop_position", ""),
+        enablers=list(d.get("enablers", [])),
+        grants=list(d.get("grants", [])),
+        unmet=list(d.get("unmet", [])),
     )
 
 
@@ -129,6 +136,7 @@ def thaw(records: List[Dict[str, Any]]) -> List[AttackScenario]:
             detection_coverage=d.get("detection_coverage", 0.0),
             unacceptable_risk=bool(d.get("unacceptable_risk", False)),
             min_technique_score=d.get("min_technique_score", 0.8),
+            actor_entry_preference=d.get("actor_entry_preference", ""),
         ))
     return out
 

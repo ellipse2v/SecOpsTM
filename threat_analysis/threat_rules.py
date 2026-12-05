@@ -31,6 +31,9 @@
 # - "likelihood": An integer from 1 to 5 representing the likelihood of the
 #   threat occurring.
 #
+# A rule (the dict that holds "conditions" and "threats") may also have "unless":
+# conditions that, when they all match, skip the rule for that component.
+#
 # Example:
 # {
 #   "description": "SQL injection on {name}",
@@ -96,7 +99,7 @@ THREAT_RULES = {
             "conditions": {"machine": "serverless"},
             "threats": [
                 {
-                    "description": "Event injection vulnerability in serverless function {name}, leading to arbitrary code execution.",
+                    "description": "Event injection vulnerability in serverless workload {name}, leading to arbitrary code execution.",
                     "stride_category": "Tampering",
                     "attack_ids": ["T1648", "T1059"],
                     "impact": 4,
@@ -325,7 +328,7 @@ THREAT_RULES = {
             "conditions": {"type": "api-gateway"},
             "threats": [
                 {
-                    "description": "Improper rate limiting on API Gateway {name}, leading to Denial of Service.",
+                    "description": "Improper rate limiting on {name}, leading to Denial of Service.",
                     "stride_category": "Denial of Service",
                     "attack_ids": ["T1499.003", "T1499.002"],
                     "impact": 4,
@@ -333,7 +336,7 @@ THREAT_RULES = {
                     "capec_ids": ["CAPEC-601", "CAPEC-301"]
                 },
                 {
-                    "description": "Weak or missing authentication on routes managed by API Gateway {name}, allowing unauthorized access to backend services.",
+                    "description": "Weak or missing authentication on routes managed by {name}, allowing unauthorized access to backend services.",
                     "stride_category": "Spoofing",
                     "attack_ids": ["T1190", "T1078"],
                     "impact": 5,
@@ -770,9 +773,11 @@ THREAT_RULES = {
         }
     ],
     "actors": [
-        # Original Rules
+        # Original Rules. An actor declared with authenticity=none has no account:
+        # it is the adversary, not a user who can be phished or deny an action.
         {
             "conditions": {},
+            "unless": {"authenticity": "none"},
             "threats": [
                 {
                     "description": "Identity spoofing of the actor {name} via phishing or credential theft",

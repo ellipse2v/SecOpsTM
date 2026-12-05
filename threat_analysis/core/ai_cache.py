@@ -69,7 +69,8 @@ from typing import Any, Dict, List, Optional
 
 logger = logging.getLogger(__name__)
 
-_CACHE_VERSION = 1
+# 2: threats carry attack_ids chosen from a closed candidate list.
+_CACHE_VERSION = 2
 _CACHE_FILENAME = ".secopstm_ai_cache.json"
 
 

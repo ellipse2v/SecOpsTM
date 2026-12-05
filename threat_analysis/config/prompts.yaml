@@ -177,6 +177,11 @@ stride_analysis:
     | External Integrations | <<integrations>> |
     | Deployment | <<deployment>> |
 
+    ## Candidate ATT&CK Techniques
+    The only ATT&CK IDs you may put in attack_ids for <<comp_name>>, with their tactics:
+    <<attack_candidates>>
+
+    <<examples_section>>
     ## Your Task
     Identify 3 to 5 realistic STRIDE threats for <<comp_name>>.
     ⚠️ REMINDER: Type=«<<comp_type>>», Tags=«<<technology_tags>>», Machine=«<<machine_type>>».
@@ -195,11 +200,14 @@ stride_analysis:
     6. **business_impact** — severity (Critical/High/Medium/Low), financial, regulatory,
        reputational, operational sub-fields
     7. **likelihood** — Low/Medium/High with one-sentence rationale
-    8. **capec_ids** — array of 1 to 3 CAPEC IDs from the MITRE CAPEC taxonomy that best
+    8. **attack_ids** — 1 to 3 ATT&CK IDs copied from "Candidate ATT&CK Techniques"
+       above: the techniques this threat's attack scenario uses. Pick IDs whose tactic
+       fits the category (Repudiation → defense-evasion; Denial of Service → impact).
+       STRICT RULE: never write an ID that is not in that list. Return [] if none fits.
+    8b. **capec_ids** — array of 0 to 3 CAPEC IDs from the MITRE CAPEC taxonomy that best
        describe this specific attack pattern (e.g. ["CAPEC-66", "CAPEC-115"]).
        STRICT RULE: only use real CAPEC IDs that exist in the MITRE CAPEC taxonomy.
-       Match the CAPEC to the STRIDE category of this threat. Return [] if uncertain.
-       DO NOT generate ATT&CK technique IDs (T-XXXX) — those are derived automatically.
+       Return [] if uncertain.
     9. **cwe_ids** — array of numeric CWE IDs (e.g. ["89", "287"]) — used for VOC scoring
     10. **d3fend_techniques** — array of D3FEND technique IDs (e.g. ["D3-MFA"]) that counter
         this threat; empty array if none apply
@@ -227,6 +235,7 @@ stride_analysis:
           },
           "likelihood": "Medium",
           "likelihood_rationale": "One sentence.",
+          "attack_ids": ["T1190"],
           "capec_ids": ["CAPEC-66", "CAPEC-115"],
           "cwe_ids": ["89", "287"],
           "d3fend_techniques": ["D3-NTF", "D3-OAM"],
@@ -253,10 +262,14 @@ stride_analysis:
 
     <<components_block>>
 
+    <<examples_section>>
     ## Your Task
     For EACH component listed above, identify 3 to 5 realistic STRIDE threats.
     STRICT RULE: generate threats ONLY for the exact technology tags of each component.
     Do NOT cross-contaminate threats between components.
+    STRICT RULE: attack_ids holds 1 to 3 IDs copied from that component's "Candidate
+    ATT&CK" list, whose tactic fits the category. Never write an ID outside that list;
+    use [] if none fits.
 
     Return ONLY valid JSON array — one entry per component (no markdown, no preamble):
     [
@@ -276,6 +289,7 @@ stride_analysis:
             },
             "likelihood": "Low|Medium|High",
             "likelihood_rationale": "One sentence.",
+            "attack_ids": ["T1190"],
             "capec_ids": ["CAPEC-66"],
             "cwe_ids": ["89"],
             "d3fend_techniques": ["D3-MFA"],

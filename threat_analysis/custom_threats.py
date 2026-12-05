@@ -166,6 +166,9 @@ class RuleBasedThreatGenerator:
         matched = [r for r in self._rules_conditional[key] if self._matches(component, r["conditions"])]
         has_type_rule = key == "servers" and any("type" in r["conditions"] for r in matched)
         rules = ([] if has_type_rule else self._rules_universal[key]) + matched
+        # "unless": the rule is skipped when these conditions match (e.g. an actor
+        # declared with authenticity=none is the adversary, not a user to phish).
+        rules = [r for r in rules if not (r.get("unless") and self._matches(component, r["unless"]))]
         for rule in rules:
             for tpl in rule["threats"]:
                 desc = tpl["description"].format(**fmt_kwargs)
@@ -190,6 +193,15 @@ class RuleBasedThreatGenerator:
 
         for actor_info in self.threat_model.actors:
             self._apply_rules(actor_info, "actors", {"name": actor_info['name']}, actor_info['name'])
+
+        # Follow-on threats from what the first ones give the attacker (credentials,
+        # interception position): core/second_order_threats.py.
+        from threat_analysis.core.second_order_threats import second_order_threats
+        for t in second_order_threats(
+            list(self.threats), self.threat_model.servers, self.threat_model.dataflows,
+            self._is_authenticated,
+        ):
+            self._add_threat(t.pop("component"), t.pop("description"), **t)
 
         return self.threats
 

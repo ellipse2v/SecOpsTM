@@ -104,6 +104,7 @@ class AssetTechniqueMapper:
             "service_match": 0.35,
             "key_tech_service": 0.5,
             "credentials_stored": 0.4,
+            "cve_technique": 0.6,
         }
         from_yaml = cls._load_scoring_config().get("technique_mapper", {}).get("boosts", {})
         return {**defaults, **from_yaml}
@@ -191,9 +192,14 @@ class AssetTechniqueMapper:
         top_k: int = 5,
         services: Optional[Set[str]] = None,
         credentials_stored: bool = False,
+        cve_techniques: Optional[List[str]] = None,
     ) -> List[ScoredTechnique]:
         """
         Return top_k ranked techniques for the given asset.
+
+        cve_techniques: ATT&CK IDs that MITRE CTID mapped the asset's known CVEs to
+        (exploitation technique or impact). They get the "cve_technique" boost, at the
+        family level (T1003 covers T1003.006).
 
         hop_position:
           "entry"        → favor initial-access, execution
@@ -240,6 +246,7 @@ class AssetTechniqueMapper:
 
         capable_tactic_set = set(actor_capable_tactics) if actor_capable_tactics else None
         known_ttp_set = set(actor_known_ttps) if actor_known_ttps else set()
+        cve_families = {str(t).split(".", 1)[0] for t in (cve_techniques or [])}
 
         scored: List[ScoredTechnique] = []
 
@@ -298,6 +305,11 @@ class AssetTechniqueMapper:
             if tech_id in known_ttp_set:
                 score += boosts.get("actor_known_ttp", 0.5)
                 reasons.append("actor TTP")
+
+            # A known CVE of this asset is exploited this way (MITRE CTID mapping)
+            if cve_families and tech_id.split(".", 1)[0] in cve_families:
+                score += boosts.get("cve_technique", 0.6)
+                reasons.append("known CVE")
 
             # Vulnerability signal boosts
             if no_auth and tech_tactics.intersection({"initial-access", "lateral-movement"}):
