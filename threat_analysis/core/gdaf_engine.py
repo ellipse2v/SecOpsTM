@@ -33,6 +33,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 from threat_analysis.core.asset_technique_mapper import AssetTechniqueMapper, ScoredTechnique
 from threat_analysis.core.bom_loader import BOMLoader
+from threat_analysis.core.cve_service import ctid_attack_mapping
 
 logger = logging.getLogger(__name__)
 
@@ -490,6 +491,13 @@ class GDAFEngine:
                 # CVE exposure signal — used by hop_weight below
                 known_cves = bom.get("known_cves") or bom.get("active_cves") or []
                 node["cve_count"] = len(known_cves)
+                # Techniques MITRE CTID mapped these CVEs to: they rank first on this hop.
+                node["cve_techniques"] = sorted({
+                    tech
+                    for cve in known_cves
+                    for techs in ctid_attack_mapping().get(str(cve).upper(), {}).values()
+                    for tech in techs
+                })
                 # Store BOM metadata for reference
                 node["bom"] = bom
 
@@ -720,6 +728,7 @@ class GDAFEngine:
                 top_k=3,
                 services=node_services,
                 credentials_stored=node_credentials,
+                cve_techniques=node.get("cve_techniques"),
             )
 
             # Compute hop risk weight from vulnerability signals

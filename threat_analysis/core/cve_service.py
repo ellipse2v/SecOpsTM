@@ -16,9 +16,48 @@ import yaml
 import json
 import logging
 from pathlib import Path
-from typing import Dict, List, Optional
+from typing import Dict, List, Optional, Set
 
-from typing import Dict, List, Optional
+_CTID_PATH = Path(__file__).resolve().parents[1] / "external_data" / "cve_attack_ctid.json"
+_ctid_cache: Optional[Dict[str, Dict[str, List[str]]]] = None
+
+
+def ctid_attack_mapping() -> Dict[str, Dict[str, List[str]]]:
+    """CVE → {exploitation_technique, primary_impact, secondary_impact: [ATT&CK IDs]}.
+
+    Expert mappings from MITRE CTID (KEV and 2021 CVE mappings, built by
+    tooling/build_cve_attack_mapping.py). Unlike the CWE/CAPEC to ATT&CK chain, which
+    gives a median of 8 techniques per CVE (Bonhomme & Dulaunoy 2026,
+    https://arxiv.org/abs/2607.25572), each technique here was chosen by an analyst.
+    """
+    global _ctid_cache
+    if _ctid_cache is None:
+        try:
+            with open(_CTID_PATH, encoding="utf-8") as fh:
+                _ctid_cache = json.load(fh).get("mappings", {})
+        except (OSError, ValueError) as exc:
+            logging.warning("CTID CVE→ATT&CK mappings not loaded from %s: %s", _CTID_PATH, exc)
+            _ctid_cache = {}
+    return _ctid_cache
+
+
+def _family(tech_id: str) -> str:
+    return tech_id.split(".", 1)[0]
+
+
+def cve_supports_techniques(mapping: Dict[str, List[str]], technique_ids: Set[str]) -> bool:
+    """True when a CTID-mapped CVE realises one of the threat's techniques.
+
+    Exploitation techniques and primary impacts match at the family level (T1003 and
+    T1003.006 name the same behaviour); secondary impacts, which describe what an
+    attacker may do afterwards, need an exact match.
+    """
+    families = {_family(t) for t in technique_ids}
+    for kind in ("exploitation_technique", "primary_impact"):
+        if any(_family(t) in families for t in mapping.get(kind, [])):
+            return True
+    return bool(set(mapping.get("secondary_impact", [])) & technique_ids)
+
 
 class CVEService:
     """
@@ -118,6 +157,10 @@ class CVEService:
     def get_capecs_for_cve(self, cve_id: str) -> List[str]:
         """Returns a list of CAPEC IDs for a given CVE ID."""
         return self.cve_to_capec_map.get(cve_id, [])
+
+    def get_attack_mapping_for_cve(self, cve_id: str) -> Dict[str, List[str]]:
+        """CTID's ATT&CK mapping of a CVE by mapping type, or {} when CTID has none."""
+        return ctid_attack_mapping().get(cve_id.upper(), {})
 
     def get_cwes_for_cve(self, cve_id: str) -> List[str]:
         """Returns a list of numeric CWE ID strings for a given CVE ID."""
