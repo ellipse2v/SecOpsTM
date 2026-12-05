@@ -471,6 +471,7 @@ class ScoringMixin:
                     description=threat_description,
                     stride_category=stride_category,
                     capec_ids=getattr(et, 'capec_ids', []),
+                    attack_ids=getattr(et, 'attack_ids', []),
                     source="AI",
                     target_name=target_name,
                     cve_lookup_names=[target_name],

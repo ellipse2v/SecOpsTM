@@ -428,3 +428,27 @@ class AsyncMock(MagicMock):
     def assert_awaited_once(self):
         if not self.called:
             raise AssertionError("Expected to be awaited once, but was never called")
+
+
+def test_ai_threat_attack_ids_reach_the_mitre_mapping(report_generator):
+    """An AI threat's attack_ids (chosen from its element's candidate list) must be passed
+    to map_threat_to_mitre, which then uses them instead of CAPEC-derived techniques."""
+    threat_model = MagicMock()
+    threat_model.actors = []
+    threat_model.dataflows = []
+    threat_model.boundaries = {}
+    threat_model.tm.global_threats_llm = []
+    server_obj = MagicMock()
+    server_obj.name = "Web"
+    server_obj.threats = [
+        MagicMock(description="(AI) SQLi", source="AI", category="Tampering",
+                  confidence=0.9, capec_ids=["CAPEC-1"], attack_ids=["T1190"])
+    ]
+    threat_model.servers = [{"object": server_obj, "name": "Web", "business_value": "High"}]
+    report_generator.mitre_mapping.map_threat_to_mitre.return_value = {"techniques": [], "capecs": []}
+    report_generator.severity_calculator.get_severity_info.return_value = {"level": "Medium", "score": 5.0}
+
+    report_generator._get_all_threats_with_mitre_info({}, threat_model)
+
+    sent = [c.args[0] for c in report_generator.mitre_mapping.map_threat_to_mitre.call_args_list]
+    assert any(t.get("attack_ids") == ["T1190"] for t in sent)
