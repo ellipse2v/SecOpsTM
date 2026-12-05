@@ -51,17 +51,16 @@ class ScoredTechnique:
 
 
 SPARTA_TACTIC_IDS: Dict[str, str] = {
+    # Official SPARTA tactics (https://sparta.aerospace.org/tactic/ST0001 ... ST0009).
     "reconnaissance": "ST0001",
     "resource-development": "ST0002",
     "initial-access": "ST0003",
     "execution": "ST0004",
     "persistence": "ST0005",
-    "privilege-escalation": "ST0006",
+    "defense-evasion": "ST0006",
     "lateral-movement": "ST0007",
-    "collection": "ST0008",
+    "exfiltration": "ST0008",
     "impact": "ST0009",
-    "exfiltration": "ST0010",
-    "command-and-control": "ST0011",
 }
 
 
@@ -146,6 +145,7 @@ class AssetTechniqueMapper:
             cls._raw_sparta_techniques = [
                 obj for obj in data.get("objects", [])
                 if obj.get("type") == "attack-pattern"
+                and not obj.get("x_sparta_deprecated", False)
             ]
             logger.info("AssetTechniqueMapper: loaded %d SPARTA techniques", len(cls._raw_sparta_techniques))
         except Exception as exc:
@@ -369,14 +369,16 @@ class AssetTechniqueMapper:
             return []
 
         primary_tactics = set(entry.get("tactics", []))
-        key_techniques = set(entry.get("key_techniques", []))
+        # Space asset types list their SPARTA key techniques separately: the
+        # ATT&CK ids in key_techniques can never match a SPARTA id.
+        key_techniques = set(entry.get("sparta_key_techniques", []))
         known_ttp_set = set(actor_known_ttps) if actor_known_ttps else set()
         capable_tactic_set = set(actor_capable_tactics) if actor_capable_tactics else None
 
         hop_tactic_boost = {
             "entry": {"initial-access", "execution", "reconnaissance"},
-            "intermediate": {"lateral-movement", "persistence", "execution"},
-            "target": {"impact", "collection", "exfiltration", "command-and-control"},
+            "intermediate": {"lateral-movement", "persistence", "execution", "defense-evasion"},
+            "target": {"impact", "exfiltration"},
         }.get(hop_position, set())
 
         no_auth = not asset_attrs.get("is_authenticated", False) and asset_attrs.get("authentication", "none") in ("none", "", None)
@@ -427,7 +429,7 @@ class AssetTechniqueMapper:
                 score += boosts.get("no_auth", 0.3)
                 reasons.append("no-auth")
 
-            if no_encryption and tech_tactics.intersection({"collection", "exfiltration"}):
+            if no_encryption and tech_tactics.intersection({"exfiltration"}):
                 score += boosts.get("no_encryption", 0.2)
                 reasons.append("cleartext")
 
