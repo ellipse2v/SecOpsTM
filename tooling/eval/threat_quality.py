@@ -198,7 +198,14 @@ def run_template(template: str, ai: bool = False, timeout: int = 900) -> List[Di
     proc = subprocess.run(cmd, cwd=REPO_ROOT, capture_output=True, text=True, timeout=timeout)
     if proc.returncode != 0:
         raise RuntimeError(f"{template}: exit {proc.returncode}\n{proc.stderr[-2000:]}")
-    return json.loads(proc.stdout).get("threats", [])
+    threats = json.loads(proc.stdout).get("threats", [])
+    # The CLI falls back to rules when the provider is unreachable or refuses the
+    # key, and still exits 0: scoring that output as an AI run would be misleading.
+    if ai and not any(t.get("source") == "AI" for t in threats):
+        tail = "\n".join(proc.stderr.strip().splitlines()[-15:])
+        raise RuntimeError(f"{template}: --ai run returned no AI threat (provider "
+                           f"unreachable or disabled?)\n{tail}")
+    return threats
 
 
 def _aggregate(runs: List[Dict[str, Any]]) -> Dict[str, Any]:

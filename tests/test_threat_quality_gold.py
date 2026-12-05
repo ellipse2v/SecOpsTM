@@ -124,3 +124,17 @@ def test_rule_engine_has_no_bogus_threat_and_keeps_recall(template):
     assert result["bogus_hits"] == []
     assert result["invalid_rate"] == 0.0
     assert result["recall"] >= RECALL_FLOOR[template], result["missed"]
+
+
+def test_ai_run_without_ai_threats_is_refused(monkeypatch):
+    """A provider that refuses the key makes the CLI fall back to rules with exit 0;
+    the evaluation must not score that as an AI run."""
+    import json as _json
+    import subprocess as _sp
+
+    out = _json.dumps({"threats": [{"source": "pytm", "description": "x"}]})
+    monkeypatch.setattr(tq.subprocess, "run", lambda *a, **k: _sp.CompletedProcess(
+        a, 0, stdout=out, stderr="AI problem: AI provider unreachable"))
+    with pytest.raises(RuntimeError, match="no AI threat"):
+        tq.run_template("Three_Tier_Architecture", ai=True)
+    assert tq.run_template("Three_Tier_Architecture", ai=False)[0]["source"] == "pytm"
