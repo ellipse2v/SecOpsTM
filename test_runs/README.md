@@ -6,5 +6,5 @@
     ONLY=gate_,diff_ python test_runs/run_matrix.py test_runs/<date>   # rerun a subset
 
 A run writes `SUMMARY.md`, `results.json` and `cases/<id>/` (command, logs, output folder).
-Only the summary, findings, fixtures and a few small samples are committed: the full
-`cases/` folder is about 530 MB, so regenerate it locally to browse every report.
+Run outputs are git-ignored and never committed. The full
+`cases/` folder is about 530 MB; regenerate it locally to browse every report.
