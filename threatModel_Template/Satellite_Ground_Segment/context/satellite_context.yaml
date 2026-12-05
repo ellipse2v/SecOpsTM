@@ -22,22 +22,22 @@ threat_actor_profiles: >
   - RF Attacker (advanced): equipped with SDR (HackRF, USRP), directional dish antenna,
     and signal replay tools. Operates from ground or near-ground position during satellite
     pass windows (~10 min for LEO). Targets unauthenticated CCSDS uplink and unencrypted
-    downlink telemetry. Known TTPs: IA-0006 (RF Jamming), EX-0009.01 (CCSDS TC Replay),
-    EX-0012.06 (RF Spoofing), EX-0009.02 (passive TLM eavesdropping).
+    downlink telemetry. Known TTPs: EX-0016 (Jamming), EX-0001.01 (Command Packets replay),
+    EX-0014.04 (PNT Spoofing), REC-0005.02 (Downlink Intercept).
 
   - Nation State Cyber Actor (expert): combines cyber (spear-phishing, CVE exploitation)
     and RF capabilities. Primary target is long-term persistence on OBC via firmware
     backdoor. Entry path: internet-facing ground station (Apache CVE-2021-41773,
     Spring4Shell CVE-2022-22963) → Mission Control Server (PrintNightmare CVE-2021-34527)
-    → CCSDS uplink. Known TTPs: IA-0001, PER-0002.02, LM-0002, EX-0012.08.
+    → CCSDS uplink. Known TTPs: IA-0007, IA-0007.02, PER-0002.02, LM-0002, EX-0012.08.
 
   - Supply Chain / Insider (advanced): physical access during AIT phase (clean room).
     JTAG access to OBC via EGSE. Implants firmware backdoor before launch — undetectable
-    post-fairing-closure. Known TTPs: EX-0012.09, PER-0002.02, RD-0004.
+    post-fairing-closure. Known TTPs: IA-0012, IA-0001.03, PER-0002.02, RD-0004.02.
 
   - Hacktivist (intermediate): open-source tools, opportunistic CVE exploitation, passive
     TLM interception using cheap SDR hardware. Low barrier to downlink eavesdropping
-    (published ITU frequencies). Known TTPs: REC-0005, EX-0012, IMP-0003.
+    (published ITU frequencies). Known TTPs: REC-0005, EX-0009.03, EX-0016.
 
 business_goals_to_protect:
   - Satellite mission continuity (payload uptime, instrument data integrity)
@@ -118,7 +118,7 @@ attack_objectives:
     target_asset_names: ["OBC", "TTC-Frontend"]
     target_types: ["onboard-computer", "ttc-link"]
     business_impact: "Intelligence loss — mission data and operational parameters compromised"
-    mitre_final_tactic: "collection"
+    mitre_final_tactic: "exfiltration"
 
   - id: "obj-obc-persistence"
     name: "OBC Firmware Persistence"
@@ -153,7 +153,7 @@ attack_objectives:
     target_asset_names: ["TLM-Receiver"]
     target_types: ["ttc-link"]
     business_impact: "Intelligence collection — mission data and operational state compromised without triggering any alarms"
-    mitre_final_tactic: "collection"
+    mitre_final_tactic: "exfiltration"
 
   - id: "obj-gnss-spoofing"
     name: "GNSS Spoofing — False Orbit Injection"
@@ -197,21 +197,22 @@ threat_actors:
       - "obj-gnss-spoofing"
     entry_preference: "external"
     known_ttps:
-      - "IA-0006"       # RF Jamming / GNSS spoofing
-      - "EX-0009"       # Uplink interception
-      - "EX-0009.01"    # CCSDS TC replay
-      - "EX-0009.02"    # TLM eavesdropping (passive downlink)
-      - "IMP-0003"      # Denial of Service (jamming)
-      - "IMP-0004"      # Payload manipulation
-      - "EX-0012.06"    # RF spoofing (GPS / uplink)
-      - "REC-0003"      # Orbital parameter reconnaissance
-      - "REC-0003.04"   # ITU filing / frequency enumeration
+      - "IA-0008.01"    # Rogue Ground Station (own SDR uplink)
+      - "EX-0016"       # Jamming
+      - "EX-0016.01"    # Uplink Jamming
+      - "EX-0001.01"    # Replay of Command Packets (CCSDS TC replay)
+      - "REC-0005.02"   # Downlink Intercept (passive TLM eavesdropping)
+      - "EX-0014.04"    # PNT Spoofing (GNSS)
+      - "EX-0012.06"    # Modify Science/Payload Data
+      - "EX-0012.08"    # Modify ADCS values
+      - "REC-0003"      # Gather Spacecraft Communications Information
+      - "REC-0003.01"   # Communications Equipment (ITU filings, frequencies)
     capable_tactics:
       - "reconnaissance"
       - "initial-access"
       - "execution"
       - "impact"
-      - "collection"
+      - "exfiltration"
 
   - id: "nation-state-cyber"
     name: "Nation State Cyber Actor"
@@ -223,25 +224,25 @@ threat_actors:
       - "obj-payload-disruption"
     entry_preference: "external"
     known_ttps:
-      - "IA-0001"       # Spear phishing / credential access
-      - "IA-0001.02"    # Phishing for access credentials
-      - "PER-0002"      # Establish persistent presence
-      - "PER-0002.02"   # Implant firmware backdoor
-      - "LM-0002"       # Lateral movement to space segment
-      - "EX-0012"       # Exploit ground segment software
-      - "EX-0012.08"    # Exploit unpatched CVE (PrintNightmare)
-      - "EX-0012.09"    # Supply chain compromise
-      - "IMP-0001"      # Destroy mission data
-      - "IMP-0005"      # Exfiltrate mission payload data
-      - "REC-0003"      # Gather satellite orbital parameters
-      - "REC-0003.04"   # ITU filing / frequency enumeration
+      - "REC-0003.04"   # Valid Credentials (phishing, credential theft)
+      - "IA-0007"       # Compromise Ground System
+      - "IA-0007.02"    # Malicious Commanding via Valid GS
+      - "PER-0003"      # Ground System Presence
+      - "PER-0002.02"   # Software Backdoor (firmware implant)
+      - "LM-0002"       # Exploit Lack of Bus Segregation
+      - "EX-0009.03"    # Exploit Known Vulnerability (COTS/FOSS)
+      - "EX-0012.08"    # Modify ADCS values
+      - "EX-0010.02"    # Wiper Malware (destroy mission data)
+      - "EXF-0007"      # Exfiltrate via Compromised Ground System
+      - "REC-0003"      # Gather Spacecraft Communications Information
+      - "REC-0003.01"   # Communications Equipment (ITU filings, frequencies)
     capable_tactics:
       - "reconnaissance"
       - "initial-access"
       - "execution"
       - "persistence"
       - "lateral-movement"
-      - "collection"
+      - "exfiltration"
       - "impact"
 
   - id: "hacktivist"
@@ -253,17 +254,17 @@ threat_actors:
       - "obj-downlink-eavesdrop"
     entry_preference: "external"
     known_ttps:
-      - "REC-0005"      # Open-source reconnaissance
-      - "REC-0003.04"   # ITU filing / frequency enumeration
-      - "IA-0001"       # Credential stuffing / phishing
-      - "EX-0012"       # Exploit known CVEs
-      - "IMP-0003"      # Denial of service
-      - "EX-0009.02"    # Passive TLM eavesdropping (low barrier to entry)
+      - "REC-0005"      # Eavesdropping
+      - "REC-0003.01"   # Communications Equipment (ITU filings, frequencies)
+      - "REC-0003.04"   # Valid Credentials (credential stuffing, phishing)
+      - "EX-0009.03"    # Exploit Known Vulnerability (COTS/FOSS)
+      - "EX-0016"       # Jamming (denial of service)
+      - "REC-0005.02"   # Downlink Intercept (low barrier to entry)
     capable_tactics:
       - "reconnaissance"
       - "initial-access"
       - "execution"
-      - "collection"
+      - "exfiltration"
       - "impact"
 
   - id: "supply-chain-attacker"
@@ -274,11 +275,12 @@ threat_actors:
       - "obj-obc-persistence"
     entry_preference: "insider"
     known_ttps:
-      - "EX-0012.09"    # Supply chain compromise
-      - "PER-0002"      # Establish persistent presence
-      - "PER-0002.02"   # Implant firmware backdoor via JTAG
-      - "RD-0004"       # Alter ground systems / EGSE
-      - "IMP-0001"      # Destroy mission capability (dormant backdoor)
+      - "IA-0012"       # Assembly, Test, and Launch Operation Compromise
+      - "IA-0001.03"    # Hardware Supply Chain
+      - "PER-0002"      # Backdoor
+      - "PER-0002.02"   # Software Backdoor (firmware implant via JTAG)
+      - "RD-0004.02"    # Upload Exploit/Payload (staged on EGSE)
+      - "EX-0008.01"    # Absolute Time Sequences (dormant backdoor trigger)
     capable_tactics:
       - "initial-access"
       - "execution"

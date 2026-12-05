@@ -1,0 +1,35 @@
+system_description: >
+  Commercial GEO broadband satellite network: remote-access VPN into the ground management
+  network, network management of ground gateways and of tens of thousands of user modems.
+sector: "Space Systems / Telecommunications"
+internet_facing: true
+compliance_requirements: []
+
+attack_objectives:
+  - id: "obj-modem-outage"
+    name: "Mass outage of user terminals"
+    description: "Make the user modems unusable so that customers lose satellite broadband."
+    target_asset_names: ["SurfBeam2-Modem"]
+    target_types: ["iot-gateway"]
+    business_impact: "Loss of service for every customer of the network"
+    mitre_final_tactic: "impact"
+  - id: "obj-ground-control"
+    name: "Take control of the ground segment"
+    description: "Gain control of the ground systems that command the satellite network."
+    target_asset_names: ["Command-Module", "Ground-Gateway"]
+    target_types: ["server", "ground-station"]
+    business_impact: "Loss of control of the network"
+    mitre_final_tactic: "impact"
+
+threat_actors:
+  - id: "state-actor"
+    name: "State-sponsored actor"
+    sophistication: "expert"
+    objectives: ["obj-modem-outage", "obj-ground-control"]
+    entry_preference: "internet-facing"
+    description: "Well-resourced actor targeting satellite communications during a conflict."
+
+risk_criteria:
+  acceptable_risk_score: 5.0
+  max_hops: 6
+  max_paths_per_objective: 3

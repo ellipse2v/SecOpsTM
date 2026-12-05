@@ -1,553 +1,4983 @@
 {
-  "type": "bundle",
-  "id": "bundle--sparta-v1",
-  "spec_version": "2.1",
-  "objects": [
+ "type": "bundle",
+ "id": "bundle--sparta-v4.0.1",
+ "spec_version": "2.1",
+ "x_sparta_version": "v4.0.1",
+ "x_sparta_source": "https://sparta.aerospace.org/download/STIX?f=latest",
+ "x_sparta_retrieved": "2026-12-05",
+ "x_notice": "The Aerospace Corporation. This work is reproduced and distributed with the permission of The Aerospace Corporation. See NOTICE_SPARTA.md.",
+ "objects": [
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-DE-0001",
+   "name": "Disable Fault Management",
+   "description": "The adversary suppresses or alters fault detection, isolation, and recovery (FDIR) so unauthorized actions proceed without triggering safing or alerts.",
+   "x_sparta_is_subtechnique": false,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
     {
-      "type": "attack-pattern",
-      "id": "attack-pattern--sparta-REC-0003",
-      "name": "Remote System Information Discovery",
-      "description": "Adversaries gather information about space systems and ground infrastructure through passive or active reconnaissance of remote assets. This includes enumeration of spacecraft frequencies, protocols, and communication windows using publicly available orbital data and signal analysis tools.",
-      "x_mitre_platforms": ["Space Systems", "Embedded"],
-      "kill_chain_phases": [
-        {
-          "kill_chain_name": "sparta",
-          "phase_name": "reconnaissance",
-          "sparta_tactic_id": "ST0001"
-        }
-      ],
-      "external_references": [
-        {
-          "source_name": "sparta",
-          "external_id": "REC-0003",
-          "url": "https://sparta.aerospace.org/technique/REC-0003"
-        }
-      ]
-    },
-    {
-      "type": "attack-pattern",
-      "id": "attack-pattern--sparta-REC-0003.04",
-      "name": "TT&C Frequency Identification",
-      "description": "Adversaries identify the Telemetry, Tracking, and Command (TT&C) frequencies used by a spacecraft by monitoring amateur radio reports, ITU filings, satellite tracking databases, and signal intelligence. Knowledge of TT&C frequencies enables targeted jamming, spoofing, or eavesdropping on spacecraft communications.",
-      "x_mitre_platforms": ["Space Systems", "Embedded"],
-      "kill_chain_phases": [
-        {
-          "kill_chain_name": "sparta",
-          "phase_name": "reconnaissance",
-          "sparta_tactic_id": "ST0001"
-        }
-      ],
-      "external_references": [
-        {
-          "source_name": "sparta",
-          "external_id": "REC-0003.04",
-          "url": "https://sparta.aerospace.org/technique/REC-0003.04"
-        }
-      ]
-    },
-    {
-      "type": "attack-pattern",
-      "id": "attack-pattern--sparta-REC-0005",
-      "name": "Non-Standard Protocol Scanning",
-      "description": "Adversaries scan ground station networks and uplink/downlink infrastructure using non-standard or space-specific protocols (CCSDS, SLE, KISS, AX.25) to discover accessible services, equipment types, and system configurations. Unlike conventional TCP/IP scanning, this technique targets software-defined radios, modems, and mission control systems.",
-      "x_mitre_platforms": ["Space Systems", "Embedded"],
-      "kill_chain_phases": [
-        {
-          "kill_chain_name": "sparta",
-          "phase_name": "reconnaissance",
-          "sparta_tactic_id": "ST0001"
-        }
-      ],
-      "external_references": [
-        {
-          "source_name": "sparta",
-          "external_id": "REC-0005",
-          "url": "https://sparta.aerospace.org/technique/REC-0005"
-        }
-      ]
-    },
-    {
-      "type": "attack-pattern",
-      "id": "attack-pattern--sparta-RD-0003",
-      "name": "Develop Capabilities",
-      "description": "Adversaries build custom tools and malicious software tailored to target space systems. This includes developing firmware implants, software exploits for mission control applications, and RF signal manipulation tools that are not available commercially.",
-      "x_mitre_platforms": ["Space Systems", "Embedded"],
-      "kill_chain_phases": [
-        {
-          "kill_chain_name": "sparta",
-          "phase_name": "resource-development",
-          "sparta_tactic_id": "ST0002"
-        }
-      ],
-      "external_references": [
-        {
-          "source_name": "sparta",
-          "external_id": "RD-0003",
-          "url": "https://sparta.aerospace.org/technique/RD-0003"
-        }
-      ]
-    },
-    {
-      "type": "attack-pattern",
-      "id": "attack-pattern--sparta-RD-0003.01",
-      "name": "Malicious Software Development",
-      "description": "Adversaries develop malicious software specifically designed to compromise space mission systems, including ground station software implants, spacecraft on-board computer (OBC) firmware rootkits, and tools that exploit CCSDS or proprietary space communication protocols. These tools are purpose-built for the target mission profile.",
-      "x_mitre_platforms": ["Space Systems", "Embedded"],
-      "kill_chain_phases": [
-        {
-          "kill_chain_name": "sparta",
-          "phase_name": "resource-development",
-          "sparta_tactic_id": "ST0002"
-        }
-      ],
-      "external_references": [
-        {
-          "source_name": "sparta",
-          "external_id": "RD-0003.01",
-          "url": "https://sparta.aerospace.org/technique/RD-0003.01"
-        }
-      ]
-    },
-    {
-      "type": "attack-pattern",
-      "id": "attack-pattern--sparta-RD-0004",
-      "name": "Obtain Capabilities",
-      "description": "Adversaries acquire existing tools, exploits, or capabilities from external sources (dark web, exploit brokers, nation-state arsenals) that can be repurposed against space systems. This includes commercial satellite signal analysis software repurposed for offensive operations.",
-      "x_mitre_platforms": ["Space Systems", "Embedded"],
-      "kill_chain_phases": [
-        {
-          "kill_chain_name": "sparta",
-          "phase_name": "resource-development",
-          "sparta_tactic_id": "ST0002"
-        }
-      ],
-      "external_references": [
-        {
-          "source_name": "sparta",
-          "external_id": "RD-0004",
-          "url": "https://sparta.aerospace.org/technique/RD-0004"
-        }
-      ]
-    },
-    {
-      "type": "attack-pattern",
-      "id": "attack-pattern--sparta-RD-0004.01",
-      "name": "Exploit Framework Acquisition",
-      "description": "Adversaries obtain or adapt existing exploit frameworks (e.g., Metasploit modules, custom CCSDS fuzzing toolkits) to target known vulnerabilities in ground station software, mission control systems, or spacecraft on-board computers. Pre-built frameworks reduce development effort and increase attack speed.",
-      "x_mitre_platforms": ["Space Systems", "Embedded"],
-      "kill_chain_phases": [
-        {
-          "kill_chain_name": "sparta",
-          "phase_name": "resource-development",
-          "sparta_tactic_id": "ST0002"
-        }
-      ],
-      "external_references": [
-        {
-          "source_name": "sparta",
-          "external_id": "RD-0004.01",
-          "url": "https://sparta.aerospace.org/technique/RD-0004.01"
-        }
-      ]
-    },
-    {
-      "type": "attack-pattern",
-      "id": "attack-pattern--sparta-RD-0004.02",
-      "name": "Tool Download",
-      "description": "Adversaries download publicly available tools (software-defined radio utilities, satellite tracking suites, CCSDS packet analyzers) and configure them for offensive purposes. Open-source tools like GNU Radio, GPredict, or GMAT can be weaponized with minimal modification.",
-      "x_mitre_platforms": ["Space Systems", "Embedded"],
-      "kill_chain_phases": [
-        {
-          "kill_chain_name": "sparta",
-          "phase_name": "resource-development",
-          "sparta_tactic_id": "ST0002"
-        }
-      ],
-      "external_references": [
-        {
-          "source_name": "sparta",
-          "external_id": "RD-0004.02",
-          "url": "https://sparta.aerospace.org/technique/RD-0004.02"
-        }
-      ]
-    },
-    {
-      "type": "attack-pattern",
-      "id": "attack-pattern--sparta-IA-0001",
-      "name": "Supply Chain Compromise",
-      "description": "Adversaries compromise the space system supply chain to insert malicious components or software before they reach the mission operator. Targets include spacecraft component manufacturers, launch integrators, ground station hardware vendors, and software library maintainers.",
-      "x_mitre_platforms": ["Space Systems", "Embedded"],
-      "kill_chain_phases": [
-        {
-          "kill_chain_name": "sparta",
-          "phase_name": "initial-access",
-          "sparta_tactic_id": "ST0003"
-        }
-      ],
-      "external_references": [
-        {
-          "source_name": "sparta",
-          "external_id": "IA-0001",
-          "url": "https://sparta.aerospace.org/technique/IA-0001"
-        }
-      ]
-    },
-    {
-      "type": "attack-pattern",
-      "id": "attack-pattern--sparta-IA-0001.02",
-      "name": "Supply Chain Software Compromise",
-      "description": "Adversaries insert malicious code into software used in space missions — flight software, ground station applications, mission planning tools, or CCSDS libraries — during development, build, or distribution. Compromised software may include backdoors, logic bombs, or capability-degrading bugs that activate under specific orbital or operational conditions.",
-      "x_mitre_platforms": ["Space Systems", "Embedded"],
-      "kill_chain_phases": [
-        {
-          "kill_chain_name": "sparta",
-          "phase_name": "initial-access",
-          "sparta_tactic_id": "ST0003"
-        }
-      ],
-      "external_references": [
-        {
-          "source_name": "sparta",
-          "external_id": "IA-0001.02",
-          "url": "https://sparta.aerospace.org/technique/IA-0001.02"
-        }
-      ]
-    },
-    {
-      "type": "attack-pattern",
-      "id": "attack-pattern--sparta-IA-0006",
-      "name": "RF Jamming / Spoofing",
-      "description": "Adversaries use radio frequency (RF) attacks to disrupt or deceive space system communications. Jamming floods the target frequency with noise to prevent legitimate commands or telemetry from being received. Spoofing transmits counterfeit signals that the spacecraft or ground station accepts as legitimate, potentially issuing false commands, injecting fake telemetry, or overriding GPS/GNSS position data.",
-      "x_mitre_platforms": ["Space Systems", "Embedded"],
-      "kill_chain_phases": [
-        {
-          "kill_chain_name": "sparta",
-          "phase_name": "initial-access",
-          "sparta_tactic_id": "ST0003"
-        }
-      ],
-      "external_references": [
-        {
-          "source_name": "sparta",
-          "external_id": "IA-0006",
-          "url": "https://sparta.aerospace.org/technique/IA-0006"
-        }
-      ]
-    },
-    {
-      "type": "attack-pattern",
-      "id": "attack-pattern--sparta-EX-0009",
-      "name": "Telecommand Injection",
-      "description": "Adversaries inject unauthorized telecommands into the spacecraft command uplink. Without proper authentication of command sources, an attacker with access to the uplink frequency and knowledge of the command format can issue arbitrary commands to the spacecraft — including attitude control maneuvers, payload activation, or safe-mode transitions.",
-      "x_mitre_platforms": ["Space Systems", "Embedded"],
-      "kill_chain_phases": [
-        {
-          "kill_chain_name": "sparta",
-          "phase_name": "execution",
-          "sparta_tactic_id": "ST0004"
-        }
-      ],
-      "external_references": [
-        {
-          "source_name": "sparta",
-          "external_id": "EX-0009",
-          "url": "https://sparta.aerospace.org/technique/EX-0009"
-        }
-      ]
-    },
-    {
-      "type": "attack-pattern",
-      "id": "attack-pattern--sparta-EX-0009.01",
-      "name": "Telecommand Replay Attack",
-      "description": "Adversaries capture legitimate telecommand frames and retransmit them to the spacecraft at a later time to trigger repeated or unintended actions. Without sequence counters or time-bound authentication (e.g., CCSDS Space Data Link Security), replayed commands are indistinguishable from fresh commands.",
-      "x_mitre_platforms": ["Space Systems", "Embedded"],
-      "kill_chain_phases": [
-        {
-          "kill_chain_name": "sparta",
-          "phase_name": "execution",
-          "sparta_tactic_id": "ST0004"
-        }
-      ],
-      "external_references": [
-        {
-          "source_name": "sparta",
-          "external_id": "EX-0009.01",
-          "url": "https://sparta.aerospace.org/technique/EX-0009.01"
-        }
-      ]
-    },
-    {
-      "type": "attack-pattern",
-      "id": "attack-pattern--sparta-EX-0009.02",
-      "name": "Unauthorized Command Execution",
-      "description": "Adversaries who have gained access to ground station systems or communication channels execute unauthorized commands against the spacecraft. This may occur through compromised operator workstations, misconfigured command routing, or exploitation of ground software vulnerabilities that bypass command authorization checks.",
-      "x_mitre_platforms": ["Space Systems", "Embedded"],
-      "kill_chain_phases": [
-        {
-          "kill_chain_name": "sparta",
-          "phase_name": "execution",
-          "sparta_tactic_id": "ST0004"
-        }
-      ],
-      "external_references": [
-        {
-          "source_name": "sparta",
-          "external_id": "EX-0009.02",
-          "url": "https://sparta.aerospace.org/technique/EX-0009.02"
-        }
-      ]
-    },
-    {
-      "type": "attack-pattern",
-      "id": "attack-pattern--sparta-EX-0012",
-      "name": "Command Sequence Exploitation",
-      "description": "Adversaries craft or manipulate command sequences to exploit logic flaws in spacecraft flight software or ground station command processors. By sending commands in unexpected sequences or with boundary-condition parameters, attackers can trigger undefined behavior, memory corruption, or unintended mode transitions.",
-      "x_mitre_platforms": ["Space Systems", "Embedded"],
-      "kill_chain_phases": [
-        {
-          "kill_chain_name": "sparta",
-          "phase_name": "execution",
-          "sparta_tactic_id": "ST0004"
-        }
-      ],
-      "external_references": [
-        {
-          "source_name": "sparta",
-          "external_id": "EX-0012",
-          "url": "https://sparta.aerospace.org/technique/EX-0012"
-        }
-      ]
-    },
-    {
-      "type": "attack-pattern",
-      "id": "attack-pattern--sparta-EX-0012.06",
-      "name": "CCSDS Protocol Exploitation",
-      "description": "Adversaries exploit implementation vulnerabilities in CCSDS (Consultative Committee for Space Data Systems) protocol stacks used for spacecraft telemetry and telecommand. Malformed CCSDS packets, invalid Transfer Frame headers, or crafted Space Packet sequences can trigger buffer overflows, denial of service, or command injection in flight software or ground station decoders.",
-      "x_mitre_platforms": ["Space Systems", "Embedded"],
-      "kill_chain_phases": [
-        {
-          "kill_chain_name": "sparta",
-          "phase_name": "execution",
-          "sparta_tactic_id": "ST0004"
-        }
-      ],
-      "external_references": [
-        {
-          "source_name": "sparta",
-          "external_id": "EX-0012.06",
-          "url": "https://sparta.aerospace.org/technique/EX-0012.06"
-        }
-      ]
-    },
-    {
-      "type": "attack-pattern",
-      "id": "attack-pattern--sparta-EX-0012.08",
-      "name": "SLE API Exploitation",
-      "description": "Adversaries exploit vulnerabilities in the Space Link Extension (SLE) API implementation used between ground stations and mission control centers. SLE services (Return All Frames, Forward Communications Link, etc.) may contain authentication weaknesses, buffer overflows, or logic errors that allow unauthorized command injection or data interception.",
-      "x_mitre_platforms": ["Space Systems", "Embedded"],
-      "kill_chain_phases": [
-        {
-          "kill_chain_name": "sparta",
-          "phase_name": "execution",
-          "sparta_tactic_id": "ST0004"
-        }
-      ],
-      "external_references": [
-        {
-          "source_name": "sparta",
-          "external_id": "EX-0012.08",
-          "url": "https://sparta.aerospace.org/technique/EX-0012.08"
-        }
-      ]
-    },
-    {
-      "type": "attack-pattern",
-      "id": "attack-pattern--sparta-EX-0012.09",
-      "name": "Ground Station Software Exploitation",
-      "description": "Adversaries exploit vulnerabilities in ground station software — mission control applications, antenna controllers, modems, satellite communications management systems — to execute arbitrary code or commands. These systems often run legacy software with unpatched vulnerabilities and may have privileged access to spacecraft command uplinks.",
-      "x_mitre_platforms": ["Space Systems", "Embedded"],
-      "kill_chain_phases": [
-        {
-          "kill_chain_name": "sparta",
-          "phase_name": "execution",
-          "sparta_tactic_id": "ST0004"
-        }
-      ],
-      "external_references": [
-        {
-          "source_name": "sparta",
-          "external_id": "EX-0012.09",
-          "url": "https://sparta.aerospace.org/technique/EX-0012.09"
-        }
-      ]
-    },
-    {
-      "type": "attack-pattern",
-      "id": "attack-pattern--sparta-PER-0002",
-      "name": "Firmware Modification",
-      "description": "Adversaries modify the firmware of spacecraft on-board computers, payload instruments, or ground station hardware to establish persistent access or degrade mission capabilities. Firmware modifications survive power cycles and may be extremely difficult to detect without hardware-level integrity verification.",
-      "x_mitre_platforms": ["Space Systems", "Embedded"],
-      "kill_chain_phases": [
-        {
-          "kill_chain_name": "sparta",
-          "phase_name": "persistence",
-          "sparta_tactic_id": "ST0005"
-        }
-      ],
-      "external_references": [
-        {
-          "source_name": "sparta",
-          "external_id": "PER-0002",
-          "url": "https://sparta.aerospace.org/technique/PER-0002"
-        }
-      ]
-    },
-    {
-      "type": "attack-pattern",
-      "id": "attack-pattern--sparta-PER-0002.02",
-      "name": "Non-Volatile Memory Corruption",
-      "description": "Adversaries corrupt the non-volatile memory (EEPROM, Flash, MRAM) of spacecraft computers or embedded systems to inject persistent malicious code, overwrite configuration tables, or corrupt flight software parameters. On-orbit memory modification can be performed via unauthorized telecommand if memory write protections are absent or bypassable.",
-      "x_mitre_platforms": ["Space Systems", "Embedded"],
-      "kill_chain_phases": [
-        {
-          "kill_chain_name": "sparta",
-          "phase_name": "persistence",
-          "sparta_tactic_id": "ST0005"
-        }
-      ],
-      "external_references": [
-        {
-          "source_name": "sparta",
-          "external_id": "PER-0002.02",
-          "url": "https://sparta.aerospace.org/technique/PER-0002.02"
-        }
-      ]
-    },
-    {
-      "type": "attack-pattern",
-      "id": "attack-pattern--sparta-LM-0002",
-      "name": "Internal Spacecraft Bus Lateral Movement",
-      "description": "Adversaries who have compromised one subsystem of a spacecraft (e.g., the communication subsystem) leverage internal data buses (MIL-STD-1553, SpaceWire, CAN, I2C) to move laterally to other subsystems such as attitude control, power management, or payload instruments. Internal buses often lack authentication and bus isolation, enabling cross-subsystem command injection.",
-      "x_mitre_platforms": ["Space Systems", "Embedded"],
-      "kill_chain_phases": [
-        {
-          "kill_chain_name": "sparta",
-          "phase_name": "lateral-movement",
-          "sparta_tactic_id": "ST0007"
-        }
-      ],
-      "external_references": [
-        {
-          "source_name": "sparta",
-          "external_id": "LM-0002",
-          "url": "https://sparta.aerospace.org/technique/LM-0002"
-        }
-      ]
-    },
-    {
-      "type": "attack-pattern",
-      "id": "attack-pattern--sparta-IMP-0001",
-      "name": "Payload Instrument Disruption",
-      "description": "Adversaries disrupt or damage spacecraft payload instruments through unauthorized commands, power cycling attacks, or thermal management manipulation. Targets may include imaging sensors, scientific instruments, communications transponders, or electronic warfare payloads. Disruption can range from temporary outage to permanent mission failure.",
-      "x_mitre_platforms": ["Space Systems", "Embedded"],
-      "kill_chain_phases": [
-        {
-          "kill_chain_name": "sparta",
-          "phase_name": "impact",
-          "sparta_tactic_id": "ST0009"
-        }
-      ],
-      "external_references": [
-        {
-          "source_name": "sparta",
-          "external_id": "IMP-0001",
-          "url": "https://sparta.aerospace.org/technique/IMP-0001"
-        }
-      ]
-    },
-    {
-      "type": "attack-pattern",
-      "id": "attack-pattern--sparta-IMP-0002",
-      "name": "Telemetry Data Manipulation",
-      "description": "Adversaries alter telemetry data transmitted from the spacecraft to the ground, causing operators to receive false readings about spacecraft health, position, attitude, or payload status. Manipulated telemetry can mask ongoing attacks, cause operators to issue incorrect corrective commands, or undermine mission data integrity.",
-      "x_mitre_platforms": ["Space Systems", "Embedded"],
-      "kill_chain_phases": [
-        {
-          "kill_chain_name": "sparta",
-          "phase_name": "impact",
-          "sparta_tactic_id": "ST0009"
-        }
-      ],
-      "external_references": [
-        {
-          "source_name": "sparta",
-          "external_id": "IMP-0002",
-          "url": "https://sparta.aerospace.org/technique/IMP-0002"
-        }
-      ]
-    },
-    {
-      "type": "attack-pattern",
-      "id": "attack-pattern--sparta-IMP-0003",
-      "name": "Denial of Control (DoS)",
-      "description": "Adversaries prevent ground operators from sending commands to the spacecraft or receiving telemetry, effectively denying control of the mission. Methods include RF jamming of TT&C frequencies, flooding ground station networks with traffic, compromising command routing infrastructure, or triggering safe-mode transitions that disable the command receiver.",
-      "x_mitre_platforms": ["Space Systems", "Embedded"],
-      "kill_chain_phases": [
-        {
-          "kill_chain_name": "sparta",
-          "phase_name": "impact",
-          "sparta_tactic_id": "ST0009"
-        }
-      ],
-      "external_references": [
-        {
-          "source_name": "sparta",
-          "external_id": "IMP-0003",
-          "url": "https://sparta.aerospace.org/technique/IMP-0003"
-        }
-      ]
-    },
-    {
-      "type": "attack-pattern",
-      "id": "attack-pattern--sparta-IMP-0004",
-      "name": "ADCS Manipulation",
-      "description": "Adversaries manipulate the Attitude Determination and Control System (ADCS) of a spacecraft by injecting false sensor data or unauthorized control commands. ADCS manipulation can cause antenna mispointing (loss of communication), solar panel misalignment (power failure), thermal control failure, or orbital maneuver errors potentially leading to collision or deorbit.",
-      "x_mitre_platforms": ["Space Systems", "Embedded"],
-      "kill_chain_phases": [
-        {
-          "kill_chain_name": "sparta",
-          "phase_name": "impact",
-          "sparta_tactic_id": "ST0009"
-        }
-      ],
-      "external_references": [
-        {
-          "source_name": "sparta",
-          "external_id": "IMP-0004",
-          "url": "https://sparta.aerospace.org/technique/IMP-0004"
-        }
-      ]
-    },
-    {
-      "type": "attack-pattern",
-      "id": "attack-pattern--sparta-IMP-0005",
-      "name": "Signal Interception / Exfiltration",
-      "description": "Adversaries intercept spacecraft telemetry, mission data downlinks, or inter-ground-station communications to exfiltrate sensitive information. Targets include raw sensor data, encryption keys transmitted in-the-clear, mission planning data, or operator communications. Ground station downlinks may be intercepted using high-gain antennas without requiring access to any networked system.",
-      "x_mitre_platforms": ["Space Systems", "Embedded"],
-      "kill_chain_phases": [
-        {
-          "kill_chain_name": "sparta",
-          "phase_name": "impact",
-          "sparta_tactic_id": "ST0009"
-        }
-      ],
-      "external_references": [
-        {
-          "source_name": "sparta",
-          "external_id": "IMP-0005",
-          "url": "https://sparta.aerospace.org/technique/IMP-0005"
-        }
-      ]
+     "kill_chain_name": "sparta",
+     "phase_name": "defense-evasion",
+     "sparta_tactic_id": "ST0006"
     }
-  ]
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "DE-0001",
+     "url": "https://sparta.aerospace.org/technique/DE-0001/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-DE-0002",
+   "name": "Disrupt or Deceive Downlink",
+   "description": "Threat actors may target any point in the telemetry chain, onboard generation and transmission, the downlink path itself, or ground-side reception, processing, and display, to disrupt the operator’s visibility into...",
+   "x_sparta_is_subtechnique": false,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "defense-evasion",
+     "sparta_tactic_id": "ST0006"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "DE-0002",
+     "url": "https://sparta.aerospace.org/technique/DE-0002/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-DE-0002.01",
+   "name": "Inhibit Ground System Functionality",
+   "description": "Threat actors may utilize access to the ground system to inhibit its ability to accurately process, render, or interpret spacecraft telemetry, effectively leaving ground controllers unaware of the spacecraft’s true...",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "defense-evasion",
+     "sparta_tactic_id": "ST0006"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "DE-0002.01",
+     "url": "https://sparta.aerospace.org/technique/DE-0002/01/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-DE-0002.02",
+   "name": "Jam Link Signal",
+   "description": "Threat actors may overwhelm/jam the downlink signal to prevent transmitted telemetry signals from reaching their destination without severe modification/interference, effectively leaving ground controllers unaware of...",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "defense-evasion",
+     "sparta_tactic_id": "ST0006"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "DE-0002.02",
+     "url": "https://sparta.aerospace.org/technique/DE-0002/02/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-DE-0002.03",
+   "name": "Inhibit Spacecraft Functionality",
+   "description": "In this variant, telemetry is suppressed at the source by manipulating on-board generation or transmission.",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "defense-evasion",
+     "sparta_tactic_id": "ST0006"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "DE-0002.03",
+     "url": "https://sparta.aerospace.org/technique/DE-0002/03/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-DE-0003",
+   "name": "On-Board Values Obfuscation",
+   "description": "The adversary manipulates housekeeping and control values that operators and autonomy rely on to judge activity, health, and command hygiene.",
+   "x_sparta_is_subtechnique": false,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "defense-evasion",
+     "sparta_tactic_id": "ST0006"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "DE-0003",
+     "url": "https://sparta.aerospace.org/technique/DE-0003/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-DE-0003.01",
+   "name": "Vehicle Command Counter (VCC)",
+   "description": "The VCC tracks how many commands the spacecraft has accepted.",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "defense-evasion",
+     "sparta_tactic_id": "ST0006"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "DE-0003.01",
+     "url": "https://sparta.aerospace.org/technique/DE-0003/01/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-DE-0003.02",
+   "name": "Rejected Command Counter",
+   "description": "This counter records commands that failed checks or were refused.",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "defense-evasion",
+     "sparta_tactic_id": "ST0006"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "DE-0003.02",
+     "url": "https://sparta.aerospace.org/technique/DE-0003/02/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-DE-0003.03",
+   "name": "Command Receiver On/Off Mode",
+   "description": "By toggling receiver enable states (per-receiver, per-antenna, or per-band), the adversary creates deliberate “quiet windows” in which outside intervention cannot arrive.",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "defense-evasion",
+     "sparta_tactic_id": "ST0006"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "DE-0003.03",
+     "url": "https://sparta.aerospace.org/technique/DE-0003/03/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-DE-0003.04",
+   "name": "Command Receivers Received Signal Strength",
+   "description": "Threat actors may target the on-board command receivers received signal parameters (i.e., automatic gain control (AGC)) in order to stop specific commands or signals from being processed by the spacecraft.",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "defense-evasion",
+     "sparta_tactic_id": "ST0006"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "DE-0003.04",
+     "url": "https://sparta.aerospace.org/technique/DE-0003/04/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-DE-0003.05",
+   "name": "Command Receiver Lock Modes",
+   "description": "Receivers advertise acquisition states, bit lock, frame lock, and command lock, that indicate readiness to accept telecommands.",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "defense-evasion",
+     "sparta_tactic_id": "ST0006"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "DE-0003.05",
+     "url": "https://sparta.aerospace.org/technique/DE-0003/05/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-DE-0003.06",
+   "name": "Telemetry Downlink Modes",
+   "description": "Spacecraft expose modes that control what telemetry is sent and how, real-time channels, recorder playback, beacon/summary only, event-driven reporting, and per-virtual-channel/APID selections.",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "defense-evasion",
+     "sparta_tactic_id": "ST0006"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "DE-0003.06",
+     "url": "https://sparta.aerospace.org/technique/DE-0003/06/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-DE-0003.07",
+   "name": "Cryptographic Modes",
+   "description": "Many missions separate authentication from confidentiality and allow on-orbit selection of algorithms, keys, profiles, or “crypto off/clear” states.",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "defense-evasion",
+     "sparta_tactic_id": "ST0006"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "DE-0003.07",
+     "url": "https://sparta.aerospace.org/technique/DE-0003/07/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-DE-0003.08",
+   "name": "Received Commands",
+   "description": "Spacecraft typically maintain histories of accepted, rejected, and executed commands, buffers, logs, or file records that can be downlinked on demand or periodically.",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "defense-evasion",
+     "sparta_tactic_id": "ST0006"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "DE-0003.08",
+     "url": "https://sparta.aerospace.org/technique/DE-0003/08/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-DE-0003.09",
+   "name": "System Clock for Evasion",
+   "description": "The adversary biases the spacecraft’s authoritative time so that telemetry, event logs, and command histories appear shifted or inconsistent.",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "defense-evasion",
+     "sparta_tactic_id": "ST0006"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "DE-0003.09",
+     "url": "https://sparta.aerospace.org/technique/DE-0003/09/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-DE-0003.10",
+   "name": "GPS Ephemeris",
+   "description": "A satellite with a GPS receiver can use ephemeris data from GPS satellites to estimate its own position in space.",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "defense-evasion",
+     "sparta_tactic_id": "ST0006"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "DE-0003.10",
+     "url": "https://sparta.aerospace.org/technique/DE-0003/10/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-DE-0003.11",
+   "name": "Watchdog Timer (WDT) for Evasion",
+   "description": "By modifying watchdog parameters or who “pets” them, an adversary shapes what evidence survives.",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "defense-evasion",
+     "sparta_tactic_id": "ST0006"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "DE-0003.11",
+     "url": "https://sparta.aerospace.org/technique/DE-0003/11/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-DE-0003.12",
+   "name": "Poison AI/ML Training for Evasion",
+   "description": "When security monitoring relies on AI/ML (e.g., anomaly detection on telemetry, RF fingerprints, or command semantics), the training data itself is a target.",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "defense-evasion",
+     "sparta_tactic_id": "ST0006"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "DE-0003.12",
+     "url": "https://sparta.aerospace.org/technique/DE-0003/12/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-DE-0003.13",
+   "name": "Trusted Process Reporting Suppression",
+   "description": "Adversaries may leverage process injection methods to execute malicious functionality within trusted onboard software processes in order to suppress, delay, filter, or selectively conceal telemetry and operational...",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "defense-evasion",
+     "sparta_tactic_id": "ST0006"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "DE-0003.13",
+     "url": "https://sparta.aerospace.org/technique/DE-0003/13/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-DE-0004",
+   "name": "Masquerading",
+   "description": "The adversary presents themselves as an authorized origin so activity appears legitimate across RF, protocol, and organizational boundaries.",
+   "x_sparta_is_subtechnique": false,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "defense-evasion",
+     "sparta_tactic_id": "ST0006"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "DE-0004",
+     "url": "https://sparta.aerospace.org/technique/DE-0004/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-DE-0005",
+   "name": "Subvert Protections via Safe-Mode",
+   "description": "The adversary exploits the spacecraft’s recovery posture to bypass controls that are stricter in nominal operations.",
+   "x_sparta_is_subtechnique": false,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "defense-evasion",
+     "sparta_tactic_id": "ST0006"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "DE-0005",
+     "url": "https://sparta.aerospace.org/technique/DE-0005/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-DE-0006",
+   "name": "Modify Whitelist",
+   "description": "Threat actors may target whitelists on the spacecrafts as a means to execute and/or hide malicious processes/programs.",
+   "x_sparta_is_subtechnique": false,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "defense-evasion",
+     "sparta_tactic_id": "ST0006"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "DE-0006",
+     "url": "https://sparta.aerospace.org/technique/DE-0006/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-DE-0007",
+   "name": "Evasion via Rootkit",
+   "description": "A rootkit hides malicious activity by interposing on reporting paths after the system has booted.",
+   "x_sparta_is_subtechnique": false,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "defense-evasion",
+     "sparta_tactic_id": "ST0006"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "DE-0007",
+     "url": "https://sparta.aerospace.org/technique/DE-0007/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-DE-0008",
+   "name": "Evasion via Bootkit",
+   "description": "A bootkit hides activity by running first and shaping what higher layers will later observe.",
+   "x_sparta_is_subtechnique": false,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "defense-evasion",
+     "sparta_tactic_id": "ST0006"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "DE-0008",
+     "url": "https://sparta.aerospace.org/technique/DE-0008/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-DE-0009",
+   "name": "Camouflage, Concealment, and Decoys (CCD)",
+   "description": "The adversary exploits the physical and operational environment, or manipulates the sensing and processing on which observers depend, to reduce detectability, mislead, or provoke a response.",
+   "x_sparta_is_subtechnique": false,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "defense-evasion",
+     "sparta_tactic_id": "ST0006"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "DE-0009",
+     "url": "https://sparta.aerospace.org/technique/DE-0009/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-DE-0009.01",
+   "name": "Debris Field",
+   "description": "The attacker co-orbits within or near clusters of small objects, matching apparent characteristics (brightness, RCS, tumbling, intermittent emissions) so the vehicle blends with background debris.",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "defense-evasion",
+     "sparta_tactic_id": "ST0006"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "DE-0009.01",
+     "url": "https://sparta.aerospace.org/technique/DE-0009/01/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-DE-0009.02",
+   "name": "Space Weather",
+   "description": "The adversary aligns operations with heightened solar/geomagnetic activity so effects resemble natural disturbances.",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "defense-evasion",
+     "sparta_tactic_id": "ST0006"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "DE-0009.02",
+     "url": "https://sparta.aerospace.org/technique/DE-0009/02/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-DE-0009.03",
+   "name": "Trigger Premature Intercept",
+   "description": "Decoys and deceptive signatures are used to provoke defenders into committing limited resources early, inspection vehicles, interceptors, laser dwell time, maneuver fuel, or analyst attention.",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "defense-evasion",
+     "sparta_tactic_id": "ST0006"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "DE-0009.03",
+     "url": "https://sparta.aerospace.org/technique/DE-0009/03/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-DE-0009.04",
+   "name": "Targeted Deception of Onboard SSA/SDA Sensors",
+   "description": "The attacker aims at the spacecraft’s own proximity-awareness stack, cameras, star-tracker side products, lidar/radar, RF transponders, and the onboard fusion that estimates nearby objects.",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "defense-evasion",
+     "sparta_tactic_id": "ST0006"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "DE-0009.04",
+     "url": "https://sparta.aerospace.org/technique/DE-0009/04/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-DE-0009.05",
+   "name": "Corruption or Overload of Ground-Based SDA Systems",
+   "description": "The adversary targets terrestrial space-domain awareness pipelines, sensor networks, tracking centers, catalogs, and their data flows, to blind or confuse broad-area monitoring.",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "defense-evasion",
+     "sparta_tactic_id": "ST0006"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "DE-0009.05",
+     "url": "https://sparta.aerospace.org/technique/DE-0009/05/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-DE-0010",
+   "name": "Overflow Audit Log",
+   "description": "The adversary hides activity by exhausting finite on-board logging and telemetry buffers so incriminating events are overwritten before they can be downlinked.",
+   "x_sparta_is_subtechnique": false,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "defense-evasion",
+     "sparta_tactic_id": "ST0006"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "DE-0010",
+     "url": "https://sparta.aerospace.org/technique/DE-0010/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-DE-0011",
+   "name": "Credentialed Evasion",
+   "description": "Threat actors may leverage valid credentials to conduct unauthorized actions against a spacecraft or related system in a way that conceals their presence and evades detection.",
+   "x_sparta_is_subtechnique": false,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "defense-evasion",
+     "sparta_tactic_id": "ST0006"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "DE-0011",
+     "url": "https://sparta.aerospace.org/technique/DE-0011/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-DE-0012",
+   "name": "Component Collusion",
+   "description": "This technique involves two or more compromised components operating in coordination to conceal malicious activity.",
+   "x_sparta_is_subtechnique": false,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "defense-evasion",
+     "sparta_tactic_id": "ST0006"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "DE-0012",
+     "url": "https://sparta.aerospace.org/technique/DE-0012/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-EX-0001",
+   "name": "Replay",
+   "description": "Replay is the re-transmission of previously captured traffic, over RF links, crosslinks, or internal buses, to elicit the same processing and effects a second time.",
+   "x_sparta_is_subtechnique": false,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "execution",
+     "sparta_tactic_id": "ST0004"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "EX-0001",
+     "url": "https://sparta.aerospace.org/technique/EX-0001/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-EX-0001.01",
+   "name": "Command Packets",
+   "description": "Threat actors may resend authentic-looking telecommands that were previously accepted by the spacecraft.",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "execution",
+     "sparta_tactic_id": "ST0004"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "EX-0001.01",
+     "url": "https://sparta.aerospace.org/technique/EX-0001/01/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-EX-0001.02",
+   "name": "Bus Traffic Replay",
+   "description": "Instead of the RF path, the attacker targets internal command/data handling by injecting or retransmitting messages on the spacecraft bus (e.g., 1553, SpaceWire, custom).",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "execution",
+     "sparta_tactic_id": "ST0004"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "EX-0001.02",
+     "url": "https://sparta.aerospace.org/technique/EX-0001/02/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-EX-0002",
+   "name": "Position, Navigation, and Timing (PNT) Geofencing",
+   "description": "Malware or implanted procedures execute only when the spacecraft’s state meets geometric and temporal criteria.",
+   "x_sparta_is_subtechnique": false,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "execution",
+     "sparta_tactic_id": "ST0004"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "EX-0002",
+     "url": "https://sparta.aerospace.org/technique/EX-0002/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-EX-0003",
+   "name": "Modify Authentication Process",
+   "description": "The adversary alters how the spacecraft validates authority so that future inputs are accepted on their terms.",
+   "x_sparta_is_subtechnique": false,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "execution",
+     "sparta_tactic_id": "ST0004"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "EX-0003",
+     "url": "https://sparta.aerospace.org/technique/EX-0003/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-EX-0004",
+   "name": "Compromise Boot Memory",
+   "description": "The attacker manipulates memory and configuration used in the earliest stages of boot so that their code runs before normal protections and integrity checks take hold.",
+   "x_sparta_is_subtechnique": false,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "execution",
+     "sparta_tactic_id": "ST0004"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "EX-0004",
+     "url": "https://sparta.aerospace.org/technique/EX-0004/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-EX-0005",
+   "name": "Exploit Hardware/Firmware Corruption",
+   "description": "The adversary achieves execution or effect beneath the software stack, in device firmware, programmable logic, or the hardware itself, either by corrupting that layer or by driving it through interfaces that function...",
+   "x_sparta_is_subtechnique": false,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "execution",
+     "sparta_tactic_id": "ST0004"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "EX-0005",
+     "url": "https://sparta.aerospace.org/technique/EX-0005/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-EX-0005.01",
+   "name": "Design Flaws",
+   "description": "Threat actors may exploit inherent properties or errata in the hardware/logic design rather than injecting new code.",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "execution",
+     "sparta_tactic_id": "ST0004"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "EX-0005.01",
+     "url": "https://sparta.aerospace.org/technique/EX-0005/01/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-EX-0005.02",
+   "name": "Malicious Use of Hardware Commands",
+   "description": "Threat actors may issue low-level device or maintenance commands that act directly on hardware, bypassing much of the high-level command mediation.",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "execution",
+     "sparta_tactic_id": "ST0004"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "EX-0005.02",
+     "url": "https://sparta.aerospace.org/technique/EX-0005/02/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-EX-0006",
+   "name": "Disable/Bypass Encryption",
+   "description": "The adversary alters how confidentiality or integrity is applied so traffic or data is processed in clear or with weakened protection.",
+   "x_sparta_is_subtechnique": false,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "execution",
+     "sparta_tactic_id": "ST0004"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "EX-0006",
+     "url": "https://sparta.aerospace.org/technique/EX-0006/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-EX-0007",
+   "name": "Trigger Single Event Upset",
+   "description": "The attacker induces or opportunistically exploits a single-event upset (SEU), a transient bit flip or latch disturbance in logic or memory, so that software executes in a state advantageous to the attack.",
+   "x_sparta_is_subtechnique": false,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "execution",
+     "sparta_tactic_id": "ST0004"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "EX-0007",
+     "url": "https://sparta.aerospace.org/technique/EX-0007/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-EX-0008",
+   "name": "Time Synchronized Execution",
+   "description": "Malicious logic is arranged to run at precise times derived from onboard clocks or distributed time sources.",
+   "x_sparta_is_subtechnique": false,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "execution",
+     "sparta_tactic_id": "ST0004"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "EX-0008",
+     "url": "https://sparta.aerospace.org/technique/EX-0008/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-EX-0008.01",
+   "name": "Absolute Time Sequences",
+   "description": "Execution is keyed to a fixed wall-clock timestamp or epoch, independent of current vehicle state.",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "execution",
+     "sparta_tactic_id": "ST0004"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "EX-0008.01",
+     "url": "https://sparta.aerospace.org/technique/EX-0008/01/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-EX-0008.02",
+   "name": "Relative Time Sequences",
+   "description": "Execution is keyed to elapsed time since a reference event.",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "execution",
+     "sparta_tactic_id": "ST0004"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "EX-0008.02",
+     "url": "https://sparta.aerospace.org/technique/EX-0008/02/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-EX-0009",
+   "name": "Exploit Code Flaws",
+   "description": "The adversary executes actions on-board by abusing defects in software that runs on the vehicle, ranging from application logic in flight software to libraries, drivers, and supporting services.",
+   "x_sparta_is_subtechnique": false,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "execution",
+     "sparta_tactic_id": "ST0004"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "EX-0009",
+     "url": "https://sparta.aerospace.org/technique/EX-0009/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-EX-0009.01",
+   "name": "Flight Software",
+   "description": "Flight software presents rich attack surface where mission-specific parsing and autonomy live.",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "execution",
+     "sparta_tactic_id": "ST0004"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "EX-0009.01",
+     "url": "https://sparta.aerospace.org/technique/EX-0009/01/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-EX-0009.02",
+   "name": "Operating System",
+   "description": "At the OS layer, the attacker targets primitives that schedule work and mediate hardware.",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "execution",
+     "sparta_tactic_id": "ST0004"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "EX-0009.02",
+     "url": "https://sparta.aerospace.org/technique/EX-0009/02/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-EX-0009.03",
+   "name": "Known Vulnerability (COTS/FOSS)",
+   "description": "Using knowledge of the software composition on-board, the adversary maps components and versions to publicly or privately known defects and then crafts inputs to trigger them.",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "execution",
+     "sparta_tactic_id": "ST0004"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "EX-0009.03",
+     "url": "https://sparta.aerospace.org/technique/EX-0009/03/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-EX-0010",
+   "name": "Malicious Code",
+   "description": "The adversary achieves on-board effects by introducing executable logic that runs on the vehicle, either native binaries and scripts, injected shellcode, or “data payloads” that an interpreter treats as code (e.g.,...",
+   "x_sparta_is_subtechnique": false,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "execution",
+     "sparta_tactic_id": "ST0004"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "EX-0010",
+     "url": "https://sparta.aerospace.org/technique/EX-0010/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-EX-0010.01",
+   "name": "Ransomware",
+   "description": "Ransomware on a spacecraft encrypts data or critical configuration so that nominal operations can no longer proceed without the attacker’s cooperation.",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "execution",
+     "sparta_tactic_id": "ST0004"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "EX-0010.01",
+     "url": "https://sparta.aerospace.org/technique/EX-0010/01/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-EX-0010.02",
+   "name": "Wiper Malware",
+   "description": "Wipers deliberately destroy or irreversibly corrupt data and, in some cases, executable images to impair or end mission operations.",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "execution",
+     "sparta_tactic_id": "ST0004"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "EX-0010.02",
+     "url": "https://sparta.aerospace.org/technique/EX-0010/02/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-EX-0010.03",
+   "name": "Rootkit",
+   "description": "A rootkit hides the presence and activity of other malicious components by interposing on the mechanisms that report system state.",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "execution",
+     "sparta_tactic_id": "ST0004"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "EX-0010.03",
+     "url": "https://sparta.aerospace.org/technique/EX-0010/03/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-EX-0010.04",
+   "name": "Bootkit",
+   "description": "A bootkit positions itself in the pre-OS boot chain so that it executes before normal integrity checks and can shape what the system subsequently trusts.",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "execution",
+     "sparta_tactic_id": "ST0004"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "EX-0010.04",
+     "url": "https://sparta.aerospace.org/technique/EX-0010/04/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-EX-0010.05",
+   "name": "On-Board Process Injection",
+   "description": "Adversaries may inject malicious code into trusted onboard software processes in order to execute arbitrary functionality within the context of legitimate spacecraft software.",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "execution",
+     "sparta_tactic_id": "ST0004"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "EX-0010.05",
+     "url": "https://sparta.aerospace.org/technique/EX-0010/05/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-EX-0011",
+   "name": "Exploit Reduced Protections During Safe-Mode",
+   "description": "The adversary times on-board actions to the period when the vehicle is in safe-mode and operating with altered guardrails.",
+   "x_sparta_is_subtechnique": false,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "execution",
+     "sparta_tactic_id": "ST0004"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "EX-0011",
+     "url": "https://sparta.aerospace.org/technique/EX-0011/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-EX-0012",
+   "name": "Modify On-Board Values",
+   "description": "The attacker alters live or persistent data that the spacecraft uses to make decisions and route work.",
+   "x_sparta_is_subtechnique": false,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "execution",
+     "sparta_tactic_id": "ST0004"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "EX-0012",
+     "url": "https://sparta.aerospace.org/technique/EX-0012/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-EX-0012.01",
+   "name": "Registers",
+   "description": "Threat actors may target the internal registers of the victim spacecraft in order to modify specific values as the FSW is functioning or prevent certain subsystems from working.",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "execution",
+     "sparta_tactic_id": "ST0004"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "EX-0012.01",
+     "url": "https://sparta.aerospace.org/technique/EX-0012/01/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-EX-0012.02",
+   "name": "Internal Routing Tables",
+   "description": "Threat actors may rewrite the maps that tell software where to send and receive things.",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "execution",
+     "sparta_tactic_id": "ST0004"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "EX-0012.02",
+     "url": "https://sparta.aerospace.org/technique/EX-0012/02/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-EX-0012.03",
+   "name": "Memory Write/Loads",
+   "description": "The adversary uses legitimate direct-memory commands or load services to place chosen bytes at chosen addresses.",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "execution",
+     "sparta_tactic_id": "ST0004"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "EX-0012.03",
+     "url": "https://sparta.aerospace.org/technique/EX-0012/03/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-EX-0012.04",
+   "name": "App/Subscriber Tables",
+   "description": "In publish/subscribe flight frameworks, applications and subsystems register interest in specific message classes via subscriber (or application) tables.",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "execution",
+     "sparta_tactic_id": "ST0004"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "EX-0012.04",
+     "url": "https://sparta.aerospace.org/technique/EX-0012/04/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-EX-0012.05",
+   "name": "Scheduling Algorithm",
+   "description": "Spacecraft typically rely on real-time scheduling, fixed-priority or deadline/periodic schemes, driven by timers, tick sources, and per-task parameters.",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "execution",
+     "sparta_tactic_id": "ST0004"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "EX-0012.05",
+     "url": "https://sparta.aerospace.org/technique/EX-0012/05/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-EX-0012.06",
+   "name": "Science/Payload Data",
+   "description": "Payload data, and the metadata that gives it meaning, can be altered in place to steal value, mislead users, or degrade mission outputs.",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "execution",
+     "sparta_tactic_id": "ST0004"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "EX-0012.06",
+     "url": "https://sparta.aerospace.org/technique/EX-0012/06/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-EX-0012.07",
+   "name": "Propulsion Subsystem",
+   "description": "Propulsion relies on parameters and sensed values that govern burns, pressure management, and safing.",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "execution",
+     "sparta_tactic_id": "ST0004"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "EX-0012.07",
+     "url": "https://sparta.aerospace.org/technique/EX-0012/07/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-EX-0012.08",
+   "name": "Attitude Determination & Control Subsystem",
+   "description": "ADCS depends on tightly coupled models and parameters: star-tracker catalogs and masks, sensor alignments and bias terms, gyro scale factors and drift rates, estimator covariances and process/measurement noise,...",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "execution",
+     "sparta_tactic_id": "ST0004"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "EX-0012.08",
+     "url": "https://sparta.aerospace.org/technique/EX-0012/08/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-EX-0012.09",
+   "name": "Electrical Power Subsystem",
+   "description": "Adversaries alter parameters and sensed values that govern power generation, storage, and distribution so the spacecraft draws or allocates energy in harmful ways.",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "execution",
+     "sparta_tactic_id": "ST0004"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "EX-0012.09",
+     "url": "https://sparta.aerospace.org/technique/EX-0012/09/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-EX-0012.10",
+   "name": "Command & Data Handling Subsystem",
+   "description": "C&DH relies on tables and runtime values that define how commands are parsed, queued, and dispatched and how telemetry is collected, stored, and forwarded.",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "execution",
+     "sparta_tactic_id": "ST0004"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "EX-0012.10",
+     "url": "https://sparta.aerospace.org/technique/EX-0012/10/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-EX-0012.11",
+   "name": "Watchdog Timer (WDT)",
+   "description": "Watchdogs supervise liveness by requiring software to “pet” within defined windows or the system resets.",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "execution",
+     "sparta_tactic_id": "ST0004"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "EX-0012.11",
+     "url": "https://sparta.aerospace.org/technique/EX-0012/11/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-EX-0012.12",
+   "name": "System Clock",
+   "description": "Spacecraft maintain multiple time bases and distribute time to schedule sequences, validate timetags, manage anti-replay counters, and align navigation/attitude processing.",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "execution",
+     "sparta_tactic_id": "ST0004"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "EX-0012.12",
+     "url": "https://sparta.aerospace.org/technique/EX-0012/12/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-EX-0012.13",
+   "name": "Poison AI/ML Training Data",
+   "description": "When missions employ AI/ML, for onboard detection/classification, compression, anomaly screening, guidance aids, or ground-side planning, training data becomes a control surface.",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "execution",
+     "sparta_tactic_id": "ST0004"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "EX-0012.13",
+     "url": "https://sparta.aerospace.org/technique/EX-0012/13/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-EX-0013",
+   "name": "Flooding",
+   "description": "Flooding overwhelms a communication or processing path by injecting traffic at rates or patterns the system cannot comfortably absorb.",
+   "x_sparta_is_subtechnique": false,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "execution",
+     "sparta_tactic_id": "ST0004"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "EX-0013",
+     "url": "https://sparta.aerospace.org/technique/EX-0013/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-EX-0013.01",
+   "name": "Valid Commands",
+   "description": "Here the adversary saturates paths with legitimate telecommands or bus messages so the spacecraft burns scarce resources honoring them.",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "execution",
+     "sparta_tactic_id": "ST0004"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "EX-0013.01",
+     "url": "https://sparta.aerospace.org/technique/EX-0013/01/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-EX-0013.02",
+   "name": "Erroneous Input",
+   "description": "In this variant, the attacker injects non-useful energy or data, noise, malformed frames, or near-valid messages, so receivers and parsers labor to acquire, decode, and reject it.",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "execution",
+     "sparta_tactic_id": "ST0004"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "EX-0013.02",
+     "url": "https://sparta.aerospace.org/technique/EX-0013/02/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-EX-0014",
+   "name": "Spoofing",
+   "description": "The adversary forges inputs that subsystems treat as trustworthy truth, time tags, sensor measurements, bus messages, or navigation signals, so onboard logic acts on fabricated reality.",
+   "x_sparta_is_subtechnique": false,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "execution",
+     "sparta_tactic_id": "ST0004"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "EX-0014",
+     "url": "https://sparta.aerospace.org/technique/EX-0014/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-EX-0014.01",
+   "name": "Time Spoof",
+   "description": "Time underpins sequencing, anti-replay, navigation filtering, and data labeling.",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "execution",
+     "sparta_tactic_id": "ST0004"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "EX-0014.01",
+     "url": "https://sparta.aerospace.org/technique/EX-0014/01/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-EX-0014.02",
+   "name": "Bus Traffic Spoofing",
+   "description": "Here the adversary forges messages on internal command/data paths (e.g., 1553, SpaceWire, CAN, custom).",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "execution",
+     "sparta_tactic_id": "ST0004"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "EX-0014.02",
+     "url": "https://sparta.aerospace.org/technique/EX-0014/02/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-EX-0014.03",
+   "name": "Sensor Data",
+   "description": "The attacker presents fabricated or biased measurements that estimation and control treat as ground truth.",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "execution",
+     "sparta_tactic_id": "ST0004"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "EX-0014.03",
+     "url": "https://sparta.aerospace.org/technique/EX-0014/03/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-EX-0014.04",
+   "name": "Position, Navigation, and Timing (PNT) Spoofing",
+   "description": "The adversary transmits GNSS-like signals (or manipulates crosslink-distributed time/ephemeris) so the spacecraft’s navigation solution reflects attacker-chosen states.",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "execution",
+     "sparta_tactic_id": "ST0004"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "EX-0014.04",
+     "url": "https://sparta.aerospace.org/technique/EX-0014/04/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-EX-0014.05",
+   "name": "Ballistic Missile Spoof",
+   "description": "In this variant, attackers deploy decoys or emitters designed to mimic ballistic-missile signatures so early-warning and missile-defense systems allocate interceptors and attention to false targets.",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "execution",
+     "sparta_tactic_id": "ST0004"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "EX-0014.05",
+     "url": "https://sparta.aerospace.org/technique/EX-0014/05/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-EX-0015",
+   "name": "Side-Channel Attack",
+   "description": "Adversaries extract secrets or steer execution by observing or perturbing physical byproducts of computation rather than the intended interfaces.",
+   "x_sparta_is_subtechnique": false,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "execution",
+     "sparta_tactic_id": "ST0004"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "EX-0015",
+     "url": "https://sparta.aerospace.org/technique/EX-0015/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-EX-0016",
+   "name": "Jamming",
+   "description": "Jamming is an electronic attack that uses radio frequency energy to deny the use of a signal, whether that signal carries communications, navigation, or timing.",
+   "x_sparta_is_subtechnique": false,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "execution",
+     "sparta_tactic_id": "ST0004"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "EX-0016",
+     "url": "https://sparta.aerospace.org/technique/EX-0016/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-EX-0016.01",
+   "name": "Uplink Jamming",
+   "description": "The attacker transmits toward the spacecraft’s uplink receive antenna, within its main lobe or significant sidelobes, at the operating frequency and sufficient power spectral density to drive the uplink Eb/N₀ below...",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "execution",
+     "sparta_tactic_id": "ST0004"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "EX-0016.01",
+     "url": "https://sparta.aerospace.org/technique/EX-0016/01/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-EX-0016.02",
+   "name": "Downlink Jamming",
+   "description": "Downlink jammers target the users of a satellite by creating noise in the same frequency as the downlink signal from the satellite.",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "execution",
+     "sparta_tactic_id": "ST0004"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "EX-0016.02",
+     "url": "https://sparta.aerospace.org/technique/EX-0016/02/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-EX-0016.03",
+   "name": "Position, Navigation, and Timing (PNT) Jamming",
+   "description": "The attacker raises the noise floor in GNSS bands so satellite navigation signals are not acquired or tracked.",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "execution",
+     "sparta_tactic_id": "ST0004"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "EX-0016.03",
+     "url": "https://sparta.aerospace.org/technique/EX-0016/03/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-EX-0017",
+   "name": "Kinetic Physical Attack",
+   "description": "The adversary inflicts damage by physically striking space assets or their supporting elements, producing irreversible effects that are generally visible to space situational awareness.",
+   "x_sparta_is_subtechnique": false,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "execution",
+     "sparta_tactic_id": "ST0004"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "EX-0017",
+     "url": "https://sparta.aerospace.org/technique/EX-0017/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-EX-0017.01",
+   "name": "Direct Ascent ASAT",
+   "description": "A direct-ascent ASAT is often the most commonly thought of threat to space assets.",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "execution",
+     "sparta_tactic_id": "ST0004"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "EX-0017.01",
+     "url": "https://sparta.aerospace.org/technique/EX-0017/01/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-EX-0017.02",
+   "name": "Co-Orbital ASAT",
+   "description": "A co-orbital ASAT uses a spacecraft already in space to conduct a deliberate collision or near-field detonation.",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "execution",
+     "sparta_tactic_id": "ST0004"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "EX-0017.02",
+     "url": "https://sparta.aerospace.org/technique/EX-0017/02/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-EX-0018",
+   "name": "Non-Kinetic Physical Attack",
+   "description": "The adversary inflicts physical effects on a satellite without mechanical contact, using energy delivered through the environment.",
+   "x_sparta_is_subtechnique": false,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "execution",
+     "sparta_tactic_id": "ST0004"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "EX-0018",
+     "url": "https://sparta.aerospace.org/technique/EX-0018/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-EX-0018.01",
+   "name": "Electromagnetic Pulse (EMP)",
+   "description": "An EMP delivers a broadband, high-amplitude electromagnetic transient that couples into spacecraft electronics and harnesses, upsetting or damaging components over wide areas.",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "execution",
+     "sparta_tactic_id": "ST0004"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "EX-0018.01",
+     "url": "https://sparta.aerospace.org/technique/EX-0018/01/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-EX-0018.02",
+   "name": "High-Powered Laser",
+   "description": "A high-powered laser can be used to permanently or temporarily damage critical satellite components (i.e.",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "execution",
+     "sparta_tactic_id": "ST0004"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "EX-0018.02",
+     "url": "https://sparta.aerospace.org/technique/EX-0018/02/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-EX-0018.03",
+   "name": "High-Powered Microwave",
+   "description": "High-powered microwave (HPM) weapons can be used to disrupt or destroy a satellite’s electronics.",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "execution",
+     "sparta_tactic_id": "ST0004"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "EX-0018.03",
+     "url": "https://sparta.aerospace.org/technique/EX-0018/03/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-EXF-0001",
+   "name": "Replay",
+   "description": "The adversary re-sends previously valid commands or procedures to cause the spacecraft to transmit data again, then captures the resulting downlink.",
+   "x_sparta_is_subtechnique": false,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "exfiltration",
+     "sparta_tactic_id": "ST0008"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "EXF-0001",
+     "url": "https://sparta.aerospace.org/technique/EXF-0001/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-EXF-0002",
+   "name": "Side-Channel Exfiltration",
+   "description": "Information is extracted not by reading files or decrypting frames but by observing physical or protocol byproducts of computation, power draw, electromagnetic emissions, timing, thermal signatures, or traffic patterns.",
+   "x_sparta_is_subtechnique": false,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "exfiltration",
+     "sparta_tactic_id": "ST0008"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "EXF-0002",
+     "url": "https://sparta.aerospace.org/technique/EXF-0002/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-EXF-0002.01",
+   "name": "Power Analysis Attacks",
+   "description": "The attacker infers secrets by measuring instantaneous power consumption of target devices, often crypto engines or controllers, and correlating traces with hypothesized internal operations.",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "exfiltration",
+     "sparta_tactic_id": "ST0008"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "EXF-0002.01",
+     "url": "https://sparta.aerospace.org/technique/EXF-0002/01/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-EXF-0002.02",
+   "name": "Electromagnetic Leakage Attacks",
+   "description": "Switching activity in chips, buses, and clocks radiates EM energy that can be captured and analyzed to reveal internal computation.",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "exfiltration",
+     "sparta_tactic_id": "ST0008"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "EXF-0002.02",
+     "url": "https://sparta.aerospace.org/technique/EXF-0002/02/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-EXF-0002.03",
+   "name": "Traffic Analysis Attacks",
+   "description": "In a terrestrial environment, threat actors use traffic analysis attacks to analyze traffic flow to gather topological information.",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "exfiltration",
+     "sparta_tactic_id": "ST0008"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "EXF-0002.03",
+     "url": "https://sparta.aerospace.org/technique/EXF-0002/03/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-EXF-0002.04",
+   "name": "Timing Attacks",
+   "description": "Execution time varies with inputs and branches; precise measurement turns that variance into information.",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "exfiltration",
+     "sparta_tactic_id": "ST0008"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "EXF-0002.04",
+     "url": "https://sparta.aerospace.org/technique/EXF-0002/04/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-EXF-0002.05",
+   "name": "Thermal Imaging attacks",
+   "description": "Threat actors can leverage thermal imaging attacks (e.g., infrared images) to measure heat that is emitted as a means to exfiltrate information from spacecraft processors.",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "exfiltration",
+     "sparta_tactic_id": "ST0008"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "EXF-0002.05",
+     "url": "https://sparta.aerospace.org/technique/EXF-0002/05/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-EXF-0003",
+   "name": "Signal Interception",
+   "description": "The adversary captures mission traffic in transit, on ground networks or over the space link, so that payload products, housekeeping, and command/ack exchanges can be reconstructed offline.",
+   "x_sparta_is_subtechnique": false,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "exfiltration",
+     "sparta_tactic_id": "ST0008"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "EXF-0003",
+     "url": "https://sparta.aerospace.org/technique/EXF-0003/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-EXF-0003.01",
+   "name": "Uplink Exfiltration",
+   "description": "Here the target is command traffic from ground to space.",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "exfiltration",
+     "sparta_tactic_id": "ST0008"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "EXF-0003.01",
+     "url": "https://sparta.aerospace.org/technique/EXF-0003/01/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-EXF-0003.02",
+   "name": "Downlink Exfiltration",
+   "description": "The attacker records spacecraft-to-ground traffic, real-time telemetry, recorder playbacks, payload products, and mirrored command sessions, to obtain mission data and health/state information.",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "exfiltration",
+     "sparta_tactic_id": "ST0008"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "EXF-0003.02",
+     "url": "https://sparta.aerospace.org/technique/EXF-0003/02/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-EXF-0004",
+   "name": "Out-of-Band Communications Link",
+   "description": "Some missions field secondary links, separate frequencies and hardware, for limited, purpose-built functions (e.g., rekeying, emergency commanding, beacons, custodial crosslinks).",
+   "x_sparta_is_subtechnique": false,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "exfiltration",
+     "sparta_tactic_id": "ST0008"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "EXF-0004",
+     "url": "https://sparta.aerospace.org/technique/EXF-0004/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-EXF-0005",
+   "name": "Proximity Operations",
+   "description": "A nearby vehicle serves as the collection platform for unintended emissions and other proximate signals, effectively a mobile TEMPEST/EMSEC sensor.",
+   "x_sparta_is_subtechnique": false,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "exfiltration",
+     "sparta_tactic_id": "ST0008"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "EXF-0005",
+     "url": "https://sparta.aerospace.org/technique/EXF-0005/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-EXF-0006",
+   "name": "Modify Communications Configuration",
+   "description": "The adversary alters radio/optical link configuration so the spacecraft emits mission data over paths the program does not monitor or control.",
+   "x_sparta_is_subtechnique": false,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "exfiltration",
+     "sparta_tactic_id": "ST0008"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "EXF-0006",
+     "url": "https://sparta.aerospace.org/technique/EXF-0006/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-EXF-0006.01",
+   "name": "Software Defined Radio",
+   "description": "Programmable SDRs let an attacker introduce new waveforms or piggyback payloads into existing ones.",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "exfiltration",
+     "sparta_tactic_id": "ST0008"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "EXF-0006.01",
+     "url": "https://sparta.aerospace.org/technique/EXF-0006/01/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-EXF-0006.02",
+   "name": "Transponder",
+   "description": "On bent-pipe or regenerative transponders, configuration controls what is translated, amplified, and routed.",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "exfiltration",
+     "sparta_tactic_id": "ST0008"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "EXF-0006.02",
+     "url": "https://sparta.aerospace.org/technique/EXF-0006/02/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-EXF-0007",
+   "name": "Compromised Ground System",
+   "description": "The adversary resides in mission ground infrastructure and uses its trusted position to siphon data at scale.",
+   "x_sparta_is_subtechnique": false,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "exfiltration",
+     "sparta_tactic_id": "ST0008"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "EXF-0007",
+     "url": "https://sparta.aerospace.org/technique/EXF-0007/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-EXF-0008",
+   "name": "Compromised Developer Site",
+   "description": "By breaching development or integration environments (at the mission owner, contractor, or partner), the adversary gains access to source code, test vectors, telemetry captures, build artifacts, documentation, and...",
+   "x_sparta_is_subtechnique": false,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "exfiltration",
+     "sparta_tactic_id": "ST0008"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "EXF-0008",
+     "url": "https://sparta.aerospace.org/technique/EXF-0008/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-EXF-0009",
+   "name": "Compromised Partner Site",
+   "description": "The adversary leverages third-party infrastructure connected to the mission, commercial ground stations, relay networks, operations service providers, data processing partners, to capture or relay mission data...",
+   "x_sparta_is_subtechnique": false,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "exfiltration",
+     "sparta_tactic_id": "ST0008"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "EXF-0009",
+     "url": "https://sparta.aerospace.org/technique/EXF-0009/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-EXF-0010",
+   "name": "Payload Communication Channel",
+   "description": "Many payloads maintain communications separate from the primary TT&C, direct downlinks to user terminals, customer networks, or experimenter VPNs.",
+   "x_sparta_is_subtechnique": false,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "exfiltration",
+     "sparta_tactic_id": "ST0008"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "EXF-0010",
+     "url": "https://sparta.aerospace.org/technique/EXF-0010/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-IA-0001",
+   "name": "Compromise Supply Chain",
+   "description": "Adversaries achieve first execution before the spacecraft ever flies by inserting malicious code, data, or configuration during manufacturing, integration, or delivery.",
+   "x_sparta_is_subtechnique": false,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "initial-access",
+     "sparta_tactic_id": "ST0003"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "IA-0001",
+     "url": "https://sparta.aerospace.org/technique/IA-0001/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-IA-0001.01",
+   "name": "Software Dependencies & Development Tools",
+   "description": "This technique targets what developers import and the tools that transform source into flight binaries.",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "initial-access",
+     "sparta_tactic_id": "ST0003"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "IA-0001.01",
+     "url": "https://sparta.aerospace.org/technique/IA-0001/01/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-IA-0001.02",
+   "name": "Software Supply Chain",
+   "description": "Here the manipulation targets software delivered to flight or ground systems: altering source before build, swapping signed binaries at distribution edges, subverting update metadata, or using stolen signing keys to...",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "initial-access",
+     "sparta_tactic_id": "ST0003"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "IA-0001.02",
+     "url": "https://sparta.aerospace.org/technique/IA-0001/02/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-IA-0001.03",
+   "name": "Hardware Supply Chain",
+   "description": "Adversaries alter boards, modules, or programmable logic prior to delivery to create latent access or reliability sabotage.",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "initial-access",
+     "sparta_tactic_id": "ST0003"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "IA-0001.03",
+     "url": "https://sparta.aerospace.org/technique/IA-0001/03/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-IA-0002",
+   "name": "Compromise Software Defined Radio",
+   "description": "Adversaries target SDR-based transceivers and payload radios because reconfigurable waveforms, FPGA bitstreams, and software flowgraphs create programmable footholds.",
+   "x_sparta_is_subtechnique": false,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "initial-access",
+     "sparta_tactic_id": "ST0003"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "IA-0002",
+     "url": "https://sparta.aerospace.org/technique/IA-0002/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-IA-0003",
+   "name": "Crosslink via Compromised Neighbor",
+   "description": "Where spacecraft exchange data over inter-satellite links (RF or optical), a compromise on one vehicle can become a bridgehead to others.",
+   "x_sparta_is_subtechnique": false,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "initial-access",
+     "sparta_tactic_id": "ST0003"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "IA-0003",
+     "url": "https://sparta.aerospace.org/technique/IA-0003/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-IA-0004",
+   "name": "Secondary/Backup Communication Channel",
+   "description": "Adversaries pursue alternative paths to the spacecraft that differ from the primary TT&C in configuration, monitoring, or authentication.",
+   "x_sparta_is_subtechnique": false,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "initial-access",
+     "sparta_tactic_id": "ST0003"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "IA-0004",
+     "url": "https://sparta.aerospace.org/technique/IA-0004/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-IA-0004.01",
+   "name": "Ground Station",
+   "description": "Threat actors may target the backup ground segment, standby MOC sites, alternate commercial stations, or contingency chains held in reserve.",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "initial-access",
+     "sparta_tactic_id": "ST0003"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "IA-0004.01",
+     "url": "https://sparta.aerospace.org/technique/IA-0004/01/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-IA-0004.02",
+   "name": "Receiver",
+   "description": "Threat actors may target the spacecraft’s secondary (backup) RF receive path, often a differently sourced radio, alternate antenna/feed, or cross-strapped front end that is powered or enabled under specific modes.",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "initial-access",
+     "sparta_tactic_id": "ST0003"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "IA-0004.02",
+     "url": "https://sparta.aerospace.org/technique/IA-0004/02/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-IA-0005",
+   "name": "Rendezvous & Proximity Operations",
+   "description": "Adversaries may execute a sequence of orbital maneuvers to co-orbit and approach a target closely enough for local sensing, signaling, or physical interaction.",
+   "x_sparta_is_subtechnique": false,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "initial-access",
+     "sparta_tactic_id": "ST0003"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "IA-0005",
+     "url": "https://sparta.aerospace.org/technique/IA-0005/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-IA-0005.01",
+   "name": "Compromise Emanations",
+   "description": "With a local vantage point, an adversary analyzes unintentional emissions to infer sensitive information.",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "initial-access",
+     "sparta_tactic_id": "ST0003"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "IA-0005.01",
+     "url": "https://sparta.aerospace.org/technique/IA-0005/01/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-IA-0005.02",
+   "name": "Docked Vehicle / OSAM",
+   "description": "Docking, berthing, or service capture during on-orbit servicing, assembly, and manufacturing (OSAM) creates a high-trust bridge between vehicles.",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "initial-access",
+     "sparta_tactic_id": "ST0003"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "IA-0005.02",
+     "url": "https://sparta.aerospace.org/technique/IA-0005/02/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-IA-0005.03",
+   "name": "Proximity Grappling",
+   "description": "In this variant, the attacker employs a capture mechanism (robotic arm, grappling fixture, magnetic or mechanical coupler) to establish physical contact without full docking.",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "initial-access",
+     "sparta_tactic_id": "ST0003"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "IA-0005.03",
+     "url": "https://sparta.aerospace.org/technique/IA-0005/03/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-IA-0006",
+   "name": "Compromise Hosted Payload",
+   "description": "Adversaries target hosted payloads as an alternate doorway into the host spacecraft.",
+   "x_sparta_is_subtechnique": false,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "initial-access",
+     "sparta_tactic_id": "ST0003"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "IA-0006",
+     "url": "https://sparta.aerospace.org/technique/IA-0006/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-IA-0007",
+   "name": "Compromise Ground System",
+   "description": "Compromising the ground segment gives an adversary the most direct path to first execution against a spacecraft.",
+   "x_sparta_is_subtechnique": false,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "initial-access",
+     "sparta_tactic_id": "ST0003"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "IA-0007",
+     "url": "https://sparta.aerospace.org/technique/IA-0007/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-IA-0007.01",
+   "name": "Compromise On-Orbit Update",
+   "description": "Adversaries may target the pipeline that produces and transmits updates to an on-orbit vehicle.",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "initial-access",
+     "sparta_tactic_id": "ST0003"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "IA-0007.01",
+     "url": "https://sparta.aerospace.org/technique/IA-0007/01/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-IA-0007.02",
+   "name": "Malicious Commanding via Valid GS",
+   "description": "Adversaries may use a compromised, mission-owned ground system to transmit legitimate-looking commands to the target spacecraft.",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "initial-access",
+     "sparta_tactic_id": "ST0003"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "IA-0007.02",
+     "url": "https://sparta.aerospace.org/technique/IA-0007/02/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-IA-0008",
+   "name": "Rogue External Entity",
+   "description": "Adversaries obtain a foothold by interacting with the spacecraft from platforms outside the authorized ground architecture.",
+   "x_sparta_is_subtechnique": false,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "initial-access",
+     "sparta_tactic_id": "ST0003"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "IA-0008",
+     "url": "https://sparta.aerospace.org/technique/IA-0008/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-IA-0008.01",
+   "name": "Rogue Ground Station",
+   "description": "Adversaries may field their own ground system, transportable or fixed, to transmit and receive mission-compatible signals.",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "initial-access",
+     "sparta_tactic_id": "ST0003"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "IA-0008.01",
+     "url": "https://sparta.aerospace.org/technique/IA-0008/01/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-IA-0008.02",
+   "name": "Rogue Spacecraft",
+   "description": "Adversaries may employ their own satellite or hosted payload to achieve proximity and a privileged RF geometry.",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "initial-access",
+     "sparta_tactic_id": "ST0003"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "IA-0008.02",
+     "url": "https://sparta.aerospace.org/technique/IA-0008/02/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-IA-0008.03",
+   "name": "ASAT/Counterspace Weapon",
+   "description": "Adversaries leverage counterspace platforms to create conditions under which initial execution becomes possible or to impose effects directly.",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "initial-access",
+     "sparta_tactic_id": "ST0003"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "IA-0008.03",
+     "url": "https://sparta.aerospace.org/technique/IA-0008/03/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-IA-0009",
+   "name": "Trusted Relationship",
+   "description": "Adversaries obtain first execution by riding connections that the mission already trusts, formal interconnections with partners, vendors, and user communities.",
+   "x_sparta_is_subtechnique": false,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "initial-access",
+     "sparta_tactic_id": "ST0003"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "IA-0009",
+     "url": "https://sparta.aerospace.org/technique/IA-0009/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-IA-0009.01",
+   "name": "Mission Collaborator (academia, international, etc.)",
+   "description": "Missions frequently depend on distributed teams, instrument builders at universities, science operations centers, and international partners, connected by data portals, shared repositories, and federated credentials.",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "initial-access",
+     "sparta_tactic_id": "ST0003"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "IA-0009.01",
+     "url": "https://sparta.aerospace.org/technique/IA-0009/01/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-IA-0009.02",
+   "name": "Vendor",
+   "description": "Vendors that design, integrate, or support mission systems often hold elevated, persistent routes into operations: remote administration of ground software and modems, access to identity providers and license...",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "initial-access",
+     "sparta_tactic_id": "ST0003"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "IA-0009.02",
+     "url": "https://sparta.aerospace.org/technique/IA-0009/02/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-IA-0009.03",
+   "name": "User Segment",
+   "description": "The “user segment” encompasses end users and their equipment that interact with mission services, SATCOM terminals, customer ground gateways, tasking portals, and downstream processing pipelines for delivered data.",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "initial-access",
+     "sparta_tactic_id": "ST0003"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "IA-0009.03",
+     "url": "https://sparta.aerospace.org/technique/IA-0009/03/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-IA-0010",
+   "name": "Unauthorized Access During Safe-Mode",
+   "description": "Adversaries time their first execution to coincide with safe-mode, when the vehicle prioritizes survival and recovery.",
+   "x_sparta_is_subtechnique": false,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "initial-access",
+     "sparta_tactic_id": "ST0003"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "IA-0010",
+     "url": "https://sparta.aerospace.org/technique/IA-0010/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-IA-0011",
+   "name": "Auxiliary Device Compromise",
+   "description": "Adversaries abuse peripherals and removable media that the spacecraft (or its support equipment) ingests during development, I&T, or on-orbit operations.",
+   "x_sparta_is_subtechnique": false,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "initial-access",
+     "sparta_tactic_id": "ST0003"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "IA-0011",
+     "url": "https://sparta.aerospace.org/technique/IA-0011/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-IA-0012",
+   "name": "Assembly, Test, and Launch Operation Compromise",
+   "description": "Assembly, Test, and Launch Operation (ATLO) concentrates people, tools, and authority while components first exchange real traffic across flight interfaces.",
+   "x_sparta_is_subtechnique": false,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "initial-access",
+     "sparta_tactic_id": "ST0003"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "IA-0012",
+     "url": "https://sparta.aerospace.org/technique/IA-0012/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-IA-0013",
+   "name": "Compromise Host Spacecraft",
+   "description": "The inverse of \"IA-0006: Compromise Hosted Payload\", this technique describes adversaries that are targeting a hosted payload, the host space vehicle (SV) can serve as an initial access vector to compromise the...",
+   "x_sparta_is_subtechnique": false,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "initial-access",
+     "sparta_tactic_id": "ST0003"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "IA-0013",
+     "url": "https://sparta.aerospace.org/technique/IA-0013/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-IMP-0001",
+   "name": "[DEPRECATED] Deception (or Misdirection)",
+   "description": "Measures designed to mislead an adversary by manipulation, distortion, or falsification of evidence or information into a system to induce the adversary to react in a manner prejudicial to their interests.",
+   "x_sparta_is_subtechnique": false,
+   "x_sparta_deprecated": true,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "impact",
+     "sparta_tactic_id": "ST0009"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "IMP-0001",
+     "url": "https://sparta.aerospace.org/technique/IMP-0001/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-IMP-0002",
+   "name": "[DEPRECATED] Disruption",
+   "description": "Measures designed to temporarily impair the use or access to a system for a period of time.",
+   "x_sparta_is_subtechnique": false,
+   "x_sparta_deprecated": true,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "impact",
+     "sparta_tactic_id": "ST0009"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "IMP-0002",
+     "url": "https://sparta.aerospace.org/technique/IMP-0002/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-IMP-0003",
+   "name": "[DEPRECATED] Denial",
+   "description": "Measures designed to temporarily eliminate the use, access, or operation of a system for a period of time, usually without physical damage to the affected system.",
+   "x_sparta_is_subtechnique": false,
+   "x_sparta_deprecated": true,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "impact",
+     "sparta_tactic_id": "ST0009"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "IMP-0003",
+     "url": "https://sparta.aerospace.org/technique/IMP-0003/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-IMP-0004",
+   "name": "[DEPRECATED] Degradation",
+   "description": "Measures designed to permanently impair (either partially or totally) the use of a system.",
+   "x_sparta_is_subtechnique": false,
+   "x_sparta_deprecated": true,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "impact",
+     "sparta_tactic_id": "ST0009"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "IMP-0004",
+     "url": "https://sparta.aerospace.org/technique/IMP-0004/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-IMP-0005",
+   "name": "[DEPRECATED] Destruction",
+   "description": "Measures designed to permanently eliminate the use of a system, potentially through some physical damage to the system.",
+   "x_sparta_is_subtechnique": false,
+   "x_sparta_deprecated": true,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "impact",
+     "sparta_tactic_id": "ST0009"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "IMP-0005",
+     "url": "https://sparta.aerospace.org/technique/IMP-0005/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-IMP-0006",
+   "name": "[DEPRECATED] Theft",
+   "description": "Threat actors may attempt to steal the data that is being gathered, processed, and sent from the victim spacecraft.",
+   "x_sparta_is_subtechnique": false,
+   "x_sparta_deprecated": true,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "impact",
+     "sparta_tactic_id": "ST0009"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "IMP-0006",
+     "url": "https://sparta.aerospace.org/technique/IMP-0006/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-IMP-0007",
+   "name": "Native Functionality Abuse",
+   "description": "Native Functionality Abuse is the deliberate use or triggering of functionality that already exists within a spacecraft architecture.",
+   "x_sparta_is_subtechnique": false,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "impact",
+     "sparta_tactic_id": "ST0009"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "IMP-0007",
+     "url": "https://sparta.aerospace.org/technique/IMP-0007/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-IMP-0008",
+   "name": "State or Mode Manipulation",
+   "description": "State or Mode Manipulation is the deliberate alteration of a spacecraft’s operational state, mode, or mission phase.",
+   "x_sparta_is_subtechnique": false,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "impact",
+     "sparta_tactic_id": "ST0009"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "IMP-0008",
+     "url": "https://sparta.aerospace.org/technique/IMP-0008/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-IMP-0009",
+   "name": "Configuration Manipulation",
+   "description": "Configuration Manipulation is the deliberate alteration of authoritative, non-executable settings or structured artifacts that govern spacecraft behavior.",
+   "x_sparta_is_subtechnique": false,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "impact",
+     "sparta_tactic_id": "ST0009"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "IMP-0009",
+     "url": "https://sparta.aerospace.org/technique/IMP-0009/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-IMP-0010",
+   "name": "Data Manipulation",
+   "description": "Data Manipulation is the deliberate alteration of information used or handled by a spacecraft.",
+   "x_sparta_is_subtechnique": false,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "impact",
+     "sparta_tactic_id": "ST0009"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "IMP-0010",
+     "url": "https://sparta.aerospace.org/technique/IMP-0010/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-IMP-0011",
+   "name": "Command and Data Flow Manipulation",
+   "description": "Command and Data Flow Manipulation is the d deliberate alteration of the source, destination, path, delivery, availability, timing, sequence, or duplication of commands or data as they move within, to, or from a...",
+   "x_sparta_is_subtechnique": false,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "impact",
+     "sparta_tactic_id": "ST0009"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "IMP-0011",
+     "url": "https://sparta.aerospace.org/technique/IMP-0011/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-IMP-0012",
+   "name": "Software, Firmware, or Programmable Logic Manipulation",
+   "description": "Software, Firmware, or Programmable Logic Manipulation is the deliberate alteration of the implementation that controls spacecraft behavior.",
+   "x_sparta_is_subtechnique": false,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "impact",
+     "sparta_tactic_id": "ST0009"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "IMP-0012",
+     "url": "https://sparta.aerospace.org/technique/IMP-0012/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-IMP-0013",
+   "name": "Resource Exhaustion or Contention",
+   "description": "Resource Exhaustion or Contention is the deliberate depletion or monopolization of a finite spacecraft resource.",
+   "x_sparta_is_subtechnique": false,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "impact",
+     "sparta_tactic_id": "ST0009"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "IMP-0013",
+     "url": "https://sparta.aerospace.org/technique/IMP-0013/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-IMP-0014",
+   "name": "Timing or Synchronization Manipulation",
+   "description": "Timing or Synchronization Manipulation is the deliberate alteration of a spacecraft’s time reference or synchronization state.",
+   "x_sparta_is_subtechnique": false,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "impact",
+     "sparta_tactic_id": "ST0009"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "IMP-0014",
+     "url": "https://sparta.aerospace.org/technique/IMP-0014/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-LM-0001",
+   "name": "Hosted Payload",
+   "description": "The adversary pivots through the host–payload boundary to reach additional subsystems.",
+   "x_sparta_is_subtechnique": false,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "lateral-movement",
+     "sparta_tactic_id": "ST0007"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "LM-0001",
+     "url": "https://sparta.aerospace.org/technique/LM-0001/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-LM-0002",
+   "name": "Exploit Lack of Bus Segregation",
+   "description": "On flat architectures, where remote terminals, subsystems, and payloads share a common bus with minimal partitioning, any node that can transmit may influence many others.",
+   "x_sparta_is_subtechnique": false,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "lateral-movement",
+     "sparta_tactic_id": "ST0007"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "LM-0002",
+     "url": "https://sparta.aerospace.org/technique/LM-0002/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-LM-0003",
+   "name": "Constellation Hopping via Crosslink",
+   "description": "In networks where vehicles exchange data over inter-satellite links, a compromise on one spacecraft becomes a springboard to others.",
+   "x_sparta_is_subtechnique": false,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "lateral-movement",
+     "sparta_tactic_id": "ST0007"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "LM-0003",
+     "url": "https://sparta.aerospace.org/technique/LM-0003/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-LM-0004",
+   "name": "Visiting Vehicle Interface(s)",
+   "description": "Docking, berthing, or short-duration attach events create high-trust, high-bandwidth connections between vehicles.",
+   "x_sparta_is_subtechnique": false,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "lateral-movement",
+     "sparta_tactic_id": "ST0007"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "LM-0004",
+     "url": "https://sparta.aerospace.org/technique/LM-0004/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-LM-0005",
+   "name": "Virtualization Escape",
+   "description": "The adversary pivots across partitions by abusing the mechanisms a separation kernel or hypervisor exposes for inter-partition communication and device sharing.",
+   "x_sparta_is_subtechnique": false,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "lateral-movement",
+     "sparta_tactic_id": "ST0007"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "LM-0005",
+     "url": "https://sparta.aerospace.org/technique/LM-0005/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-LM-0006",
+   "name": "Launch Vehicle Interface",
+   "description": "During integration and ascent, payloads and the launch vehicle exchange power, discrete lines, and data via umbilicals, separation avionics, and shared EGSE networks.",
+   "x_sparta_is_subtechnique": false,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "lateral-movement",
+     "sparta_tactic_id": "ST0007"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "LM-0006",
+     "url": "https://sparta.aerospace.org/technique/LM-0006/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-LM-0006.01",
+   "name": "Rideshare Payload",
+   "description": "In shared launches, multiple independent payloads cohabit common infrastructure until separation.",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "lateral-movement",
+     "sparta_tactic_id": "ST0007"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "LM-0006.01",
+     "url": "https://sparta.aerospace.org/technique/LM-0006/01/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-LM-0007",
+   "name": "Credentialed Traversal",
+   "description": "Movement is achieved by reusing legitimate credentials and keys to cross boundaries that rely on trust rather than strict isolation.",
+   "x_sparta_is_subtechnique": false,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "lateral-movement",
+     "sparta_tactic_id": "ST0007"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "LM-0007",
+     "url": "https://sparta.aerospace.org/technique/LM-0007/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-PER-0001",
+   "name": "Memory Compromise",
+   "description": "The adversary arranges for malicious content to survive resets and mode changes by targeting memories and execution paths that initialize the system.",
+   "x_sparta_is_subtechnique": false,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "persistence",
+     "sparta_tactic_id": "ST0005"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "PER-0001",
+     "url": "https://sparta.aerospace.org/technique/PER-0001/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-PER-0002",
+   "name": "Backdoor",
+   "description": "A backdoor is a covert access path that bypasses normal authentication, authorization, or operational checks so the attacker can reenter the system on demand.",
+   "x_sparta_is_subtechnique": false,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "persistence",
+     "sparta_tactic_id": "ST0005"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "PER-0002",
+     "url": "https://sparta.aerospace.org/technique/PER-0002/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-PER-0002.01",
+   "name": "Hardware Backdoor",
+   "description": "Hardware backdoors leverage properties of the physical design to provide durable, low-visibility reentry.",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "persistence",
+     "sparta_tactic_id": "ST0005"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "PER-0002.01",
+     "url": "https://sparta.aerospace.org/technique/PER-0002/01/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-PER-0002.02",
+   "name": "Software Backdoor",
+   "description": "Software backdoors are code paths intentionally crafted or later inserted to provide privileged functionality on cue.",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "persistence",
+     "sparta_tactic_id": "ST0005"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "PER-0002.02",
+     "url": "https://sparta.aerospace.org/technique/PER-0002/02/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-PER-0003",
+   "name": "Ground System Presence",
+   "description": "The adversary maintains long-lived access by residing within mission ground infrastructure that already has end-to-end reach to the spacecraft.",
+   "x_sparta_is_subtechnique": false,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "persistence",
+     "sparta_tactic_id": "ST0005"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "PER-0003",
+     "url": "https://sparta.aerospace.org/technique/PER-0003/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-PER-0004",
+   "name": "Replace Cryptographic Keys",
+   "description": "The adversary cements control by changing the cryptographic material the spacecraft uses to authenticate or protect links and updates.",
+   "x_sparta_is_subtechnique": false,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "persistence",
+     "sparta_tactic_id": "ST0005"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "PER-0004",
+     "url": "https://sparta.aerospace.org/technique/PER-0004/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-PER-0005",
+   "name": "Credentialed Persistence",
+   "description": "Threat actors may acquire or leverage valid credentials to maintain persistent access to a spacecraft or its supporting command and control (C2) systems.",
+   "x_sparta_is_subtechnique": false,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "persistence",
+     "sparta_tactic_id": "ST0005"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "PER-0005",
+     "url": "https://sparta.aerospace.org/technique/PER-0005/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-RD-0001",
+   "name": "Acquire Infrastructure",
+   "description": "Adversaries assemble the people, platforms, and plumbing they will later use to observe, reach, or impersonate mission components.",
+   "x_sparta_is_subtechnique": false,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "resource-development",
+     "sparta_tactic_id": "ST0002"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "RD-0001",
+     "url": "https://sparta.aerospace.org/technique/RD-0001/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-RD-0001.01",
+   "name": "Ground Station Equipment",
+   "description": "Rather than compromising existing stations, adversaries may acquire or assemble their own RF ground stack.",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "resource-development",
+     "sparta_tactic_id": "ST0002"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "RD-0001.01",
+     "url": "https://sparta.aerospace.org/technique/RD-0001/01/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-RD-0001.02",
+   "name": "Commercial Ground Station Services",
+   "description": "Instead of building dishes, adversaries may rent time on commercial ground networks or cloud-integrated “ground-station-as-a-service.” Access can be obtained legitimately (front companies, weak vetting) or via...",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "resource-development",
+     "sparta_tactic_id": "ST0002"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "RD-0001.02",
+     "url": "https://sparta.aerospace.org/technique/RD-0001/02/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-RD-0001.03",
+   "name": "Spacecraft",
+   "description": "A well-resourced actor may field their own spacecraft or hosted payload to gain proximity, visibility, or RF leverage.",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "resource-development",
+     "sparta_tactic_id": "ST0002"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "RD-0001.03",
+     "url": "https://sparta.aerospace.org/technique/RD-0001/03/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-RD-0001.04",
+   "name": "Launch Facility",
+   "description": "In practice, adversaries are far more likely to purchase launch services (rideshare slots, hosted-payload opportunities) than to “acquire a launch facility.” Nevertheless, understanding and exploiting launch...",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "resource-development",
+     "sparta_tactic_id": "ST0002"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "RD-0001.04",
+     "url": "https://sparta.aerospace.org/technique/RD-0001/04/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-RD-0002",
+   "name": "Compromise Infrastructure",
+   "description": "Rather than purchasing or renting assets, adversaries compromise existing infrastructure, mission-owned, third-party, or shared, to obtain ready-made reach into space, ground, or cloud environments with the benefit...",
+   "x_sparta_is_subtechnique": false,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "resource-development",
+     "sparta_tactic_id": "ST0002"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "RD-0002",
+     "url": "https://sparta.aerospace.org/technique/RD-0002/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-RD-0002.01",
+   "name": "Mission-Operated Ground System",
+   "description": "Compromising a mission’s own ground system grants the adversary preconfigured access to TT&C and automation.",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "resource-development",
+     "sparta_tactic_id": "ST0002"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "RD-0002.01",
+     "url": "https://sparta.aerospace.org/technique/RD-0002/01/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-RD-0002.02",
+   "name": "3rd Party Ground System",
+   "description": "Third-party networks (commercial ground stations, hosted modems, cloud-integrated ground-station services) present attractive stepping-stones: they already have vetted RF chains, globally distributed apertures, and...",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "resource-development",
+     "sparta_tactic_id": "ST0002"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "RD-0002.02",
+     "url": "https://sparta.aerospace.org/technique/RD-0002/02/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-RD-0002.03",
+   "name": "3rd-Party Spacecraft",
+   "description": "By compromising another operator’s spacecraft, or a hosted payload, an adversary can gain proximity, sensing, and relay capabilities that are costly to build from scratch and difficult to attribute.",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "resource-development",
+     "sparta_tactic_id": "ST0002"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "RD-0002.03",
+     "url": "https://sparta.aerospace.org/technique/RD-0002/03/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-RD-0003",
+   "name": "Obtain Cyber Capabilities",
+   "description": "Adversaries acquire ready-made tools, code, and knowledge so they can move faster and with lower attribution when operations begin.",
+   "x_sparta_is_subtechnique": false,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "resource-development",
+     "sparta_tactic_id": "ST0002"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "RD-0003",
+     "url": "https://sparta.aerospace.org/technique/RD-0003/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-RD-0003.01",
+   "name": "Exploit/Payload",
+   "description": "Threat actors obtain or adapt exploits (the trigger) and payloads (the action after exploitation) for space, ground, and cloud components.",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "resource-development",
+     "sparta_tactic_id": "ST0002"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "RD-0003.01",
+     "url": "https://sparta.aerospace.org/technique/RD-0003/01/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-RD-0003.02",
+   "name": "Cryptographic Keys",
+   "description": "Adversaries seek any cryptographic material that confers command or decryption authority: uplink authentication/MAC keys and counters, link-encryption/session keys and KEKs, loading/transfer keys for HSMs,...",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "resource-development",
+     "sparta_tactic_id": "ST0002"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "RD-0003.02",
+     "url": "https://sparta.aerospace.org/technique/RD-0003/02/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-RD-0004",
+   "name": "Stage Capabilities",
+   "description": "Before execution, adversaries prepare the ground, literally and figuratively.",
+   "x_sparta_is_subtechnique": false,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "resource-development",
+     "sparta_tactic_id": "ST0002"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "RD-0004",
+     "url": "https://sparta.aerospace.org/technique/RD-0004/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-RD-0004.01",
+   "name": "Identify/Select Delivery Mechanism",
+   "description": "Adversaries select the pathway that best balances effect, risk, bandwidth, and attribution.",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "resource-development",
+     "sparta_tactic_id": "ST0002"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "RD-0004.01",
+     "url": "https://sparta.aerospace.org/technique/RD-0004/01/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-RD-0004.02",
+   "name": "Upload Exploit/Payload",
+   "description": "Having chosen a path, adversaries pre-position the specific packages and procedures they intend to use: binary exploits, malicious tables and ephemerides, patch images, modem profiles, and operator macros that chain...",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "resource-development",
+     "sparta_tactic_id": "ST0002"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "RD-0004.02",
+     "url": "https://sparta.aerospace.org/technique/RD-0004/02/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-RD-0005",
+   "name": "Obtain Non-Cyber Capabilities",
+   "description": "Adversaries may pursue non-cyber counterspace means to create access, leverage, or effects that complement cyber operations.",
+   "x_sparta_is_subtechnique": false,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "resource-development",
+     "sparta_tactic_id": "ST0002"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "RD-0005",
+     "url": "https://sparta.aerospace.org/technique/RD-0005/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-RD-0005.01",
+   "name": "Launch Services",
+   "description": "Rather than “owning a pad,” a realistic path is purchasing launch services (rideshare, hosted payload) to place inspection or relay assets where they confer RF, optical, or proximity advantage.",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "resource-development",
+     "sparta_tactic_id": "ST0002"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "RD-0005.01",
+     "url": "https://sparta.aerospace.org/technique/RD-0005/01/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-RD-0005.02",
+   "name": "Non-Kinetic Physical ASAT",
+   "description": "Non-kinetic physical ASATs damage or degrade without contact, typically via directed energy or intense electromagnetic effects.",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "resource-development",
+     "sparta_tactic_id": "ST0002"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "RD-0005.02",
+     "url": "https://sparta.aerospace.org/technique/RD-0005/02/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-RD-0005.03",
+   "name": "Kinetic Physical ASAT",
+   "description": "Kinetic capabilities physically strike space or ground elements.",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "resource-development",
+     "sparta_tactic_id": "ST0002"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "RD-0005.03",
+     "url": "https://sparta.aerospace.org/technique/RD-0005/03/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-RD-0005.04",
+   "name": "Electronic ASAT",
+   "description": "Electronic ASAT attacks target the communications lifelines of space systems rather than their structures: jamming raises the noise floor to deny service; spoofing crafts believable but false signals (navigation,...",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "resource-development",
+     "sparta_tactic_id": "ST0002"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "RD-0005.04",
+     "url": "https://sparta.aerospace.org/technique/RD-0005/04/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-REC-0001",
+   "name": "Gather Spacecraft Design Information",
+   "description": "Threat actors seek a coherent picture of the spacecraft and its supporting ecosystem to reduce uncertainty and plan follow-on actions.",
+   "x_sparta_is_subtechnique": false,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "reconnaissance",
+     "sparta_tactic_id": "ST0001"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "REC-0001",
+     "url": "https://sparta.aerospace.org/technique/REC-0001/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-REC-0001.01",
+   "name": "Software Design",
+   "description": "Adversaries target knowledge of flight and ground software to identify exploitable seams and to build high-fidelity emulators for rehearsal.",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "reconnaissance",
+     "sparta_tactic_id": "ST0001"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "REC-0001.01",
+     "url": "https://sparta.aerospace.org/technique/REC-0001/01/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-REC-0001.02",
+   "name": "Firmware",
+   "description": "Firmware intelligence covers microcontroller images, programmable logic bitstreams, boot ROM behavior, peripheral configuration blobs, and anti-rollback or secure-boot settings for devices on the bus.",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "reconnaissance",
+     "sparta_tactic_id": "ST0001"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "REC-0001.02",
+     "url": "https://sparta.aerospace.org/technique/REC-0001/02/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-REC-0001.03",
+   "name": "Cryptographic Algorithms",
+   "description": "Adversaries look for the complete crypto picture: algorithms and modes, key types and lifecycles, authentication schemes, counter or time-tag handling, anti-replay windows, link-layer protections, and any differences...",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "reconnaissance",
+     "sparta_tactic_id": "ST0001"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "REC-0001.03",
+     "url": "https://sparta.aerospace.org/technique/REC-0001/03/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-REC-0001.04",
+   "name": "Data Bus",
+   "description": "Bus intelligence focuses on which protocols are used (e.g., MIL-STD-1553, SpaceWire, etc.), controller roles, addressing, timings, arbitration, redundancy management, and the location of critical endpoints on each...",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "reconnaissance",
+     "sparta_tactic_id": "ST0001"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "REC-0001.04",
+     "url": "https://sparta.aerospace.org/technique/REC-0001/04/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-REC-0001.05",
+   "name": "Thermal Control System",
+   "description": "Adversaries seek a working map of the thermal architecture and its operating envelopes to anticipate stress points and plan timing for other techniques.",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "reconnaissance",
+     "sparta_tactic_id": "ST0001"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "REC-0001.05",
+     "url": "https://sparta.aerospace.org/technique/REC-0001/05/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-REC-0001.06",
+   "name": "Maneuver & Control",
+   "description": "Threat actors collect details of the guidance, navigation, and control (GNC) stack to predict vehicle response and identify leverage points during station-keeping, momentum management, and anomaly recovery.",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "reconnaissance",
+     "sparta_tactic_id": "ST0001"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "REC-0001.06",
+     "url": "https://sparta.aerospace.org/technique/REC-0001/06/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-REC-0001.07",
+   "name": "Payload",
+   "description": "Adversaries pursue a clear picture of payload type, operating modes, command set, and data paths to and from the bus and ground.",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "reconnaissance",
+     "sparta_tactic_id": "ST0001"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "REC-0001.07",
+     "url": "https://sparta.aerospace.org/technique/REC-0001/07/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-REC-0001.08",
+   "name": "Power",
+   "description": "Reconnaissance of the electrical power system (EPS) focuses on generation, storage, distribution, and autonomy.",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "reconnaissance",
+     "sparta_tactic_id": "ST0001"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "REC-0001.08",
+     "url": "https://sparta.aerospace.org/technique/REC-0001/08/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-REC-0001.09",
+   "name": "Fault Management",
+   "description": "Fault management (FDIR/autonomy/safing) materials are a prime reconnaissance target because they encode how the spacecraft detects, classifies, and responds to off-nominal states.",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "reconnaissance",
+     "sparta_tactic_id": "ST0001"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "REC-0001.09",
+     "url": "https://sparta.aerospace.org/technique/REC-0001/09/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-REC-0002",
+   "name": "Gather Spacecraft Descriptors",
+   "description": "Threat actors compile a concise but highly actionable dossier of “who/what/where/when” attributes about the spacecraft and mission.",
+   "x_sparta_is_subtechnique": false,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "reconnaissance",
+     "sparta_tactic_id": "ST0001"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "REC-0002",
+     "url": "https://sparta.aerospace.org/technique/REC-0002/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-REC-0002.01",
+   "name": "Identifiers",
+   "description": "Adversaries enumerate and correlate all identifiers that uniquely tag the vehicle throughout its lifecycle and across systems.",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "reconnaissance",
+     "sparta_tactic_id": "ST0001"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "REC-0002.01",
+     "url": "https://sparta.aerospace.org/technique/REC-0002/01/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-REC-0002.02",
+   "name": "Organization",
+   "description": "Threat actors map the human and institutional terrain surrounding the mission to find leverage for phishing, credential theft, invoice fraud, or supply-chain compromise.",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "reconnaissance",
+     "sparta_tactic_id": "ST0001"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "REC-0002.02",
+     "url": "https://sparta.aerospace.org/technique/REC-0002/02/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-REC-0002.03",
+   "name": "Operations",
+   "description": "Adversaries collect high-level operational descriptors to predict when the mission will be busy, distracted, or temporarily less instrumented.",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "reconnaissance",
+     "sparta_tactic_id": "ST0001"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "REC-0002.03",
+     "url": "https://sparta.aerospace.org/technique/REC-0002/03/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-REC-0003",
+   "name": "Gather Spacecraft Communications Information",
+   "description": "Threat actors assemble a detailed picture of the mission’s RF and networking posture across TT&C and payload links.",
+   "x_sparta_is_subtechnique": false,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "reconnaissance",
+     "sparta_tactic_id": "ST0001"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "REC-0003",
+     "url": "https://sparta.aerospace.org/technique/REC-0003/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-REC-0003.01",
+   "name": "Communications Equipment",
+   "description": "Adversaries inventory space and ground RF equipment to infer capabilities, limits, and attack surfaces.",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "reconnaissance",
+     "sparta_tactic_id": "ST0001"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "REC-0003.01",
+     "url": "https://sparta.aerospace.org/technique/REC-0003/01/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-REC-0003.02",
+   "name": "Commanding Details",
+   "description": "Threat actors study how commands are formed, authorized, scheduled, and delivered.",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "reconnaissance",
+     "sparta_tactic_id": "ST0001"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "REC-0003.02",
+     "url": "https://sparta.aerospace.org/technique/REC-0003/02/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-REC-0003.03",
+   "name": "Mission-Specific Channel Scanning",
+   "description": "Beyond TT&C, many missions expose additional RF or network surfaces: high-rate payload downlinks (e.g., X/Ka-band), user terminals, inter-satellite crosslinks, and hosted-payload channels that may be operated by...",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "reconnaissance",
+     "sparta_tactic_id": "ST0001"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "REC-0003.03",
+     "url": "https://sparta.aerospace.org/technique/REC-0003/03/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-REC-0003.04",
+   "name": "Valid Credentials",
+   "description": "Adversaries seek any credential that would let them authenticate as a legitimate actor in space, ground, or supporting cloud networks.",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "reconnaissance",
+     "sparta_tactic_id": "ST0001"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "REC-0003.04",
+     "url": "https://sparta.aerospace.org/technique/REC-0003/04/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-REC-0004",
+   "name": "Gather Launch Information",
+   "description": "Adversaries collect structured launch intelligence to forecast when and how mission assets will transition through their most time-compressed, change-prone phase.",
+   "x_sparta_is_subtechnique": false,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "reconnaissance",
+     "sparta_tactic_id": "ST0001"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "REC-0004",
+     "url": "https://sparta.aerospace.org/technique/REC-0004/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-REC-0004.01",
+   "name": "Flight Termination",
+   "description": "Threat actors may attempt to learn how the launch vehicle’s flight termination capability is architected and governed, command-destruct versus autonomous flight termination (AFTS), authority chains, cryptographic...",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "reconnaissance",
+     "sparta_tactic_id": "ST0001"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "REC-0004.01",
+     "url": "https://sparta.aerospace.org/technique/REC-0004/01/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-REC-0005",
+   "name": "Eavesdropping",
+   "description": "Adversaries seek to capture mission communications across terrestrial networks and RF/optical links to reconstruct protocols, extract telemetry, and derive operational rhythms.",
+   "x_sparta_is_subtechnique": false,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "reconnaissance",
+     "sparta_tactic_id": "ST0001"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "REC-0005",
+     "url": "https://sparta.aerospace.org/technique/REC-0005/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-REC-0005.01",
+   "name": "Uplink Intercept Eavesdropping",
+   "description": "Uplink reconnaissance focuses on capturing the command path from ground to spacecraft to learn telecommand framing, authentication fields, timing, and anti-replay behavior.",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "reconnaissance",
+     "sparta_tactic_id": "ST0001"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "REC-0005.01",
+     "url": "https://sparta.aerospace.org/technique/REC-0005/01/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-REC-0005.02",
+   "name": "Downlink Intercept",
+   "description": "Downlink collection aims to harvest housekeeping telemetry, event logs, ephemerides, payload data, and operator annotations that reveal system state and procedures.",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "reconnaissance",
+     "sparta_tactic_id": "ST0001"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "REC-0005.02",
+     "url": "https://sparta.aerospace.org/technique/REC-0005/02/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-REC-0005.03",
+   "name": "Proximity Operations",
+   "description": "In proximity scenarios, an adversary platform (or co-located payload) attempts to observe emissions and intra-vehicle traffic at close range, RF side-channels, optical/lasercom leakage, and, in extreme cases,...",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "reconnaissance",
+     "sparta_tactic_id": "ST0001"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "REC-0005.03",
+     "url": "https://sparta.aerospace.org/technique/REC-0005/03/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-REC-0005.04",
+   "name": "Active Scanning (RF/Optical)",
+   "description": "Active scanning moves beyond passive collection: an adversary transmits or injects probes intended to elicit identifiable responses that reveal frequencies, protocols, or device behavior.",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "reconnaissance",
+     "sparta_tactic_id": "ST0001"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "REC-0005.04",
+     "url": "https://sparta.aerospace.org/technique/REC-0005/04/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-REC-0006",
+   "name": "Gather FSW Development Information",
+   "description": "Adversaries collect a cradle-to-operations view of how flight software is built, tested, signed, and released.",
+   "x_sparta_is_subtechnique": false,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "reconnaissance",
+     "sparta_tactic_id": "ST0001"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "REC-0006",
+     "url": "https://sparta.aerospace.org/technique/REC-0006/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-REC-0006.01",
+   "name": "Development Environment",
+   "description": "Threat actors enumerate the exact environment used to produce flight builds: IDEs and plugins, cross-compilers and SDKs, container images/VMs, environment variables, path conventions, build systems, static libraries,...",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "reconnaissance",
+     "sparta_tactic_id": "ST0001"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "REC-0006.01",
+     "url": "https://sparta.aerospace.org/technique/REC-0006/01/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-REC-0006.02",
+   "name": "Security Testing Tools",
+   "description": "Adversaries study how you test to learn what you don’t test.",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "reconnaissance",
+     "sparta_tactic_id": "ST0001"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "REC-0006.02",
+     "url": "https://sparta.aerospace.org/technique/REC-0006/02/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-REC-0007",
+   "name": "Monitor for Safe-Mode Indicators",
+   "description": "Adversaries watch for telltale signs that the spacecraft has entered a safed or survival configuration, typically sun-pointing or torque-limited attitude, reduced payload activity, conservative power/thermal...",
+   "x_sparta_is_subtechnique": false,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "reconnaissance",
+     "sparta_tactic_id": "ST0001"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "REC-0007",
+     "url": "https://sparta.aerospace.org/technique/REC-0007/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-REC-0008",
+   "name": "Gather Supply Chain Information",
+   "description": "Threat actors map the end-to-end pathway by which hardware, software, data, and people move from design through AIT, launch, and on-orbit sustainment.",
+   "x_sparta_is_subtechnique": false,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "reconnaissance",
+     "sparta_tactic_id": "ST0001"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "REC-0008",
+     "url": "https://sparta.aerospace.org/technique/REC-0008/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-REC-0008.01",
+   "name": "Hardware Recon",
+   "description": "Adversaries seek insight into component sources, screening levels, test histories, and configuration states to prepare pre-delivery manipulation of boards and modules.",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "reconnaissance",
+     "sparta_tactic_id": "ST0001"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "REC-0008.01",
+     "url": "https://sparta.aerospace.org/technique/REC-0008/01/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-REC-0008.02",
+   "name": "Software Recon",
+   "description": "Threat actors enumerate the software factory: where source lives, how dependencies are pulled, how artifacts are built, signed, stored, and promoted to flight.",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "reconnaissance",
+     "sparta_tactic_id": "ST0001"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "REC-0008.02",
+     "url": "https://sparta.aerospace.org/technique/REC-0008/02/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-REC-0008.03",
+   "name": "Known Vulnerabilities",
+   "description": "Adversaries correlate discovered component and software versions with public and private vulnerability sources to assemble a ready exploit catalog.",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "reconnaissance",
+     "sparta_tactic_id": "ST0001"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "REC-0008.03",
+     "url": "https://sparta.aerospace.org/technique/REC-0008/03/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-REC-0008.04",
+   "name": "Business Relationships",
+   "description": "Threat actors map contractual and operational relationships to identify the weakest well-connected node.",
+   "x_sparta_is_subtechnique": true,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "reconnaissance",
+     "sparta_tactic_id": "ST0001"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "REC-0008.04",
+     "url": "https://sparta.aerospace.org/technique/REC-0008/04/"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--sparta-REC-0009",
+   "name": "Gather Mission Information",
+   "description": "Adversaries compile a CONOPS-level portrait of the mission to predict priorities, constraints, and operational rhythms.",
+   "x_sparta_is_subtechnique": false,
+   "x_sparta_deprecated": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "sparta",
+     "phase_name": "reconnaissance",
+     "sparta_tactic_id": "ST0001"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "sparta",
+     "external_id": "REC-0009",
+     "url": "https://sparta.aerospace.org/technique/REC-0009/"
+    }
+   ]
+  }
+ ]
 }
