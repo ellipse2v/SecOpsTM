@@ -26,6 +26,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
+from threat_analysis.core.asset_technique_mapper import ScoredTechnique
 from threat_analysis.core.gdaf_engine import AttackScenario, AttackHop
 
 logger = logging.getLogger(__name__)
@@ -106,6 +107,17 @@ class AttackFlowBuilder:
         x_pos += 360
 
         for hop in scenario.hops:
+            # Enabler steps (core/technique_states.py): techniques that obtain the
+            # lead technique's preconditions, chained in sequence before the hop.
+            for enabler_id in getattr(hop, "enablers", []) or []:
+                enabler_node = self._make_action_node(self._enabler_technique(enabler_id, hop))
+                all_objects.extend(self._flatten(enabler_node))
+                layout[enabler_node["node"]["instance"]] = [x_pos, 0]
+                x_pos += 360
+                for prev in previous_nodes:
+                    all_objects.extend(self._make_connection(prev, enabler_node["node"]))
+                previous_nodes = [enabler_node["node"]]
+
             # Filter techniques above the score threshold (always keep at least the best one)
             eligible = [t for t in hop.techniques if t.score >= min_score]
             if not eligible and hop.techniques:
@@ -150,6 +162,18 @@ class AttackFlowBuilder:
                 all_objects.extend(self._make_connection(act, asset_node["node"]))
 
             previous_nodes = [asset_node["node"]]
+
+            # Condition node: what the attacker holds after this hop, which the
+            # next hop's techniques may require (Attack Flow v2 "condition").
+            if getattr(hop, "grants", None):
+                cond_node = self._make_condition_node(
+                    f"Attacker gains {', '.join(hop.grants)} ({hop.asset_name})"
+                )
+                all_objects.extend(self._flatten(cond_node))
+                layout[cond_node["node"]["instance"]] = [x_pos, 0]
+                x_pos += 360
+                all_objects.extend(self._make_connection(asset_node["node"], cond_node["node"]))
+                previous_nodes = [cond_node["node"]]
 
         # Objective node (final goal)
         obj_desc = (
@@ -253,6 +277,29 @@ class AttackFlowBuilder:
                 ["ttp", ttp_value],
                 ["description", f"{tech.name} ({tech.id}) — {tech.rationale}"],
             ],
+            "anchors": anchors,
+            "_anchors_list": anchor_objs,
+        }
+        return {"node": node, "anchors": anchor_objs}
+
+    @staticmethod
+    def _enabler_technique(tech_id: str, hop: AttackHop) -> ScoredTechnique:
+        from threat_analysis.core.attack_candidates import technique_names, technique_tactics
+        return ScoredTechnique(
+            id=tech_id,
+            name=technique_names().get(tech_id, tech_id),
+            tactics=technique_tactics(tech_id),
+            score=0.0,
+            rationale=f"precondition for the technique used on {hop.asset_name}",
+        )
+
+    def _make_condition_node(self, description: str) -> Dict:
+        instance_id = str(uuid.uuid4())
+        anchors, anchor_objs = self._make_anchors()
+        node = {
+            "id": "condition",
+            "instance": instance_id,
+            "properties": [["description", description]],
             "anchors": anchors,
             "_anchors_list": anchor_objs,
         }

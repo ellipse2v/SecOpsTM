@@ -21,7 +21,10 @@ Counts what the 2026-11-08 evaluation measured by hand
 - **one-hop share**        scenarios with a single hop, which are not a path;
 - **techniques**           distinct lead techniques (the first of each hop), and
                            the share of the two most used: low diversity shows as a
-                           small count and a high share.
+                           small count and a high share;
+- **unmet preconditions**  share of hops whose lead technique needs something the
+                           attacker does not hold yet (an account, a foothold, ...),
+                           replayed through core/technique_states.py.
 
     python -m tooling.eval.path_quality --out tooling/eval/results/path-quality-$(date +%F).json
 """
@@ -64,6 +67,9 @@ def path_metrics(scenarios: List[Any]) -> Dict[str, Any]:
     top2 = sum(c for _, c in usage.most_common(2))
     hops = sum(len(s.hops) for s in scenarios)
     levels = Counter(s.risk_level for s in scenarios)
+    from threat_analysis.core.technique_states import replay_unmet
+    unmet = [replay_unmet(s.hops, getattr(s, "actor_entry_preference", "")) for s in scenarios]
+    unmet_total = sum(t for _, t in unmet)
     return {
         "scenarios": n,
         "routes": len(routes),
@@ -71,6 +77,8 @@ def path_metrics(scenarios: List[Any]) -> Dict[str, Any]:
         "lead_techniques": len(usage),
         "top2_lead_share": round(top2 / len(leads), 3) if leads else 0.0,
         "hops": hops,
+        "unmet_precondition_rate": round(sum(b for b, _ in unmet) / unmet_total, 3) if unmet_total else 0.0,
+        "enabler_steps": sum(len(getattr(h, "enablers", []) or []) for s in scenarios for h in s.hops),
         "risk_levels": dict(sorted(levels.items())),
         "top_leads": usage.most_common(5),
     }
@@ -87,11 +95,12 @@ def main(argv: Optional[List[str]] = None) -> int:
         p.name for p in TEMPLATE_ROOT.iterdir() if p.is_dir() and (p / "context").is_dir()
     )
     results = {name: path_metrics(scenarios_for(name)) for name in names}
-    print("| Template | Scenarios | Routes | 1-hop | Lead techniques | Top-2 share |")
-    print("|---|---|---|---|---|---|")
+    print("| Template | Scenarios | Routes | 1-hop | Lead techniques | Top-2 share | Unmet | Enablers |")
+    print("|---|---|---|---|---|---|---|---|")
     for name, r in results.items():
         print(f"| {name} | {r['scenarios']} | {r['routes']} | {r['one_hop_share']} | "
-              f"{r['lead_techniques']} | {r['top2_lead_share']} |")
+              f"{r['lead_techniques']} | {r['top2_lead_share']} | "
+              f"{r['unmet_precondition_rate']} | {r['enabler_steps']} |")
     if args.out:
         args.out.parent.mkdir(parents=True, exist_ok=True)
         args.out.write_text(json.dumps(results, indent=2), encoding="utf-8")

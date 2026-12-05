@@ -194,6 +194,15 @@ class RuleBasedThreatGenerator:
         for actor_info in self.threat_model.actors:
             self._apply_rules(actor_info, "actors", {"name": actor_info['name']}, actor_info['name'])
 
+        # Follow-on threats from what the first ones give the attacker (credentials,
+        # interception position): core/second_order_threats.py.
+        from threat_analysis.core.second_order_threats import second_order_threats
+        for t in second_order_threats(
+            list(self.threats), self.threat_model.servers, self.threat_model.dataflows,
+            self._is_authenticated,
+        ):
+            self._add_threat(t.pop("component"), t.pop("description"), **t)
+
         return self.threats
 
 def get_custom_threats(threat_model):

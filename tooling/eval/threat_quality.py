@@ -180,7 +180,12 @@ def known_attack_ids() -> set:
     """Every technique ID of the local ATT&CK corpus (revoked ones included)."""
     from threat_analysis.core.attack_id_validator import AttackIdValidator
 
-    index = AttackIdValidator._load_index()
+    # Read the corpus afresh: the class-level cache may hold a stub set by a test.
+    cached, AttackIdValidator._index = AttackIdValidator._index, None
+    try:
+        index = AttackIdValidator._load_index()
+    finally:
+        AttackIdValidator._index = cached
     return set(index[0]) if isinstance(index, tuple) else set(index)
 
 

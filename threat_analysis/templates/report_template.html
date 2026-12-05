@@ -1678,9 +1678,19 @@
                         · hop score: {{ hop.hop_score }}
                       </div>
                       {% endif %}
+                      {% if hop.enablers %}
+                      <div class="gdaf-hop-tech">
+                        First obtains preconditions with: {{ hop.enablers | join(', ') }}
+                      </div>
+                      {% endif %}
                       {% if hop.techniques %}
                       <div class="gdaf-hop-tech">
                         Techniques: {{ hop.techniques | join(' &nbsp;|&nbsp; ') }}
+                      </div>
+                      {% endif %}
+                      {% if hop.grants %}
+                      <div class="gdaf-hop-tech">
+                        Attacker gains: {{ hop.grants | join(', ') }}
                       </div>
                       {% endif %}
                     </div>
