@@ -233,3 +233,28 @@ def test_generic_server_threats_cover_untyped_servers():
     descriptions = _threats_on(tm, "Box")
     for prefix in ("Unpatched OS", "Insecure security configuration", "Unauthorized privilege escalation", "Lack of monitoring"):
         assert any(d.startswith(prefix) for d in descriptions)
+
+
+def test_victim_threats_skip_an_actor_without_an_account():
+    # An actor declared with authenticity=none is the adversary: it is not phished and
+    # has no action to repudiate (bogus threats found by tooling/eval/threat_quality.py).
+    dsl = """# System Model: Adversary actor
+
+## Actors
+- **Intruder**: authenticity=none, isTrusted=False
+- **Clerk**: authenticity=credentials, isTrusted=True
+
+## Servers
+- **App**: type=app-service
+
+## Dataflows
+- **Use**: from="Clerk", to="App", protocol=HTTPS
+"""
+    tm = ThreatModel("Adversary actor", "unless fixture")
+    ModelParser(tm, tm.mitre_mapper).parse_markdown(dsl)
+    threats = RuleBasedThreatGenerator(tm).generate_threats()
+    intruder = [t["description"] for t in threats if t["component"] == "Intruder"]
+    clerk = [t["description"] for t in threats if t["component"] == "Clerk"]
+    assert not any("phishing" in d or "Repudiation" in d for d in intruder)
+    assert any("may attempt to inject" in d for d in intruder)
+    assert any("phishing" in d for d in clerk) and any("Repudiation" in d for d in clerk)
