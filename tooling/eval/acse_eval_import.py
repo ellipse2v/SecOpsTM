@@ -25,8 +25,9 @@ node creation (``x = Lambda("Label")``), clusters (``with Cluster("Name"):``), e
 chain) and ``for`` loops over literal lists or list variables. Statements it does not
 understand are counted in ``import_notes`` so a weak conversion is visible.
 
-For every scenario it writes ``<out>/<scenario>/model.md`` (SecOpsTM DSL) and
-``<out>/<scenario>/ground_truth.yaml`` (ATT&CK ids, STRIDE categories per affected
+For every scenario it writes ``threatModel_Template/ACSE_Eval/<scenario>/model.md``
+(SecOpsTM DSL, with a placeholder BOM per server) and
+``tooling/eval/fixtures/acse_eval/<scenario>/ground_truth.yaml`` (ATT&CK ids, STRIDE categories per affected
 component, CWE and OWASP ids). The dataset itself is not needed afterwards:
 
     python -m tooling.eval.acse_eval_import --data-dir _bench_data/acse-eval
@@ -47,7 +48,9 @@ from typing import Dict, Iterable, List, Optional, Tuple
 
 import yaml
 
-OUT_DEFAULT = Path(__file__).resolve().parent / "fixtures" / "acse_eval"
+REPO_ROOT = Path(__file__).resolve().parents[2]
+MODELS_DEFAULT = REPO_ROOT / "threatModel_Template" / "ACSE_Eval"
+TRUTH_DEFAULT = Path(__file__).resolve().parent / "fixtures" / "acse_eval"
 SOURCE = "https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (arXiv 2505.11565)"
 
 ATTACK_ID = re.compile(r"\bT\d{4}(?:\.\d{3})?\b")
@@ -117,6 +120,7 @@ ACTOR_CLASSES = {"user", "users", "client", "mobileclient", "person", "mobile", 
 ACTOR_MODULES = {"onprem.client", "generic.device", "aws.general"}
 UNTRUSTED_CLUSTER = re.compile(r"internet|external|public|client|user|on.?prem|corporate|partner|"
                                r"third|customer|end.?user|mobile|browser|developer", re.I)
+CREDENTIAL_TYPES = {"secrets_manager", "iam", "identity-provider", "pki", "database"}
 IMPLICIT_ENTRY_TYPES = {"cdn", "api-gateway", "load-balancer", "waf"}
 IMPLICIT_USER = "Internet User (implicit)"
 EXPOSED_TYPES = {"cdn", "api-gateway", "load-balancer", "waf", "dns", "vpn-gateway"}
@@ -548,7 +552,7 @@ def to_markdown(scenario: str, diagram: Diagram, description: str = "", commit: 
                  f'description="{n.module or "custom"} {n.cls}"']
         if i in from_actor or (stype in EXPOSED_TYPES and not boundary_trusted(boundary_of(n, False), [n])):
             attrs.append("internet_facing=True")
-        if stype in ("secrets_manager", "iam", "identity-provider", "pki", "database"):
+        if stype in CREDENTIAL_TYPES:
             attrs.append("credentials_stored=True")
         lines.append(f"- **{n.name}**: {', '.join(attrs)}")
     lines += ["", "## Dataflows"]
@@ -613,7 +617,7 @@ def ground_truth(scenario: str, threats: List[dict], capec_note: str = "") -> di
     return {
         "case": scenario,
         "source": SOURCE,
-        "model": f"tooling/eval/fixtures/acse_eval/{scenario}/model.md",
+        "model": f"threatModel_Template/ACSE_Eval/{scenario}/model.md",
         "attack": attack,
         "cwe": sorted({c for t in gt_threats for c in t["cwe"]}),
         "owasp": sorted({o for t in gt_threats for o in t["owasp"]}),
@@ -633,7 +637,30 @@ def capec_to_cwe(xml_path: Path) -> Dict[str, List[str]]:
     return mapping
 
 
-def import_dataset(data_dir: Path, out_dir: Path, show_unparsed: bool = False) -> List[dict]:
+def write_bom(model_dir: Path, diagram: Diagram, scenario: str) -> None:
+    """One placeholder BOM per server, as `secopstm validate` expects for every template."""
+    from threat_analysis.validate import _normalize_bom_key
+
+    bom = model_dir / "BOM"
+    bom.mkdir(parents=True, exist_ok=True)
+    for n in diagram.nodes.values():
+        if is_actor(n):
+            continue
+        service = f"{n.module} {n.cls}".strip()
+        doc = (f"# BOM: {n.name}\n"
+               f"# Source: ACSE-Eval scenario {scenario}, diagram.py (arXiv 2505.11565,\n"
+               f"# https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval). Placeholder written by\n"
+               f"# tooling.eval.acse_eval_import: the dataset gives no versions or CVEs.\n"
+               + yaml.safe_dump({"asset": n.name, "software_version": service, "known_cves": [],
+                                 "credentials_stored": node_type(n) in CREDENTIAL_TYPES,
+                                 "notes": f"diagrams class {service}; no inventory in the dataset."},
+                                sort_keys=False, allow_unicode=True))
+        (bom / f"{_normalize_bom_key(n.name)}.yaml").write_text(doc, encoding="utf-8")
+
+
+def import_dataset(data_dir: Path, model_root: Path, truth_root: Optional[Path] = None,
+                   show_unparsed: bool = False) -> List[dict]:
+    truth_root = truth_root or model_root
     index: Dict[str, str] = {}
     jsonl = data_dir / "data.jsonl"
     if jsonl.exists():
@@ -660,10 +687,17 @@ def import_dataset(data_dir: Path, out_dir: Path, show_unparsed: bool = False) -
         description = index.get(name, "")
         if len(description) > 1500:
             description = description[:1500].rsplit(" ", 1)[0] + " ..."
-        target = out_dir / name
+        model_dir = model_root / name
+        model_dir.mkdir(parents=True, exist_ok=True)
+        (model_dir / "model.md").write_text(to_markdown(name, diagram, description, commit), encoding="utf-8")
+        write_bom(model_dir, diagram, name)
+        target = truth_root / name
         target.mkdir(parents=True, exist_ok=True)
-        (target / "model.md").write_text(to_markdown(name, diagram, description, commit), encoding="utf-8")
         truth = ground_truth(name, threats)
+        try:
+            truth["model"] = (model_dir / "model.md").resolve().relative_to(REPO_ROOT).as_posix()
+        except ValueError:
+            truth["model"] = str((model_dir / "model.md").resolve())
         if commit:
             truth["source"] = f"{SOURCE}, commit {commit}, folder {name}/threat-model.json"
         truth["import_notes"] = {"nodes": len(diagram.nodes), "edges": len(diagram.edges),
@@ -677,12 +711,13 @@ def import_dataset(data_dir: Path, out_dir: Path, show_unparsed: bool = False) -
     return report
 
 
-NOTICE = """# ACSE-Eval derived fixtures
+NOTICE = """# ACSE-Eval derived files
 
-The `ground_truth.yaml` files in this folder keep the threat models of the ACSE-Eval
-dataset (Munshi et al., "ACSE-Eval: Can LLMs threat model real-world cloud
-infrastructure?", arXiv 2505.11565), and each `model.md` is converted from the
-scenario's `diagram.py`. Source: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval
+The models in threatModel_Template/ACSE_Eval/<scenario>/ (model.md and BOM/) are
+converted from each scenario's `diagram.py`, and the `ground_truth.yaml` files in
+tooling/eval/fixtures/acse_eval/<scenario>/ keep its expert `threat-model.json`. Both
+come from the ACSE-Eval dataset (Munshi et al., "ACSE-Eval: Can LLMs threat model
+real-world cloud infrastructure?", arXiv 2505.11565). Source: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval
 (dataset card: CC BY-SA 4.0; `data-metadata.json` says MIT). These files are shared
 under CC BY-SA 4.0 with attribution to the ACSE-Eval authors. They were generated with
 `python -m tooling.eval.acse_eval_import`; regenerate them rather than editing them.
@@ -692,19 +727,21 @@ under CC BY-SA 4.0 with attribution to the ACSE-Eval authors. They were generate
 def main(argv: Optional[List[str]] = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--data-dir", type=Path, required=True, help="local clone of the ACSE-Eval dataset")
-    parser.add_argument("--out", type=Path, default=OUT_DEFAULT)
+    parser.add_argument("--models", type=Path, default=MODELS_DEFAULT, help="where the models go")
+    parser.add_argument("--truth", type=Path, default=TRUTH_DEFAULT, help="where the ground truth goes")
     parser.add_argument("--show-unparsed", action="store_true",
                         help="print the source lines the reader did not understand")
     parser.add_argument("--capec-xml", type=Path, help="CAPEC XML, to write capec_to_cwe.json next to the cases")
     args = parser.parse_args(argv)
-    report = import_dataset(args.data_dir, args.out, args.show_unparsed)
-    (args.out / "NOTICE.md").write_text(NOTICE, encoding="utf-8")
+    report = import_dataset(args.data_dir, args.models, args.truth, args.show_unparsed)
+    for folder in (args.models, args.truth):
+        (folder / "NOTICE.md").write_text(NOTICE, encoding="utf-8")
     if args.capec_xml:
-        (args.out / "capec_to_cwe.json").write_text(
+        (args.truth / "capec_to_cwe.json").write_text(
             json.dumps(capec_to_cwe(args.capec_xml), indent=0, sort_keys=True) + "\n", encoding="utf-8")
     empty = [r["case"] for r in report if r["nodes"] == 0 or r["edges"] == 0]
     shaky = [r["case"] for r in report if r["unparsed_statements"]]
-    print(f"{len(report)} scenarios written to {args.out}")
+    print(f"{len(report)} scenarios: models in {args.models}, ground truth in {args.truth}")
     print(f"  without nodes or edges: {len(empty)} {empty[:10]}")
     print(f"  with unparsed statements: {len(shaky)} {shaky[:10]}")
     return 0
