@@ -402,6 +402,17 @@ A JSON array of all `AttackScenario` objects:
 
 One Attack Flow `.afb` file per scenario, written to `output/gdaf/<objective_id>/<actor_id>_<scenario_id>.afb`. These files are valid Attack Flow JSON that can be opened in the [Attack Flow Builder](https://center-for-threat-informed-defense.github.io/attack-flow/ui/) web application.
 
+### `opengraph.json` (BloodHound CE)
+
+`output/<run>/gdaf/opengraph.json` holds the same graph and paths in the [BloodHound OpenGraph](https://bloodhound.specterops.io/opengraph/developer/graph-data) format (BloodHound CE v8+, *Administration → File Ingest*). Node kinds: `STMServer`, `STMActor` (model actors), `STMThreatActor`, `STMObjective`. Edge kinds: `STMDataflow` (model dataflows), `STMEntersAt`, `STMAttackStep` (one GDAF hop, aggregated over scenarios: `scenarios`, `techniques`, `success_probability`, `max_risk_score`) and `STMReachesObjective`. Servers carry `choke_point` and `kev_cves`. Example Cypher query:
+
+```cypher
+MATCH p=(:STMThreatActor)-[:STMEntersAt|STMAttackStep*1..8]->(:STMServer)-[:STMReachesObjective]->(:STMObjective)
+RETURN p
+```
+
+The export is a one-way view for exploration; a MAL (Meta Attack Language) export is not implemented.
+
 ---
 
 ## Integration with Project Mode (Sub-model Bridging)
@@ -674,6 +685,8 @@ The `data_value` adds `data_value × 0.3` to the hop's `hop_weight`. A dataflow 
 | `threat_analysis/core/gdaf_engine.py` | `GDAFEngine` — main engine: context loading, graph construction, BFS, scenario assembly |
 | `threat_analysis/core/asset_technique_mapper.py` | `AssetTechniqueMapper`, `ScoredTechnique` — maps asset type + attributes to ranked MITRE techniques |
 | `threat_analysis/generation/attack_flow_builder.py` | `AttackFlowBuilder` — serializes `AttackScenario` objects to `.afb` Attack Flow files |
+| `threat_analysis/generation/opengraph_export.py` | BloodHound OpenGraph export of the GDAF graph and paths |
+| `threat_analysis/core/choke_points.py` | Choke points: greedy fixes and minimum node cut over the scenarios |
 | `config/context.yaml` | Default context file (edit to define your objectives and actors) |
 | `threatModel_Template/On-Prem_Enterprise_Network/context/enterprise_onprem_context.yaml` | Example context for on-premises enterprise networks |
 | `threat_analysis/external_data/enterprise-attack.json` | MITRE ATT&CK Enterprise dataset (loaded once, class-level cache) |
