@@ -36,6 +36,7 @@ from threat_analysis.core.bom_loader import BOMLoader
 from threat_analysis.core.cve_service import ctid_attack_mapping
 from threat_analysis.core import technique_states
 from threat_analysis.core.exploit_priors import node_prior
+from threat_analysis.core.technique_cooccurrence import affinity
 
 logger = logging.getLogger(__name__)
 
@@ -709,6 +710,7 @@ class GDAFEngine:
         # _pick_lead) instead of independently of the previous hops.
         state = technique_states.start_state(actor.get("entry_preference"))
         used_leads: set = set()
+        path_techniques: List[str] = []  # leads and enablers so far, in order
 
         for i, (node_name, edge) in enumerate(path):
             # Skip the very first entry (that's the attacker actor, not a hop target)
@@ -757,7 +759,9 @@ class GDAFEngine:
             )
             techniques, enablers, unmet = self._pick_lead(
                 techniques, node_name, state, used_leads, is_entry=(hop_pos == "entry"),
+                path_techniques=path_techniques,
             )
+            path_techniques += enablers + ([techniques[0].id] if techniques else [])
             hop_grants: List[str] = []
             for e in enablers:
                 hop_grants += state.gain(e, node_name)
@@ -879,6 +883,11 @@ class GDAFEngine:
     _HOP_TECHNIQUES = 3
     _ENABLER_COST = 0.2
     _REPEAT_COST = 0.5
+    # Bonus for a candidate that real intrusions combine with the path so far
+    # (CTID TIE co-occurrence, core/technique_cooccurrence.py): up to this much.
+    _COOCCURRENCE_WEIGHT = 0.3
+    _OVERUSE_STEP = 0.03
+    _OVERUSE_CAP = 0.3
 
     def _pick_lead(
         self,
@@ -887,28 +896,40 @@ class GDAFEngine:
         state: "technique_states.AttackerState",
         used_leads: set,
         is_entry: bool,
+        path_techniques: Optional[List[str]] = None,
     ) -> Tuple[List[ScoredTechnique], List[str], List[str]]:
         """Choose the hop's lead technique given what the attacker already holds.
 
         Effective score = mapper score − cost per enabler step needed − cost if the
-        technique already led an earlier hop. The lead goes first, followed by the
+        technique already led an earlier hop + a co-occurrence bonus when real
+        intrusions combine it with the techniques already on the path. The lead goes first, followed by the
         next best techniques (OR branches in the .afb). Returns (techniques,
         enablers for the lead, preconditions still unmet).
         """
         if not techniques:
             return [], [], []
         pool_ids = [t.id for t in techniques]
+        used_families = {u.split(".")[0] for u in used_leads}
+        # Model-wide lead usage: a family that already leads many hops in other
+        # scenarios costs a little more, so the report is not 40 × the same two.
+        usage = getattr(self, "_lead_usage", None)
+        if usage is None:
+            usage = self._lead_usage = {}
         best = None
         for t in techniques:
             enablers, unmet = technique_states.plan_enablers(
                 t.id, node_name, state, is_entry, preferred=pool_ids,
             )
             eff = (t.score - self._ENABLER_COST * len(enablers)
-                   - (self._REPEAT_COST if t.id in used_leads else 0.0)
+                   - (self._REPEAT_COST if t.id.split(".")[0] in used_families else 0.0)
+                   - min(self._OVERUSE_STEP * usage.get(t.id.split(".")[0], 0), self._OVERUSE_CAP)
+                   + self._COOCCURRENCE_WEIGHT * affinity(t.id, path_techniques or [])
                    - (1.0 if unmet else 0.0))
             if best is None or eff > best[0]:
                 best = (eff, t, enablers, unmet)
         _, lead, enablers, unmet = best
+        fam = lead.id.split(".")[0]
+        usage[fam] = usage.get(fam, 0) + 1
         rest = [t for t in techniques if t is not lead and t.id not in enablers]
         return [lead] + rest[: self._HOP_TECHNIQUES - 1], enablers, unmet
 

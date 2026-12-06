@@ -87,3 +87,34 @@ def test_mapper_boosts_techniques_named_by_threats_on_the_element():
                                                    threat_techniques=["T1213.006"])}
     assert boosted["T1213"].score > plain["T1213"]
     assert "threat on element" in boosted["T1213"].rationale
+
+
+def test_cooccurrence_lift_is_symmetric_family_level_and_neutral_when_unknown():
+    from threat_analysis.core.technique_cooccurrence import affinity, lift
+    assert lift("T1190", "T1505.003") == lift("T1505", "T1190") > 2
+    assert lift("T1003.001", "T1003.006") == 1.0
+    assert lift("T1190", "T9999") == 1.0
+    assert affinity("T1505", []) == 0.0
+    assert 0 < affinity("T1505", ["T1190"]) <= 1.0
+
+
+def test_pick_lead_prefers_what_attackers_chain_after_the_path_so_far():
+    from threat_analysis.core import technique_states as ts
+    from threat_analysis.core.asset_technique_mapper import ScoredTechnique
+    e = _engine()
+    techs = [ScoredTechnique("T1059", "x", [], 1.05, ""), ScoredTechnique("T1505", "y", [], 1.0, "")]
+    state = ts.AttackerState(nodes={"web": {"foothold"}})
+    lead = e._pick_lead(techs, "web", state, set(), is_entry=False, path_techniques=[])[0][0]
+    assert lead.id == "T1059"
+    lead = e._pick_lead(techs, "web", state, set(), is_entry=False, path_techniques=["T1190"])[0][0]
+    assert lead.id == "T1505"  # web shell after exploiting the public app
+
+
+def test_pick_lead_spreads_leads_across_scenarios():
+    from threat_analysis.core import technique_states as ts
+    from threat_analysis.core.asset_technique_mapper import ScoredTechnique
+    e = _engine()
+    techs = [ScoredTechnique("T1190", "x", [], 1.1, ""), ScoredTechnique("T1210", "y", [], 1.0, "")]
+    picks = [e._pick_lead(techs, "web", ts.start_state(None), set(), is_entry=True)[0][0].id
+             for _ in range(6)]
+    assert picks[0] == "T1190" and "T1210" in picks
