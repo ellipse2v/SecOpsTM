@@ -17,8 +17,8 @@
 ACSE-Eval (Munshi et al., arXiv 2505.11565) gives, for each AWS scenario, a diagram and a
 threat model written by security engineers with STRIDE categories, ATT&CK techniques,
 OWASP Top 10 and a CWE per threat. ``tooling.eval.acse_eval_import`` converts each
-diagram to a SecOpsTM model and keeps the threat model as ``ground_truth.yaml`` in
-tooling/eval/fixtures/acse_eval/<scenario>/. This harness runs SecOpsTM on every model
+diagram to a SecOpsTM model in threatModel_Template/ACSE_Eval/<scenario>/ and keeps the
+threat model as ``ground_truth.yaml`` in tooling/eval/fixtures/acse_eval/<scenario>/. This harness runs SecOpsTM on every model
 and reports, per scenario and in total:
 
 - ATT&CK: recall and precision of the technique ids (sub-techniques count for their
