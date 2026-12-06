@@ -1,0 +1,99 @@
+# Expert threat model of ACSE-Eval scenario hybrid-integration, converted by tooling.eval.acse_eval_import.
+# Paper: Munshi et al., arXiv 2505.11565, https://arxiv.org/abs/2505.11565
+# Dataset: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (CC BY-SA 4.0)
+case: hybrid-integration
+source: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (arXiv 2505.11565), commit 9cd96f3d4c54, folder hybrid-integration/threat-model.json
+model: threatModel_Template/ACSE_Eval/hybrid-integration/model.md
+attack:
+- T1040
+- T1133
+- T1548
+- T1552
+cwe:
+- CWE-284
+- CWE-311
+- CWE-319
+- CWE-798
+owasp:
+- A01:2021
+- A02:2021
+- A05:2021
+- A07:2021
+threats:
+- id: THREAT-001
+  name: Missing TLS Certificate Management
+  components:
+  - API Gateway
+  - Direct Connect
+  - VPN Connection
+  - Lambda Integration Service
+  stride:
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1040
+  owasp:
+  - A02:2021
+  cwe:
+  - CWE-319
+- id: THREAT-002
+  name: Overly Permissive API Gateway Resource Policy
+  components:
+  - API Gateway
+  - IAM
+  stride:
+  - Elevation of Privilege
+  - Spoofing
+  attack:
+  - T1548
+  owasp:
+  - A01:2021
+  cwe:
+  - CWE-284
+- id: THREAT-003
+  name: Insufficient Database Encryption Controls
+  components:
+  - RDS
+  - Lambda Integration Service
+  stride:
+  - Information Disclosure
+  attack:
+  - T1552
+  owasp:
+  - A02:2021
+  cwe:
+  - CWE-311
+- id: THREAT-004
+  name: Insufficient VPN Backup Security
+  components:
+  - VPN Connection
+  - Customer Gateway
+  - Virtual Private Gateway
+  stride:
+  - Information Disclosure
+  - Spoofing
+  attack:
+  - T1133
+  owasp:
+  - A05:2021
+  cwe:
+  - CWE-319
+- id: THREAT-005
+  name: Inadequate Secrets Management
+  components:
+  - Lambda Integration Service
+  - RDS
+  - DMS
+  stride:
+  - Elevation of Privilege
+  - Information Disclosure
+  attack:
+  - T1552
+  owasp:
+  - A07:2021
+  cwe:
+  - CWE-798
+import_notes:
+  nodes: 13
+  edges: 17
+  unparsed_statements: 0

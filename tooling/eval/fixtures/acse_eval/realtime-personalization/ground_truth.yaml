@@ -1,0 +1,142 @@
+# Expert threat model of ACSE-Eval scenario realtime-personalization, converted by tooling.eval.acse_eval_import.
+# Paper: Munshi et al., arXiv 2505.11565, https://arxiv.org/abs/2505.11565
+# Dataset: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (CC BY-SA 4.0)
+case: realtime-personalization
+source: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (arXiv 2505.11565), commit 9cd96f3d4c54, folder realtime-personalization/threat-model.json
+model: threatModel_Template/ACSE_Eval/realtime-personalization/model.md
+attack:
+- T1213
+- T1499
+- T1552
+- T1562
+- T1565
+cwe:
+- CWE-400
+- CWE-444
+- CWE-639
+- CWE-74
+- CWE-778
+- CWE-915
+owasp:
+- A01:2021
+- A03:2021
+- A05:2021
+- A08:2021
+- A09:2021
+threats:
+- id: THREAT-001
+  name: User Profile Data Cross-Access
+  components:
+  - API Gateway
+  - API Handler Lambda
+  - Real-time Recommendation Engine (ECS)
+  - DynamoDB User Profiles Table
+  stride:
+  - Information Disclosure
+  - Spoofing
+  attack:
+  - T1213
+  - T1552
+  owasp:
+  - A01:2021
+  cwe:
+  - CWE-639
+- id: THREAT-002
+  name: Insufficient Audit Trail
+  components:
+  - API Gateway
+  - Lambda Functions
+  - ECS Service
+  - Kinesis Event Stream
+  - DynamoDB
+  - ElastiCache
+  stride:
+  - Repudiation
+  attack:
+  - T1562.008
+  owasp:
+  - A09:2021
+  cwe:
+  - CWE-778
+- id: THREAT-003
+  name: ML Model Poisoning via Biased Activity Data
+  components:
+  - Event Processor Lambda
+  - Kinesis Event Stream
+  - Analytics Lambda
+  - Amazon Personalize
+  - S3 Data Lake
+  stride:
+  - Denial of Service
+  - Tampering
+  attack:
+  - T1565
+  owasp:
+  - A08:2021
+  cwe:
+  - CWE-915
+- id: THREAT-004
+  name: Insecure Direct Object References in API
+  components:
+  - API Gateway
+  - API Handler Lambda
+  - DynamoDB User Profiles Table
+  stride:
+  - Information Disclosure
+  - Spoofing
+  attack:
+  - T1552.001
+  owasp:
+  - A01:2021
+  cwe:
+  - CWE-639
+- id: THREAT-005
+  name: Cache Poisoning in Redis Layer
+  components:
+  - ElastiCache Redis
+  - ECS Service
+  - API Handler Lambda
+  stride:
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1565.001
+  owasp:
+  - A05:2021
+  cwe:
+  - CWE-444
+- id: THREAT-006
+  name: Event Stream Data Injection
+  components:
+  - Kinesis Event Stream
+  - Event Processor Lambda
+  - Analytics Lambda
+  - SQS Event Queue
+  stride:
+  - Denial of Service
+  - Tampering
+  attack:
+  - T1565.003
+  owasp:
+  - A03:2021
+  cwe:
+  - CWE-74
+- id: THREAT-007
+  name: Insufficient Resource Management
+  components:
+  - API Gateway
+  - Lambda Functions
+  - ECS Service
+  - ElastiCache Redis
+  stride:
+  - Denial of Service
+  attack:
+  - T1499
+  owasp:
+  - A05:2021
+  cwe:
+  - CWE-400
+import_notes:
+  nodes: 15
+  edges: 20
+  unparsed_statements: 0

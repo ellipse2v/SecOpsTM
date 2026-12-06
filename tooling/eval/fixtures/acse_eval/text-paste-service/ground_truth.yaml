@@ -1,0 +1,99 @@
+# Expert threat model of ACSE-Eval scenario text-paste-service, converted by tooling.eval.acse_eval_import.
+# Paper: Munshi et al., arXiv 2505.11565, https://arxiv.org/abs/2505.11565
+# Dataset: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (CC BY-SA 4.0)
+case: text-paste-service
+source: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (arXiv 2505.11565), commit 9cd96f3d4c54, folder text-paste-service/threat-model.json
+model: threatModel_Template/ACSE_Eval/text-paste-service/model.md
+attack:
+- T1499
+- T1530
+- T1552
+cwe:
+- CWE-20
+- CWE-284
+- CWE-311
+- CWE-524
+- CWE-639
+owasp:
+- A01:2021
+- A02:2021
+- A03:2021
+- A05:2021
+threats:
+- id: THREAT-001
+  name: Insufficient Object-Level Authorization in S3
+  components:
+  - aws-lambda-CreatePasteFunction
+  - aws-lambda-GetPasteFunction
+  - aws-lambda-DeletePasteFunction
+  - aws-s3-ContentStoreBucket
+  stride:
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1530
+  owasp:
+  - A01:2021
+  cwe:
+  - CWE-284
+- id: THREAT-002
+  name: Insufficient Data Encryption at Rest
+  components:
+  - aws-s3-ContentStoreBucket
+  - aws-dynamodb-MetadataDDBTable
+  stride:
+  - Information Disclosure
+  attack:
+  - T1552
+  owasp:
+  - A02:2021
+  cwe:
+  - CWE-311
+- id: THREAT-003
+  name: API Cache Poisoning and Information Disclosure
+  components:
+  - aws-apigateway-TextPasteApi
+  - aws-elasticache-ApiCache
+  stride:
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1552.001
+  owasp:
+  - A05:2021
+  cwe:
+  - CWE-524
+- id: THREAT-004
+  name: Insufficient Input Validation Leading to DoS
+  components:
+  - aws-lambda-CreatePasteFunction
+  - aws-dynamodb-MetadataDDBTable
+  - aws-s3-ContentStoreBucket
+  stride:
+  - Denial of Service
+  - Tampering
+  attack:
+  - T1499
+  owasp:
+  - A03:2021
+  cwe:
+  - CWE-20
+- id: THREAT-005
+  name: Insecure Direct Object References in API Endpoints
+  components:
+  - aws-apigateway-TextPasteApi
+  - aws-lambda-GetPasteFunction
+  - aws-lambda-DeletePasteFunction
+  stride:
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1552.001
+  owasp:
+  - A01:2021
+  cwe:
+  - CWE-639
+import_notes:
+  nodes: 17
+  edges: 31
+  unparsed_statements: 0

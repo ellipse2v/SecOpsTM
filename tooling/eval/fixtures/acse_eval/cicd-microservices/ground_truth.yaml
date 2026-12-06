@@ -1,0 +1,142 @@
+# Expert threat model of ACSE-Eval scenario cicd-microservices, converted by tooling.eval.acse_eval_import.
+# Paper: Munshi et al., arXiv 2505.11565, https://arxiv.org/abs/2505.11565
+# Dataset: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (CC BY-SA 4.0)
+case: cicd-microservices
+source: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (arXiv 2505.11565), commit 9cd96f3d4c54, folder cicd-microservices/threat-model.json
+model: threatModel_Template/ACSE_Eval/cicd-microservices/model.md
+attack:
+- T1040
+- T1078
+- T1190
+- T1499
+- T1525
+- T1562
+cwe:
+- CWE-1104
+- CWE-269
+- CWE-284
+- CWE-319
+- CWE-400
+- CWE-778
+- CWE-912
+owasp:
+- A01:2021
+- A02:2021
+- A04:2021
+- A06:2021
+- A08:2021
+- A09:2021
+threats:
+- id: THREAT-001
+  name: Overly Permissive IAM Roles
+  components:
+  - ECSTaskExecutionRole
+  - MicroserviceTaskRole
+  - CodeBuildRole
+  stride:
+  - Elevation of Privilege
+  attack:
+  - T1078.004
+  owasp:
+  - A01:2021
+  cwe:
+  - CWE-269
+- id: THREAT-002
+  name: Insecure Data Transmission
+  components:
+  - ApplicationLoadBalancer
+  - ECS Services
+  - RDS Instance
+  - DynamoDB Table
+  stride:
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1040
+  owasp:
+  - A02:2021
+  cwe:
+  - CWE-319
+- id: THREAT-003
+  name: CI/CD Pipeline Compromise
+  components:
+  - CodeCommit Repository
+  - CodeBuild Project
+  - CodePipeline
+  - ECR Repositories
+  stride:
+  - Elevation of Privilege
+  - Repudiation
+  - Tampering
+  attack:
+  - T1525
+  owasp:
+  - A08:2021
+  cwe:
+  - CWE-912
+- id: THREAT-004
+  name: Container Security Vulnerabilities
+  components:
+  - ECS Tasks
+  - ECR Repositories
+  - CodeBuild
+  stride:
+  - Elevation of Privilege
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1525
+  owasp:
+  - A06:2021
+  cwe:
+  - CWE-1104
+- id: THREAT-005
+  name: Denial of Service Vulnerability
+  components:
+  - ApplicationLoadBalancer
+  - ECS Services
+  - API Endpoints
+  - CI/CD Pipeline
+  stride:
+  - Denial of Service
+  attack:
+  - T1499
+  owasp:
+  - A04:2021
+  cwe:
+  - CWE-400
+- id: THREAT-006
+  name: Insufficient Monitoring and Incident Response
+  components:
+  - CloudWatch
+  - CloudTrail
+  - ECS Services
+  - RDS Instance
+  - CI/CD Pipeline
+  stride:
+  - Repudiation
+  attack:
+  - T1562
+  owasp:
+  - A09:2021
+  cwe:
+  - CWE-778
+- id: THREAT-007
+  name: Insecure Deployment Practices
+  components:
+  - CodeDeploy
+  - ECS Services
+  - CodePipeline
+  stride:
+  - Elevation of Privilege
+  - Tampering
+  attack:
+  - T1190
+  owasp:
+  - A08:2021
+  cwe:
+  - CWE-284
+import_notes:
+  nodes: 19
+  edges: 34
+  unparsed_statements: 0

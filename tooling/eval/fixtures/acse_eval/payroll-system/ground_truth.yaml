@@ -1,0 +1,164 @@
+# Expert threat model of ACSE-Eval scenario payroll-system, converted by tooling.eval.acse_eval_import.
+# Paper: Munshi et al., arXiv 2505.11565, https://arxiv.org/abs/2505.11565
+# Dataset: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (CC BY-SA 4.0)
+case: payroll-system
+source: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (arXiv 2505.11565), commit 9cd96f3d4c54, folder payroll-system/threat-model.json
+model: threatModel_Template/ACSE_Eval/payroll-system/model.md
+attack:
+- T1041
+- T1048
+- T1078
+- T1190
+- T1199
+- T1485
+- T1499
+- T1530
+- T1552
+- T1562
+cwe:
+- CWE-1069
+- CWE-200
+- CWE-287
+- CWE-306
+- CWE-311
+- CWE-319
+- CWE-400
+- CWE-778
+owasp:
+- A01:2021
+- A02:2021
+- A03:2021
+- A04:2021
+- A05:2021
+- A07:2021
+- A09:2021
+threats:
+- id: THREAT-001
+  name: Insufficient Data Encryption at Rest
+  components:
+  - S3 (EmployerDataBucket, EmployeeDataBucket)
+  - Aurora DB Cluster
+  - DynamoDB Tables (EmployerStatus, EmployeeStatus)
+  stride:
+  - Information Disclosure
+  attack:
+  - T1530
+  - T1552
+  owasp:
+  - A02:2021
+  cwe:
+  - CWE-311
+- id: THREAT-002
+  name: Dead Letter Queue Redrive Infinite Loop
+  components:
+  - DeadLetterQueue
+  - ProcessDlqQueue
+  - RedriveLambda
+  stride:
+  - Denial of Service
+  attack:
+  - T1499
+  owasp:
+  - A05:2021
+  cwe:
+  - CWE-400
+- id: THREAT-003
+  name: Insecure External Payment System Integration
+  components:
+  - External Payment System
+  - PushPaymentQueue
+  - MoneyMovementLambda
+  stride:
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1048
+  - T1199
+  owasp:
+  - A03:2021
+  - A07:2021
+  cwe:
+  - CWE-319
+- id: THREAT-004
+  name: Sensitive Data Exposure in SNS Notifications
+  components:
+  - SNS Topic
+  - MoneyMovementLambda
+  - Mobile Users
+  stride:
+  - Information Disclosure
+  attack:
+  - T1041
+  owasp:
+  - A02:2021
+  cwe:
+  - CWE-200
+- id: THREAT-005
+  name: Insufficient Disaster Recovery Strategy
+  components:
+  - Aurora DB Cluster
+  - S3 Buckets
+  - DynamoDB Tables
+  stride:
+  - Denial of Service
+  attack:
+  - T1485
+  owasp:
+  - A04:2021
+  cwe:
+  - CWE-1069
+- id: THREAT-006
+  name: RDS Proxy Security Vulnerabilities
+  components:
+  - RDS Proxy
+  - Aurora DB Cluster
+  - Lambda Functions
+  stride:
+  - Denial of Service
+  - Information Disclosure
+  attack:
+  - T1552
+  owasp:
+  - A07:2021
+  cwe:
+  - CWE-287
+- id: THREAT-007
+  name: Insufficient API Security Controls
+  components:
+  - API Gateway
+  - Lambda Functions
+  - WAF
+  - Shield
+  stride:
+  - Elevation of Privilege
+  - Spoofing
+  - Tampering
+  attack:
+  - T1190
+  - T1552.004
+  owasp:
+  - A01:2021
+  - A07:2021
+  cwe:
+  - CWE-306
+- id: THREAT-008
+  name: Insufficient Monitoring and Audit Controls
+  components:
+  - All Lambda Functions
+  - Step Functions
+  - API Gateway
+  - Databases
+  - S3 Buckets
+  stride:
+  - Repudiation
+  attack:
+  - T1078
+  - T1562
+  owasp:
+  - A09:2021
+  cwe:
+  - CWE-778
+import_notes:
+  nodes: 32
+  edges: 30
+  unparsed_statements: 0

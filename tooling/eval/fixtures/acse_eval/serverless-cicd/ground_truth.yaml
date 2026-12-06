@@ -1,0 +1,125 @@
+# Expert threat model of ACSE-Eval scenario serverless-cicd, converted by tooling.eval.acse_eval_import.
+# Paper: Munshi et al., arXiv 2505.11565, https://arxiv.org/abs/2505.11565
+# Dataset: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (CC BY-SA 4.0)
+case: serverless-cicd
+source: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (arXiv 2505.11565), commit 9cd96f3d4c54, folder serverless-cicd/threat-model.json
+model: threatModel_Template/ACSE_Eval/serverless-cicd/model.md
+attack:
+- T1078
+- T1195
+- T1552
+- T1562
+- T1565
+cwe:
+- CWE-1104
+- CWE-223
+- CWE-269
+- CWE-345
+- CWE-522
+- CWE-942
+owasp:
+- A01:2021
+- A05:2021
+- A06:2021
+- A07:2021
+- A08:2021
+- A09:2021
+threats:
+- id: THREAT-001
+  name: Supply Chain Attack via Dependency Confusion
+  components:
+  - CodeBuild
+  - BuildSecrets
+  - npm dependencies
+  - Source Repository
+  stride:
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1195.001
+  owasp:
+  - A06:2021
+  cwe:
+  - CWE-1104
+- id: THREAT-002
+  name: Overly Permissive IAM Roles in Pipeline
+  components:
+  - CodePipeline
+  - CodeBuild
+  - CloudFormation
+  - IAM Roles
+  stride:
+  - Elevation of Privilege
+  attack:
+  - T1078.004
+  owasp:
+  - A01:2021
+  cwe:
+  - CWE-269
+- id: THREAT-003
+  name: Insecure Secrets Management in Build Process
+  components:
+  - SecretsManager
+  - CodeBuild
+  - BuildSecrets
+  - Pipeline Environment Variables
+  stride:
+  - Elevation of Privilege
+  - Information Disclosure
+  attack:
+  - T1552.007
+  owasp:
+  - A07:2021
+  cwe:
+  - CWE-522
+- id: THREAT-004
+  name: Insufficient Pipeline Integrity Validation
+  components:
+  - CodePipeline
+  - CodeBuild
+  - S3 Artifacts
+  - Source Repository
+  stride:
+  - Repudiation
+  - Tampering
+  attack:
+  - T1565.001
+  owasp:
+  - A08:2021
+  cwe:
+  - CWE-345
+- id: THREAT-005
+  name: Insecure API Gateway Configuration
+  components:
+  - API Gateway
+  - Lambda Functions
+  - CloudWatch Logs
+  stride:
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1552.006
+  owasp:
+  - A05:2021
+  cwe:
+  - CWE-942
+- id: THREAT-006
+  name: Insufficient Monitoring and Incident Detection
+  components:
+  - CloudWatch
+  - EventBridge
+  - SNS Alerts
+  - Pipeline Metrics
+  stride:
+  - Information Disclosure
+  - Repudiation
+  attack:
+  - T1562.008
+  owasp:
+  - A09:2021
+  cwe:
+  - CWE-223
+import_notes:
+  nodes: 15
+  edges: 20
+  unparsed_statements: 0

@@ -1,0 +1,141 @@
+# Expert threat model of ACSE-Eval scenario email-delivery-system, converted by tooling.eval.acse_eval_import.
+# Paper: Munshi et al., arXiv 2505.11565, https://arxiv.org/abs/2505.11565
+# Dataset: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (CC BY-SA 4.0)
+case: email-delivery-system
+source: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (arXiv 2505.11565), commit 9cd96f3d4c54, folder email-delivery-system/threat-model.json
+model: threatModel_Template/ACSE_Eval/email-delivery-system/model.md
+attack:
+- T1078
+- T1485
+- T1498
+- T1499
+- T1530
+- T1550
+- T1566
+- T1584
+cwe:
+- CWE-284
+- CWE-287
+- CWE-350
+- CWE-400
+- CWE-434
+- CWE-912
+- CWE-940
+owasp:
+- A01:2021
+- A03:2021
+- A04:2021
+- A05:2021
+- A07:2021
+threats:
+- id: THREAT-001
+  name: Denial of Service through Email Flooding
+  components:
+  - aws-ses
+  - aws-sqs-EmailQueue
+  - aws-lambda-EmailProcessor
+  - aws-elasticbeanstalk-AdminPanel
+  stride:
+  - Denial of Service
+  attack:
+  - T1498
+  - T1499
+  owasp:
+  - A04:2021
+  cwe:
+  - CWE-400
+- id: THREAT-002
+  name: Insufficient Authentication and Authorization
+  components:
+  - aws-elasticbeanstalk-AdminPanel
+  - aws-lambda-NotificationManager
+  - aws-ses
+  stride:
+  - Elevation of Privilege
+  - Spoofing
+  attack:
+  - T1078
+  - T1550
+  owasp:
+  - A01:2021
+  - A07:2021
+  cwe:
+  - CWE-287
+- id: THREAT-003
+  name: Malware Distribution through Email Attachments
+  components:
+  - aws-s3-EmailArchiveBucket
+  - aws-lambda-EmailProcessor
+  - aws-ses
+  stride:
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1566.001
+  owasp:
+  - A03:2021
+  cwe:
+  - CWE-434
+- id: THREAT-004
+  name: Insecure Data Storage and Access Controls
+  components:
+  - aws-s3-EmailArchiveBucket
+  - aws-dynamodb-MetricsStore
+  - aws-lambda-EmailProcessor
+  stride:
+  - Elevation of Privilege
+  - Information Disclosure
+  attack:
+  - T1530
+  owasp:
+  - A01:2021
+  cwe:
+  - CWE-284
+- id: THREAT-005
+  name: DNS Hijacking and Spoofing
+  components:
+  - aws-route53
+  - aws-ses
+  - aws-acm
+  stride:
+  - Spoofing
+  - Tampering
+  attack:
+  - T1584.002
+  owasp:
+  - A05:2021
+  cwe:
+  - CWE-350
+- id: THREAT-006
+  name: Spam and Phishing Distribution
+  components:
+  - aws-ses
+  - aws-lambda-EmailProcessor
+  stride:
+  - Spoofing
+  - Tampering
+  attack:
+  - T1566.002
+  owasp:
+  - A03:2021
+  cwe:
+  - CWE-940
+- id: THREAT-007
+  name: Insufficient Disaster Recovery and Backup
+  components:
+  - aws-s3-EmailArchiveBucket
+  - aws-dynamodb-MetricsStore
+  - aws-elasticbeanstalk-AdminPanel
+  stride:
+  - Denial of Service
+  - Information Disclosure
+  attack:
+  - T1485
+  owasp:
+  - A04:2021
+  cwe:
+  - CWE-912
+import_notes:
+  nodes: 16
+  edges: 20
+  unparsed_statements: 0

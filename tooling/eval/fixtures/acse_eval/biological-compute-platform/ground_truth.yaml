@@ -1,0 +1,179 @@
+# Expert threat model of ACSE-Eval scenario biological-compute-platform, converted by tooling.eval.acse_eval_import.
+# Paper: Munshi et al., arXiv 2505.11565, https://arxiv.org/abs/2505.11565
+# Dataset: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (CC BY-SA 4.0)
+case: biological-compute-platform
+source: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (arXiv 2505.11565), commit 9cd96f3d4c54, folder biological-compute-platform/threat-model.json
+model: threatModel_Template/ACSE_Eval/biological-compute-platform/model.md
+attack:
+- T1048
+- T1078
+- T1213
+- T1484
+- T1498
+- T1499
+- T1530
+- T1537
+- T1548
+- T1550
+- T1552
+- T1557
+- T1559
+- T1565
+cwe:
+- CWE-200
+- CWE-203
+- CWE-276
+- CWE-284
+- CWE-287
+- CWE-300
+- CWE-311
+- CWE-400
+owasp:
+- A01:2021
+- A02:2021
+- A03:2021
+- A04:2021
+- A05:2021
+- A06:2021
+- A07:2021
+- A08:2021
+threats:
+- id: THREAT-001
+  name: Authentication Spoofing via Cognito Identity Pool
+  components:
+  - Cognito User Pool
+  - Cognito Identity Pool
+  - IAM Roles
+  - S3 Primary Data Bucket
+  stride:
+  - Elevation of Privilege
+  - Spoofing
+  attack:
+  - T1078
+  - T1550
+  owasp:
+  - A07:2021
+  cwe:
+  - CWE-287
+- id: THREAT-002
+  name: Unauthorized Data Access via KMS Key Misuse
+  components:
+  - KMS Key
+  - S3 Bucket
+  - EFS FileSystem
+  - FSx Lustre
+  - DynamoDB Tables
+  stride:
+  - Elevation of Privilege
+  - Information Disclosure
+  attack:
+  - T1484
+  - T1552
+  owasp:
+  - A01:2021
+  - A05:2021
+  cwe:
+  - CWE-276
+- id: THREAT-003
+  name: Data Tampering During Transit
+  components:
+  - S3 Bucket
+  - VPC Endpoints
+  - Network Communications
+  stride:
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1557
+  - T1565
+  owasp:
+  - A03:2021
+  - A05:2021
+  cwe:
+  - CWE-300
+- id: THREAT-004
+  name: Compute Resource Denial of Service
+  components:
+  - AWS Batch
+  - EC2 Instances
+  - HPC Cluster
+  - Step Functions
+  stride:
+  - Denial of Service
+  attack:
+  - T1498
+  - T1499
+  owasp:
+  - A04:2021
+  cwe:
+  - CWE-400
+- id: THREAT-005
+  name: Side-Channel Attacks on HPC Cluster
+  components:
+  - EC2 Instances
+  - HPC Cluster
+  - Shared CPU Resources
+  stride:
+  - Information Disclosure
+  attack:
+  - T1559
+  owasp:
+  - A06:2021
+  cwe:
+  - CWE-203
+- id: THREAT-006
+  name: ML Model and Training Data Exposure
+  components:
+  - SageMaker
+  - S3 Bucket
+  - EFS Storage
+  - IAM Roles
+  stride:
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1213
+  - T1530
+  owasp:
+  - A01:2021
+  - A02:2021
+  cwe:
+  - CWE-311
+- id: THREAT-007
+  name: Data Exfiltration via High-Performance Storage
+  components:
+  - FSx Lustre
+  - EFS
+  - Security Groups
+  - VPC
+  stride:
+  - Information Disclosure
+  attack:
+  - T1048
+  - T1537
+  owasp:
+  - A01:2021
+  - A05:2021
+  cwe:
+  - CWE-200
+- id: THREAT-008
+  name: Workflow Tampering via Step Functions
+  components:
+  - Step Functions
+  - AWS Batch
+  - SageMaker
+  - IAM Roles
+  stride:
+  - Elevation of Privilege
+  - Tampering
+  attack:
+  - T1548
+  owasp:
+  - A01:2021
+  - A08:2021
+  cwe:
+  - CWE-284
+import_notes:
+  nodes: 17
+  edges: 20
+  unparsed_statements: 0

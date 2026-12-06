@@ -1,0 +1,125 @@
+# Expert threat model of ACSE-Eval scenario realtime-analytics, converted by tooling.eval.acse_eval_import.
+# Paper: Munshi et al., arXiv 2505.11565, https://arxiv.org/abs/2505.11565
+# Dataset: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (CC BY-SA 4.0)
+case: realtime-analytics
+source: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (arXiv 2505.11565), commit 9cd96f3d4c54, folder realtime-analytics/threat-model.json
+model: threatModel_Template/ACSE_Eval/realtime-analytics/model.md
+attack:
+- T1078
+- T1190
+- T1530
+- T1550
+- T1562
+- T1565
+cwe:
+- CWE-284
+- CWE-306
+- CWE-311
+- CWE-732
+- CWE-74
+- CWE-778
+owasp:
+- A01:2021
+- A02:2021
+- A03:2021
+- A05:2021
+- A07:2021
+- A09:2021
+threats:
+- id: THREAT-001
+  name: Insufficient Data Encryption at Rest
+  components:
+  - S3 Data Lake
+  - DynamoDB State Table
+  - Timestream Database
+  - OpenSearch Domain
+  stride:
+  - Information Disclosure
+  attack:
+  - T1530
+  owasp:
+  - A02:2021
+  cwe:
+  - CWE-311
+- id: THREAT-002
+  name: Insecure QuickSight Dashboard Access Control
+  components:
+  - QuickSight Dashboard
+  - S3 Data Lake
+  - Timestream Database
+  stride:
+  - Elevation of Privilege
+  - Information Disclosure
+  attack:
+  - T1550
+  owasp:
+  - A01:2021
+  cwe:
+  - CWE-284
+- id: THREAT-003
+  name: Insufficient Audit Logging
+  components:
+  - API Gateway
+  - Lambda Functions
+  - Kinesis Analytics
+  - OpenSearch Domain
+  - QuickSight Dashboard
+  stride:
+  - Repudiation
+  attack:
+  - T1562.008
+  owasp:
+  - A09:2021
+  cwe:
+  - CWE-778
+- id: THREAT-004
+  name: Insecure API Gateway Configuration
+  components:
+  - API Gateway
+  - WAF
+  - Lambda Functions
+  stride:
+  - Information Disclosure
+  - Spoofing
+  - Tampering
+  attack:
+  - T1190
+  owasp:
+  - A07:2021
+  cwe:
+  - CWE-306
+- id: THREAT-005
+  name: Vulnerable Data Processing Pipeline
+  components:
+  - Kinesis Data Streams
+  - Kinesis Analytics
+  - Lambda Functions
+  - EventBridge
+  stride:
+  - Denial of Service
+  - Tampering
+  attack:
+  - T1565
+  owasp:
+  - A03:2021
+  cwe:
+  - CWE-74
+- id: THREAT-006
+  name: EMR Cluster Security Vulnerabilities
+  components:
+  - EMR Cluster
+  - VPC
+  - S3 Data Lake
+  stride:
+  - Elevation of Privilege
+  - Information Disclosure
+  attack:
+  - T1078
+  owasp:
+  - A05:2021
+  cwe:
+  - CWE-732
+import_notes:
+  nodes: 19
+  edges: 30
+  unparsed_statements: 0

@@ -1,0 +1,140 @@
+# Expert threat model of ACSE-Eval scenario recommendation-engine, converted by tooling.eval.acse_eval_import.
+# Paper: Munshi et al., arXiv 2505.11565, https://arxiv.org/abs/2505.11565
+# Dataset: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (CC BY-SA 4.0)
+case: recommendation-engine
+source: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (arXiv 2505.11565), commit 9cd96f3d4c54, folder recommendation-engine/threat-model.json
+model: threatModel_Template/ACSE_Eval/recommendation-engine/model.md
+attack:
+- T1040
+- T1046
+- T1498
+- T1499
+- T1550
+- T1552
+- T1557
+- T1562
+- T1565
+- T1590
+cwe:
+- CWE-223
+- CWE-285
+- CWE-319
+- CWE-400
+- CWE-502
+- CWE-923
+owasp:
+- A01:2021
+- A02:2021
+- A04:2021
+- A08:2021
+- A09:2021
+threats:
+- id: THREAT-001
+  name: Insecure Data Transmission Due to Missing TLS
+  components:
+  - API Gateway
+  - Load Balancer
+  - ECS Service
+  - Lambda Functions
+  - Data flows between all components
+  stride:
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1040
+  - T1557
+  owasp:
+  - A02:2021
+  cwe:
+  - CWE-319
+- id: THREAT-002
+  name: Insufficient Network Segmentation for Customer Data
+  components:
+  - VPC
+  - Subnets
+  - Security Groups
+  - RDS Database
+  - ElastiCache
+  - ECS Services
+  stride:
+  - Elevation of Privilege
+  - Information Disclosure
+  attack:
+  - T1046
+  - T1590
+  owasp:
+  - A01:2021
+  cwe:
+  - CWE-923
+- id: THREAT-003
+  name: ML Model Tampering Through Unsafe Serialization
+  components:
+  - S3 ML Models Bucket
+  - SageMaker Training Jobs
+  - ML Inference Lambda
+  - Model Loading Process
+  stride:
+  - Elevation of Privilege
+  - Tampering
+  attack:
+  - T1565
+  - T1565.001
+  owasp:
+  - A08:2021
+  cwe:
+  - CWE-502
+- id: THREAT-004
+  name: Insufficient Access Controls on API Gateway
+  components:
+  - API Gateway
+  - IAM Roles
+  - API Endpoints
+  - Client Applications
+  stride:
+  - Elevation of Privilege
+  - Spoofing
+  attack:
+  - T1550
+  - T1552
+  owasp:
+  - A01:2021
+  cwe:
+  - CWE-285
+- id: THREAT-005
+  name: Insufficient Monitoring and Threat Detection
+  components:
+  - All AWS Services
+  - VPC
+  - API Gateway
+  - Lambda Functions
+  - ECS Services
+  stride:
+  - Repudiation
+  attack:
+  - T1562
+  - T1562.001
+  owasp:
+  - A09:2021
+  cwe:
+  - CWE-223
+- id: THREAT-006
+  name: Denial of Service Through Resource Exhaustion
+  components:
+  - API Gateway
+  - Load Balancer
+  - ECS Services
+  - ElastiCache
+  - RDS Database
+  stride:
+  - Denial of Service
+  attack:
+  - T1498
+  - T1499
+  owasp:
+  - A04:2021
+  cwe:
+  - CWE-400
+import_notes:
+  nodes: 17
+  edges: 21
+  unparsed_statements: 0

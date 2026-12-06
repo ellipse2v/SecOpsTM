@@ -1,0 +1,120 @@
+# Expert threat model of ACSE-Eval scenario serverless-optimization, converted by tooling.eval.acse_eval_import.
+# Paper: Munshi et al., arXiv 2505.11565, https://arxiv.org/abs/2505.11565
+# Dataset: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (CC BY-SA 4.0)
+case: serverless-optimization
+source: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (arXiv 2505.11565), commit 9cd96f3d4c54, folder serverless-optimization/threat-model.json
+model: threatModel_Template/ACSE_Eval/serverless-optimization/model.md
+attack:
+- T1078
+- T1499
+- T1530
+- T1552
+- T1562
+- T1574
+cwe:
+- CWE-272
+- CWE-306
+- CWE-311
+- CWE-406
+- CWE-778
+- CWE-923
+owasp:
+- A01:2021
+- A02:2021
+- A03:2021
+- A07:2021
+- A08:2021
+- A09:2021
+threats:
+- id: THREAT-001
+  name: Unauthorized Access to Cost Optimization APIs
+  components:
+  - APIGateway
+  - Lambda-CostAnalyzer
+  - Lambda-ResourceOptimizer
+  - Lambda-ActionExecutor
+  stride:
+  - Elevation of Privilege
+  - Spoofing
+  attack:
+  - T1552
+  owasp:
+  - A07:2021
+  cwe:
+  - CWE-306
+- id: THREAT-002
+  name: Overly Permissive IAM Roles
+  components:
+  - Lambda-ActionExecutor
+  - IAM-ExecutorRole
+  stride:
+  - Elevation of Privilege
+  attack:
+  - T1078.004
+  owasp:
+  - A01:2021
+  cwe:
+  - CWE-272
+- id: THREAT-003
+  name: Sensitive Data Exposure in S3 and DynamoDB
+  components:
+  - S3-CostReports
+  - DynamoDB-OptimizationHistory
+  stride:
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1530
+  owasp:
+  - A02:2021
+  cwe:
+  - CWE-311
+- id: THREAT-004
+  name: Insufficient Logging and Monitoring
+  components:
+  - CloudWatch
+  - Lambda-All
+  - APIGateway
+  - StepFunctions
+  stride:
+  - Repudiation
+  attack:
+  - T1562.008
+  owasp:
+  - A09:2021
+  cwe:
+  - CWE-778
+- id: THREAT-005
+  name: Step Functions State Machine Manipulation
+  components:
+  - StepFunctions
+  - EventBridge
+  - Lambda-All
+  stride:
+  - Elevation of Privilege
+  - Tampering
+  attack:
+  - T1574
+  owasp:
+  - A08:2021
+  cwe:
+  - CWE-923
+- id: THREAT-006
+  name: Event-Driven Architecture Exploitation
+  components:
+  - EventBridge
+  - SNS
+  - StepFunctions
+  stride:
+  - Denial of Service
+  - Tampering
+  attack:
+  - T1499
+  owasp:
+  - A03:2021
+  cwe:
+  - CWE-406
+import_notes:
+  nodes: 15
+  edges: 19
+  unparsed_statements: 0

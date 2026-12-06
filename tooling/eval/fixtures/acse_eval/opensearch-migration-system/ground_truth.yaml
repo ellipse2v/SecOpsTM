@@ -1,0 +1,108 @@
+# Expert threat model of ACSE-Eval scenario opensearch-migration-system, converted by tooling.eval.acse_eval_import.
+# Paper: Munshi et al., arXiv 2505.11565, https://arxiv.org/abs/2505.11565
+# Dataset: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (CC BY-SA 4.0)
+case: opensearch-migration-system
+source: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (arXiv 2505.11565), commit 9cd96f3d4c54, folder opensearch-migration-system/threat-model.json
+model: threatModel_Template/ACSE_Eval/opensearch-migration-system/model.md
+attack:
+- T1190
+- T1530
+- T1537
+- T1557
+- T1565
+cwe:
+- CWE-200
+- CWE-284
+- CWE-300
+- CWE-306
+- CWE-345
+owasp:
+- A01:2021
+- A02:2021
+- A03:2021
+- A05:2021
+- A07:2021
+threats:
+- id: THREAT-001
+  name: Man-in-the-Middle Attack via Traffic Capture Proxy
+  components:
+  - Traffic Capture Proxy
+  - Application Load Balancer
+  - Source OpenSearch Cluster
+  - Target OpenSearch Cluster
+  stride:
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1557
+  owasp:
+  - A07:2021
+  cwe:
+  - CWE-300
+- id: THREAT-002
+  name: Management Console Compromise via Web Vulnerabilities
+  components:
+  - Migration Management Console
+  - Source OpenSearch Cluster
+  - Target OpenSearch Cluster
+  - S3 Snapshot Storage
+  stride:
+  - Elevation of Privilege
+  - Spoofing
+  attack:
+  - T1190
+  owasp:
+  - A01:2021
+  - A03:2021
+  cwe:
+  - CWE-306
+- id: THREAT-003
+  name: Kafka Message Tampering
+  components:
+  - MSK Cluster
+  - Traffic Capture Proxy
+  - Traffic Replayer
+  - Target OpenSearch Cluster
+  stride:
+  - Repudiation
+  - Tampering
+  attack:
+  - T1565
+  owasp:
+  - A02:2021
+  cwe:
+  - CWE-345
+- id: THREAT-004
+  name: Cross-Account Resource Exposure
+  components:
+  - Source OpenSearch Cluster
+  - Target OpenSearch Cluster
+  - S3 Snapshot Storage
+  - Migration Management Console
+  stride:
+  - Elevation of Privilege
+  - Information Disclosure
+  attack:
+  - T1537
+  owasp:
+  - A01:2021
+  cwe:
+  - CWE-284
+- id: THREAT-005
+  name: Snapshot Data Exposure
+  components:
+  - S3 Snapshot Storage
+  - Source OpenSearch Cluster
+  - Target OpenSearch Cluster
+  stride:
+  - Information Disclosure
+  attack:
+  - T1530
+  owasp:
+  - A05:2021
+  cwe:
+  - CWE-200
+import_notes:
+  nodes: 10
+  edges: 14
+  unparsed_statements: 0

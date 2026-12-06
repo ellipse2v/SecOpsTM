@@ -1,0 +1,116 @@
+# Expert threat model of ACSE-Eval scenario multi-region-dr-system, converted by tooling.eval.acse_eval_import.
+# Paper: Munshi et al., arXiv 2505.11565, https://arxiv.org/abs/2505.11565
+# Dataset: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (CC BY-SA 4.0)
+case: multi-region-dr-system
+source: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (arXiv 2505.11565), commit 9cd96f3d4c54, folder multi-region-dr-system/threat-model.json
+model: threatModel_Template/ACSE_Eval/multi-region-dr-system/model.md
+attack:
+- T1190
+- T1199
+- T1498
+- T1530
+- T1552
+cwe:
+- CWE-284
+- CWE-285
+- CWE-306
+- CWE-320
+- CWE-664
+owasp:
+- A01:2021
+- A02:2021
+- A04:2021
+- A07:2021
+threats:
+- id: THREAT-001
+  name: Unauthorized Access via Public ALB Endpoints
+  components:
+  - Primary Region ALB
+  - Backup Region ALB
+  - DR Region ALB
+  - EC2 Instances
+  - ECS Clusters
+  stride:
+  - Information Disclosure
+  - Spoofing
+  attack:
+  - T1190
+  owasp:
+  - A01:2021
+  - A07:2021
+  cwe:
+  - CWE-284
+- id: THREAT-002
+  name: Unauthorized Failover Triggering
+  components:
+  - Route 53
+  - Lambda Failover Handler
+  - Aurora Global Database
+  - DynamoDB Global Tables
+  - S3 Cross-Region Replication
+  stride:
+  - Denial of Service
+  - Tampering
+  attack:
+  - T1498
+  owasp:
+  - A01:2021
+  cwe:
+  - CWE-285
+- id: THREAT-003
+  name: Unauthorized S3 Bucket Access
+  components:
+  - Primary Region S3
+  - Backup Region S3
+  - DR Region S3
+  - Lambda Handlers
+  - Cross-Region Replication
+  stride:
+  - Elevation of Privilege
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1530
+  owasp:
+  - A01:2021
+  - A02:2021
+  cwe:
+  - CWE-306
+- id: THREAT-004
+  name: Cross-Region Data Consistency Attacks
+  components:
+  - Aurora Global Database
+  - DynamoDB Global Tables
+  - S3 Cross-Region Replication
+  - Route 53 DNS
+  stride:
+  - Denial of Service
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1199
+  owasp:
+  - A04:2021
+  cwe:
+  - CWE-664
+- id: THREAT-005
+  name: KMS Key Compromise
+  components:
+  - KMS Keys
+  - S3 Buckets
+  - Aurora Databases
+  - DynamoDB Tables
+  - Lambda Environment Variables
+  stride:
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1552
+  owasp:
+  - A02:2021
+  cwe:
+  - CWE-320
+import_notes:
+  nodes: 25
+  edges: 30
+  unparsed_statements: 0

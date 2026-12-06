@@ -1,0 +1,138 @@
+# Expert threat model of ACSE-Eval scenario healthcare-system, converted by tooling.eval.acse_eval_import.
+# Paper: Munshi et al., arXiv 2505.11565, https://arxiv.org/abs/2505.11565
+# Dataset: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (CC BY-SA 4.0)
+case: healthcare-system
+source: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (arXiv 2505.11565), commit 9cd96f3d4c54, folder healthcare-system/threat-model.json
+model: threatModel_Template/ACSE_Eval/healthcare-system/model.md
+attack:
+- T1040
+- T1046
+- T1078
+- T1190
+- T1213
+- T1530
+- T1537
+- T1550
+cwe:
+- CWE-269
+- CWE-284
+- CWE-319
+- CWE-359
+- CWE-499
+- CWE-779
+owasp:
+- A01:2021
+- A02:2021
+- A04:2021
+- A05:2021
+- A09:2021
+threats:
+- id: THREAT-001
+  name: Insufficient Data Anonymization Leading to HIPAA Violations
+  components:
+  - Lambda-SyntacticProcessing
+  - Comprehend
+  - S3-DataBucket
+  - DynamoDB-MetadataTable
+  - HealthLake
+  - EventBridge
+  stride:
+  - Information Disclosure
+  attack:
+  - T1213
+  owasp:
+  - A04:2021
+  cwe:
+  - CWE-359
+- id: THREAT-002
+  name: Overly Permissive IAM Roles and Missing Access Controls
+  components:
+  - GeneralLambdaRole
+  - API Gateway
+  - Lambda Functions
+  - Step Functions
+  - S3 Bucket
+  - DynamoDB Table
+  stride:
+  - Elevation of Privilege
+  - Information Disclosure
+  attack:
+  - T1078
+  - T1550
+  owasp:
+  - A01:2021
+  cwe:
+  - CWE-269
+- id: THREAT-003
+  name: Insufficient Network Security Controls
+  components:
+  - VPC
+  - Security Groups
+  - API Gateway
+  - ELB
+  - Lambda Functions
+  stride:
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1046
+  - T1190
+  owasp:
+  - A05:2021
+  cwe:
+  - CWE-284
+- id: THREAT-004
+  name: Missing TLS and Certificate Management
+  components:
+  - API Gateway
+  - ELB
+  - VPN Connection
+  - S3 Bucket
+  - All data transmission paths
+  stride:
+  - Information Disclosure
+  - Spoofing
+  - Tampering
+  attack:
+  - T1040
+  owasp:
+  - A02:2021
+  cwe:
+  - CWE-319
+- id: THREAT-005
+  name: Inadequate Data Lifecycle Management
+  components:
+  - S3 Bucket
+  - DynamoDB Table
+  - HealthLake
+  - CloudWatch Logs
+  stride:
+  - Information Disclosure
+  attack:
+  - T1530
+  owasp:
+  - A04:2021
+  cwe:
+  - CWE-499
+- id: THREAT-006
+  name: Insufficient Monitoring and Data Exfiltration Controls
+  components:
+  - CloudWatch
+  - Lambda Functions
+  - API Gateway
+  - VPC Flow Logs
+  - S3 Bucket
+  stride:
+  - Information Disclosure
+  - Repudiation
+  attack:
+  - T1530
+  - T1537
+  owasp:
+  - A09:2021
+  cwe:
+  - CWE-779
+import_notes:
+  nodes: 18
+  edges: 26
+  unparsed_statements: 0

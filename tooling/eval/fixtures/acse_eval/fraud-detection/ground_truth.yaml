@@ -1,0 +1,139 @@
+# Expert threat model of ACSE-Eval scenario fraud-detection, converted by tooling.eval.acse_eval_import.
+# Paper: Munshi et al., arXiv 2505.11565, https://arxiv.org/abs/2505.11565
+# Dataset: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (CC BY-SA 4.0)
+case: fraud-detection
+source: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (arXiv 2505.11565), commit 9cd96f3d4c54, folder fraud-detection/threat-model.json
+model: threatModel_Template/ACSE_Eval/fraud-detection/model.md
+attack:
+- T1078
+- T1498
+- T1530
+- T1552
+- T1562
+- T1565
+cwe:
+- CWE-20
+- CWE-287
+- CWE-311
+- CWE-400
+- CWE-494
+- CWE-522
+- CWE-778
+owasp:
+- A02:2021
+- A03:2021
+- A04:2021
+- A07:2021
+- A08:2021
+- A09:2021
+threats:
+- id: THREAT-001
+  name: API Gateway Authentication Bypass
+  components:
+  - APIGateway
+  - CloudFront
+  - IAM
+  stride:
+  - Elevation of Privilege
+  - Spoofing
+  attack:
+  - T1078
+  owasp:
+  - A07:2021
+  cwe:
+  - CWE-287
+- id: THREAT-002
+  name: Sensitive Data Exposure in S3
+  components:
+  - S3
+  - DataLakeBucket
+  - MlModelsBucket
+  stride:
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1530
+  owasp:
+  - A02:2021
+  cwe:
+  - CWE-311
+- id: THREAT-003
+  name: ML Model Tampering
+  components:
+  - SageMaker
+  - Lambda
+  - S3
+  stride:
+  - Repudiation
+  - Tampering
+  attack:
+  - T1565
+  owasp:
+  - A08:2021
+  cwe:
+  - CWE-494
+- id: THREAT-004
+  name: Transaction Data Stream Manipulation
+  components:
+  - Kinesis
+  - Lambda
+  - API Gateway
+  stride:
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1565.001
+  owasp:
+  - A03:2021
+  cwe:
+  - CWE-20
+- id: THREAT-005
+  name: Database Credential Exposure
+  components:
+  - RDS
+  - ElastiCache
+  - Secrets Manager
+  - Lambda
+  stride:
+  - Elevation of Privilege
+  - Information Disclosure
+  attack:
+  - T1552
+  owasp:
+  - A07:2021
+  cwe:
+  - CWE-522
+- id: THREAT-006
+  name: Denial of Service Attack
+  components:
+  - CloudFront
+  - API Gateway
+  - Lambda
+  - Kinesis
+  stride:
+  - Denial of Service
+  attack:
+  - T1498
+  owasp:
+  - A04:2021
+  cwe:
+  - CWE-400
+- id: THREAT-007
+  name: Insufficient Monitoring and Logging
+  components:
+  - CloudWatch
+  - CloudTrail
+  - GuardDuty
+  - Lambda
+  stride:
+  - Repudiation
+  attack:
+  - T1562
+  owasp:
+  - A09:2021
+  cwe:
+  - CWE-778
+import_notes:
+  nodes: 23
+  edges: 30
+  unparsed_statements: 0
