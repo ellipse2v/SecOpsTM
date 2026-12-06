@@ -24,7 +24,11 @@ Counts what the 2026-11-08 evaluation measured by hand
                            small count and a high share;
 - **unmet preconditions**  share of hops whose lead technique needs something the
                            attacker does not hold yet (an account, a foothold, ...),
-                           replayed through core/technique_states.py.
+                           replayed through core/technique_states.py;
+- **chain coherence**      mean co-occurrence affinity (0..1, CTID TIE data) of each
+                           lead technique with the techniques before it on the path;
+- **threat-backed leads**  share of lead techniques that a threat found on the
+                           same element (or its dataflow) names.
 
     python -m tooling.eval.path_quality --out tooling/eval/results/path-quality-$(date +%F).json
 """
@@ -59,6 +63,20 @@ def scenarios_for(template: str) -> List[Any]:
     return run_gdaf_engine(tm) or []
 
 
+def _coherence(scenarios: List[Any]) -> float:
+    from threat_analysis.core.technique_cooccurrence import affinity
+    values = []
+    for s in scenarios:
+        before: List[str] = []
+        for h in s.hops:
+            if not h.techniques:
+                continue
+            if before:
+                values.append(affinity(h.techniques[0].id, before))
+            before += list(getattr(h, "enablers", []) or []) + [h.techniques[0].id]
+    return round(sum(values) / len(values), 3) if values else 0.0
+
+
 def path_metrics(scenarios: List[Any]) -> Dict[str, Any]:
     n = len(scenarios)
     routes = {tuple(h.asset_name for h in s.hops) for s in scenarios}
@@ -78,6 +96,11 @@ def path_metrics(scenarios: List[Any]) -> Dict[str, Any]:
         "top2_lead_share": round(top2 / len(leads), 3) if leads else 0.0,
         "hops": hops,
         "unmet_precondition_rate": round(sum(b for b, _ in unmet) / unmet_total, 3) if unmet_total else 0.0,
+        "chain_coherence": _coherence(scenarios),
+        "threat_backed_leads": round(
+            sum(1 for s in scenarios for h in s.hops if h.techniques
+                and "threat on element" in (h.techniques[0].rationale or "")) / len(leads), 3
+        ) if leads else 0.0,
         "enabler_steps": sum(len(getattr(h, "enablers", []) or []) for s in scenarios for h in s.hops),
         "risk_levels": dict(sorted(levels.items())),
         "top_leads": usage.most_common(5),
@@ -95,12 +118,12 @@ def main(argv: Optional[List[str]] = None) -> int:
         p.name for p in TEMPLATE_ROOT.iterdir() if p.is_dir() and (p / "context").is_dir()
     )
     results = {name: path_metrics(scenarios_for(name)) for name in names}
-    print("| Template | Scenarios | Routes | 1-hop | Lead techniques | Top-2 share | Unmet | Enablers |")
-    print("|---|---|---|---|---|---|---|---|")
+    print("| Template | Scenarios | Routes | 1-hop | Lead techniques | Top-2 share | Unmet | Enablers | Threat-backed | Coherence |")
+    print("|---|---|---|---|---|---|---|---|---|---|")
     for name, r in results.items():
         print(f"| {name} | {r['scenarios']} | {r['routes']} | {r['one_hop_share']} | "
               f"{r['lead_techniques']} | {r['top2_lead_share']} | "
-              f"{r['unmet_precondition_rate']} | {r['enabler_steps']} |")
+              f"{r['unmet_precondition_rate']} | {r['enabler_steps']} | {r['threat_backed_leads']} | {r['chain_coherence']} |")
     if args.out:
         args.out.parent.mkdir(parents=True, exist_ok=True)
         args.out.write_text(json.dumps(results, indent=2), encoding="utf-8")

@@ -397,6 +397,17 @@ def run_gdaf_engine(threat_model, export_path=None, progress_callback=None):
             if export_path:
                 _builder = AttackFlowBuilder(_scenarios, model_name=str(threat_model.tm.name))
                 _builder.generate_and_save(str(export_path))
+                # BloodHound CE OpenGraph export of the same graph and paths
+                try:
+                    from threat_analysis.core.choke_points import analyze as _choke
+                    from threat_analysis.generation.opengraph_export import build_opengraph, write_opengraph
+                    write_opengraph(
+                        Path(export_path) / "gdaf" / "opengraph.json",
+                        build_opengraph(_gdaf._build_graph(), _scenarios, _choke(_scenarios),
+                                        model_name=str(threat_model.tm.name)),
+                    )
+                except Exception as exc:  # an export must never break the run
+                    logging.warning("GDAF: OpenGraph export failed: %s", exc)
             
             logging.info("GDAF: generated %d attack scenarios", len(_scenarios))
         else:

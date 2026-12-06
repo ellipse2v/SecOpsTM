@@ -64,6 +64,8 @@ class DebateTurn:
     failed_alternatives: List[str] = field(default_factory=list)
     evidence: List[Evidence] = field(default_factory=list)
     rationale: str = ""
+    # Red only: extra steps it proposes for the path, {"hop", "technique", "why"}.
+    proposed_steps: List[Dict[str, Any]] = field(default_factory=list)
 
 
 @dataclass
@@ -82,6 +84,8 @@ class DebateResult:
     final_viability: float
     residual_path_viable: bool
     debate_factor: float = 1.0
+    # Red's proposed steps after the engine checked them (core/path_step_validator.py)
+    step_verdicts: List[Any] = field(default_factory=list)
 
 
 def _clamp(value: float, low: float = 0.0, high: float = 1.0) -> float:
@@ -127,6 +131,9 @@ class RedBlueDebateEngine:
         _temp = cfg.get("temperature")
         self._temperature: Optional[float] = None if _temp is None else float(_temp)
         self._bom_directory = bom_directory
+        # "Propose, the engine validates": Red's extra steps enter the path only
+        # once checked against the model (core/path_step_validator.py).
+        self.validate_proposed_steps: bool = bool(cfg.get("validate_proposed_steps", True))
 
     async def run(self, scenarios: List[Any]) -> List[DebateResult]:
         """Debates the top-N eligible scenarios and mutates them in place with the outcome."""
@@ -137,6 +144,8 @@ class RedBlueDebateEngine:
             if result is None:
                 continue
             self._reinject_score(scenario, result)
+            if self.validate_proposed_steps:
+                self._apply_proposed_steps(scenario, result)
             results.append(result)
         if results:
             # _reinject_score() reset debated levels to the absolute thresholds
@@ -298,6 +307,9 @@ class RedBlueDebateEngine:
                 failed_alternatives=list(raw.get("failed_alternatives") or []),
                 evidence=self._parse_evidence(raw.get("evidence")),
                 rationale=str(raw.get("rationale", "")),
+                proposed_steps=[
+                    p for p in (raw.get("proposed_steps") or [])[:3] if isinstance(p, dict)
+                ] if role == "red" else [],
             )
         except (TypeError, ValueError) as exc:
             logger.warning("Red/Blue debate: could not parse %s turn: %s", role, exc)
@@ -383,6 +395,23 @@ class RedBlueDebateEngine:
     # ------------------------------------------------------------------
     # Scoring reinjection (GDAF scenario only — never the STRIDE threat table)
     # ------------------------------------------------------------------
+
+    @staticmethod
+    def _apply_proposed_steps(scenario: Any, result: DebateResult) -> None:
+        from threat_analysis.core.path_step_validator import apply_accepted, validate_steps
+        proposals = [p for t in result.rounds if t.role == "red" for p in t.proposed_steps]
+        if not proposals:
+            return
+        try:
+            result.step_verdicts = validate_steps(scenario, proposals)
+            added = apply_accepted(scenario, result.step_verdicts)
+        except Exception as exc:  # never let a review step break the report
+            logger.warning("Red/Blue debate: step validation failed: %s", exc)
+            return
+        logger.info(
+            "Red/Blue debate: %s — %d proposed step(s), %d accepted",
+            getattr(scenario, "scenario_id", "?"), len(proposals), added,
+        )
 
     def _reinject_score(self, scenario: Any, result: DebateResult) -> None:
         if not result.converged:

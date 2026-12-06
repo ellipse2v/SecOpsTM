@@ -27,6 +27,7 @@ from pytm import Threat  # Keep original Threat import for direct pytm usage whe
 from threat_analysis.core.models_module import ExtendedThreat, is_adversary_actor
 from threat_analysis.core.ai_cache import AIThreatCache
 from threat_analysis.core.ai_threat_grounding import contains_placeholder, score_grounding
+from threat_analysis.core.threat_vote import vote as threat_vote
 from threat_analysis.core.asset_technique_mapper import AssetTechniqueMapper
 from threat_analysis.core.attack_candidates import (
     candidate_techniques, filter_attack_ids, format_candidates,
@@ -932,11 +933,21 @@ class AIService:
 
         # ── 3. Build all component details + split cached / uncached ──────────────
 
+        # Self-consistency vote (core/threat_vote.py): N generations per component,
+        # keep threats found in a majority of them. Off (1) by default: N× the calls.
+        gen_cfg = self.ai_config.get("threat_generation", {}) or {}
+        vote_runs = max(1, int(gen_cfg.get("vote_runs", 1) or 1))
+        vote_min = gen_cfg.get("vote_min_agreement")
+        vote_min = int(vote_min) if vote_min else None
+
         Prepared = List  # alias for readability
         all_prepared: Prepared = []
         for element in all_elements:
             details = _build_component_details(element)
-            h = AIThreatCache.compute_hash(details)
+            # A voted result is a different artefact from a single generation.
+            h = AIThreatCache.compute_hash(
+                details if vote_runs == 1 else {**details, "_vote": [vote_runs, vote_min]}
+            )
             cached = cache.get(h)
             all_prepared.append((element, details, h, cached))
 
@@ -1037,7 +1048,35 @@ class AIService:
             _apply_threats_to_element(elem, threats_json, det)
             await _update_progress(det["name"])
 
-        if uncached:
+        async def _enrich_one_voted(elem, det: Dict, h: str) -> None:
+            """vote_runs independent generations for one component, then a vote."""
+            runs: List[List[Dict]] = []
+            for _ in range(vote_runs):
+                async with self._ai_semaphore:
+                    out = await self.provider.generate_threats(det, context)
+                    if self.rate_limit_sleep > 0:
+                        await asyncio.sleep(self.rate_limit_sleep)
+                runs.append(out or [])
+            if not any(runs):
+                run_stats.component_failed(det["name"])
+                logging.warning("AI vote: no threats for '%s' in %d run(s) — not cached.",
+                                det["name"], vote_runs)
+                await _update_progress(det["name"])
+                return
+            voted = threat_vote(runs, vote_min)
+            per_run = round(sum(len(r) for r in runs) / len(runs))
+            run_stats.add("dropped_by_vote", max(0, per_run - len(voted)))
+            logging.info("AI vote: %s — %s threat(s) per run, %d kept",
+                         det["name"], [len(r) for r in runs], len(voted))
+            cache.put(h, det["name"], provider_name, voted)
+            _apply_threats_to_element(elem, voted, det)
+            await _update_progress(det["name"])
+
+        if uncached and vote_runs > 1:
+            logging.info("AI enrichment: voting over %d generations per component (%d component(s))",
+                         vote_runs, len(uncached))
+            await asyncio.gather(*[_enrich_one_voted(e, d, h) for e, d, h in uncached])
+        elif uncached:
             if batch_size > 1 and hasattr(self.provider, "generate_threats_batch"):
                 batches = [
                     uncached[i: i + batch_size]

@@ -1617,6 +1617,29 @@
               Each scenario models a complete adversary journey from entry point to high-value target,
               with MITRE ATT&amp;CK techniques assigned per hop. Sorted by path score (highest risk first).
             </p>
+            {% if choke_points and choke_points.fixes %}
+            <div class="gdaf-choke" style="margin:0 0 14px 0;padding:10px 14px;border:1px solid var(--border-color);border-radius:8px;">
+              <div style="font-weight:600;margin-bottom:6px;">Choke points: fixes that cut the most attack paths</div>
+              <ol style="margin:0 0 6px 18px;padding:0;font-size:0.85rem;">
+                {% for f in choke_points.fixes %}
+                <li>
+                  {% if f.kind == 'node' %}Harden or isolate <strong>{{ f.name }}</strong>{% else %}Authenticate, encrypt or remove dataflow <strong>{{ f.name }}</strong>{% endif %}
+                  : on {{ f.scenarios }} scenario(s), {{ f.new }} not cut by the fixes above.
+                  Together: <strong>{{ (f.cumulative_cut_share * 100) | round | int }}%</strong> of {{ choke_points.scenarios }} scenarios cut.
+                </li>
+                {% endfor %}
+              </ol>
+              <div style="font-size:0.78rem;color:var(--text-secondary);">
+                {% for o in choke_points.per_objective %}
+                <div><strong>{{ o.objective }}</strong>:
+                  {% if o.min_cut %}removing {{ o.min_cut | join(', ') }} disconnects every entry point from the target(s).
+                  {% elif o.direct_routes %}{{ o.direct_routes }} route(s) reach the target directly from the entry point: protect the target itself.
+                  {% else %}no single intermediate node set cuts every route.{% endif %}
+                </div>
+                {% endfor %}
+              </div>
+            </div>
+            {% endif %}
             <div style="max-height:480px; overflow-y:auto; overflow-x:auto;">
             <table class="gdaf-table">
               <thead>
@@ -1651,7 +1674,7 @@
                     <div style="font-size:0.75rem;color:var(--text-secondary);">{{ s.actor_sophistication }}</div>
                   </td>
                   <td class="gdaf-path">{{ s.path }}</td>
-                  <td class="gdaf-score-{{ s.risk_level | lower }}"{% if s.pre_debate_score is not none %} title="Adversarial review adjusted this (directional) — pre-review score: {{ s.pre_debate_score }}"{% endif %}>{{ s.score }}{% if s.pre_debate_score is not none %}&nbsp;<a href="#debate-{{ s.scenario_id }}" onclick="event.stopPropagation();" title="Jump to the adversarial review">🥊</a>{% endif %}</td>
+                  <td class="gdaf-score-{{ s.risk_level | lower }}"{% if s.pre_debate_score is not none %} title="Adversarial review adjusted this (directional) — pre-review score: {{ s.pre_debate_score }}"{% endif %}>{{ s.score }}{% if s.pre_debate_score is not none %}&nbsp;<a href="#debate-{{ s.scenario_id }}" onclick="event.stopPropagation();" title="Jump to the adversarial review">🥊</a>{% endif %}{% if s.path_probability %}<div style="font-size:0.72rem;color:var(--text-secondary);font-weight:400;" title="Product of the hops success probabilities">p={{ "%.2f"|format(s.path_probability) }}</div>{% endif %}</td>
                   <td style="text-align:center;">{{ s.hop_count }}</td>
                   <td style="text-align:center;font-size:0.8rem;">{{ "%.0f%%"|format(s.detection_coverage * 100) }}</td>
                 </tr>
@@ -1676,6 +1699,8 @@
                         {% if not hop.is_encrypted %} · <span style="color:#ea580c;">cleartext</span>{% endif %}
                         {% if not hop.is_authenticated %} · <span style="color:#ea580c;">no auth</span>{% endif %}
                         · hop score: {{ hop.hop_score }}
+                        {% if hop.success_probability %}· success p={{ "%.2f"|format(hop.success_probability) }}{% endif %}
+                        {% if hop.kev_cves %}· <span style="color:#dc2626;" title="CISA Known Exploited Vulnerabilities">KEV: {{ hop.kev_cves | join(', ') }}</span>{% endif %}
                       </div>
                       {% endif %}
                       {% if hop.enablers %}
@@ -1803,6 +1828,18 @@
                 <ul>
                   {% for technique in d.blocked_paths %}
                   <li>{{ technique }}</li>
+                  {% endfor %}
+                </ul>
+              </div>
+              {% endif %}
+
+              {% if d.step_verdicts %}
+              <div class="debate-block">
+                <div class="debate-block-title">Steps Red proposed, checked by the engine</div>
+                <ul>
+                  {% for v in d.step_verdicts %}
+                  <li>{% if v.accepted %}✅ added{% else %}❌ rejected{% endif %}: {{ v.technique }} on {{ v.hop }}
+                    {% if not v.accepted %}({{ v.reason }}){% endif %}{% if v.why %} — {{ v.why }}{% endif %}</li>
                   {% endfor %}
                 </ul>
               </div>

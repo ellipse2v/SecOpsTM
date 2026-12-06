@@ -159,6 +159,13 @@ threat_generation:
   # Per-component cap on AI-generated threats kept (0 = no limit). When more than this
   # many are returned, the highest-confidence ones are kept.
   max_threats_per_component: 7
+  # Self-consistency vote: ask each component this many times and keep only the
+  # threats a majority of the runs agree on (same STRIDE category and same ATT&CK
+  # family or similar wording). Cuts one-off findings; costs N times the LLM calls,
+  # and needs a temperature above 0 to make the runs differ. 1 = off.
+  vote_runs: 1
+  # Runs a threat must appear in to be kept (empty = strict majority of vote_runs).
+  vote_min_agreement:
 
   # Rate limiting — set to 1.5 for Gemini free tier (15 RPM), 0.0 for paid/Ollama
   rate_limit_sleep: 2
@@ -273,6 +280,10 @@ debate:
   # default temperature (see docs/evaluation.md). Set to null to use the
   # provider's own temperature instead.
   temperature: 0.0
+  # Red may propose extra steps for a path; each enters the scenario only if the
+  # engine validates it (hop exists, current ATT&CK ID that fits the asset,
+  # preconditions met). See threat_analysis/core/path_step_validator.py.
+  validate_proposed_steps: true
 
 # Multi-provider dispatch for the evaluation harness (tooling/eval/determinism.py,
 # ablation.py — see docs/evaluation.md "Multi-provider dispatch"). NOT read by

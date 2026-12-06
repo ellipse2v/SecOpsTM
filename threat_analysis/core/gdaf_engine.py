@@ -35,6 +35,8 @@ from threat_analysis.core.asset_technique_mapper import AssetTechniqueMapper, Sc
 from threat_analysis.core.bom_loader import BOMLoader
 from threat_analysis.core.cve_service import ctid_attack_mapping
 from threat_analysis.core import technique_states
+from threat_analysis.core.exploit_priors import node_prior
+from threat_analysis.core.technique_cooccurrence import affinity
 
 logger = logging.getLogger(__name__)
 
@@ -114,6 +116,9 @@ class AttackHop:
     enablers: List[str] = field(default_factory=list)
     grants: List[str] = field(default_factory=list)
     unmet: List[str] = field(default_factory=list)
+    # Probability the hop succeeds (see GDAFEngine._hop_probability).
+    success_probability: float = 0.0
+    kev_cves: List[str] = field(default_factory=list)  # node CVEs in CISA KEV
 
 
 @dataclass
@@ -136,6 +141,8 @@ class AttackScenario:
     unacceptable_risk: bool
     min_technique_score: float = 0.8  # threshold for OR-branch rendering in .afb
     actor_entry_preference: str = ""  # sets the attacker's starting state
+    # Product of the hops' success probabilities: long or hard chains score lower.
+    path_probability: float = 0.0
     path_score_pre_debate: Optional[float] = None  # set by RedBlueDebateEngine; None if never debated
     debate_factor: float = 1.0  # multiplier applied to path_score by RedBlueDebateEngine
 
@@ -499,6 +506,8 @@ class GDAFEngine:
                 # CVE exposure signal — used by hop_weight below
                 known_cves = bom.get("known_cves") or bom.get("active_cves") or []
                 node["cve_count"] = len(known_cves)
+                # Real-world exploitation evidence (CISA KEV, FIRST EPSS)
+                node["exploit_prior"], node["kev_cves"] = node_prior(known_cves)
                 # Techniques MITRE CTID mapped these CVEs to: they rank first on this hop.
                 node["cve_techniques"] = sorted({
                     tech
@@ -701,6 +710,7 @@ class GDAFEngine:
         # _pick_lead) instead of independently of the previous hops.
         state = technique_states.start_state(actor.get("entry_preference"))
         used_leads: set = set()
+        path_techniques: List[str] = []  # leads and enablers so far, in order
 
         for i, (node_name, edge) in enumerate(path):
             # Skip the very first entry (that's the attacker actor, not a hop target)
@@ -742,10 +752,16 @@ class GDAFEngine:
                 services=node_services,
                 credentials_stored=node_credentials,
                 cve_techniques=node.get("cve_techniques"),
+                threat_techniques=(
+                    self._threat_techniques().get(node_name, set())
+                    | self._threat_techniques().get(edge.get("dataflow_name", ""), set())
+                ),
             )
             techniques, enablers, unmet = self._pick_lead(
                 techniques, node_name, state, used_leads, is_entry=(hop_pos == "entry"),
+                path_techniques=path_techniques,
             )
+            path_techniques += enablers + ([techniques[0].id] if techniques else [])
             hop_grants: List[str] = []
             for e in enablers:
                 hop_grants += state.gain(e, node_name)
@@ -781,6 +797,7 @@ class GDAFEngine:
             # Use average technique score (not sum) to avoid score inflation with top_k
             avg_tech_score = (sum(t.score for t in techniques) / len(techniques)) if techniques else 0.5
             hop_score = avg_tech_score * hop_weight
+            success_p = self._hop_probability(techniques, edge, node, len(enablers))
             hops.append(AttackHop(
                 asset_name=node_name,
                 asset_type=asset_type,
@@ -794,12 +811,21 @@ class GDAFEngine:
                 enablers=enablers,
                 grants=hop_grants,
                 unmet=unmet,
+                success_probability=success_p,
+                kev_cves=list(node.get("kev_cves", []) or []),
             ))
 
         if not hops:
             return None
 
-        path_score = round(sum(h.hop_score for h in hops) / max(len(hops), 1), 2)
+        path_probability = 1.0
+        for h in hops:
+            path_probability *= h.success_probability
+        # Risk = exposure × likelihood: the hops' average score (how exposed and
+        # valuable the route is) scaled by the path's success probability, so a
+        # long chain of uncertain steps no longer ties with a short, easy one.
+        avg_hop_score = sum(h.hop_score for h in hops) / max(len(hops), 1)
+        path_score = round(avg_hop_score * (self._LIKELIHOOD_FLOOR + path_probability), 2)
 
         # Add a CIA bonus from the target asset's criticality.
         # Additive to keep independent from the path difficulty score.
@@ -848,6 +874,7 @@ class GDAFEngine:
             unacceptable_risk=path_score >= acceptable_risk,
             min_technique_score=getattr(self, "_min_technique_score", 0.8),
             actor_entry_preference=str(actor.get("entry_preference", "") or ""),
+            path_probability=round(path_probability, 4),
         )
 
     # Candidates the lead technique is chosen from, techniques kept per hop, and the
@@ -856,6 +883,11 @@ class GDAFEngine:
     _HOP_TECHNIQUES = 3
     _ENABLER_COST = 0.2
     _REPEAT_COST = 0.5
+    # Bonus for a candidate that real intrusions combine with the path so far
+    # (CTID TIE co-occurrence, core/technique_cooccurrence.py): up to this much.
+    _COOCCURRENCE_WEIGHT = 0.3
+    _OVERUSE_STEP = 0.03
+    _OVERUSE_CAP = 0.3
 
     def _pick_lead(
         self,
@@ -864,30 +896,113 @@ class GDAFEngine:
         state: "technique_states.AttackerState",
         used_leads: set,
         is_entry: bool,
+        path_techniques: Optional[List[str]] = None,
     ) -> Tuple[List[ScoredTechnique], List[str], List[str]]:
         """Choose the hop's lead technique given what the attacker already holds.
 
         Effective score = mapper score − cost per enabler step needed − cost if the
-        technique already led an earlier hop. The lead goes first, followed by the
+        technique already led an earlier hop + a co-occurrence bonus when real
+        intrusions combine it with the techniques already on the path. The lead goes first, followed by the
         next best techniques (OR branches in the .afb). Returns (techniques,
         enablers for the lead, preconditions still unmet).
         """
         if not techniques:
             return [], [], []
         pool_ids = [t.id for t in techniques]
+        used_families = {u.split(".")[0] for u in used_leads}
+        # Model-wide lead usage: a family that already leads many hops in other
+        # scenarios costs a little more, so the report is not 40 × the same two.
+        usage = getattr(self, "_lead_usage", None)
+        if usage is None:
+            usage = self._lead_usage = {}
         best = None
         for t in techniques:
             enablers, unmet = technique_states.plan_enablers(
                 t.id, node_name, state, is_entry, preferred=pool_ids,
             )
             eff = (t.score - self._ENABLER_COST * len(enablers)
-                   - (self._REPEAT_COST if t.id in used_leads else 0.0)
+                   - (self._REPEAT_COST if t.id.split(".")[0] in used_families else 0.0)
+                   - min(self._OVERUSE_STEP * usage.get(t.id.split(".")[0], 0), self._OVERUSE_CAP)
+                   + self._COOCCURRENCE_WEIGHT * affinity(t.id, path_techniques or [])
                    - (1.0 if unmet else 0.0))
             if best is None or eff > best[0]:
                 best = (eff, t, enablers, unmet)
         _, lead, enablers, unmet = best
+        fam = lead.id.split(".")[0]
+        usage[fam] = usage.get(fam, 0) + 1
         rest = [t for t in techniques if t is not lead and t.id not in enablers]
         return [lead] + rest[: self._HOP_TECHNIQUES - 1], enablers, unmet
+
+    def _threat_techniques(self) -> Dict[str, set]:
+        """ATT&CK IDs of the threats already found per element name (all models).
+
+        Rule and chained threats come from ``threats_raw``; AI threats sit on the
+        pytm elements (``element.threats``, source "AI") once enrichment ran.
+        """
+        cached = getattr(self, "_threat_tech_cache", None)
+        if cached is not None:
+            return cached
+        out: Dict[str, set] = {}
+
+        def add(element: Any, threat: Any) -> None:
+            ids = getattr(threat, "attack_ids", None)
+            if ids is None and isinstance(threat, dict):
+                ids = threat.get("attack_ids")
+            name = getattr(element, "name", None)
+            if ids and name:
+                out.setdefault(str(name), set()).update(str(i) for i in ids if i)
+
+        for model in self._all_models:
+            for item in getattr(model, "threats_raw", None) or []:
+                if isinstance(item, tuple) and len(item) == 2:
+                    add(item[1], item[0])
+            elements = (
+                [a.get("object") for a in getattr(model, "actors", []) or [] if isinstance(a, dict)]
+                + [s.get("object") for s in getattr(model, "servers", []) or [] if isinstance(s, dict)]
+                + list(getattr(model, "dataflows", []) or [])
+            )
+            for el in elements:
+                for t in getattr(el, "threats", None) or []:
+                    if getattr(t, "source", "") == "AI":
+                        add(el, t)
+        self._threat_tech_cache = out
+        return out
+
+    # Hop success probability (attack-graph style: a path's likelihood is the product
+    # of its steps, so long or hard chains rank lower than an average would show).
+    _P_SIGNALS = {"no_auth": 0.15, "no_encryption": 0.05, "no_mfa": 0.10}
+    _P_TRAVERSAL = {"low": 0.05, "medium": 0.0, "high": -0.15}
+    _P_ENABLER = 0.8  # each enabler step must succeed too
+    # path_score = average hop score × (floor + path_probability): 0.5–1.4 × the
+    # average, so the existing risk thresholds keep their scale.
+    _LIKELIHOOD_FLOOR = 0.5
+    _P_MIN, _P_MAX = 0.05, 0.9
+
+    def _hop_probability(self, techniques, edge: Dict, node: Dict, n_enablers: int) -> float:
+        """Probability that the attacker completes this hop.
+
+        Lead technique fit (mapper score s → s/(s+1)), raised by missing controls on
+        the dataflow and the node, lowered by detection coverage and hard traversal;
+        combined with the best real-world exploitation prior of the node's CVEs
+        (KEV / EPSS, core/exploit_priors.py) as an independent route in
+        (1 − (1 − p)(1 − prior)); multiplied by 0.8 per enabler step.
+        """
+        lead = techniques[0].score if techniques else 0.5
+        p = lead / (lead + 1.0)
+        if not edge.get("is_authenticated", False):
+            p += self._P_SIGNALS["no_auth"]
+        if not edge.get("is_encrypted", False):
+            p += self._P_SIGNALS["no_encryption"]
+        if not node.get("mfa_enabled", True):
+            p += self._P_SIGNALS["no_mfa"]
+        p += self._P_TRAVERSAL.get(str(edge.get("traversal_difficulty", "low")).lower(), 0.0)
+        p *= 1.0 - 0.3 * float(node.get("detection_coverage", 0.0) or 0.0)
+        p = min(max(p, self._P_MIN), self._P_MAX)
+        prior = float(node.get("exploit_prior", 0.0) or 0.0)
+        if prior:
+            p = 1.0 - (1.0 - p) * (1.0 - prior)
+        p *= self._P_ENABLER ** n_enablers
+        return round(min(max(p, self._P_MIN), self._P_MAX), 3)
 
     def _cia_score(self, node: Dict) -> float:
         """Compute normalized CIA score 0.0–1.0 from node attributes."""
