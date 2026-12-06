@@ -362,6 +362,11 @@ class ReportGenerator(ScoringMixin, AIAnalysisMixin, ProjectReportMixin):
                         for g in result.residual_detection_gaps
                     ],
                     "red_failed_attempts": result.red_failed_attempts,
+                    "step_verdicts": [
+                        {"hop": v.hop, "technique": v.technique, "accepted": v.accepted,
+                         "reason": v.reason, "why": v.why}
+                        for v in (getattr(result, "step_verdicts", None) or [])
+                    ],
                     "round_count": result.round_count,
                     "convergence_delta": result.convergence_delta,
                     "converged": result.converged,

@@ -1833,6 +1833,18 @@
               </div>
               {% endif %}
 
+              {% if d.step_verdicts %}
+              <div class="debate-block">
+                <div class="debate-block-title">Steps Red proposed, checked by the engine</div>
+                <ul>
+                  {% for v in d.step_verdicts %}
+                  <li>{% if v.accepted %}✅ added{% else %}❌ rejected{% endif %}: {{ v.technique }} on {{ v.hop }}
+                    {% if not v.accepted %}({{ v.reason }}){% endif %}{% if v.why %} — {{ v.why }}{% endif %}</li>
+                  {% endfor %}
+                </ul>
+              </div>
+              {% endif %}
+
               {% if d.residual_detection_gaps %}
               <div class="debate-block">
                 <div class="debate-block-title">🕳️ Detection gaps on the residual path</div>

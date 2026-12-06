@@ -614,8 +614,16 @@ red_blue_debate:
           "evidence_ref": "hop 2 dataflow: protocol=ssh, is_authenticated=false",
           "confidence": "high"
         }
+      ],
+      "proposed_steps": [
+        {"hop": "<asset name exactly as in the grounding>", "technique": "T1505.003",
+         "why": "web shell for persistence after exploiting the public app"}
       ]
     }
+    proposed_steps is optional (at most 2): a technique the path above is missing on
+    one of its hops. Each one is checked against the model (the hop exists, the ID is a
+    current ATT&CK technique that fits that asset, and its preconditions such as
+    credentials were obtained earlier on the path); invalid ones are rejected.
 
   blue_round_user: |
     ## Grounding facts (use these — do not invent facts not listed here)
