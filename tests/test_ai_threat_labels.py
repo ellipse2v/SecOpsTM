@@ -198,3 +198,51 @@ def test_off_list_attack_ids_are_dropped(ai_service):
     assert len(server.threats) == 1
     assert server.threats[0].attack_ids == ["T1190"]
     assert run_stats.counters["dropped_off_list_attack_id"] - before == 2
+
+
+@pytest.mark.parametrize("props,expected", [
+    ({"name": "External Attacker"}, True),
+    ({"name": "RF Attacker"}, True),
+    ({"name": "Threat Actor"}, True),
+    ({"name": "End User"}, False),
+    ({"name": "APT28", "adversary": True}, True),
+    ({"name": "APT28", "adversary": "True"}, True),
+    ({"name": "Attacker Simulation Team", "adversary": False}, False),
+])
+def test_is_adversary_actor(props, expected):
+    from threat_analysis.core.models_module import is_adversary_actor
+    assert is_adversary_actor(props) is expected
+
+
+def test_adversary_actors_are_not_enriched(ai_service):
+    class Element:
+        def __init__(self, name):
+            self.name = name
+            self.description = ""
+            self.threats = []
+
+    attacker, employee = Element("External Attacker"), Element("Employee")
+    threat_model = MagicMock()
+    threat_model.actors = [{"object": attacker, "name": "External Attacker"},
+                           {"object": employee, "name": "Employee"}]
+    threat_model.servers = []
+    threat_model.dataflows = []
+    threat_model.boundaries = {}
+    threat_model.tm.description = ""
+    ai_service.ai_online = True
+    ai_service.confidence_threshold = 0
+    ai_service.provider = MagicMock()
+    ai_service.provider.generate_threats_batch = AsyncMock(return_value={})
+    ai_service.provider.generate_threats = AsyncMock(return_value=[])
+
+    with patch("threat_analysis.server.ai_service.AIThreatCache") as cache_cls:
+        cache_cls.return_value.get.return_value = None
+        cache_cls.return_value.hits = cache_cls.return_value.misses = 0
+        cache_cls.compute_hash.return_value = "h"
+        asyncio.run(ai_service._enrich_with_ai_threats(threat_model))
+
+    sent = [c.args[0] for c in ai_service.provider.generate_threats_batch.call_args_list]
+    sent += [[c.args[0]] for c in ai_service.provider.generate_threats.call_args_list]
+    names = {d["name"] for batch in sent for d in batch}
+    assert "Employee" in names
+    assert "External Attacker" not in names

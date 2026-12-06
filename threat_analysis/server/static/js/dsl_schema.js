@@ -77,6 +77,7 @@ window.DSL_SCHEMA = {
         { key: 'description', label: 'Description', type: 'text',            placeholder: 'Short description' },
         { key: 'color',       label: 'Color',       type: 'text',            placeholder: 'e.g., blue' },
         { key: 'isFilled',    label: 'isFilled',    type: 'checkbox', default_checked: true },
+        { key: 'adversary',   label: 'Adversary',   type: 'select',   options: ['', 'True', 'False'] },
       ],
     },
 
@@ -143,6 +144,7 @@ window.DSL_SCHEMA = {
     { key: 'credentials_stored',    detail: 'stores credentials (True/False)',   valueType: 'bool' },
     { key: 'submodel',              detail: 'path to sub-model file',           valueType: 'text' },
     { key: 'authenticity',          detail: 'authentication strength',           valueType: 'select' },
+    { key: 'adversary',             detail: 'threat source, not an asset (True/False)', valueType: 'bool' },
     { key: 'from',                  detail: 'dataflow source',                  valueType: 'node-ref' },
     { key: 'to',                    detail: 'dataflow target',                  valueType: 'node-ref' },
     { key: 'protocol',              detail: 'communication protocol',           valueType: 'select' },

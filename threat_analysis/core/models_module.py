@@ -20,6 +20,7 @@ from pytm import TM, Boundary, Actor, Server, Dataflow, Data, Classification, Li
 from collections import defaultdict
 from typing import List, Dict, Any, Optional, Tuple
 import logging
+import re
 from enum import Enum
 from pathlib import Path
 
@@ -51,6 +52,21 @@ from .cve_service import CVEService
 from .asset_technique_mapper import protocol_is_encrypted
 
 _PROJECT_ROOT = Path(__file__).resolve().parents[2]
+
+_ADVERSARY_NAME_RE = re.compile(r"attacker|adversary|hacker|intruder|threat[\s_-]*actor", re.IGNORECASE)
+
+
+def is_adversary_actor(actor_props: Dict[str, Any]) -> bool:
+    """True when an actor is the adversary itself: a source of threats, not an asset.
+
+    An explicit ``adversary=True|False`` in the DSL wins; without it, the actor's name
+    decides ("External Attacker", "RF Attacker", "Threat Actor"...).
+    """
+    explicit = actor_props.get("adversary")
+    if explicit is not None:
+        return explicit is True or str(explicit).strip().lower() == "true"
+    return bool(_ADVERSARY_NAME_RE.search(str(actor_props.get("name", ""))))
+
 
 class CustomThreat:
     """A simple class to represent a custom threat."""

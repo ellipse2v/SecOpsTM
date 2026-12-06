@@ -24,7 +24,7 @@ from pathlib import Path
 from typing import Optional, List, Dict, Any
 from threat_analysis.utils import extract_json_from_llm_response, resolve_model_relative_path
 from pytm import Threat  # Keep original Threat import for direct pytm usage where needed
-from threat_analysis.core.models_module import ExtendedThreat
+from threat_analysis.core.models_module import ExtendedThreat, is_adversary_actor
 from threat_analysis.core.ai_cache import AIThreatCache
 from threat_analysis.core.ai_threat_grounding import contains_placeholder, score_grounding
 from threat_analysis.core.asset_technique_mapper import AssetTechniqueMapper
@@ -593,9 +593,15 @@ class AIService:
                          model_ctx.get("compliance_requirements", []),
                          len(model_ctx.get("threat_actor_profiles", "").splitlines()))
 
-        # 2a: actors + servers + boundaries only — dataflows excluded
+        # 2a: actors + servers + boundaries only — dataflows excluded. An adversary
+        # actor is where threats come from, not an asset: the attacks it carries out
+        # are analysed on the components its flows reach (their inbound flows name it).
+        adversaries = [a['name'] for a in threat_model.actors if is_adversary_actor(a)]
+        if adversaries:
+            logging.info("AI: skipping adversary actor(s) %s — threat sources, not assets",
+                         ", ".join(adversaries))
         all_elements = (
-            [a['object'] for a in threat_model.actors]
+            [a['object'] for a in threat_model.actors if not is_adversary_actor(a)]
             + [s['object'] for s in threat_model.servers]
         )
         boundary_objects = [
