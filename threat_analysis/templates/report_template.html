@@ -1617,6 +1617,29 @@
               Each scenario models a complete adversary journey from entry point to high-value target,
               with MITRE ATT&amp;CK techniques assigned per hop. Sorted by path score (highest risk first).
             </p>
+            {% if choke_points and choke_points.fixes %}
+            <div class="gdaf-choke" style="margin:0 0 14px 0;padding:10px 14px;border:1px solid var(--border-color);border-radius:8px;">
+              <div style="font-weight:600;margin-bottom:6px;">Choke points: fixes that cut the most attack paths</div>
+              <ol style="margin:0 0 6px 18px;padding:0;font-size:0.85rem;">
+                {% for f in choke_points.fixes %}
+                <li>
+                  {% if f.kind == 'node' %}Harden or isolate <strong>{{ f.name }}</strong>{% else %}Authenticate, encrypt or remove dataflow <strong>{{ f.name }}</strong>{% endif %}
+                  : on {{ f.scenarios }} scenario(s), {{ f.new }} not cut by the fixes above.
+                  Together: <strong>{{ (f.cumulative_cut_share * 100) | round | int }}%</strong> of {{ choke_points.scenarios }} scenarios cut.
+                </li>
+                {% endfor %}
+              </ol>
+              <div style="font-size:0.78rem;color:var(--text-secondary);">
+                {% for o in choke_points.per_objective %}
+                <div><strong>{{ o.objective }}</strong>:
+                  {% if o.min_cut %}removing {{ o.min_cut | join(', ') }} disconnects every entry point from the target(s).
+                  {% elif o.direct_routes %}{{ o.direct_routes }} route(s) reach the target directly from the entry point: protect the target itself.
+                  {% else %}no single intermediate node set cuts every route.{% endif %}
+                </div>
+                {% endfor %}
+              </div>
+            </div>
+            {% endif %}
             <div style="max-height:480px; overflow-y:auto; overflow-x:auto;">
             <table class="gdaf-table">
               <thead>

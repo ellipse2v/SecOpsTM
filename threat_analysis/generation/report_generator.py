@@ -305,6 +305,17 @@ class ReportGenerator(ScoringMixin, AIAnalysisMixin, ProjectReportMixin):
                     "unacceptable_risk": bool(getattr(scenario, 'unacceptable_risk', False)),
                 })
 
+            # Choke points: the few nodes/dataflows whose fix cuts the most scenarios
+            # (core/choke_points.py). Computed on every scenario, not only the top 10.
+            choke_points = None
+            if getattr(threat_model, 'gdaf_scenarios', None):
+                try:
+                    from threat_analysis.core.choke_points import analyze as _choke_analyze
+                    choke_points = _choke_analyze(threat_model.gdaf_scenarios)
+                except Exception as exc:
+                    logging.warning("Choke point analysis failed: %s", exc)
+            threat_model._choke_points = choke_points
+
             # Build a serialised summary of debate results for the HTML template.
             debate_data = []
             for result in debate_results:
@@ -404,6 +415,7 @@ class ReportGenerator(ScoringMixin, AIAnalysisMixin, ProjectReportMixin):
                 implemented_mitigation_ids=self.implemented_mitigations,
                 attack_chains=attack_chains,
                 gdaf_scenarios=gdaf_data,
+                choke_points=choke_points,
                 debate_results=debate_data,
                 discovered_attack_paths=discovered_attack_paths,
                 ciso_triage=ciso_triage,
@@ -442,6 +454,13 @@ class ReportGenerator(ScoringMixin, AIAnalysisMixin, ProjectReportMixin):
             cached_triage = getattr(threat_model, "_ciso_triage", None)
             if isinstance(cached_triage, dict) and cached_triage:
                 export_data["ciso_triage"] = cached_triage
+
+            cached_choke = getattr(threat_model, "_choke_points", None)
+            if cached_choke is None and getattr(threat_model, "gdaf_scenarios", None):
+                from threat_analysis.core.choke_points import analyze as _choke_analyze
+                cached_choke = _choke_analyze(threat_model.gdaf_scenarios)
+            if cached_choke:
+                export_data["gdaf_choke_points"] = cached_choke
 
             # Include model completeness (compute fresh if not cached)
             # Include ATT&CK ID validation if cached
