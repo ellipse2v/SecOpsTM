@@ -34,8 +34,13 @@ and reports, per scenario and in total:
   attached to SecOpsTM threats (needs fixtures/acse_eval/capec_to_cwe.json).
 
 OWASP Top 10 is kept in the ground truth but not scored: SecOpsTM does not label threats
-with OWASP categories. The paper's own metric (Threat Framework Coverage) is computed
-by an LLM-based scorer on free text, so the numbers are close in spirit, not identical.
+with OWASP categories.
+
+The paper's scorer (acse-eval-experiments, scorer.py) is more lenient: an expected id
+counts as found when it appears anywhere in the tool's raw output as a substring, with
+no precision. "Paper-style" lines reproduce that rule on SecOpsTM's JSON output (which
+also contains ids quoted in technique descriptions) so the numbers can be set next to
+the paper's Table 3; the strict scores above are the ones to track.
 
     python -m tooling.eval.acse_benchmark                 # all scenarios, no LLM
     python -m tooling.eval.acse_benchmark --limit 10      # first 10 scenarios
@@ -86,6 +91,18 @@ class CaseResult:
     attack: Optional[Score]
     cwe: Optional[Score]
     stride: StrideCoverage
+    paper_style: Dict[str, Optional[float]] = field(default_factory=dict)
+
+
+def paper_style_recall(expected: Iterable[str], output_text: str) -> Optional[float]:
+    """Recall as the ACSE-Eval scorer computes it: an expected id counts as found when it
+    is a substring of the tool's whole output, lower-cased (so T1078 is found in
+    T1078.004 and CWE-79 in CWE-798). Ids are not reduced to their parent technique."""
+    wanted = {e.lower() for e in expected if e}
+    if not wanted:
+        return None
+    text = output_text.lower()
+    return round(sum(1 for e in wanted if e in text) / len(wanted), 3)
 
 
 def words(text: str) -> Set[str]:
@@ -188,6 +205,14 @@ def run_case(case_dir: Path, use_ai: bool, capec_cwe: Dict[str, List[str]], with
     threats = stride_threats(model_md, use_ai)
     path_count, path_ids = gdaf_techniques(model_md) if with_paths else (0, set())
     elements = read_model(model_md)
+    output_text = json.dumps(threats) + " " + " ".join(sorted(path_ids))
+    gt_threats = truth.get("threats", [])
+    paper = {
+        "attack": paper_style_recall({a for t in gt_threats for a in t.get("attack", [])}, output_text),
+        "cwe": paper_style_recall({c for t in gt_threats for c in t.get("cwe", [])},
+                                  output_text + " " + " ".join(sorted(predicted_cwe(threats, capec_cwe)))),
+        "stride": paper_style_recall({c for t in gt_threats for c in t.get("stride", [])}, output_text),
+    }
     return CaseResult(
         case=truth["case"],
         threats=len(threats),
@@ -195,6 +220,7 @@ def run_case(case_dir: Path, use_ai: bool, capec_cwe: Dict[str, List[str]], with
         attack=score(set(truth.get("attack") or []), predicted_attack(threats, path_ids)),
         cwe=score(set(truth.get("cwe") or []), predicted_cwe(threats, capec_cwe)) if capec_cwe else None,
         stride=stride_coverage(truth, threats, elements),
+        paper_style=paper,
     )
 
 
@@ -215,6 +241,10 @@ def summarize(results: List[CaseResult]) -> dict:
                 "precision": round(matched / predicted, 3) if predicted else None,
                 "macro_recall": round(sum(s.recall for s in scores) / len(scores), 3)}
 
+    def paper_mean(key: str) -> Optional[float]:
+        vals = [r.paper_style.get(key) for r in results if r.paper_style.get(key) is not None]
+        return round(sum(vals) / len(vals), 3) if vals else None
+
     total = sum(r.stride.expert_threats for r in results)
     covered = sum(r.stride.covered for r in results)
     unmappable = sum(r.stride.unmappable for r in results)
@@ -225,6 +255,7 @@ def summarize(results: List[CaseResult]) -> dict:
         "stride": {"expert_threats": total, "covered": covered, "unmappable": unmappable,
                    "recall": round(covered / total, 3) if total else None,
                    "recall_mappable": round(covered / (total - unmappable), 3) if total > unmappable else None},
+        "paper_style": {k: paper_mean(k) for k in ("attack", "cwe", "stride")},
     }
 
 
@@ -243,6 +274,9 @@ def print_report(results: List[CaseResult], summary: dict, verbose: bool) -> Non
         print(f"   CWE:    recall {_pct(c['recall'])} (macro {_pct(c['macro_recall'])}), precision {_pct(c['precision'])}")
     print(f"   STRIDE: {s['covered']}/{s['expert_threats']} expert threats covered = {_pct(s['recall'])}; "
           f"{s['unmappable']} unmappable; {_pct(s['recall_mappable'])} of the mappable ones")
+    p = summary.get("paper_style") or {}
+    print(f"   Paper-style (substring in output, mean over scenarios): ATT&CK {_pct(p.get('attack'))}, "
+          f"CWE {_pct(p.get('cwe'))}, STRIDE {_pct(p.get('stride'))}")
 
 
 def main(argv: Optional[List[str]] = None) -> int:

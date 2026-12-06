@@ -143,13 +143,29 @@ def clean_label(text: str) -> str:
     return re.sub(r"\s+", " ", text.replace("\\n", " ")).strip().replace('"', "'")
 
 
+class _RangeInt(int):
+    """An int produced by range()/enumerate(), bound to loop variables as a number."""
+
+
+@dataclass
+class EdgeLabel:
+    label: str
+
+
 class DiagramReader(ast.NodeVisitor):
-    """Collect nodes, clusters and edges from a diagrams script without running it."""
+    """Collect nodes, clusters and edges from a diagrams script without running it.
+
+    Values are tracked as "structures": a node id (int), a list of structures, or an
+    Edge label (EdgeLabel). Loop and comprehension variables over ``range`` are ints too,
+    kept apart in ``self.ints``.
+    """
 
     def __init__(self) -> None:
         self.diagram = Diagram(title="")
         self.imports: Dict[str, str] = {}  # class name -> module path ("aws.compute")
-        self.vars: Dict[str, List[int]] = {}
+        self.vars: Dict[str, object] = {}
+        self.ints: Dict[str, int] = {}
+        self.edge_factories: set = set()  # names of lambdas/functions that return an Edge
         self.cluster_stack: List[str] = []
         self.names_used: Dict[str, int] = {}
 
@@ -158,13 +174,51 @@ class DiagramReader(ast.NodeVisitor):
         f = call.func
         return f.id if isinstance(f, ast.Name) else f.attr if isinstance(f, ast.Attribute) else ""
 
-    def _const_label(self, call: ast.Call) -> Optional[str]:
-        args = list(call.args) + [k.value for k in call.keywords if k.arg in ("label", "name")]
+    def _text(self, expr: ast.AST) -> Optional[str]:
+        """Constant text of a label expression: str literal, f-string or "a" + str(b)."""
+        if isinstance(expr, ast.Constant) and isinstance(expr.value, str):
+            return expr.value
+        if isinstance(expr, ast.JoinedStr):
+            parts = []
+            for v in expr.values:
+                if isinstance(v, ast.Constant):
+                    parts.append(str(v.value))
+                elif isinstance(v, ast.FormattedValue):
+                    val = self._int(v.value)
+                    if val is not None:
+                        parts.append(str(val))
+            return "".join(parts)
+        if isinstance(expr, ast.BinOp) and isinstance(expr.op, ast.Add):
+            left, right = self._text(expr.left), self._text(expr.right)
+            if left is not None or right is not None:
+                return (left or "") + (right or "")
+        if isinstance(expr, ast.Call) and self._call_name(expr) == "str" and expr.args:
+            val = self._int(expr.args[0])
+            return str(val) if val is not None else ""
+        return None
+
+    def _int(self, expr: ast.AST) -> Optional[int]:
+        if isinstance(expr, ast.Constant) and isinstance(expr.value, int):
+            return expr.value
+        if isinstance(expr, ast.Name):
+            return self.ints.get(expr.id)
+        if isinstance(expr, ast.BinOp):
+            a, b = self._int(expr.left), self._int(expr.right)
+            if a is not None and b is not None:
+                if isinstance(expr.op, ast.Add):
+                    return a + b
+                if isinstance(expr.op, ast.Sub):
+                    return a - b
+                if isinstance(expr.op, ast.Mult):
+                    return a * b
+        return None
+
+    def _const_label(self, call: ast.Call, keys=("label", "name", "xlabel")) -> Optional[str]:
+        args = list(call.args) + [k.value for k in call.keywords if k.arg in keys]
         for a in args:
-            if isinstance(a, ast.Constant) and isinstance(a.value, str):
-                return clean_label(a.value)
-            if isinstance(a, ast.JoinedStr):
-                return clean_label("".join(v.value for v in a.values if isinstance(v, ast.Constant)))
+            text = self._text(a)
+            if text is not None:
+                return clean_label(text)
         return None
 
     def _is_node_class(self, name: str) -> bool:
@@ -174,7 +228,7 @@ class DiagramReader(ast.NodeVisitor):
         cls = self._call_name(call)
         if not self._is_node_class(cls):
             return None
-        label = self._const_label(call) or cls
+        label = self._const_label(call, keys=("label",)) or cls
         count = self.names_used.get(label, 0) + 1
         self.names_used[label] = count
         name = label if count == 1 else f"{label} ({count})"
@@ -182,38 +236,90 @@ class DiagramReader(ast.NodeVisitor):
         self.diagram.nodes[nid] = Node(name, cls, self.imports[cls], list(self.cluster_stack))
         return nid
 
-    def _eval(self, expr: ast.AST) -> Optional[List[int]]:
-        """Node ids an expression stands for, or None if it is not a node expression."""
+    @staticmethod
+    def _flat(struct: object) -> List[int]:
+        if isinstance(struct, int):
+            return [struct]
+        if isinstance(struct, list):
+            return [i for s in struct for i in DiagramReader._flat(s)]
+        return []
+
+    def _iter_values(self, expr: ast.AST) -> Optional[List[object]]:
+        """Items a for loop or comprehension iterates over (structures or ints)."""
+        if isinstance(expr, ast.Call) and self._call_name(expr) == "range":
+            bounds = [self._int(a) for a in expr.args]
+            if bounds and all(b is not None for b in bounds):
+                return [_RangeInt(i) for i in range(*bounds)]
+            return None
+        if isinstance(expr, ast.Call) and self._call_name(expr) == "enumerate" and expr.args:
+            items = self._iter_values(expr.args[0])
+            return None if items is None else [[_RangeInt(i), item] for i, item in enumerate(items)]
+        struct = self._struct(expr)
+        if isinstance(struct, list):
+            return list(struct)
+        return None
+
+    def _bind(self, target: ast.AST, value: object) -> bool:
+        if isinstance(target, ast.Name):
+            if isinstance(value, _RangeInt):
+                self.ints[target.id] = int(value)
+            else:
+                self.vars[target.id] = value
+            return True
+        if isinstance(target, (ast.Tuple, ast.List)) and isinstance(value, list) and len(value) == len(target.elts):
+            return all(self._bind(t, v) for t, v in zip(target.elts, value))
+        return False
+
+    def _struct(self, expr: ast.AST) -> Optional[object]:
+        """Structure an expression stands for, or None if it is not a node expression."""
         if isinstance(expr, ast.Name):
             return self.vars.get(expr.id)
+        if isinstance(expr, ast.NamedExpr):
+            value = self._struct(expr.value)
+            if value is not None:
+                self.vars[expr.target.id] = value
+            return value
         if isinstance(expr, ast.Call):
-            nid = self._new_node(expr)
-            return [nid] if nid is not None else None
+            name = self._call_name(expr)
+            if name == "Edge" or name in self.edge_factories:
+                return EdgeLabel(self._const_label(expr) or "")
+            return self._new_node(expr)
         if isinstance(expr, (ast.List, ast.Tuple)):
-            ids: List[int] = []
+            items = []
             for elt in expr.elts:
-                got = self._eval(elt)
+                got = self._struct(elt)
                 if got is None:
                     return None
-                ids.extend(got)
-            return ids
-        if isinstance(expr, ast.Subscript) and isinstance(expr.value, ast.Name):
-            items = self.vars.get(expr.value.id)
-            if items and isinstance(expr.slice, ast.Constant) and isinstance(expr.slice.value, int):
-                idx = expr.slice.value
-                return [items[idx]] if -len(items) <= idx < len(items) else None
+                items.append(got)
             return items
+        if isinstance(expr, ast.ListComp) and len(expr.generators) == 1:
+            gen = expr.generators[0]
+            values = self._iter_values(gen.iter)
+            if values is None or gen.ifs:
+                return None
+            out = []
+            for v in values:
+                if not self._bind(gen.target, v):
+                    return None
+                got = self._struct(expr.elt)
+                if got is None:
+                    return None
+                out.append(got)
+            return out
+        if isinstance(expr, ast.Subscript):
+            base = self._struct(expr.value)
+            idx = self._int(expr.slice)
+            if isinstance(base, list) and idx is not None and -len(base) <= idx < len(base):
+                return base[idx]
+            return None
         if isinstance(expr, ast.BinOp):
             return self._chain(expr)
         return None
 
-    def _edge_label(self, expr: ast.AST) -> Optional[str]:
-        if isinstance(expr, ast.Call) and self._call_name(expr) == "Edge":
-            return self._const_label(expr) or ""
-        return None
-
-    def _chain(self, expr: ast.BinOp) -> Optional[List[int]]:
-        """Evaluate ``a >> Edge() >> b`` style chains; return the right-most operand's ids."""
+    def _chain(self, expr: ast.BinOp) -> Optional[object]:
+        """Evaluate ``a >> Edge() >> b`` style chains; return the right-most operand."""
+        if not isinstance(expr.op, (ast.RShift, ast.LShift, ast.Sub)):
+            return None
         operands: List[ast.AST] = []
         ops: List[ast.operator] = []
 
@@ -227,15 +333,16 @@ class DiagramReader(ast.NodeVisitor):
 
         flatten(expr)
         prev: Optional[List[int]] = None
+        last: Optional[object] = None
         label = ""
         for i, operand in enumerate(operands):
-            edge_label = self._edge_label(operand)
-            if edge_label is not None:
-                label = edge_label
-                continue
-            ids = self._eval(operand)
-            if ids is None:
+            struct = self._struct(operand)
+            if struct is None:
                 return None
+            if isinstance(struct, EdgeLabel):
+                label = struct.label
+                continue
+            ids = self._flat(struct)
             if prev is not None:
                 op = ops[i - 1]
                 for a in prev:
@@ -243,14 +350,22 @@ class DiagramReader(ast.NodeVisitor):
                         src, dst = (b, a) if isinstance(op, ast.LShift) else (a, b)
                         self.diagram.edges.append((src, dst, label))
                 label = ""
-            prev = ids
-        return prev
+            prev, last = ids, struct
+        return last
+
+    def _returns_edge(self, expr: Optional[ast.AST]) -> bool:
+        return isinstance(expr, ast.Call) and (self._call_name(expr) == "Edge"
+                                               or self._call_name(expr) in self.edge_factories)
 
     # -- visitors --------------------------------------------------------
     def visit_ImportFrom(self, node: ast.ImportFrom) -> None:
         module = (node.module or "").removeprefix("diagrams").lstrip(".")
         for alias in node.names:
             self.imports[alias.asname or alias.name] = module
+
+    def visit_FunctionDef(self, node: ast.FunctionDef) -> None:
+        if any(isinstance(n, ast.Return) and self._returns_edge(n.value) for n in ast.walk(node)):
+            self.edge_factories.add(node.name)
 
     def visit_With(self, node: ast.With) -> None:
         pushed = 0
@@ -259,8 +374,6 @@ class DiagramReader(ast.NodeVisitor):
             if isinstance(call, ast.Call) and self._call_name(call) == "Cluster":
                 self.cluster_stack.append(self._const_label(call) or "Cluster")
                 pushed += 1
-                if item.optional_vars is not None and isinstance(item.optional_vars, ast.Name):
-                    self.vars.setdefault(item.optional_vars.id, [])
             elif isinstance(call, ast.Call) and self._call_name(call) == "Diagram":
                 self.diagram.title = self._const_label(call) or ""
         for stmt in node.body:
@@ -269,45 +382,48 @@ class DiagramReader(ast.NodeVisitor):
             self.cluster_stack.pop()
 
     def visit_Assign(self, node: ast.Assign) -> None:
-        ids = self._eval(node.value)
-        if ids is None:
-            if isinstance(node.value, (ast.Call, ast.List, ast.BinOp)) and self._mentions_nodes(node.value):
+        if isinstance(node.value, ast.Lambda) and self._returns_edge(node.value.body):
+            for target in node.targets:
+                if isinstance(target, ast.Name):
+                    self.edge_factories.add(target.id)
+            return
+        struct = self._struct(node.value)
+        if struct is None:
+            if self._mentions_nodes(node.value):
                 self._skip(node)
             return
         for target in node.targets:
-            if isinstance(target, ast.Name):
-                self.vars[target.id] = ids
-            elif isinstance(target, (ast.Tuple, ast.List)) and len(target.elts) == len(ids):
-                for t, i in zip(target.elts, ids):
-                    if isinstance(t, ast.Name):
-                        self.vars[t.id] = [i]
+            if not self._bind(target, struct) and isinstance(target, ast.Name):
+                self.vars[target.id] = struct
 
     def visit_Expr(self, node: ast.Expr) -> None:
-        if isinstance(node.value, ast.BinOp):
-            if self._chain(node.value) is None:
+        if isinstance(node.value, (ast.BinOp, ast.Call, ast.List)):
+            if self._struct(node.value) is None and self._mentions_nodes(node.value):
                 self._skip(node)
-        elif isinstance(node.value, ast.Call) and self._is_node_class(self._call_name(node.value)):
-            self._new_node(node.value)
 
     def visit_For(self, node: ast.For) -> None:
-        items = self._eval(node.iter)
-        if items is None or not isinstance(node.target, ast.Name):
+        values = self._iter_values(node.iter)
+        if values is None:
             self._skip(node)
             return
-        saved = self.vars.get(node.target.id)
-        for nid in items:
-            self.vars[node.target.id] = [nid]
+        for v in values:
+            if not self._bind(node.target, v):
+                self._skip(node)
+                return
             for stmt in node.body:
                 self.visit(stmt)
-        if saved is not None:
-            self.vars[node.target.id] = saved
 
     def _skip(self, node: ast.AST) -> None:
         self.diagram.unparsed += 1
         self.diagram.unparsed_lines.append(getattr(node, "lineno", 0))
 
     def _mentions_nodes(self, expr: ast.AST) -> bool:
-        return any(isinstance(n, ast.Call) and self._is_node_class(self._call_name(n)) for n in ast.walk(expr))
+        for n in ast.walk(expr):
+            if isinstance(n, ast.Call) and self._is_node_class(self._call_name(n)):
+                return True
+            if isinstance(n, ast.BinOp) and isinstance(n.op, (ast.RShift, ast.LShift)):
+                return True
+        return False
 
 
 def read_diagram(source: str) -> Diagram:
@@ -341,7 +457,41 @@ def boundary_trusted(name: str, members: List[Node]) -> bool:
     return not all(is_actor(n) for n in members)
 
 
-def to_markdown(scenario: str, diagram: Diagram, description: str = "") -> str:
+def dataset_commit(data_dir: Path) -> str:
+    """Commit of a git clone of the dataset, or "" when it is not a clone."""
+    head = data_dir / ".git" / "HEAD"
+    try:
+        ref = head.read_text(encoding="utf-8").strip()
+        if ref.startswith("ref: "):
+            ref_path = data_dir / ".git" / ref[5:]
+            if ref_path.exists():
+                return ref_path.read_text(encoding="utf-8").strip()[:12]
+            packed = (data_dir / ".git" / "packed-refs").read_text(encoding="utf-8")
+            return next((l.split()[0][:12] for l in packed.splitlines() if l.endswith(ref[5:])), "")
+        return ref[:12]
+    except OSError:
+        return ""
+
+
+def source_comment(scenario: str, commit: str = "") -> str:
+    at = f" at commit {commit}" if commit else ""
+    return (
+        "<!--\n"
+        "Sources:\n"
+        "- Paper: S. Munshi, S. Pathak, S. Ghatode, T. Priyadarshini, D. Chandramouleeswaran, A. Rana,\n"
+        "  \"ACSE-Eval: Can LLMs threat model real-world cloud infrastructure?\", arXiv 2505.11565 (May 2025),\n"
+        "  https://arxiv.org/abs/2505.11565\n"
+        f"- Dataset: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval{at},\n"
+        f"  folder {scenario}/ (diagram.py for this model, threat-model.json for ground_truth.yaml)\n"
+        "- License of the dataset: CC BY-SA 4.0 (dataset card; data-metadata.json says MIT)\n"
+        "- Generated by python -m tooling.eval.acse_eval_import, which reads diagram.py without\n"
+        "  running it. Server types, boundaries trust and protocols are inferred by the importer,\n"
+        "  not taken from the dataset. Regenerate rather than edit.\n"
+        "-->\n\n"
+    )
+
+
+def to_markdown(scenario: str, diagram: Diagram, description: str = "", commit: str = "") -> str:
     nodes = diagram.nodes
     actors = {i for i, n in nodes.items() if is_actor(n)}
     boundaries: Dict[str, List[Node]] = {}
@@ -350,7 +500,7 @@ def to_markdown(scenario: str, diagram: Diagram, description: str = "") -> str:
     from_actor = {dst for src, dst, _ in diagram.edges if src in actors}
 
     title = diagram.title or scenario
-    lines = [f"# Threat Model: {title}", "", "## Description",
+    lines = [source_comment(scenario, commit) + f"# Threat Model: {title}", "", "## Description",
              (description or f"ACSE-Eval scenario '{scenario}', converted from its diagram.py.").strip(),
              "", "## Boundaries"]
     for name, members in boundaries.items():
@@ -459,8 +609,11 @@ def import_dataset(data_dir: Path, out_dir: Path, show_unparsed: bool = False) -
         for line in jsonl.read_text(encoding="utf-8").splitlines():
             if line.strip():
                 row = json.loads(line)
-                index[row.get("name", "")] = row.get("architecture_description") or ""
+                text = str(row.get("architecture_description") or "")
+                # Some rows hold a file path (e.g. "app-runner/diagram.py") instead of prose.
+                index[row.get("name", "")] = "" if text.strip().endswith(".py") or " " not in text.strip() else text
     report = []
+    commit = dataset_commit(data_dir)
     for scenario_dir in sorted(p for p in data_dir.iterdir() if (p / "diagram.py").exists()):
         name = scenario_dir.name
         source = (scenario_dir / "diagram.py").read_text(encoding="utf-8")
@@ -478,12 +631,17 @@ def import_dataset(data_dir: Path, out_dir: Path, show_unparsed: bool = False) -
             description = description[:1500].rsplit(" ", 1)[0] + " ..."
         target = out_dir / name
         target.mkdir(parents=True, exist_ok=True)
-        (target / "model.md").write_text(to_markdown(name, diagram, description), encoding="utf-8")
+        (target / "model.md").write_text(to_markdown(name, diagram, description, commit), encoding="utf-8")
         truth = ground_truth(name, threats)
+        if commit:
+            truth["source"] = f"{SOURCE}, commit {commit}, folder {name}/threat-model.json"
         truth["import_notes"] = {"nodes": len(diagram.nodes), "edges": len(diagram.edges),
                                  "unparsed_statements": diagram.unparsed}
+        header = ("# Expert threat model of ACSE-Eval scenario " + name + ", converted by tooling.eval.acse_eval_import.\n"
+                  "# Paper: Munshi et al., arXiv 2505.11565, https://arxiv.org/abs/2505.11565\n"
+                  "# Dataset: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (CC BY-SA 4.0)\n")
         (target / "ground_truth.yaml").write_text(
-            yaml.safe_dump(truth, sort_keys=False, allow_unicode=True, width=120), encoding="utf-8")
+            header + yaml.safe_dump(truth, sort_keys=False, allow_unicode=True, width=120), encoding="utf-8")
         report.append({"case": name, **truth["import_notes"], "threats": len(truth["threats"])})
     return report
 

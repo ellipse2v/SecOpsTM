@@ -143,3 +143,54 @@ def test_converted_model_runs_through_secopstm(converted, monkeypatch):
     summary = bench.summarize([result])
     assert summary["attack"]["recall"] == pytest.approx(1 / 3, abs=1e-3)
     assert summary["attack"]["precision"] == 1.0
+
+
+def test_paper_style_recall_uses_substrings_like_the_acse_scorer():
+    assert bench.paper_style_recall({"T1078", "CWE-79"}, "uses t1078.004 and CWE-798") == 1.0
+    assert bench.paper_style_recall({"T1078.004"}, "T1078") == 0.0
+    assert bench.paper_style_recall(set(), "anything") is None
+
+
+PATTERNS = '''
+from diagrams import Diagram, Cluster, Edge
+from diagrams.aws.compute import EC2, Lambda
+from diagrams.aws.network import VPC
+from diagrams.aws.security import KMS, Cognito
+from diagrams.aws.storage import S3
+
+req = Edge(color="blue", label="Request")
+labeled = lambda text: Edge(label=text)
+
+def flow(n):
+    return Edge(label=f"{n}. Data Flow")
+
+with Diagram("Patterns"):
+    subnets = [VPC("Subnet " + str(i + 1)) for i in range(2)]
+    workers = [[EC2(f"Worker {j + 1} in {i + 1}") for j in range(2)] for i in range(2)]
+    group = [kms := KMS("KMS"), cognito := Cognito("Cognito")]
+    fn = Lambda("Fn")
+    bucket = S3("Bucket")
+    for i, subnet in enumerate(subnets):
+        for worker in workers[i]:
+            subnet >> req >> worker
+    for idx, (src, dst) in enumerate([(kms, fn), (cognito, fn)]):
+        src >> Edge(xlabel="x") >> dst
+    fn >> labeled("Store") >> bucket
+    fn >> flow("1") >> workers[0][0]
+    [kms, cognito] >> \\
+        req >> bucket
+'''
+
+
+def test_reader_handles_edge_variables_factories_comprehensions_and_enumerate():
+    d = imp.read_diagram(PATTERNS)
+    assert d.unparsed == 0
+    names = {n.name for n in d.nodes.values()}
+    assert {"Subnet 1", "Subnet 2", "Worker 1 in 1", "Worker 2 in 2", "KMS", "Cognito"} <= names
+    edges = {(d.nodes[a].name, d.nodes[b].name, label) for a, b, label in d.edges}
+    assert ("Subnet 2", "Worker 1 in 2", "Request") in edges
+    assert ("Subnet 1", "Worker 2 in 2", "Request") not in edges
+    assert ("KMS", "Fn", "x") in edges and ("Cognito", "Fn", "x") in edges
+    assert ("Fn", "Bucket", "Store") in edges
+    assert ("Fn", "Worker 1 in 1", "1") in edges  # a factory call keeps its own argument as label
+    assert ("Cognito", "Bucket", "Request") in edges
