@@ -24,6 +24,7 @@ from typing import Any, Dict, List, Optional
 from threat_analysis.core.threat_ranker import rank_and_trim
 from threat_analysis.core.accepted_risks import AcceptedRiskLoader, compute_threat_key
 from threat_analysis.core.threat_consolidator import ThreatConsolidator
+from threat_analysis.core.cve_service import cve_supports_techniques
 from threat_analysis.core.models_module import ThreatModel
 from threat_analysis.severity_calculator_module import RiskContext
 from threat_analysis.utils import resolve_model_relative_path
@@ -279,11 +280,20 @@ def score_threat(
     cve_ids_for_threat: set = set()
     cwe_ids_for_threat: List[str] = []
     threat_capecs = {c['capec_id'] for c in capecs}
+    threat_technique_ids = {t.get('id') for t in mitre_techniques if t.get('id')}
+    get_ctid = getattr(cve_service, "get_attack_mapping_for_cve", None)
     for name in cve_lookup_names:
         equipment_cves = _resolve_active_cves(name, vex_loader, bom_loader, cve_service)
         for cve_id in equipment_cves:
-            cve_capecs = cve_service.get_capecs_for_cve(cve_id.upper())
-            if threat_capecs.intersection(cve_capecs):
+            # A CVE that MITRE CTID mapped to ATT&CK supports the threat when it realises
+            # one of the threat's techniques. Only an unmapped CVE falls back to the
+            # CVE→CAPEC overlap, a much noisier signal.
+            ctid = get_ctid(cve_id.upper()) if callable(get_ctid) else {}
+            if isinstance(ctid, dict) and ctid:
+                matched = cve_supports_techniques(ctid, threat_technique_ids)
+            else:
+                matched = bool(threat_capecs.intersection(cve_service.get_capecs_for_cve(cve_id.upper())))
+            if matched:
                 cve_ids_for_threat.add(cve_id)
                 cwe_ids_for_threat.extend(cve_service.get_cwes_for_cve(cve_id.upper()))
 
@@ -471,6 +481,7 @@ class ScoringMixin:
                     description=threat_description,
                     stride_category=stride_category,
                     capec_ids=getattr(et, 'capec_ids', []),
+                    attack_ids=getattr(et, 'attack_ids', []),
                     source="AI",
                     target_name=target_name,
                     cve_lookup_names=[target_name],

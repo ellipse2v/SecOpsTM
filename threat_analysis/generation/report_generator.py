@@ -280,6 +280,8 @@ class ReportGenerator(ScoringMixin, AIAnalysisMixin, ProjectReportMixin):
                             f"{tid} — {tname}"
                             for tid, tname in zip(tech_ids, tech_names)
                         ],
+                        "enablers": list(getattr(hop, 'enablers', []) or []),
+                        "grants": list(getattr(hop, 'grants', []) or []),
                     })
                 gdaf_data.append({
                     "scenario_id": getattr(scenario, 'scenario_id', ''),

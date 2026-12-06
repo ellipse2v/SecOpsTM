@@ -115,9 +115,12 @@ def score_grounding(threat_json: Dict[str, Any], component_details: Dict[str, An
     if tags and tags != "n/a":
         # the component declares a specific stack — a threat about a cloud /
         # orchestration domain whose name is nowhere in the tags is extrapolation,
-        # which the STRIDE system prompt explicitly forbids
+        # which the STRIDE system prompt explicitly forbids. The component type counts
+        # as part of its stack (a domain-controller is Active Directory), and tags are
+        # compared with "-"/"_" as spaces ("active-directory" names "active directory").
+        own_stack = re.sub(r"[-_]", " ", f"{tags} {component_details.get('type') or ''}".lower())
         for d, kws in _TECH_DOMAINS.items():
-            if d in tags or any(k.strip() in tags for k in kws):
+            if d in tags or any(k.strip() in own_stack for k in kws):
                 continue  # the component genuinely is this
             if any(k in text for k in kws):
                 flags.append(f"references {d} but component tech tags are '{tags}'")
@@ -129,12 +132,21 @@ def score_grounding(threat_json: Dict[str, Any], component_details: Dict[str, An
     if _NO_ENCRYPTION_RE.search(title) and _ENCRYPTED_RE.search(body):
         flags.append("title claims no encryption but the text describes encryption")
 
+    if str(threat_json.get("category", "")) not in STRIDE_CATEGORIES:
+        flags.append(f"category '{threat_json.get('category')}' is not a STRIDE category")
+
     # ── signals: facts about the modelled component the threat gets right ────
     if str(threat_json.get("category", "")) in STRIDE_CATEGORIES:
         signals.append("valid STRIDE category")
 
     if any(_CAPEC_RE.match(str(c)) for c in (threat_json.get("capec_ids") or [])):
         signals.append("cites a CAPEC id")
+
+    # the candidate list is derived from this component's type and attributes, so a
+    # technique taken from it ties the threat to the component, unlike a CAPEC id
+    candidate_ids = set(component_details.get("attack_candidate_ids") or [])
+    if candidate_ids & {str(i) for i in (threat_json.get("attack_ids") or [])}:
+        signals.append("uses a candidate ATT&CK technique")
 
     controls = str(component_details.get("security_controls") or "").lower()
     for marker, kw in (("waf: no", "waf"), ("ids: no", "ids"), ("ips: no", "ips"),

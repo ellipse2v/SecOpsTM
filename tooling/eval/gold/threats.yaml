@@ -1,0 +1,233 @@
+# Reference threats ("gold set") for the threat quality evaluation.
+#
+# Used by tooling/eval/threat_quality.py and tests/test_threat_quality_gold.py.
+#
+# For each template:
+#   expected — threats a reviewer expects in the report. A report threat matches an
+#              entry when its target is one of `targets`, its STRIDE category is one of
+#              `categories`, and either one of its ATT&CK techniques is in `attack_ids`
+#              or its description matches `pattern` (case-insensitive regex).
+#              "Technique accuracy" then checks whether the matched threat carries
+#              one of `attack_ids`.
+#   bogus    — threats that must NOT appear (false positives seen in past runs or
+#              claims the model contradicts). A report threat hits an entry when its
+#              target matches `target` (regex) and its description matches `pattern`,
+#              or, when `attack_id` is set, when it carries that technique.
+#
+# The design follows the realistic/bogus threat protocol of Mbaka & Tuma,
+# "Usefulness of data flow diagrams and large language models for security threat
+# validation: a registered report", ESEM 2024 (https://arxiv.org/abs/2408.07537).
+# Technique IDs come from MITRE ATT&CK Enterprise (https://attack.mitre.org/).
+#
+# This set was written by Claude from the templates and must be reviewed by a
+# maintainer before its numbers are trusted. Extend it rather than tune the
+# engine to it: a gold entry states what an analyst expects, not what the engine
+# happens to produce.
+
+Three_Tier_Architecture:
+  expected:
+    - id: sqli-app-to-db
+      targets: [DatabaseServer, AppServer, SQL Request]
+      categories: [Tampering, Information Disclosure, Elevation of Privilege]
+      attack_ids: [T1190]
+      pattern: "sql injection|injection"
+      why: "The app tier builds SQL for a critical database (CAPEC-66, T1190)."
+    - id: db-data-theft
+      targets: [DatabaseServer]
+      categories: [Information Disclosure]
+      attack_ids: [T1213, T1005, T1530]
+      why: "Critical database holds the business data."
+    - id: unauthenticated-db-access
+      targets: [SQL Request, DatabaseServer]
+      categories: [Elevation of Privilege, Spoofing]
+      attack_ids: [T1078, T1210]
+      pattern: "unauthenticated|lack of authentication"
+      why: "SQL Request declares no authentication."
+    - id: jdbc-sniffing
+      targets: [SQL Request, SQL Response]
+      categories: [Information Disclosure]
+      attack_ids: [T1040, T1557]
+      why: "JDBC/ODBC flows declare no encryption."
+    - id: web-flood
+      targets: [WebServer, Load Balancer]
+      categories: [Denial of Service]
+      attack_ids: [T1498, T1498.001, T1499, T1499.002, T1499.003]
+      why: "Internet-facing web tier."
+    - id: web-exploit
+      targets: [WebServer, AppServer, Load Balancer]
+      categories: [Tampering, Elevation of Privilege]
+      attack_ids: [T1190]
+      why: "The public web and app tiers are the entry point (T1190)."
+    - id: user-account-takeover
+      targets: [End User, HTTP/S Request]
+      categories: [Spoofing]
+      attack_ids: [T1078, T1110, T1566, T1539]
+      why: "Users authenticate to the web application."
+    - id: browser-session-theft
+      targets: [Client Web Browser, End User, HTTP/S Request, WebServer]
+      categories: [Spoofing, Tampering, Information Disclosure]
+      attack_ids: [T1539, T1185, T1189]
+      pattern: "cross-site|xss|session"
+      why: "A browser-facing web tier: XSS or session theft (CAPEC-63, T1539)."
+    - id: db-audit-trail
+      targets: [DatabaseServer, AppServer]
+      categories: [Repudiation]
+      attack_ids: [T1070, T1562.001]
+      why: "Changes to critical data must be attributable."
+  bogus:
+    - id: no-unencrypted-https
+      target: "^HTTP/S Request$"
+      pattern: "unencrypted"
+      why: "The flow uses HTTPS."
+    - id: sqli-as-supply-chain
+      target: ".*"
+      pattern: "sql injection"
+      attack_id: T1195
+      why: "SQL injection is not a supply chain compromise (seen before PR #68)."
+
+Advanced_Cloud_WebApp:
+  expected:
+    - id: sqli-product
+      targets: [Product Database, Product Microservice, ProductSvcToDB]
+      categories: [Tampering, Information Disclosure, Elevation of Privilege]
+      attack_ids: [T1190]
+      pattern: "sql injection"
+      why: "SQL database behind a public API (CAPEC-66, T1190)."
+    - id: db-credentials-cleartext
+      targets: [ProductSvcToDB]
+      categories: [Information Disclosure, Spoofing]
+      attack_ids: [T1040, T1552, T1557]
+      why: "Credentials over unencrypted TCP to the database."
+    - id: token-replay
+      targets: [UserToGateway, GatewayToAuth, GatewayToProductSvc, Auth Service, API Gateway]
+      categories: [Spoofing]
+      attack_ids: [T1550.001, T1528, T1606]
+      pattern: "token"
+      why: "Token-authenticated flows: stolen or forged tokens (T1550.001, T1606)."
+    - id: gateway-broken-auth
+      targets: [API Gateway]
+      categories: [Spoofing, Elevation of Privilege]
+      attack_ids: [T1190, T1078]
+      pattern: "authentication|authorization"
+      why: "OWASP API2 Broken Authentication on the public gateway."
+    - id: api-rate-limit
+      targets: [API Gateway, CDN Load Balancer]
+      categories: [Denial of Service]
+      attack_ids: [T1498, T1498.001, T1499, T1499.002, T1499.003]
+      why: "Public API without declared rate limiting (OWASP API4)."
+    - id: broken-object-authorization
+      targets: [Product Microservice, API Gateway, GatewayToProductSvc]
+      categories: [Elevation of Privilege, Information Disclosure]
+      attack_ids: [T1190]
+      pattern: "object.level|idor|bola"
+      why: "OWASP API1 Broken Object Level Authorization on the product API."
+    - id: container-escape
+      targets: [Product Microservice, Auth Service]
+      categories: [Elevation of Privilege]
+      attack_ids: [T1611]
+      why: "Containerised services."
+    - id: cicd-poisoning
+      targets: [CI/CD Server, CICDToProductSvc, Product Microservice]
+      categories: [Tampering, Elevation of Privilege]
+      attack_ids: [T1195.002, T1072, T1554]
+      pattern: "pipeline|supply chain|deploy|build"
+      why: "The CI/CD server deploys to production over SSH (T1195.002, T1072)."
+    - id: devops-account-takeover
+      targets: [DevOps Engineer, DevOpsToCICD]
+      categories: [Spoofing]
+      attack_ids: [T1078, T1566, T1621]
+      why: "A privileged human with production access."
+  bogus:
+    - id: no-unencrypted-https
+      target: "^(UserToGateway|GatewayToAuth|GatewayToProductSvc|DevOpsToCICD|CICDToProductSvc)$"
+      pattern: "unencrypted"
+      why: "These flows declare HTTPS or SSH and is_encrypted=True."
+    - id: name-repeated
+      target: ".*"
+      pattern: "API Gateway API Gateway|serverless function API Gateway"
+      why: "Text defect seen in the 2026-11-08 evaluation."
+    - id: session-hijack-autostart
+      target: ".*"
+      pattern: "session hijack"
+      attack_id: T1547
+      why: "Session hijacking is not Boot or Logon Autostart (seen before PR #68)."
+
+On-Prem_Enterprise_Network:
+  expected:
+    - id: kerberoasting
+      targets: [Primary Domain Controller, Backup Domain Controller]
+      categories: [Information Disclosure, Elevation of Privilege, Spoofing]
+      attack_ids: [T1558.003]
+      why: "Kerberos domain controllers."
+    - id: dcsync-or-golden-ticket
+      targets: [Primary Domain Controller, Backup Domain Controller, ADToBackupAD]
+      categories: [Elevation of Privilege, Spoofing, Information Disclosure]
+      attack_ids: [T1003.006, T1558.001, T1003.003]
+      pattern: "dcsync|golden ticket|ntds"
+      why: "Domain dominance techniques on AD (T1003.006, T1558.001)."
+    - id: phishing-entry
+      targets: [Mail Gateway, MailToWorkstation, Employee Workstation, ExternalToMail]
+      categories: [Spoofing, Tampering, Elevation of Privilege]
+      attack_ids: [T1566, T1566.001, T1566.002, T1204]
+      pattern: "phish"
+      why: "Internet mail reaches employee workstations (T1566)."
+    - id: ntlm-or-smb-relay
+      targets: [WorkstationToFile, WorkstationToAD, File Server, Employee Workstation]
+      categories: [Spoofing, Information Disclosure]
+      attack_ids: [T1557, T1557.001, T1040, T1552]
+      why: "Unencrypted SMB and LDAP with credentials."
+    - id: ransomware-file-server
+      targets: [File Server, Backup Server, Core Database Cluster]
+      categories: [Denial of Service, Tampering]
+      attack_ids: [T1486, T1490, T1485]
+      pattern: "ransomware|encrypt|backup"
+      why: "Ransomware on file shares and backups (T1486, T1490)."
+    - id: vpn-gateway-exploit
+      targets: [Corporate VPN Gateway]
+      categories: [Tampering, Elevation of Privilege, Spoofing]
+      attack_ids: [T1190, T1133]
+      why: "Internet-facing Cisco ASA VPN (a frequent KEV target)."
+    - id: modbus-unauthenticated
+      targets: [HMIToPLC, PLC Controller]
+      categories: [Tampering, Spoofing]
+      attack_ids: [T1557, T1565.002, T1040]
+      why: "Modbus has no authentication; commands can be spoofed or altered."
+    - id: legacy-hmi
+      targets: [SCADA HMI]
+      categories: [Tampering, Elevation of Privilege]
+      attack_ids: [T1190, T1210, T1068]
+      why: "Windows 7 HMI, unpatchable."
+    - id: erp-data-theft
+      targets: [Financial ERP System, Core Database Cluster]
+      categories: [Information Disclosure]
+      attack_ids: [T1213, T1005, T1530]
+      why: "TOP_SECRET financial records."
+    - id: cicd-poisoning
+      targets: [CI CD Pipeline, Source Code Repository, GitLabToCICD, CICDToCoreDB]
+      categories: [Tampering, Elevation of Privilege]
+      attack_ids: [T1195.002, T1072, T1554]
+      pattern: "pipeline|supply chain|build"
+      why: "Jenkins and GitLab with database access."
+    - id: lateral-movement-rdp
+      targets: [Jump Server, JumpToSCADA, JumpToERP, EmployeeToWorkstation, Employee Workstation]
+      categories: [Elevation of Privilege, Spoofing]
+      attack_ids: [T1021, T1021.001, T1550.002]
+      why: "RDP and admin credentials from the jump server reach OT and finance (T1021.001)."
+    - id: siem-log-tampering
+      targets: [SIEM Server, WorkstationToSIEM]
+      categories: [Repudiation]
+      attack_ids: [T1070, T1562.006]
+      why: "Unsigned syslog and a SIEM that holds the evidence."
+  bogus:
+    - id: phishing-the-attacker
+      target: "^External Attacker$"
+      pattern: "phishing|credential theft"
+      why: "The external attacker is not a victim of phishing."
+    - id: attacker-repudiation
+      target: "^External Attacker$"
+      pattern: "repudiation"
+      why: "Repudiation is about legitimate users denying their actions."
+    - id: no-unencrypted-encrypted-flows
+      target: "^(RemoteToVPN|VPNToInternalFW|ADToPKI|ITAdminToJump|JumpToAD|ADToJump|DevToGitLab|DevToCICD|GitLabToCICD)$"
+      pattern: "unencrypted"
+      why: "These flows declare is_encrypted=True or use IPsec, SSH, HTTPS or WinRM over TLS."

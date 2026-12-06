@@ -148,6 +148,7 @@ Actors represent people, external systems, or roles interacting with the system,
 | `authenticity`           | string | `"none"` | Authentication method used by actor, see accepted values below |
 | `isTrusted`              | bool   | `False`  | Whether to trust this actor. Actors with `isTrusted=False` in untrusted boundaries are GDAF external attacker entry points |
 | `providesAuthentication` | bool   | `False`  | Whether this actor provides authentication for other elements |
+| `adversary`              | bool   | by name  | The actor is the adversary itself (a threat source, not an asset): AI enrichment generates no threats *on* it, its attacks are analysed on the components its flows reach. Unset, actors named like *attacker*, *adversary*, *hacker*, *intruder* or *threat actor* count as adversaries |
 | `color`                  | string | `None`   | Node fill color in diagram, CSS color name or hex |
 | `description`            | string | `""`     | **Required**. Free-text technical description (1-2 sentences, in English) |
 

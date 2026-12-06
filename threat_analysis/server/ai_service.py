@@ -24,9 +24,13 @@ from pathlib import Path
 from typing import Optional, List, Dict, Any
 from threat_analysis.utils import extract_json_from_llm_response, resolve_model_relative_path
 from pytm import Threat  # Keep original Threat import for direct pytm usage where needed
-from threat_analysis.core.models_module import ExtendedThreat
+from threat_analysis.core.models_module import ExtendedThreat, is_adversary_actor
 from threat_analysis.core.ai_cache import AIThreatCache
 from threat_analysis.core.ai_threat_grounding import contains_placeholder, score_grounding
+from threat_analysis.core.asset_technique_mapper import AssetTechniqueMapper
+from threat_analysis.core.attack_candidates import (
+    candidate_techniques, filter_attack_ids, format_candidates,
+)
 from threat_analysis.ai_engine.ai_runtime import (
     PERF_CONFIDENCE_THRESHOLD,
     PROFILE_PERF,
@@ -589,9 +593,15 @@ class AIService:
                          model_ctx.get("compliance_requirements", []),
                          len(model_ctx.get("threat_actor_profiles", "").splitlines()))
 
-        # 2a: actors + servers + boundaries only — dataflows excluded
+        # 2a: actors + servers + boundaries only — dataflows excluded. An adversary
+        # actor is where threats come from, not an asset: the attacks it carries out
+        # are analysed on the components its flows reach (their inbound flows name it).
+        adversaries = [a['name'] for a in threat_model.actors if is_adversary_actor(a)]
+        if adversaries:
+            logging.info("AI: skipping adversary actor(s) %s — threat sources, not assets",
+                         ", ".join(adversaries))
         all_elements = (
-            [a['object'] for a in threat_model.actors]
+            [a['object'] for a in threat_model.actors if not is_adversary_actor(a)]
             + [s['object'] for s in threat_model.servers]
         )
         boundary_objects = [
@@ -763,10 +773,38 @@ class AIService:
             description = (
                 props.get('description', '') or getattr(element, 'description', '') or ""
             )
-            inbound = [_flow_desc(df) for df in threat_model.dataflows
-                       if getattr(df, 'sink', None) is element]
-            outbound = [_flow_desc(df) for df in threat_model.dataflows
-                        if getattr(df, 'source', None) is element]
+            inbound_flows = [df for df in threat_model.dataflows if getattr(df, 'sink', None) is element]
+            outbound_flows = [df for df in threat_model.dataflows if getattr(df, 'source', None) is element]
+            inbound = [_flow_desc(df) for df in inbound_flows]
+            outbound = [_flow_desc(df) for df in outbound_flows]
+
+            # Closed list of ATT&CK IDs the LLM may label this element's threats with
+            # (see core/attack_candidates.py), and the few-shot examples to show.
+            mapper = AssetTechniqueMapper()
+            type_key = "actor" if is_actor else mapper._normalize_type(
+                str(props.get('type') or elem_type or "")
+            )
+            services = sorted({
+                str(getattr(df, 'protocol', '') or '').lower()
+                for df in inbound_flows if getattr(df, 'protocol', None)
+            })
+            candidates = candidate_techniques(
+                type_key,
+                is_actor=is_actor,
+                asset_attrs={
+                    "is_authenticated": any(
+                        str(getattr(df, 'authentication', '') or '').lower() not in ('', 'none')
+                        or getattr(df, 'is_authenticated', False) for df in inbound_flows
+                    ),
+                    "is_encrypted": bool(inbound_flows) and all(
+                        getattr(df, 'is_encrypted', False) for df in inbound_flows
+                    ),
+                    "mfa_enabled": props.get('mfa_enabled', True),
+                    "tags": props.get('tags', []),
+                },
+                services=services,
+                credentials_stored=bool(props.get('credentials_stored', False)),
+            )
             return {
                 "name": element.name,
                 "type": elem_type,
@@ -783,6 +821,9 @@ class AIService:
                 "extra_properties": extra_properties,
                 "inbound_flows": "\n".join(f"  - {f}" for f in inbound) if inbound else "  None",
                 "outbound_flows": "\n".join(f"  - {f}" for f in outbound) if outbound else "  None",
+                "attack_candidates": format_candidates(candidates),
+                "attack_candidate_ids": [tid for tid, _ in candidates],
+                "example_type": type_key,
             }
 
         def _apply_threats_to_element(element, ai_threats_json: List[Dict], details: Dict) -> None:
@@ -856,6 +897,16 @@ class AIService:
                     c for c in threat_json.get('capec_ids', [])
                     if isinstance(c, str) and re.fullmatch(r'CAPEC-\d+', c, re.IGNORECASE)
                 ]
+                # ATT&CK IDs must come from the element's candidate list: an ID outside
+                # it is dropped, and the threat falls back to CAPEC-derived techniques.
+                attack_ids, off_list = filter_attack_ids(
+                    threat_json.get('attack_ids'), details.get("attack_candidate_ids", [])
+                )
+                if off_list:
+                    run_stats.add("dropped_off_list_attack_id", len(off_list))
+                    logging.info("AI filter: %s — '%s' cited %s outside its candidate list",
+                                 details["name"], title, ", ".join(off_list))
+                new_threat.attack_ids = attack_ids
                 new_threat.ai_details = threat_json
                 new_threat.confidence = float(threat_json.get('confidence', 0.5))
                 new_threat.grounding_flags = list(threat_json.get('grounding_flags', []))

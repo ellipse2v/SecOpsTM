@@ -19,8 +19,58 @@ This module exposes module-level constants (for backward compatibility) and
 the ``build_component_prompt()`` factory used by LiteLLMProvider.
 """
 
-from typing import Dict, List, Optional
+import json
+from pathlib import Path
+from typing import Dict, Iterable, List, Optional
+
+import yaml
+
 from threat_analysis.ai_engine.prompt_loader import get as _get
+
+_EXAMPLES_PATH = Path(__file__).resolve().parents[2] / "config" / "threat_examples.yaml"
+_examples_cache: Optional[Dict[str, List[Dict]]] = None
+_MAX_EXAMPLE_TYPES = 3
+
+
+def _load_examples() -> Dict[str, List[Dict]]:
+    """Reference threats per asset type (threat_analysis/config/threat_examples.yaml)."""
+    global _examples_cache
+    if _examples_cache is None:
+        try:
+            with open(_EXAMPLES_PATH, encoding="utf-8") as fh:
+                _examples_cache = (yaml.safe_load(fh) or {}).get("examples", {}) or {}
+        except OSError:
+            _examples_cache = {}
+    return _examples_cache
+
+
+def build_examples_section(example_types: Iterable[str]) -> str:
+    """Few-shot block for the given asset type keys (deduplicated, at most 3 types).
+
+    Unknown keys fall back to "default". Returns "" when nothing is available.
+    """
+    examples = _load_examples()
+    chosen: List[str] = []
+    for key in example_types:
+        key = key if key in examples else "default"
+        if key in examples and key not in chosen:
+            chosen.append(key)
+        if len(chosen) >= _MAX_EXAMPLE_TYPES:
+            break
+    if not chosen:
+        return ""
+    lines = [
+        "## Reference Examples",
+        "Threats written for OTHER systems, to show the expected specificity, root cause and",
+        "labelling. Do not copy them: analyse the component(s) above.",
+        "",
+    ]
+    for key in chosen:
+        for threat in examples[key]:
+            lines.append(f"Example ({key}):")
+            lines.append(json.dumps(threat, ensure_ascii=False))
+            lines.append("")
+    return "\n".join(lines)
 
 
 # ---------------------------------------------------------------------------
@@ -105,6 +155,8 @@ def build_component_prompt(component: Dict, context: Dict) -> str:
         extra_properties=component.get("extra_properties", "None"),
         inbound_flows=component.get("inbound_flows", "  None"),
         outbound_flows=component.get("outbound_flows", "  None"),
+        attack_candidates=component.get("attack_candidates", "- none"),
+        examples_section=build_examples_section([component.get("example_type", "default")]),
         deployment=context.get("deployment_environment", "Unknown"),
         system_desc_section=(
             f"## System Context\n    {context['system_description']}\n"
@@ -178,6 +230,9 @@ def build_batch_prompt(components: List[Dict], context: Dict) -> str:
         if comp.get("description"):
             block_lines.append(f"| Description | {comp['description'][:120]} |")
         block_lines.append("")
+        block_lines.append("**Candidate ATT&CK** (the only IDs allowed in attack_ids):")
+        block_lines.append(comp.get("attack_candidates", "- none"))
+        block_lines.append("")
         block_lines.append(f"**Inbound:** {comp.get('inbound_flows', '  None')}")
         block_lines.append(f"**Outbound:** {comp.get('outbound_flows', '  None')}")
         block_lines.append("")
@@ -197,4 +252,7 @@ def build_batch_prompt(components: List[Dict], context: Dict) -> str:
         compliance=", ".join(compliance) if compliance else "None specified",
         deployment=context.get("deployment_environment", "Unknown"),
         components_block="\n".join(blocks),
+        examples_section=build_examples_section(
+            c.get("example_type", "default") for c in components
+        ),
     )

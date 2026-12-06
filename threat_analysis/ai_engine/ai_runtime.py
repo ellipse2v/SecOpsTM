@@ -107,7 +107,7 @@ class AIRunStats:
 
     _COUNTERS = (
         "calls", "failed_calls", "truncated_calls", "offline_checks",
-        "dropped_low_confidence", "dropped_placeholder",
+        "dropped_low_confidence", "dropped_placeholder", "dropped_off_list_attack_id",
     )
 
     def __init__(self) -> None:
@@ -160,7 +160,8 @@ class AIRunStats:
             f"{counters['calls']} LLM call(s), {counters['failed_calls']} failed, "
             f"{counters['truncated_calls']} truncated; dropped "
             f"{counters['dropped_low_confidence']} low-confidence and "
-            f"{counters['dropped_placeholder']} placeholder threat(s)"
+            f"{counters['dropped_placeholder']} placeholder threat(s), and "
+            f"{counters['dropped_off_list_attack_id']} ATT&CK ID(s) outside the candidate lists"
         )
 
 

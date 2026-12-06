@@ -39,6 +39,7 @@ DSL_ENUMS: Dict[str, List[Any]] = {
         "none", "credentials", "two-factor", "client-certificate", "externalized",
     ],
     "Actor.providesAuthentication": [True, False],
+    "Actor.adversary": [True, False],
 
     # Server attributes — type (built-in + modern architecture types)
     "Server.type": [

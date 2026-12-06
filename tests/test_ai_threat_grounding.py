@@ -85,3 +85,27 @@ def test_flags_drag_confidence_below_signals():
     r = score_grounding(grounded_but_hallucinated, _details())
     assert len(r.flags) == 2
     assert r.confidence <= 0.5
+
+
+def test_component_type_and_hyphenated_tags_count_as_own_stack():
+    t = {"category": "Information Disclosure", "title": "DCSync of the krbtgt hash",
+         "description": "Replication rights in Active Directory expose Kerberos keys",
+         "attack_scenario": ""}
+    r = score_grounding(t, _details(technology_tags="windows-server-2019, active-directory",
+                                    type="domain-controller"))
+    assert not any("windows-ad" in f for f in r.flags)
+
+
+def test_candidate_attack_id_is_a_signal():
+    t = {"category": "Spoofing", "title": "t", "description": "d", "attack_scenario": "",
+         "attack_ids": ["T1566.001"]}
+    with_candidate = score_grounding(t, _details(attack_candidate_ids=["T1566.001", "T1204"]))
+    without = score_grounding(t, _details(attack_candidate_ids=["T1190"]))
+    assert "uses a candidate ATT&CK technique" in with_candidate.signals
+    assert "uses a candidate ATT&CK technique" not in without.signals
+
+
+def test_non_stride_category_is_flagged():
+    t = {"category": "Data Manipulation", "title": "t", "description": "https", "attack_scenario": ""}
+    r = score_grounding(t, _details())
+    assert any("not a STRIDE category" in f for f in r.flags)

@@ -1,0 +1,116 @@
+# What an ATT&CK technique needs, and what it gives the attacker.
+#
+# Used by:
+#   - GDAF (core/gdaf_engine.py): a hop's technique is only used once its
+#     preconditions are met; a missing one is first obtained by an "enabler"
+#     technique, shown before the hop in the .afb as a sequence, with a condition
+#     node for what the attacker then holds.
+#   - Second-order threats (core/second_order_threats.py): a threat whose technique
+#     grants credentials or an interception position makes follow-on threats
+#     possible on the neighbouring elements.
+#   - tooling/eval/path_quality.py: share of hops with unmet preconditions.
+#
+# Why: attack graphs built on facts and rules (MulVAL, MAL) and the planning layer of
+# 2026 LLM pentest agents all track what the attacker holds and gate each step on it.
+# Without it a path can "use Valid Accounts" with no step that obtained an account.
+# MulVAL: Ou, Govindavajhala & Appel, USENIX Security 2005. MAL simulator: Nyberg et
+# al. 2026, https://arxiv.org/abs/2609.16563. PentestGPT v2 attack tree with state
+# outside the LLM: Deng et al. 2026, https://arxiv.org/abs/2602.17622.
+#
+# Vocabulary (keep it small):
+#   credentials  valid account secrets or tokens (usable on any later hop)
+#   mitm         a position to read or alter traffic (usable on any later hop)
+#   data         collected data ready to leave (usable on any later hop)
+#   foothold     code execution or a session ON THIS NODE
+#   admin        privileged control ON THIS NODE
+# Network reachability is implicit: a hop exists only along a dataflow.
+#
+# Keys are technique IDs. A sub-technique without its own entry uses its family's
+# entry (T1003.001 → T1003). A technique without an entry has no precondition and
+# grants nothing (neutral).
+
+node_scoped: [foothold, admin]
+
+techniques:
+  # Initial access
+  T1190: {requires: [], grants: [foothold]}            # Exploit Public-Facing Application
+  T1133: {requires: [credentials], grants: [foothold]} # External Remote Services
+  T1566: {requires: [], grants: [foothold, credentials]}  # Phishing
+  T1189: {requires: [], grants: [foothold]}            # Drive-by Compromise
+  T1195: {requires: [], grants: [foothold]}            # Supply Chain Compromise
+  T1199: {requires: [], grants: [credentials]}         # Trusted Relationship
+  T1078: {requires: [credentials], grants: [foothold]} # Valid Accounts
+  T1091: {requires: [], grants: [foothold]}            # Replication Through Removable Media
+  T1659: {requires: [mitm], grants: [foothold]}        # Content Injection
+  # Credential access
+  T1110: {requires: [], grants: [credentials]}         # Brute Force
+  T1621: {requires: [credentials], grants: [foothold]} # MFA Request Generation
+  T1539: {requires: [], grants: [credentials]}         # Steal Web Session Cookie
+  T1528: {requires: [], grants: [credentials]}         # Steal Application Access Token
+  T1550: {requires: [credentials], grants: [foothold]} # Use Alternate Authentication Material
+  T1552: {requires: [foothold], grants: [credentials]} # Unsecured Credentials
+  T1555: {requires: [foothold], grants: [credentials]} # Credentials from Password Stores
+  T1003: {requires: [admin], grants: [credentials]}    # OS Credential Dumping
+  T1003.006: {requires: [credentials], grants: [credentials]}  # DCSync (replication rights)
+  T1558: {requires: [credentials], grants: [credentials]}      # Steal or Forge Kerberos Tickets
+  T1558.001: {requires: [credentials], grants: [admin]}        # Golden Ticket
+  T1056: {requires: [foothold], grants: [credentials]} # Input Capture
+  T1040: {requires: [foothold], grants: [credentials]} # Network Sniffing
+  T1557: {requires: [], grants: [mitm, credentials]}   # Adversary-in-the-Middle
+  T1212: {requires: [], grants: [credentials]}         # Exploitation for Credential Access
+  T1606: {requires: [], grants: [credentials]}         # Forge Web Credentials
+  # Execution and persistence
+  T1059: {requires: [foothold], grants: []}            # Command and Scripting Interpreter
+  T1505: {requires: [foothold], grants: [foothold]}    # Server Software Component (web shell)
+  T1072: {requires: [credentials], grants: [foothold]} # Software Deployment Tools
+  T1648: {requires: [credentials], grants: [foothold]} # Serverless Execution
+  T1204: {requires: [], grants: [foothold]}            # User Execution
+  T1053: {requires: [foothold], grants: []}            # Scheduled Task/Job
+  T1554: {requires: [admin], grants: [foothold]}       # Compromise Host Software Binary
+  # Privilege escalation
+  T1068: {requires: [foothold], grants: [admin]}       # Exploitation for Privilege Escalation
+  T1611: {requires: [foothold], grants: [admin]}       # Escape to Host
+  T1548: {requires: [foothold], grants: [admin]}       # Abuse Elevation Control Mechanism
+  T1098: {requires: [admin], grants: [credentials]}    # Account Manipulation
+  T1484: {requires: [admin], grants: [admin]}          # Domain or Tenant Policy Modification
+  # Lateral movement
+  T1021: {requires: [credentials], grants: [foothold]} # Remote Services
+  T1210: {requires: [], grants: [foothold]}            # Exploitation of Remote Services
+  T1534: {requires: [foothold], grants: [credentials]} # Internal Spearphishing
+  T1570: {requires: [foothold], grants: []}            # Lateral Tool Transfer
+  # Defense evasion (repudiation)
+  T1070: {requires: [foothold], grants: []}            # Indicator Removal
+  T1562: {requires: [admin], grants: []}               # Impair Defenses
+  T1599: {requires: [admin], grants: []}               # Network Boundary Bridging
+  T1600: {requires: [admin], grants: []}               # Weaken Encryption
+  T1207: {requires: [admin], grants: []}               # Rogue Domain Controller
+  # Collection and exfiltration
+  T1005: {requires: [foothold], grants: [data]}        # Data from Local System
+  T1213: {requires: [credentials], grants: [data]}     # Data from Information Repositories
+  T1530: {requires: [credentials], grants: [data]}     # Data from Cloud Storage
+  T1039: {requires: [credentials], grants: [data]}     # Data from Network Shared Drive
+  T1114: {requires: [credentials], grants: [data]}     # Email Collection
+  T1119: {requires: [foothold], grants: [data]}        # Automated Collection
+  T1048: {requires: [data], grants: []}                # Exfiltration Over Alternative Protocol
+  T1041: {requires: [data], grants: []}                # Exfiltration Over C2 Channel
+  T1030: {requires: [data], grants: []}                # Data Transfer Size Limits
+  T1567: {requires: [data], grants: []}                # Exfiltration Over Web Service
+  # Impact
+  T1486: {requires: [admin], grants: []}               # Data Encrypted for Impact
+  T1490: {requires: [admin], grants: []}               # Inhibit System Recovery
+  T1485: {requires: [admin], grants: []}               # Data Destruction
+  T1489: {requires: [admin], grants: []}               # Service Stop
+  T1565: {requires: [foothold], grants: []}            # Data Manipulation
+  T1565.002: {requires: [mitm], grants: []}            # Transmitted Data Manipulation
+  T1496: {requires: [foothold], grants: []}            # Resource Hijacking
+  T1499: {requires: [], grants: []}                    # Endpoint Denial of Service
+  T1498: {requires: [], grants: []}                    # Network Denial of Service
+
+# Techniques tried to obtain a missing state before a hop's technique: those whose own
+# preconditions already hold come first, then this order.
+enablers:
+  credentials: [T1110, T1566, T1552, T1557]
+  foothold: [T1190, T1078, T1021, T1210]  # with an account, log in before exploiting
+  admin: [T1068]
+  mitm: [T1557]
+  data: [T1005, T1213, T1530]
