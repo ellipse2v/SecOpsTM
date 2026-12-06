@@ -159,6 +159,13 @@ threat_generation:
   # Per-component cap on AI-generated threats kept (0 = no limit). When more than this
   # many are returned, the highest-confidence ones are kept.
   max_threats_per_component: 7
+  # Self-consistency vote: ask each component this many times and keep only the
+  # threats a majority of the runs agree on (same STRIDE category and same ATT&CK
+  # family or similar wording). Cuts one-off findings; costs N times the LLM calls,
+  # and needs a temperature above 0 to make the runs differ. 1 = off.
+  vote_runs: 1
+  # Runs a threat must appear in to be kept (empty = strict majority of vote_runs).
+  vote_min_agreement:
 
   # Rate limiting — set to 1.5 for Gemini free tier (15 RPM), 0.0 for paid/Ollama
   rate_limit_sleep: 2
