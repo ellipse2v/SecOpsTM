@@ -36,24 +36,27 @@ _STRIDE_TACTICS: Dict[str, frozenset] = {
     "Spoofing": frozenset({
         "Credential Access", "Defense Evasion", "Initial Access", "Lateral Movement",
         "Persistence", "Privilege Escalation", "Reconnaissance", "Resource Development",
-        "Collection",
+        "Collection", "Evasion", "Impair Process Control",
     }),
     "Tampering": frozenset({
         "Initial Access", "Execution", "Persistence", "Privilege Escalation", "Defense Evasion",
         "Credential Access", "Lateral Movement", "Collection", "Command And Control",
         "Resource Development", "Impact",
+        "Evasion", "Impair Process Control", "Inhibit Response Function",
     }),
-    "Repudiation": frozenset({"Defense Evasion"}),
+    "Repudiation": frozenset({"Defense Evasion", "Evasion"}),
     "Information Disclosure": frozenset({
         "Reconnaissance", "Discovery", "Collection", "Credential Access", "Exfiltration",
         "Command And Control",
     }),
-    "Denial of Service": frozenset({"Impact"}),
+    "Denial of Service": frozenset({"Impact", "Inhibit Response Function", "Impair Process Control"}),
     "Elevation of Privilege": frozenset({
         "Initial Access", "Execution", "Persistence", "Privilege Escalation", "Defense Evasion",
-        "Credential Access", "Lateral Movement", "Collection",
+        "Credential Access", "Lateral Movement", "Collection", "Evasion",
     }),
 }
+# ATT&CK for ICS tactics (Evasion, Impair Process Control, Inhibit Response Function) are
+# listed next to their Enterprise counterparts so ICS techniques of OT rules survive.
 # Impact also serves Tampering, but these two only ever describe a denial of service.
 _DOS_ONLY_TECHNIQUES = ("T1498", "T1499")
 

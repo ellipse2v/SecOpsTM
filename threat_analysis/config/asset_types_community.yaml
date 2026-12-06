@@ -159,12 +159,104 @@ asset_types:
     fuzzy_matches: [vpn]
     icon_url: ""
 
+  # --- ATT&CK for ICS --------------------------------------------------------
+  # OT types may list ics_assets (names of ATT&CK for ICS assets, x-mitre-asset):
+  # their attack-path hops then also rank the ICS techniques that target those
+  # assets, with ics_tactics as primary tactics and ics_key_techniques boosted.
+  # These entries come before scada/plc so that "rtu" or "relay" resolve here.
+  rtu:
+    description: "Remote Terminal Unit in a substation or field site"
+    category: ot
+    platforms: [Linux]
+    tactics: [impact, execution]
+    key_techniques: [T1495]
+    ics_assets: ["Remote Terminal Unit (RTU)", "Field I/O"]
+    ics_tactics: [impair-process-control, inhibit-response-function, impact]
+    ics_key_techniques: [T0855, T0831, T0816, T0857, T0813]
+    fuzzy_matches: [rtu, remote-terminal]
+    icon_url: ""
+
+  ied:
+    description: "Intelligent Electronic Device: protection relay, bay controller, breaker IED"
+    category: ot
+    platforms: [Linux]
+    tactics: [impact]
+    key_techniques: [T1499]
+    ics_assets: ["Intelligent Electronic Device (IED)", "Safety Controller"]
+    ics_tactics: [inhibit-response-function, impair-process-control, impact]
+    ics_key_techniques: [T0814, T0816, T0855, T0838, T0880]
+    fuzzy_matches: [ied, relay, protection]
+    icon_url: ""
+
+  data-historian:
+    description: "Process data historian in the control network"
+    category: ot
+    platforms: [Windows]
+    tactics: [collection, lateral-movement, execution]
+    key_techniques: [T1190, T1505.001, T1047]
+    ics_assets: ["Data Historian", "Application Server"]
+    ics_tactics: [collection, lateral-movement, execution]
+    ics_key_techniques: [T0802, T0811, T0866, T0886]
+    fuzzy_matches: [historian]
+    icon_url: ""
+
+  engineering-workstation:
+    description: "Engineering or operator workstation inside the control network"
+    category: ot
+    platforms: [Windows]
+    tactics: [execution, lateral-movement, impact]
+    key_techniques: [T1059, T1021.002, T1570]
+    ics_assets: ["Workstation", "Human-Machine Interface (HMI)"]
+    ics_tactics: [execution, lateral-movement, impair-process-control]
+    ics_key_techniques: [T0823, T0807, T0853, T0843, T0867]
+    fuzzy_matches: [engineering-workstation, ews, operator-workstation]
+    icon_url: ""
+
+  serial-gateway:
+    description: "Serial-to-Ethernet converter or protocol gateway to field devices"
+    category: ot
+    platforms: [Network Devices]
+    tactics: [impact, defense-evasion]
+    key_techniques: [T1495, T1601]
+    ics_assets: ["Data Gateway"]
+    ics_tactics: [inhibit-response-function, impair-process-control, persistence]
+    ics_key_techniques: [T0857, T0805, T0839, T0816]
+    fuzzy_matches: [serial, protocol-gateway, data-gateway]
+    icon_url: ""
+
+  ot-jump-host:
+    description: "Jump host or remote-access server into the control network"
+    category: ot
+    platforms: [Windows, Linux]
+    tactics: [initial-access, lateral-movement]
+    key_techniques: [T1133, T1078, T1021]
+    ics_assets: ["Jump Host", "Virtual Private Network (VPN) Server"]
+    ics_tactics: [initial-access, lateral-movement]
+    ics_key_techniques: [T0822, T0859, T0886]
+    fuzzy_matches: [jump]
+    icon_url: ""
+
+  ups:
+    description: "Uninterruptible power supply with a network management card"
+    category: ot
+    platforms: [Network Devices]
+    tactics: [impact]
+    key_techniques: [T1529, T1489]
+    ics_assets: []
+    ics_tactics: [inhibit-response-function, impact]
+    ics_key_techniques: [T0816, T0826]
+    fuzzy_matches: [uninterruptible]
+    icon_url: ""
+
   scada:
     description: "SCADA system or Human-Machine Interface"
     category: ot
     platforms: [Windows, Linux]
     tactics: [initial-access, execution, impact]
     key_techniques: [T1021.001, T1133, T1078]
+    ics_assets: ["Human-Machine Interface (HMI)", "Control Server"]
+    ics_tactics: [impair-process-control, execution, inhibit-response-function]
+    ics_key_techniques: [T0823, T0831, T0855, T0813, T0803]
     fuzzy_matches: [scada, hmi]
     icon_url: ""
 
@@ -174,6 +266,9 @@ asset_types:
     platforms: [Linux]
     tactics: [impact, execution]
     key_techniques: [T1565.001, T1498, T1489]
+    ics_assets: ["Programmable Logic Controller (PLC)", "Field I/O", "Safety Controller"]
+    ics_tactics: [impair-process-control, inhibit-response-function, impact]
+    ics_key_techniques: [T0831, T0855, T0843, T0821, T0816]
     fuzzy_matches: [plc, controller, rtu]
     icon_url: ""
 

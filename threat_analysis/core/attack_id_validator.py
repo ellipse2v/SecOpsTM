@@ -51,6 +51,8 @@ logger = logging.getLogger(__name__)
 _ENTERPRISE_ATTACK_PATH = (
     Path(__file__).resolve().parents[1] / "external_data" / "enterprise-attack.json"
 )
+# ATT&CK for ICS ids (T08xx) are valid too: OT threat rules and paths use them.
+_ICS_ATTACK_PATH = Path(__file__).resolve().parents[1] / "external_data" / "ics-attack.json"
 
 # Issue types
 INVALID    = "invalid"
@@ -172,6 +174,12 @@ class AttackIdValidator:
             logger.error("AttackIdValidator: failed to load STIX bundle: %s", exc)
             cls._index = (frozenset(), frozenset(), frozenset())
             return cls._index
+        if stix_path == _ENTERPRISE_ATTACK_PATH and _ICS_ATTACK_PATH.exists():
+            try:
+                with open(_ICS_ATTACK_PATH, "r", encoding="utf-8") as fh:
+                    bundle = {"objects": bundle.get("objects", []) + json.load(fh).get("objects", [])}
+            except (OSError, ValueError) as exc:
+                logger.error("AttackIdValidator: failed to load the ICS bundle: %s", exc)
 
         valid_ids: Set[str] = set()
         revoked_ids: Set[str] = set()

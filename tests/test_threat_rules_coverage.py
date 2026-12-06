@@ -61,6 +61,15 @@ FIXTURE_DSL = """# System Model: Rule Coverage
 - **Metrics**: boundary="Internal", type=monitoring
 - **Office PC**: boundary="Internal", type=workstation
 - **Mail Relay**: boundary="DMZ", type="mail_server"
+- **Control Server**: boundary="Internal", type=scada
+- **Field RTU**: boundary="Internal", type=rtu
+- **Feeder Relay**: boundary="Internal", type=ied
+- **Pump PLC**: boundary="Internal", type=plc
+- **Serial Gateway**: boundary="Internal", type="serial_gateway"
+- **Historian**: boundary="Internal", type="data_historian"
+- **Engineering PC**: boundary="Internal", type="engineering_workstation"
+- **OT Jump Host**: boundary="Internal", type="ot_jump_host"
+- **Control UPS**: boundary="Internal", type=ups
 
 ## Data
 - **DB Password**: type=credentials, classification=SECRET
@@ -76,6 +85,13 @@ FIXTURE_DSL = """# System Model: Rule Coverage
 - **Operator To Console**: from="Operator", to="Admin Console", protocol=SSH, authentication=two-factor, is_encrypted=True
 - **Console To Directory**: from="Admin Console", to="Directory", protocol=HTTPS, authentication=token, is_encrypted=True
 - **Billing To Logs**: from="Billing App", to="Log Collector", protocol=SYSLOG
+- **Poll Modbus**: from="Control Server", to="Pump PLC", protocol=Modbus
+- **Poll DNP3**: from="Control Server", to="Field RTU", protocol=DNP3
+- **Poll IEC104**: from="Control Server", to="Field RTU", protocol=IEC-104
+- **Poll IEC101**: from="Serial Gateway", to="Field RTU", protocol=IEC-101
+- **Relay GOOSE**: from="Field RTU", to="Feeder Relay", protocol=IEC-61850
+- **Historian Feed**: from="Control Server", to="Historian", protocol=OPC-DA
+- **Serial Link**: from="Serial Gateway", to="Feeder Relay", protocol=Serial
 """
 
 _SECTIONS = {"servers": "servers", "dataflows": "dataflows", "actors": "actors"}
