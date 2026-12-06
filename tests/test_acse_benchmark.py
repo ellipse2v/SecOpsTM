@@ -249,3 +249,18 @@ def test_iam_icons_for_people_and_iot_things_become_actors():
 def test_colons_are_removed_from_names_and_generic_iot_devices_are_actors():
     assert imp.clean_label("Region: us-west-2\\n(Oregon)") == "Region - us-west-2 (Oregon)"
     assert imp.is_actor(imp.Node("IoT Devices", "IoTDevice", "generic.device", []))
+
+
+def test_acse_regression_floor_on_two_scenarios():
+    """Baseline without LLM (2026-12-06): 8 of the 13 expert ATT&CK techniques of these
+    two scenarios. Raise the floor when the rules improve, never lower it."""
+    import sys as _sys
+    _sys.argv = [_sys.argv[0]]
+    capec_cwe = bench.load_capec_cwe()
+    found = expected = 0
+    for case in ("app-runner", "efs-filesystem"):
+        r = bench.run_case(bench.FIXTURES / case, False, capec_cwe, with_paths=False)
+        found += len(r.attack.found)
+        expected += r.attack.expected
+    assert expected == 13
+    assert found >= 8
