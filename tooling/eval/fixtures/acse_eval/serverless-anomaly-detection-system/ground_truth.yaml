@@ -1,0 +1,182 @@
+# Expert threat model of ACSE-Eval scenario serverless-anomaly-detection-system, converted by tooling.eval.acse_eval_import.
+# Paper: Munshi et al., arXiv 2505.11565, https://arxiv.org/abs/2505.11565
+# Dataset: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (CC BY-SA 4.0)
+case: serverless-anomaly-detection-system
+source: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (arXiv 2505.11565), commit 9cd96f3d4c54, folder serverless-anomaly-detection-system/threat-model.json
+model: threatModel_Template/ACSE_Eval/serverless-anomaly-detection-system/model.md
+attack:
+- T1078
+- T1189
+- T1195
+- T1213
+- T1498
+- T1499
+- T1530
+- T1552
+- T1562
+- T1565
+- T1574
+cwe:
+- CWE-284
+- CWE-287
+- CWE-359
+- CWE-400
+- CWE-434
+- CWE-778
+- CWE-79
+- CWE-94
+owasp:
+- A01:2021
+- A02:2021
+- A03:2021
+- A04:2021
+- A05:2021
+- A07:2021
+- A08:2021
+- A09:2021
+threats:
+- id: THREAT-001
+  name: Unauthorized Access to Kinesis Data Stream
+  components:
+  - KinesisDataStreams
+  - preprocessing_lambda
+  stride:
+  - Information Disclosure
+  - Spoofing
+  - Tampering
+  attack:
+  - T1078
+  - T1530
+  owasp:
+  - A01:2021
+  - A07:2021
+  cwe:
+  - CWE-284
+- id: THREAT-002
+  name: ML Model Artifact Tampering
+  components:
+  - S3
+  - SagemakerModel
+  - anomaly_lambda
+  stride:
+  - Information Disclosure
+  - Repudiation
+  - Tampering
+  attack:
+  - T1530
+  - T1565
+  owasp:
+  - A05:2021
+  - A08:2021
+  cwe:
+  - CWE-434
+- id: THREAT-003
+  name: Lambda Function Code Injection
+  components:
+  - preprocessing_lambda
+  - anomaly_lambda
+  - notification_lambda
+  stride:
+  - Elevation of Privilege
+  - Tampering
+  attack:
+  - T1562.001
+  - T1574
+  owasp:
+  - A03:2021
+  - A08:2021
+  cwe:
+  - CWE-94
+- id: THREAT-004
+  name: DynamoDB Data Exposure
+  components:
+  - Dynamodb
+  - preprocessing_lambda
+  - anomaly_lambda
+  stride:
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1213
+  - T1530
+  owasp:
+  - A01:2021
+  - A02:2021
+  cwe:
+  - CWE-359
+- id: THREAT-005
+  name: Frontend Application Attack Surface
+  components:
+  - CloudFront
+  - Amplify
+  - WebUI
+  stride:
+  - Information Disclosure
+  - Spoofing
+  - Tampering
+  attack:
+  - T1189
+  - T1195
+  owasp:
+  - A04:2021
+  - A05:2021
+  - A07:2021
+  cwe:
+  - CWE-79
+- id: THREAT-006
+  name: SageMaker Endpoint Manipulation
+  components:
+  - SagemakerModel
+  - anomaly_lambda
+  stride:
+  - Denial of Service
+  - Elevation of Privilege
+  - Tampering
+  attack:
+  - T1498
+  - T1565
+  owasp:
+  - A05:2021
+  - A08:2021
+  cwe:
+  - CWE-400
+- id: THREAT-007
+  name: SNS Alert Manipulation
+  components:
+  - SNS
+  - notification_lambda
+  stride:
+  - Denial of Service
+  - Repudiation
+  - Tampering
+  attack:
+  - T1499
+  - T1565
+  owasp:
+  - A01:2021
+  - A04:2021
+  cwe:
+  - CWE-287
+- id: THREAT-008
+  name: Monitoring System Bypass
+  components:
+  - Cloudwatch
+  - Lambda
+  - Kinesis
+  - SagemakerModel
+  stride:
+  - Elevation of Privilege
+  - Information Disclosure
+  - Repudiation
+  attack:
+  - T1552
+  - T1562
+  owasp:
+  - A05:2021
+  - A09:2021
+  cwe:
+  - CWE-778
+import_notes:
+  nodes: 13
+  edges: 18
+  unparsed_statements: 0

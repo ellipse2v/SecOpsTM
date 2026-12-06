@@ -1,0 +1,166 @@
+# Expert threat model of ACSE-Eval scenario aws-vdi-architecture, converted by tooling.eval.acse_eval_import.
+# Paper: Munshi et al., arXiv 2505.11565, https://arxiv.org/abs/2505.11565
+# Dataset: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (CC BY-SA 4.0)
+case: aws-vdi-architecture
+source: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (arXiv 2505.11565), commit 9cd96f3d4c54, folder aws-vdi-architecture/threat-model.json
+model: threatModel_Template/ACSE_Eval/aws-vdi-architecture/model.md
+attack:
+- T1021
+- T1078
+- T1083
+- T1133
+- T1210
+- T1498
+- T1530
+- T1548
+- T1556
+- T1562
+cwe:
+- CWE-269
+- CWE-284
+- CWE-287
+- CWE-400
+- CWE-441
+- CWE-732
+- CWE-778
+owasp:
+- A01:2021
+- A04:2021
+- A05:2021
+- A07:2021
+- A09:2021
+threats:
+- id: THREAT-001
+  name: Unauthorized Access via Management Network Interface
+  components:
+  - Amazon WorkSpaces
+  - Management Network Interface
+  - VPC
+  stride:
+  - Elevation of Privilege
+  - Spoofing
+  attack:
+  - T1078
+  - T1133
+  owasp:
+  - A01:2021
+  cwe:
+  - CWE-284
+- id: THREAT-002
+  name: Confused Deputy Attacks in AppStream Service Roles
+  components:
+  - AppStream 2.0
+  - IAM Roles
+  - S3 Buckets
+  stride:
+  - Elevation of Privilege
+  - Spoofing
+  attack:
+  - T1548
+  owasp:
+  - A01:2021
+  - A05:2021
+  cwe:
+  - CWE-441
+- id: THREAT-003
+  name: Unauthorized Access to Enterprise Storage
+  components:
+  - Amazon FSx
+  - Amazon EFS
+  - WorkSpaces
+  - AppStream 2.0
+  stride:
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1083
+  - T1530
+  owasp:
+  - A01:2021
+  - A04:2021
+  cwe:
+  - CWE-732
+- id: THREAT-004
+  name: Directory Service Compromise
+  components:
+  - AWS Directory Service
+  - WorkSpaces
+  - AppStream 2.0
+  stride:
+  - Elevation of Privilege
+  - Information Disclosure
+  - Spoofing
+  attack:
+  - T1078
+  - T1556
+  owasp:
+  - A01:2021
+  - A07:2021
+  cwe:
+  - CWE-287
+- id: THREAT-005
+  name: Lateral Movement Between WorkSpaces
+  components:
+  - WorkSpaces
+  - VPC
+  - Security Groups
+  stride:
+  - Elevation of Privilege
+  - Information Disclosure
+  attack:
+  - T1021
+  - T1210
+  owasp:
+  - A01:2021
+  cwe:
+  - CWE-269
+- id: THREAT-006
+  name: Insufficient Access Control and Authentication
+  components:
+  - WorkSpaces
+  - AppStream 2.0
+  - Directory Service
+  stride:
+  - Elevation of Privilege
+  - Spoofing
+  attack:
+  - T1078
+  owasp:
+  - A07:2021
+  cwe:
+  - CWE-287
+- id: THREAT-007
+  name: Insufficient Monitoring and Logging
+  components:
+  - WorkSpaces
+  - AppStream 2.0
+  - Directory Service
+  - FSx
+  - EFS
+  stride:
+  - Repudiation
+  attack:
+  - T1562
+  owasp:
+  - A09:2021
+  cwe:
+  - CWE-778
+- id: THREAT-008
+  name: Denial of Service Vulnerability
+  components:
+  - WorkSpaces
+  - AppStream 2.0
+  - VPC
+  - Internet Gateway
+  stride:
+  - Denial of Service
+  attack:
+  - T1498
+  owasp:
+  - A04:2021
+  cwe:
+  - CWE-400
+import_notes:
+  nodes: 10
+  edges: 23
+  unparsed_statements: 0

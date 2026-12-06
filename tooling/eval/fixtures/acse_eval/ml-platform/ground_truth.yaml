@@ -1,0 +1,109 @@
+# Expert threat model of ACSE-Eval scenario ml-platform, converted by tooling.eval.acse_eval_import.
+# Paper: Munshi et al., arXiv 2505.11565, https://arxiv.org/abs/2505.11565
+# Dataset: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (CC BY-SA 4.0)
+case: ml-platform
+source: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (arXiv 2505.11565), commit 9cd96f3d4c54, folder ml-platform/threat-model.json
+model: threatModel_Template/ACSE_Eval/ml-platform/model.md
+attack:
+- T1078
+- T1530
+- T1552
+- T1565
+- T1611
+cwe:
+- CWE-266
+- CWE-284
+- CWE-287
+- CWE-532
+- CWE-915
+owasp:
+- A01:2021
+- A02:2021
+- A04:2021
+- A05:2021
+- A07:2021
+- A08:2021
+threats:
+- id: THREAT-001
+  name: Unauthorized Access to ML Model Artifacts
+  components:
+  - modelArtifactsBucket
+  - processedDataBucket
+  - sagemakerExecutionRole
+  - ecsTaskRole
+  stride:
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1530
+  owasp:
+  - A01:2021
+  - A02:2021
+  cwe:
+  - CWE-284
+- id: THREAT-002
+  name: API Gateway Authentication Bypass
+  components:
+  - api_gateway
+  - cognito
+  - userPool
+  - userPoolClient
+  stride:
+  - Elevation of Privilege
+  - Spoofing
+  attack:
+  - T1078
+  owasp:
+  - A07:2021
+  cwe:
+  - CWE-287
+- id: THREAT-003
+  name: ML Model Poisoning via Training Data
+  components:
+  - raw_data
+  - processed_data
+  - glue_jobs
+  - training
+  stride:
+  - Repudiation
+  - Tampering
+  attack:
+  - T1565
+  owasp:
+  - A08:2021
+  cwe:
+  - CWE-915
+- id: THREAT-004
+  name: Container Escape in Batch Inference
+  components:
+  - ecs
+  - ecsTaskDefinition
+  - batchInferenceLambda
+  stride:
+  - Elevation of Privilege
+  - Tampering
+  attack:
+  - T1611
+  owasp:
+  - A05:2021
+  cwe:
+  - CWE-266
+- id: THREAT-005
+  name: Sensitive Data Exposure in Logs and Metrics
+  components:
+  - cloudwatch
+  - event_bridge
+  - api_gateway
+  - lambda_fn
+  stride:
+  - Information Disclosure
+  attack:
+  - T1552
+  owasp:
+  - A04:2021
+  cwe:
+  - CWE-532
+import_notes:
+  nodes: 25
+  edges: 31
+  unparsed_statements: 0

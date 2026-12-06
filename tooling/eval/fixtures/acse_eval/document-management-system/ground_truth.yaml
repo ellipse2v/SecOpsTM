@@ -1,0 +1,138 @@
+# Expert threat model of ACSE-Eval scenario document-management-system, converted by tooling.eval.acse_eval_import.
+# Paper: Munshi et al., arXiv 2505.11565, https://arxiv.org/abs/2505.11565
+# Dataset: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (CC BY-SA 4.0)
+case: document-management-system
+source: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (arXiv 2505.11565), commit 9cd96f3d4c54, folder document-management-system/threat-model.json
+model: threatModel_Template/ACSE_Eval/document-management-system/model.md
+attack:
+- T1190
+- T1499
+- T1530
+- T1550
+- T1552
+cwe:
+- CWE-284
+- CWE-320
+- CWE-362
+- CWE-384
+- CWE-532
+- CWE-639
+- CWE-89
+owasp:
+- A01:2021
+- A02:2021
+- A03:2021
+- A10:2021
+threats:
+- id: THREAT-001
+  name: Unauthorized Access to Document Storage
+  components:
+  - S3 Document Bucket
+  - S3 Archive Bucket
+  - IAM Roles
+  - CloudFront Distribution
+  stride:
+  - Elevation of Privilege
+  - Information Disclosure
+  attack:
+  - T1530
+  owasp:
+  - A01:2021
+  cwe:
+  - CWE-284
+- id: THREAT-002
+  name: SQL Injection in Document Metadata Processing
+  components:
+  - RDS PostgreSQL Database
+  - ECS Fargate Tasks
+  - Lambda Functions
+  stride:
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1190
+  owasp:
+  - A03:2021
+  cwe:
+  - CWE-89
+- id: THREAT-003
+  name: Sensitive Data Exposure in Logs
+  components:
+  - CloudWatch Logs
+  - Lambda Functions
+  - ECS Tasks
+  - Application Code
+  stride:
+  - Information Disclosure
+  attack:
+  - T1552
+  owasp:
+  - A02:2021
+  cwe:
+  - CWE-532
+- id: THREAT-004
+  name: Key Management and Rotation Weaknesses
+  components:
+  - KMS Keys
+  - RDS Database
+  - S3 Buckets
+  - Secrets Manager
+  stride:
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1552.004
+  owasp:
+  - A02:2021
+  cwe:
+  - CWE-320
+- id: THREAT-005
+  name: Session Management Vulnerabilities
+  components:
+  - DynamoDB Sessions Table
+  - Application Code
+  - Redis Cache
+  stride:
+  - Information Disclosure
+  - Spoofing
+  attack:
+  - T1550
+  owasp:
+  - A01:2021
+  cwe:
+  - CWE-384
+- id: THREAT-006
+  name: Document Processing Race Conditions
+  components:
+  - SQS Queue
+  - Lambda Functions
+  - ECS Tasks
+  - S3 Buckets
+  stride:
+  - Denial of Service
+  - Tampering
+  attack:
+  - T1499
+  owasp:
+  - A10:2021
+  cwe:
+  - CWE-362
+- id: THREAT-007
+  name: Insecure Direct Object References
+  components:
+  - Application Code
+  - CloudFront Distribution
+  - S3 Buckets
+  stride:
+  - Elevation of Privilege
+  - Information Disclosure
+  attack:
+  - T1552.001
+  owasp:
+  - A01:2021
+  cwe:
+  - CWE-639
+import_notes:
+  nodes: 30
+  edges: 53
+  unparsed_statements: 0

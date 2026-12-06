@@ -1,0 +1,114 @@
+# Expert threat model of ACSE-Eval scenario hpc-cluster, converted by tooling.eval.acse_eval_import.
+# Paper: Munshi et al., arXiv 2505.11565, https://arxiv.org/abs/2505.11565
+# Dataset: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (CC BY-SA 4.0)
+case: hpc-cluster
+source: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (arXiv 2505.11565), commit 9cd96f3d4c54, folder hpc-cluster/threat-model.json
+model: threatModel_Template/ACSE_Eval/hpc-cluster/model.md
+attack:
+- T1046
+- T1078
+- T1190
+- T1495
+- T1530
+- T1548
+- T1557
+cwe:
+- CWE-1008
+- CWE-269
+- CWE-284
+- CWE-295
+- CWE-362
+owasp:
+- A01:2021
+- A02:2021
+- A05:2021
+- A06:2021
+- A07:2021
+threats:
+- id: THREAT-001
+  name: Unauthorized Access to Training Data in S3
+  components:
+  - aws-s3-training-data
+  - iam-roles
+  - hyperpod-nodes
+  stride:
+  - Information Disclosure
+  - Spoofing
+  attack:
+  - T1078.004
+  - T1530
+  owasp:
+  - A01:2021
+  - A07:2021
+  cwe:
+  - CWE-284
+- id: THREAT-002
+  name: EFS Shared Storage Race Conditions and Data Corruption
+  components:
+  - aws-efs
+  - hyperpod-nodes
+  stride:
+  - Denial of Service
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1495
+  owasp:
+  - A05:2021
+  cwe:
+  - CWE-362
+- id: THREAT-003
+  name: Insecure HTTPS Configuration on Load Balancer
+  components:
+  - aws-alb
+  - https-listener
+  stride:
+  - Information Disclosure
+  - Spoofing
+  - Tampering
+  attack:
+  - T1557
+  owasp:
+  - A02:2021
+  cwe:
+  - CWE-295
+- id: THREAT-004
+  name: Excessive IAM Permissions on HyperPod Instance Role
+  components:
+  - iam-roles
+  - hyperpod-nodes
+  stride:
+  - Elevation of Privilege
+  - Information Disclosure
+  attack:
+  - T1078.004
+  - T1548
+  owasp:
+  - A01:2021
+  - A05:2021
+  cwe:
+  - CWE-269
+- id: THREAT-005
+  name: Insufficient Network Segmentation and Security Group Rules
+  components:
+  - vpc
+  - security-groups
+  - hyperpod-nodes
+  - efs
+  - alb
+  stride:
+  - Elevation of Privilege
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1046
+  - T1190
+  owasp:
+  - A05:2021
+  - A06:2021
+  cwe:
+  - CWE-1008
+import_notes:
+  nodes: 10
+  edges: 17
+  unparsed_statements: 0

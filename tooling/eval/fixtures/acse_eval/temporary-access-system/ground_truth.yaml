@@ -1,0 +1,129 @@
+# Expert threat model of ACSE-Eval scenario temporary-access-system, converted by tooling.eval.acse_eval_import.
+# Paper: Munshi et al., arXiv 2505.11565, https://arxiv.org/abs/2505.11565
+# Dataset: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (CC BY-SA 4.0)
+case: temporary-access-system
+source: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (arXiv 2505.11565), commit 9cd96f3d4c54, folder temporary-access-system/threat-model.json
+model: threatModel_Template/ACSE_Eval/temporary-access-system/model.md
+attack:
+- T1078
+- T1528
+- T1548
+- T1550
+- T1556
+- T1562
+- T1565
+cwe:
+- CWE-269
+- CWE-285
+- CWE-287
+- CWE-362
+- CWE-384
+- CWE-778
+owasp:
+- A01:2021
+- A02:2021
+- A07:2021
+- A09:2021
+threats:
+- id: THREAT-001
+  name: Identity Provider Directory Services Pollution
+  components:
+  - DirectoryService
+  - Lambda Authorizer
+  - API Gateway
+  stride:
+  - Elevation of Privilege
+  - Spoofing
+  attack:
+  - T1078
+  - T1556
+  owasp:
+  - A01:2021
+  - A07:2021
+  cwe:
+  - CWE-287
+- id: THREAT-002
+  name: Cross-Account Role Assumption Attack
+  components:
+  - BrokerRole
+  - TargetRole
+  - STS
+  stride:
+  - Elevation of Privilege
+  - Information Disclosure
+  attack:
+  - T1078.004
+  - T1548
+  owasp:
+  - A01:2021
+  cwe:
+  - CWE-269
+- id: THREAT-003
+  name: Token Exfiltration and Session Fixation
+  components:
+  - API Gateway
+  - Lambda Authorizer
+  - CloudFront
+  - STS
+  stride:
+  - Information Disclosure
+  - Spoofing
+  attack:
+  - T1528
+  - T1550
+  owasp:
+  - A02:2021
+  - A07:2021
+  cwe:
+  - CWE-384
+- id: THREAT-004
+  name: Insufficient Monitoring and Detection
+  components:
+  - CloudTrail
+  - CloudWatch
+  - Lambda Functions
+  - API Gateway
+  - DynamoDB
+  stride:
+  - Information Disclosure
+  - Repudiation
+  attack:
+  - T1078
+  - T1562
+  owasp:
+  - A09:2021
+  cwe:
+  - CWE-778
+- id: THREAT-005
+  name: Lambda Authorizer Single Point of Compromise
+  components:
+  - Lambda Authorizer
+  - API Gateway
+  stride:
+  - Elevation of Privilege
+  - Spoofing
+  attack:
+  - T1548
+  owasp:
+  - A01:2021
+  - A07:2021
+  cwe:
+  - CWE-285
+- id: THREAT-006
+  name: DynamoDB Race Conditions and Data Integrity
+  components:
+  - DynamoDB
+  - Lambda Functions
+  stride:
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1565
+  owasp:
+  - A01:2021
+  cwe:
+  - CWE-362
+import_notes:
+  nodes: 17
+  edges: 22
+  unparsed_statements: 0

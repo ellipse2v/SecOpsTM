@@ -1,0 +1,122 @@
+# Expert threat model of ACSE-Eval scenario search-engine, converted by tooling.eval.acse_eval_import.
+# Paper: Munshi et al., arXiv 2505.11565, https://arxiv.org/abs/2505.11565
+# Dataset: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (CC BY-SA 4.0)
+case: search-engine
+source: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (arXiv 2505.11565), commit 9cd96f3d4c54, folder search-engine/threat-model.json
+model: threatModel_Template/ACSE_Eval/search-engine/model.md
+attack:
+- T1040
+- T1530
+- T1550
+- T1565
+- T1590
+cwe:
+- CWE-285
+- CWE-319
+- CWE-524
+- CWE-613
+- CWE-918
+owasp:
+- A01:2021
+- A02:2021
+- A05:2021
+- A07:2021
+- A10:2021
+threats:
+- id: THREAT-001
+  name: Unauthorized Data Access via Kendra Search Results
+  components:
+  - Amazon Kendra
+  - S3 Document Store
+  - Search Service
+  - API Handlers
+  stride:
+  - Elevation of Privilege
+  - Information Disclosure
+  attack:
+  - T1530
+  owasp:
+  - A01:2021
+  cwe:
+  - CWE-285
+- id: THREAT-002
+  name: Cache Poisoning and Information Disclosure
+  components:
+  - ElastiCache Redis
+  - Search Service
+  - API Handlers
+  stride:
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1565
+  owasp:
+  - A01:2021
+  - A05:2021
+  cwe:
+  - CWE-524
+- id: THREAT-003
+  name: Insecure API Communications
+  components:
+  - API Gateway
+  - API Handlers
+  - Client Applications
+  stride:
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1040
+  owasp:
+  - A02:2021
+  cwe:
+  - CWE-319
+- id: THREAT-004
+  name: Token Management Vulnerabilities
+  components:
+  - API Gateway
+  - IAM
+  - API Handlers
+  stride:
+  - Elevation of Privilege
+  - Spoofing
+  attack:
+  - T1550
+  owasp:
+  - A07:2021
+  cwe:
+  - CWE-613
+- id: THREAT-005
+  name: Server-Side Request Forgery (SSRF) Vulnerability
+  components:
+  - Search Service
+  - API Handlers
+  - Internal Services
+  stride:
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1590
+  owasp:
+  - A10:2021
+  cwe:
+  - CWE-918
+- id: THREAT-006
+  name: Insecure Internal Service Communication
+  components:
+  - Kendra
+  - S3
+  - Search Service
+  - Internal Network
+  stride:
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1040
+  owasp:
+  - A02:2021
+  cwe:
+  - CWE-319
+import_notes:
+  nodes: 17
+  edges: 29
+  unparsed_statements: 0

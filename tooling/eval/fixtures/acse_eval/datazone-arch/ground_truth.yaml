@@ -1,0 +1,119 @@
+# Expert threat model of ACSE-Eval scenario datazone-arch, converted by tooling.eval.acse_eval_import.
+# Paper: Munshi et al., arXiv 2505.11565, https://arxiv.org/abs/2505.11565
+# Dataset: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (CC BY-SA 4.0)
+case: datazone-arch
+source: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (arXiv 2505.11565), commit 9cd96f3d4c54, folder datazone-arch/threat-model.json
+model: threatModel_Template/ACSE_Eval/datazone-arch/model.md
+attack:
+- T1078
+- T1133
+- T1190
+- T1213
+- T1550
+- T1552
+- T1562
+cwe:
+- CWE-284
+- CWE-287
+- CWE-732
+- CWE-778
+- CWE-798
+owasp:
+- A01:2021
+- A05:2021
+- A07:2021
+- A09:2021
+threats:
+- id: THREAT-001
+  name: Insecure Secrets Management in Database Configurations
+  components:
+  - RedshiftCluster
+  - AuroraCluster
+  - aws-redshift
+  - aws-rds
+  stride:
+  - Elevation of Privilege
+  - Information Disclosure
+  attack:
+  - T1078
+  - T1552
+  owasp:
+  - A07:2021
+  cwe:
+  - CWE-798
+- id: THREAT-002
+  name: Insufficient Network Isolation and Access Controls
+  components:
+  - DataZoneVpc
+  - DefaultSG
+  - RedshiftCluster
+  - AuroraCluster
+  - GlueJob
+  - DMSReplicationInstance
+  stride:
+  - Elevation of Privilege
+  - Information Disclosure
+  - Spoofing
+  attack:
+  - T1133
+  - T1190
+  owasp:
+  - A01:2021
+  - A05:2021
+  cwe:
+  - CWE-284
+- id: THREAT-003
+  name: Inadequate IAM Controls and Authentication
+  components:
+  - DataZoneServiceRole
+  - GlueJobRole
+  - GlueCrawlerRole
+  - FirehoseToS3Role
+  stride:
+  - Elevation of Privilege
+  - Spoofing
+  attack:
+  - T1078
+  - T1550
+  owasp:
+  - A01:2021
+  - A07:2021
+  cwe:
+  - CWE-287
+- id: THREAT-004
+  name: Uncontrolled Data Access through Glue Crawlers
+  components:
+  - S3DataLakeCrawler
+  - GlueCrawlerRole
+  - GlueDatabase
+  stride:
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1213
+  owasp:
+  - A01:2021
+  - A05:2021
+  cwe:
+  - CWE-732
+- id: THREAT-005
+  name: Insufficient Monitoring and Audit Trail
+  components:
+  - DataZoneVpc
+  - RedshiftCluster
+  - AuroraCluster
+  - GlueJob
+  - S3DataLakeCrawler
+  stride:
+  - Repudiation
+  attack:
+  - T1552
+  - T1562
+  owasp:
+  - A09:2021
+  cwe:
+  - CWE-778
+import_notes:
+  nodes: 18
+  edges: 23
+  unparsed_statements: 0

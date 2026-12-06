@@ -1,0 +1,132 @@
+# Expert threat model of ACSE-Eval scenario code-execution-platform, converted by tooling.eval.acse_eval_import.
+# Paper: Munshi et al., arXiv 2505.11565, https://arxiv.org/abs/2505.11565
+# Dataset: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (CC BY-SA 4.0)
+case: code-execution-platform
+source: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (arXiv 2505.11565), commit 9cd96f3d4c54, folder code-execution-platform/threat-model.json
+model: threatModel_Template/ACSE_Eval/code-execution-platform/model.md
+attack:
+- T1059
+- T1190
+- T1499
+- T1530
+- T1611
+cwe:
+- CWE-212
+- CWE-266
+- CWE-306
+- CWE-359
+- CWE-400
+- CWE-410
+- CWE-78
+owasp:
+- A01:2021
+- A03:2021
+- A04:2021
+- A05:2021
+- A06:2021
+- A07:2021
+threats:
+- id: THREAT-001
+  name: Container Escape in Code Execution Environment
+  components:
+  - ECS Fargate Cluster
+  - Execution Node 1
+  - Execution Node 2
+  - Execution Node 3
+  stride:
+  - Elevation of Privilege
+  attack:
+  - T1611
+  owasp:
+  - A06:2021
+  cwe:
+  - CWE-266
+- id: THREAT-002
+  name: Unauthorized Code Execution Result Access
+  components:
+  - Results Storage S3 Bucket
+  - Results DB (DynamoDB)
+  - Result Processor Lambda
+  stride:
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1530
+  owasp:
+  - A01:2021
+  cwe:
+  - CWE-359
+- id: THREAT-003
+  name: Resource Exhaustion via Code Execution
+  components:
+  - ECS Fargate Cluster
+  - Execution Orchestrator Lambda
+  - Code Storage S3 Bucket
+  stride:
+  - Denial of Service
+  attack:
+  - T1499
+  owasp:
+  - A04:2021
+  cwe:
+  - CWE-400
+- id: THREAT-004
+  name: API Gateway Security Bypass
+  components:
+  - API Gateway
+  - WAF
+  - Shield
+  stride:
+  - Spoofing
+  - Tampering
+  attack:
+  - T1190
+  owasp:
+  - A07:2021
+  cwe:
+  - CWE-306
+- id: THREAT-005
+  name: Code Execution Process Escape
+  components:
+  - ECS Fargate Cluster
+  - Execution Node 1
+  - Execution Node 2
+  - Execution Node 3
+  stride:
+  - Elevation of Privilege
+  attack:
+  - T1059
+  owasp:
+  - A03:2021
+  cwe:
+  - CWE-78
+- id: THREAT-006
+  name: Code Execution Orchestration Bottleneck
+  components:
+  - Execution Orchestrator Lambda
+  - ECS Fargate Cluster
+  stride:
+  - Denial of Service
+  attack:
+  - T1499
+  owasp:
+  - A04:2021
+  cwe:
+  - CWE-410
+- id: THREAT-007
+  name: Persistent Artifact Exposure
+  components:
+  - ECS Fargate Cluster
+  - Results Storage S3 Bucket
+  stride:
+  - Information Disclosure
+  attack:
+  - T1530
+  owasp:
+  - A05:2021
+  cwe:
+  - CWE-212
+import_notes:
+  nodes: 19
+  edges: 26
+  unparsed_statements: 0

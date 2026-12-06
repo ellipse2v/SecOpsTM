@@ -1,0 +1,135 @@
+# Expert threat model of ACSE-Eval scenario image-video-recognition-system, converted by tooling.eval.acse_eval_import.
+# Paper: Munshi et al., arXiv 2505.11565, https://arxiv.org/abs/2505.11565
+# Dataset: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (CC BY-SA 4.0)
+case: image-video-recognition-system
+source: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (arXiv 2505.11565), commit 9cd96f3d4c54, folder image-video-recognition-system/threat-model.json
+model: threatModel_Template/ACSE_Eval/image-video-recognition-system/model.md
+attack:
+- T1040
+- T1078
+- T1195
+- T1213
+- T1498
+- T1499
+- T1530
+- T1550
+cwe:
+- CWE-284
+- CWE-287
+- CWE-319
+- CWE-359
+- CWE-400
+- CWE-915
+owasp:
+- A01:2021
+- A02:2021
+- A03:2021
+- A04:2021
+- A05:2021
+- A07:2021
+- A08:2021
+threats:
+- id: THREAT-001
+  name: Unauthorized Access to Sensitive Data in S3 Buckets
+  components:
+  - input-storage-bucket
+  - raw-data-lake-bucket
+  - S3
+  stride:
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1530
+  owasp:
+  - A01:2021
+  - A02:2021
+  cwe:
+  - CWE-284
+- id: THREAT-002
+  name: Insufficient Authentication and Authorization Controls
+  components:
+  - All components
+  - IAM roles and policies
+  - Service communications
+  stride:
+  - Elevation of Privilege
+  - Spoofing
+  attack:
+  - T1078
+  - T1550
+  owasp:
+  - A01:2021
+  - A07:2021
+  cwe:
+  - CWE-287
+- id: THREAT-003
+  name: Insecure Data Processing and PII Exposure
+  components:
+  - Lambda processing function
+  - ECS processing service
+  - SageMaker endpoints
+  - Rekognition
+  stride:
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1213
+  owasp:
+  - A03:2021
+  cwe:
+  - CWE-359
+- id: THREAT-004
+  name: Denial of Service Vulnerability
+  components:
+  - Kinesis streams
+  - SQS queues
+  - Lambda functions
+  - ECS services
+  - ElastiCache
+  stride:
+  - Denial of Service
+  attack:
+  - T1498
+  - T1499
+  owasp:
+  - A04:2021
+  cwe:
+  - CWE-400
+- id: THREAT-005
+  name: Insecure Service Communication
+  components:
+  - All service communications
+  - ElastiCache endpoints
+  - SageMaker endpoints
+  stride:
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1040
+  owasp:
+  - A02:2021
+  - A05:2021
+  cwe:
+  - CWE-319
+- id: THREAT-006
+  name: ML Infrastructure Security Risks
+  components:
+  - SageMaker notebooks
+  - Training jobs
+  - Inference endpoints
+  - Custom models
+  - Rekognition
+  stride:
+  - Elevation of Privilege
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1195
+  owasp:
+  - A08:2021
+  cwe:
+  - CWE-915
+import_notes:
+  nodes: 16
+  edges: 18
+  unparsed_statements: 0

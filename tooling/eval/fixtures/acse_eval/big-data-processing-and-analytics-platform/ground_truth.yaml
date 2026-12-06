@@ -1,0 +1,114 @@
+# Expert threat model of ACSE-Eval scenario big-data-processing-and-analytics-platform, converted by tooling.eval.acse_eval_import.
+# Paper: Munshi et al., arXiv 2505.11565, https://arxiv.org/abs/2505.11565
+# Dataset: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (CC BY-SA 4.0)
+case: big-data-processing-and-analytics-platform
+source: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (arXiv 2505.11565), commit 9cd96f3d4c54, folder big-data-processing-and-analytics-platform/threat-model.json
+model: threatModel_Template/ACSE_Eval/big-data-processing-and-analytics-platform/model.md
+attack:
+- T1078
+- T1190
+- T1213
+- T1499
+- T1530
+- T1552
+- T1562
+- T1565
+cwe:
+- CWE-223
+- CWE-284
+- CWE-306
+- CWE-359
+- CWE-74
+owasp:
+- A01:2021
+- A02:2021
+- A03:2021
+- A04:2021
+- A07:2021
+- A09:2021
+threats:
+- id: THREAT-001
+  name: Unauthorized Data Lake Access via Misconfigured S3 Bucket
+  components:
+  - S3 Data Lake
+  - Lake Formation
+  - IAM Roles
+  stride:
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1530
+  owasp:
+  - A01:2021
+  cwe:
+  - CWE-284
+- id: THREAT-002
+  name: Real-time Data Processing Pipeline Injection
+  components:
+  - Kinesis Data Streams
+  - MSK
+  - Lambda Functions
+  - Kinesis Data Analytics
+  stride:
+  - Denial of Service
+  - Repudiation
+  - Tampering
+  attack:
+  - T1499
+  - T1565
+  owasp:
+  - A03:2021
+  cwe:
+  - CWE-74
+- id: THREAT-003
+  name: API Gateway Security Vulnerabilities
+  components:
+  - API Gateway
+  - Lambda Functions
+  - SageMaker Endpoints
+  stride:
+  - Denial of Service
+  - Information Disclosure
+  - Spoofing
+  attack:
+  - T1190
+  - T1552
+  owasp:
+  - A04:2021
+  - A07:2021
+  cwe:
+  - CWE-306
+- id: THREAT-004
+  name: Insufficient Monitoring and Incident Detection
+  components:
+  - CloudWatch
+  - All Platform Components
+  stride:
+  - Information Disclosure
+  - Repudiation
+  attack:
+  - T1078
+  - T1562
+  owasp:
+  - A09:2021
+  cwe:
+  - CWE-223
+- id: THREAT-005
+  name: Data Privacy and PII Exposure
+  components:
+  - SageMaker
+  - OpenSearch
+  - QuickSight
+  - Redshift
+  stride:
+  - Information Disclosure
+  attack:
+  - T1213
+  owasp:
+  - A02:2021
+  cwe:
+  - CWE-359
+import_notes:
+  nodes: 20
+  edges: 30
+  unparsed_statements: 0

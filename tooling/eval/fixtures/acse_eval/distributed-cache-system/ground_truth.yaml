@@ -1,0 +1,133 @@
+# Expert threat model of ACSE-Eval scenario distributed-cache-system, converted by tooling.eval.acse_eval_import.
+# Paper: Munshi et al., arXiv 2505.11565, https://arxiv.org/abs/2505.11565
+# Dataset: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (CC BY-SA 4.0)
+case: distributed-cache-system
+source: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (arXiv 2505.11565), commit 9cd96f3d4c54, folder distributed-cache-system/threat-model.json
+model: threatModel_Template/ACSE_Eval/distributed-cache-system/model.md
+attack:
+- T1040
+- T1210
+- T1498
+- T1499
+- T1530
+cwe:
+- CWE-200
+- CWE-284
+- CWE-326
+- CWE-362
+- CWE-400
+- CWE-444
+- CWE-732
+owasp:
+- A01:2021
+- A02:2021
+- A04:2021
+- A05:2021
+threats:
+- id: THREAT-001
+  name: Unauthorized Access to Cache Data via Transit Gateway
+  components:
+  - TransitGateway
+  - ElastiCache-Primary
+  - ElastiCache-Secondary
+  stride:
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1210
+  owasp:
+  - A01:2021
+  cwe:
+  - CWE-284
+- id: THREAT-002
+  name: Cache Data Leakage Through Misconfigured ElastiCache Security Groups
+  components:
+  - ElastiCache-Primary
+  - ElastiCache-Secondary
+  - SecurityGroups
+  stride:
+  - Information Disclosure
+  attack:
+  - T1530
+  owasp:
+  - A05:2021
+  cwe:
+  - CWE-732
+- id: THREAT-003
+  name: Cache Poisoning via CloudFront
+  components:
+  - CloudFront
+  - Route53
+  - ApplicationLoadBalancer
+  stride:
+  - Denial of Service
+  - Tampering
+  attack:
+  - T1498
+  owasp:
+  - A04:2021
+  cwe:
+  - CWE-444
+- id: THREAT-004
+  name: Race Conditions in Cache Rollback Operations
+  components:
+  - RollbackHandlerLambda
+  - ElastiCache-Primary
+  - ElastiCache-Secondary
+  - DynamoDB
+  stride:
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1499
+  owasp:
+  - A01:2021
+  cwe:
+  - CWE-362
+- id: THREAT-005
+  name: DNS-Based Cache Overload
+  components:
+  - Route53
+  - ElastiCache-Primary
+  - ElastiCache-Secondary
+  stride:
+  - Denial of Service
+  attack:
+  - T1498.001
+  owasp:
+  - A05:2021
+  cwe:
+  - CWE-400
+- id: THREAT-006
+  name: Insecure TLS Configuration in Load Balancers
+  components:
+  - ApplicationLoadBalancer
+  - EC2-AppServers
+  stride:
+  - Information Disclosure
+  attack:
+  - T1040
+  owasp:
+  - A02:2021
+  cwe:
+  - CWE-326
+- id: THREAT-007
+  name: Cross-Region Data Leakage
+  components:
+  - ElastiCache-Primary
+  - ElastiCache-Secondary
+  - TransitGateway
+  - DynamoDB
+  stride:
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1530
+  owasp:
+  - A01:2021
+  cwe:
+  - CWE-200
+import_notes:
+  nodes: 25
+  edges: 37
+  unparsed_statements: 0

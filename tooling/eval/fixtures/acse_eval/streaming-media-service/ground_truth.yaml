@@ -1,0 +1,123 @@
+# Expert threat model of ACSE-Eval scenario streaming-media-service, converted by tooling.eval.acse_eval_import.
+# Paper: Munshi et al., arXiv 2505.11565, https://arxiv.org/abs/2505.11565
+# Dataset: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (CC BY-SA 4.0)
+case: streaming-media-service
+source: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (arXiv 2505.11565), commit 9cd96f3d4c54, folder streaming-media-service/threat-model.json
+model: threatModel_Template/ACSE_Eval/streaming-media-service/model.md
+attack:
+- T1190
+- T1498
+- T1530
+- T1552
+- T1562
+cwe:
+- CWE-284
+- CWE-306
+- CWE-311
+- CWE-778
+- CWE-918
+owasp:
+- A01:2021
+- A02:2021
+- A03:2021
+- A05:2021
+- A07:2021
+- A09:2021
+threats:
+- id: THREAT-001
+  name: Unauthorized Access to Media Content via S3 Bucket Misconfiguration
+  components:
+  - aws-s3-media-storage
+  - aws-s3-assets
+  - aws-cloudfront
+  - aws-iam
+  stride:
+  - Elevation of Privilege
+  - Information Disclosure
+  attack:
+  - T1530
+  owasp:
+  - A01:2021
+  cwe:
+  - CWE-284
+- id: THREAT-002
+  name: Insufficient Audit Logging for User Actions and API Access
+  components:
+  - aws-appsync
+  - aws-cognito
+  - aws-lambda
+  - aws-cloudfront
+  - aws-alb
+  - aws-mediapackage
+  - aws-medialive
+  stride:
+  - Repudiation
+  attack:
+  - T1552
+  - T1562.001
+  owasp:
+  - A09:2021
+  cwe:
+  - CWE-778
+- id: THREAT-003
+  name: Insufficient Data Encryption at Rest
+  components:
+  - aws-s3-media-storage
+  - aws-s3-assets
+  - aws-dynamodb
+  - aws-rds
+  - aws-mediastore
+  - aws-sqs
+  - aws-sns
+  stride:
+  - Information Disclosure
+  attack:
+  - T1552.001
+  owasp:
+  - A02:2021
+  cwe:
+  - CWE-311
+- id: THREAT-004
+  name: GraphQL API Security Vulnerabilities
+  components:
+  - aws-appsync
+  - aws-lambda
+  - aws-cognito
+  - aws-waf
+  stride:
+  - Denial of Service
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1190
+  owasp:
+  - A01:2021
+  - A03:2021
+  - A05:2021
+  cwe:
+  - CWE-918
+- id: THREAT-005
+  name: Media Processing Pipeline Vulnerabilities
+  components:
+  - aws-elementallive
+  - aws-elementalmediaconnect
+  - aws-elementalmediaconvert
+  - aws-elementalmediapackage
+  - aws-elementalmediastore
+  stride:
+  - Denial of Service
+  - Elevation of Privilege
+  - Tampering
+  attack:
+  - T1190
+  - T1498
+  owasp:
+  - A01:2021
+  - A05:2021
+  - A07:2021
+  cwe:
+  - CWE-306
+import_notes:
+  nodes: 31
+  edges: 51
+  unparsed_statements: 0

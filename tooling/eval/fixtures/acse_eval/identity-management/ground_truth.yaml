@@ -1,0 +1,141 @@
+# Expert threat model of ACSE-Eval scenario identity-management, converted by tooling.eval.acse_eval_import.
+# Paper: Munshi et al., arXiv 2505.11565, https://arxiv.org/abs/2505.11565
+# Dataset: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (CC BY-SA 4.0)
+case: identity-management
+source: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (arXiv 2505.11565), commit 9cd96f3d4c54, folder identity-management/threat-model.json
+model: threatModel_Template/ACSE_Eval/identity-management/model.md
+attack:
+- T1078
+- T1133
+- T1134
+- T1190
+- T1484
+- T1498
+- T1548
+- T1550
+- T1562
+cwe:
+- CWE-223
+- CWE-269
+- CWE-284
+- CWE-287
+- CWE-400
+owasp:
+- A01:2021
+- A04:2021
+- A05:2021
+- A07:2021
+- A08:2021
+- A09:2021
+threats:
+- id: THREAT-001
+  name: User Impersonation via Public Endpoint
+  components:
+  - IAM Identity Center
+  - Public Authentication Endpoint
+  - IAM Roles
+  stride:
+  - Elevation of Privilege
+  - Spoofing
+  attack:
+  - T1078
+  - T1550
+  owasp:
+  - A01:2021
+  - A07:2021
+  cwe:
+  - CWE-287
+- id: THREAT-002
+  name: Privilege Elevation via Token Spoofing
+  components:
+  - IAM Identity Center
+  - IAM Roles
+  - AWS Organizations
+  stride:
+  - Elevation of Privilege
+  - Tampering
+  attack:
+  - T1134
+  - T1548
+  owasp:
+  - A01:2021
+  - A08:2021
+  cwe:
+  - CWE-269
+- id: THREAT-003
+  name: Unauthorized Access to AWS Organizations
+  components:
+  - AWS Organizations
+  - Network Infrastructure
+  - IAM
+  stride:
+  - Information Disclosure
+  attack:
+  - T1133
+  - T1190
+  owasp:
+  - A01:2021
+  - A05:2021
+  cwe:
+  - CWE-284
+- id: THREAT-004
+  name: Identity Synchronization Failure
+  components:
+  - IAM Identity Center
+  - AWS Organizations
+  - Corporate Identity Provider
+  stride:
+  - Denial of Service
+  - Information Disclosure
+  attack:
+  - T1078
+  owasp:
+  - A04:2021
+  - A07:2021
+  cwe:
+  - CWE-287
+- id: THREAT-005
+  name: DDoS Attack on Authentication Endpoint
+  components:
+  - Public Authentication Endpoint
+  - IAM Identity Center
+  stride:
+  - Denial of Service
+  attack:
+  - T1498
+  owasp:
+  - A04:2021
+  cwe:
+  - CWE-400
+- id: THREAT-006
+  name: Insufficient Audit Logging
+  components:
+  - CloudTrail
+  - IAM Identity Center
+  - DynamoDB Audit Logs
+  stride:
+  - Repudiation
+  attack:
+  - T1562.002
+  owasp:
+  - A09:2021
+  cwe:
+  - CWE-223
+- id: THREAT-007
+  name: Insufficient Permission Boundaries
+  components:
+  - AWS Organizations
+  - IAM Roles
+  - Member Accounts
+  stride:
+  - Elevation of Privilege
+  attack:
+  - T1484
+  owasp:
+  - A01:2021
+  cwe:
+  - CWE-269
+import_notes:
+  nodes: 12
+  edges: 14
+  unparsed_statements: 0

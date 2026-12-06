@@ -1,0 +1,116 @@
+# Expert threat model of ACSE-Eval scenario security-insights-on-aws, converted by tooling.eval.acse_eval_import.
+# Paper: Munshi et al., arXiv 2505.11565, https://arxiv.org/abs/2505.11565
+# Dataset: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (CC BY-SA 4.0)
+case: security-insights-on-aws
+source: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (arXiv 2505.11565), commit 9cd96f3d4c54, folder security-insights-on-aws/threat-model.json
+model: threatModel_Template/ACSE_Eval/security-insights-on-aws/model.md
+attack:
+- T1078
+- T1190
+- T1485
+- T1530
+- T1548
+- T1552
+- T1562
+cwe:
+- CWE-223
+- CWE-269
+- CWE-306
+- CWE-404
+- CWE-778
+owasp:
+- A01:2021
+- A02:2021
+- A05:2021
+- A07:2021
+- A09:2021
+threats:
+- id: THREAT-001
+  name: Overly Permissive IAM Roles
+  components:
+  - Lambda Functions
+  - Lake Formation
+  - IAM Roles
+  - QuickSight
+  stride:
+  - Elevation of Privilege
+  attack:
+  - T1078
+  - T1548
+  owasp:
+  - A01:2021
+  cwe:
+  - CWE-269
+- id: THREAT-002
+  name: Insecure OpenSearch Domain Configuration
+  components:
+  - OpenSearch Domain
+  - VPC
+  - Security Groups
+  stride:
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1190
+  - T1552
+  owasp:
+  - A07:2021
+  cwe:
+  - CWE-306
+- id: THREAT-003
+  name: Insufficient Data Protection Controls
+  components:
+  - S3 Buckets
+  - VPC Flow Logs
+  - Athena Results
+  - Data Sources
+  stride:
+  - Information Disclosure
+  - Repudiation
+  - Tampering
+  attack:
+  - T1485
+  - T1530
+  owasp:
+  - A05:2021
+  cwe:
+  - CWE-404
+- id: THREAT-004
+  name: Insecure Lambda Function Configuration
+  components:
+  - Lambda Functions
+  - CloudWatch Logs
+  - SSM Parameter Store
+  stride:
+  - Repudiation
+  - Spoofing
+  - Tampering
+  attack:
+  - T1552.005
+  - T1562.008
+  owasp:
+  - A02:2021
+  - A09:2021
+  cwe:
+  - CWE-778
+- id: THREAT-005
+  name: Insufficient Monitoring and Alerting
+  components:
+  - CloudWatch
+  - EventBridge
+  - CloudTrail
+  - Security Hub
+  stride:
+  - Information Disclosure
+  - Repudiation
+  attack:
+  - T1078
+  - T1562
+  owasp:
+  - A09:2021
+  cwe:
+  - CWE-223
+import_notes:
+  nodes: 22
+  edges: 26
+  unparsed_statements: 0
