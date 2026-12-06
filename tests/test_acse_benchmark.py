@@ -244,3 +244,8 @@ def test_iam_icons_for_people_and_iot_things_become_actors():
     assert not imp.is_actor(node("Users Table", "Dynamodb", "aws.database", []))
     assert imp.is_actor(node("IoT Devices", "IotFactory", "aws.iot", []))
     assert not imp.is_actor(node("IoT Core", "IotCore", "aws.iot", []))
+
+
+def test_colons_are_removed_from_names_and_generic_iot_devices_are_actors():
+    assert imp.clean_label("Region: us-west-2\\n(Oregon)") == "Region - us-west-2 (Oregon)"
+    assert imp.is_actor(imp.Node("IoT Devices", "IoTDevice", "generic.device", []))

@@ -146,7 +146,9 @@ class Diagram:
 
 
 def clean_label(text: str) -> str:
-    return re.sub(r"\s+", " ", text.replace("\\n", " ")).strip().replace('"', "'")
+    # ":" would break the DSL's "**Name**: attrs" lines (e.g. "Region: us-west-2").
+    text = text.replace("\\n", " ").replace('"', "'").replace(":", " -")
+    return re.sub(r"\s+", " ", text).strip()
 
 
 class _RangeInt(int):
@@ -464,7 +466,8 @@ def is_actor(node: Node) -> bool:
     if node.cls.lower() in ACTOR_CLASSES and (node.module in ACTOR_MODULES or node.module.startswith("onprem")):
         return True
     # Field devices drawn with AWS IoT "thing" icons are outside the cloud: sensors, vehicles...
-    if node.module == "aws.iot" and IOT_DEVICE_CLASS.search(node.cls):
+    if (node.module == "aws.iot" and IOT_DEVICE_CLASS.search(node.cls)) or \
+            (node.module.startswith("generic") and node.cls.lower().startswith("iot")):
         return True
     # Generic icons (Virtualbox, Custom, Mobile...) labelled as people, e.g. "End Users (Laptops)",
     # and people drawn with an IAM icon ("Admin Users"), but not "Users Table" or "User Pool".
