@@ -117,6 +117,8 @@ ACTOR_CLASSES = {"user", "users", "client", "mobileclient", "person", "mobile", 
 ACTOR_MODULES = {"onprem.client", "generic.device", "aws.general"}
 UNTRUSTED_CLUSTER = re.compile(r"internet|external|public|client|user|on.?prem|corporate|partner|"
                                r"third|customer|end.?user|mobile|browser|developer", re.I)
+IMPLICIT_ENTRY_TYPES = {"cdn", "api-gateway", "load-balancer", "waf"}
+IMPLICIT_USER = "Internet User (implicit)"
 EXPOSED_TYPES = {"cdn", "api-gateway", "load-balancer", "waf", "dns", "vpn-gateway"}
 PROTOCOL_HINT = re.compile(r"\b(https?|wss?|grpc|tcp|udp|mqtt|sql|jdbc|smtp|ssh|tls|amqp|kafka|"
                            r"postgres(?:ql)?|mysql|redis|nfs|sftp|ftp)\b", re.I)
@@ -364,8 +366,13 @@ class DiagramReader(ast.NodeVisitor):
             self.imports[alias.asname or alias.name] = module
 
     def visit_FunctionDef(self, node: ast.FunctionDef) -> None:
-        if any(isinstance(n, ast.Return) and self._returns_edge(n.value) for n in ast.walk(node)):
+        # Top-level returns only: a nested Edge factory must not hide the function that
+        # holds it (several scenarios build the whole diagram inside a function).
+        if any(isinstance(n, ast.Return) and self._returns_edge(n.value) for n in node.body):
             self.edge_factories.add(node.name)
+            return
+        for stmt in node.body:
+            self.visit(stmt)
 
     def visit_With(self, node: ast.With) -> None:
         pushed = 0
@@ -441,8 +448,17 @@ def node_type(node: Node) -> str:
     return MODULE_TYPES.get(node.module.split(".")[-1], "server")
 
 
+PEOPLE_LABEL = re.compile(r"\b(end.?users?|users?|clients?|customers?|viewers?|broadcasters?|players?|"
+                          r"admins?|administrators?|operators?|developers?|analysts?|employees?|patients?|"
+                          r"partners?|visitors?|consumers?)\b", re.I)
+
+
 def is_actor(node: Node) -> bool:
-    return node.cls.lower() in ACTOR_CLASSES and (node.module in ACTOR_MODULES or node.module.startswith("onprem"))
+    if node.cls.lower() in ACTOR_CLASSES and (node.module in ACTOR_MODULES or node.module.startswith("onprem")):
+        return True
+    # Generic icons (Virtualbox, Custom, Mobile...) labelled as people, e.g. "End Users (Laptops)".
+    generic = not node.module.startswith("aws.") or node.module == "aws.general"
+    return generic and bool(PEOPLE_LABEL.search(node.name))
 
 
 def boundary_of(node: Node, actor: bool) -> str:
@@ -498,6 +514,14 @@ def to_markdown(scenario: str, diagram: Diagram, description: str = "", commit: 
     for i, n in nodes.items():
         boundaries.setdefault(boundary_of(n, i in actors), []).append(n)
     from_actor = {dst for src, dst, _ in diagram.edges if src in actors}
+    # A diagram without any user still serves someone: add one Internet user that reaches
+    # the internet-facing front doors (CDN, API gateway, load balancer, WAF), so the model
+    # has an untrusted zone and attack paths have an entry point. Marked as inferred.
+    implicit_entries: List[str] = []
+    if not actors:
+        implicit_entries = [n.name for n in nodes.values() if node_type(n) in IMPLICIT_ENTRY_TYPES]
+        if implicit_entries:
+            boundaries.setdefault("Internet", [])
 
     title = diagram.title or scenario
     lines = [source_comment(scenario, commit) + f"# Threat Model: {title}", "", "## Description",
@@ -510,6 +534,10 @@ def to_markdown(scenario: str, diagram: Diagram, description: str = "", commit: 
     for i in sorted(actors):
         n = nodes[i]
         lines.append(f'- **{n.name}**: boundary="{boundary_of(n, True)}"')
+    if implicit_entries:
+        lines.append(f'- **{IMPLICIT_USER}**: boundary="Internet", '
+                     'description="Not in diagram.py: added by the importer as the users of the front doors"')
+        from_actor |= {i for i, n in nodes.items() if n.name in implicit_entries}
     lines += ["", "## Servers"]
     for i, n in nodes.items():
         if i in actors:
@@ -535,6 +563,8 @@ def to_markdown(scenario: str, diagram: Diagram, description: str = "", commit: 
             continue
         seen.add(name)
         lines.append(f'- **{name}**: from="{a}", to="{b}", protocol="{protocol}"')
+    for entry in implicit_entries:
+        lines.append(f'- **{IMPLICIT_USER} to {entry}**: from="{IMPLICIT_USER}", to="{entry}", protocol="HTTPS"')
     return "\n".join(lines) + "\n"
 
 

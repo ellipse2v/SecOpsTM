@@ -194,3 +194,43 @@ def test_reader_handles_edge_variables_factories_comprehensions_and_enumerate():
     assert ("Fn", "Bucket", "Store") in edges
     assert ("Fn", "Worker 1 in 1", "1") in edges  # a factory call keeps its own argument as label
     assert ("Cognito", "Bucket", "Request") in edges
+
+
+def test_reader_walks_diagrams_built_inside_functions_and_spots_generic_users():
+    src = '''
+from diagrams import Diagram, Edge
+from diagrams.generic.virtualization import Virtualbox
+from diagrams.aws.compute import Lambda
+from diagrams.aws.database import Dynamodb
+
+def create():
+    def styled(text):
+        return Edge(label=text)
+    with Diagram("In a function"):
+        people = Virtualbox("End Users\\n(Laptops)")
+        fn = Lambda("Fn")
+        users_table = Dynamodb("Users Table")
+        people >> styled("call") >> fn >> users_table
+
+create()
+'''
+    d = imp.read_diagram(src)
+    assert len(d.nodes) == 3 and len(d.edges) == 2 and d.unparsed == 0
+    md = imp.to_markdown("f", d)
+    assert '- **End Users (Laptops)**: boundary="Internet"' in md
+    assert '**Users Table**: boundary="AWS Cloud", type="database"' in md
+
+
+def test_diagram_without_users_gets_an_implicit_internet_user_at_its_front_doors():
+    src = '''
+from diagrams import Diagram
+from diagrams.aws.network import APIGateway
+from diagrams.aws.compute import Lambda
+with Diagram("No users"):
+    APIGateway("API") >> Lambda("Fn")
+'''
+    md = imp.to_markdown("n", imp.read_diagram(src))
+    assert "- **Internet**: isTrusted=False" in md
+    assert f'- **{imp.IMPLICIT_USER}**: boundary="Internet"' in md
+    assert f'from="{imp.IMPLICIT_USER}", to="API"' in md
+    assert '**API**: boundary="AWS Cloud", type="api-gateway", description="aws.network APIGateway", internet_facing=True' in md
