@@ -7,6 +7,8 @@ operator with access to the mission ground system sends one command packet, over
 authenticated and encrypted uplink, that overwrites critical memory of the flight software
 running on VxWorks and crashes the kernel. Built from that description only.
 
+Its expected techniques are in tooling/eval/fixtures/spacesec26 (`python -m tooling.eval.spacesec_benchmark`).
+
 ## Context
 gdaf_context = context/defcon30_context.yaml
 

@@ -50,7 +50,8 @@ def test_every_case_has_a_model_and_a_sourced_ground_truth():
     assert {p.name for p in cases} >= {"viasat_kasat", "defcon30_memory"}
     for case in cases:
         truth = bench.load_ground_truth(case)
-        assert (case / "model.md").exists()
+        model = bench.REPO_ROOT / truth["model"]
+        assert model.exists() and model.parent.parent.name == "threatModel_Template"
         assert "spacesec26-67.pdf" in truth["source"]
         assert truth.get("attack") or truth.get("sparta")
     viasat = bench.load_ground_truth(bench.FIXTURES / "viasat_kasat")

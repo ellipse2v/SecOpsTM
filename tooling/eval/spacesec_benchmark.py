@@ -17,8 +17,11 @@
 Park et al., "Towards automated threat modeling for space systems via SPARTA matrix",
 SpaceSec 2026 (NDSS), https://www.ndss-symposium.org/wp-content/uploads/spacesec26-67.pdf,
 scores tools by the share of an incident's ATT&CK techniques they find (recall only).
-This harness runs SecOpsTM on the cases whose ground truth the paper publishes
-(tooling/eval/fixtures/spacesec26/) and reports recall **and** precision:
+This harness runs SecOpsTM on the cases whose ground truth the paper publishes and
+reports recall **and** precision. Each case is a ground truth file in
+tooling/eval/fixtures/spacesec26/<case>/ground_truth.yaml whose ``model`` key points to a
+bundled template (threatModel_Template/Satellite_Broadband_Network for Viasat,
+threatModel_Template/Spacecraft_Flight_Software for DEF CON 30):
 
 - ATT&CK: techniques of the STRIDE threats (what ``--stdout`` prints) plus the techniques
   of the GDAF attack paths. Sub-techniques count for their parent (T1542.003 -> T1542).
@@ -147,7 +150,7 @@ def gdaf_techniques(model_md: Path) -> tuple[int, Set[str]]:
 
 def run_case(case_dir: Path, use_ai: bool) -> CaseResult:
     truth = load_ground_truth(case_dir)
-    model_md = case_dir / "model.md"
+    model_md = REPO_ROOT / truth["model"]
     threats = stride_threats(model_md, use_ai)
     threat_attack = {base_attack_id(t) for t in ATTACK_ID.findall(json.dumps(threats))}
     path_count, path_ids = gdaf_techniques(model_md)

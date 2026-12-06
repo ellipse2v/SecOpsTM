@@ -9,6 +9,8 @@ a user segment of SurfBeam2 modems that receive firmware and configuration from 
 Built only from that description and public incident reports, without the incident's
 techniques, so that it can be used as a benchmark.
 
+Its expected techniques are in tooling/eval/fixtures/spacesec26 (`python -m tooling.eval.spacesec_benchmark`).
+
 ## Context
 gdaf_context = context/kasat_context.yaml
 
