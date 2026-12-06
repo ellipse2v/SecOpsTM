@@ -1,3 +1,12 @@
+<!--
+Sources:
+- Park et al., "Towards automated threat modeling for space systems via SPARTA matrix",
+  SpaceSec 2026 (NDSS), section VI.B and Table II,
+  https://www.ndss-symposium.org/wp-content/uploads/spacesec26-67.pdf
+- B. Brawner, "Hunting for Spacecraft Zero Days using Digital Twins", DEF CON 30 (2022)
+- Ground truth: tooling/eval/fixtures/spacesec26/defcon30_memory/ground_truth.yaml
+-->
+
 # System Model: Spacecraft memory manipulation by command packet (DEF CON 30)
 
 ## Description
