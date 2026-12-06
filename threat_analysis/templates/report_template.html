@@ -1674,7 +1674,7 @@
                     <div style="font-size:0.75rem;color:var(--text-secondary);">{{ s.actor_sophistication }}</div>
                   </td>
                   <td class="gdaf-path">{{ s.path }}</td>
-                  <td class="gdaf-score-{{ s.risk_level | lower }}"{% if s.pre_debate_score is not none %} title="Adversarial review adjusted this (directional) — pre-review score: {{ s.pre_debate_score }}"{% endif %}>{{ s.score }}{% if s.pre_debate_score is not none %}&nbsp;<a href="#debate-{{ s.scenario_id }}" onclick="event.stopPropagation();" title="Jump to the adversarial review">🥊</a>{% endif %}</td>
+                  <td class="gdaf-score-{{ s.risk_level | lower }}"{% if s.pre_debate_score is not none %} title="Adversarial review adjusted this (directional) — pre-review score: {{ s.pre_debate_score }}"{% endif %}>{{ s.score }}{% if s.pre_debate_score is not none %}&nbsp;<a href="#debate-{{ s.scenario_id }}" onclick="event.stopPropagation();" title="Jump to the adversarial review">🥊</a>{% endif %}{% if s.path_probability %}<div style="font-size:0.72rem;color:var(--text-secondary);font-weight:400;" title="Product of the hops success probabilities">p={{ "%.2f"|format(s.path_probability) }}</div>{% endif %}</td>
                   <td style="text-align:center;">{{ s.hop_count }}</td>
                   <td style="text-align:center;font-size:0.8rem;">{{ "%.0f%%"|format(s.detection_coverage * 100) }}</td>
                 </tr>
@@ -1699,6 +1699,8 @@
                         {% if not hop.is_encrypted %} · <span style="color:#ea580c;">cleartext</span>{% endif %}
                         {% if not hop.is_authenticated %} · <span style="color:#ea580c;">no auth</span>{% endif %}
                         · hop score: {{ hop.hop_score }}
+                        {% if hop.success_probability %}· success p={{ "%.2f"|format(hop.success_probability) }}{% endif %}
+                        {% if hop.kev_cves %}· <span style="color:#dc2626;" title="CISA Known Exploited Vulnerabilities">KEV: {{ hop.kev_cves | join(', ') }}</span>{% endif %}
                       </div>
                       {% endif %}
                       {% if hop.enablers %}

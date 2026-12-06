@@ -282,6 +282,8 @@ class ReportGenerator(ScoringMixin, AIAnalysisMixin, ProjectReportMixin):
                         ],
                         "enablers": list(getattr(hop, 'enablers', []) or []),
                         "grants": list(getattr(hop, 'grants', []) or []),
+                        "success_probability": getattr(hop, 'success_probability', 0.0),
+                        "kev_cves": list(getattr(hop, 'kev_cves', []) or []),
                     })
                 gdaf_data.append({
                     "scenario_id": getattr(scenario, 'scenario_id', ''),
@@ -299,6 +301,7 @@ class ReportGenerator(ScoringMixin, AIAnalysisMixin, ProjectReportMixin):
                         if getattr(scenario, 'path_score_pre_debate', None) is not None else None
                     ),
                     "risk_level": getattr(scenario, 'risk_level', 'LOW'),
+                    "path_probability": float(getattr(scenario, 'path_probability', 0.0) or 0.0),
                     "hop_count": len(hops_summary),
                     "hops": hops_summary,
                     "detection_coverage": round(float(getattr(scenario, 'detection_coverage', 0.0)), 2),
@@ -456,10 +459,11 @@ class ReportGenerator(ScoringMixin, AIAnalysisMixin, ProjectReportMixin):
                 export_data["ciso_triage"] = cached_triage
 
             cached_choke = getattr(threat_model, "_choke_points", None)
-            if cached_choke is None and getattr(threat_model, "gdaf_scenarios", None):
+            _scenarios = getattr(threat_model, "gdaf_scenarios", None)
+            if not isinstance(cached_choke, dict) and isinstance(_scenarios, list) and _scenarios:
                 from threat_analysis.core.choke_points import analyze as _choke_analyze
-                cached_choke = _choke_analyze(threat_model.gdaf_scenarios)
-            if cached_choke:
+                cached_choke = _choke_analyze(_scenarios)
+            if isinstance(cached_choke, dict) and cached_choke.get("scenarios"):
                 export_data["gdaf_choke_points"] = cached_choke
 
             # Include model completeness (compute fresh if not cached)
