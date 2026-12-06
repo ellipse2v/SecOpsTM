@@ -750,6 +750,10 @@ class GDAFEngine:
                 services=node_services,
                 credentials_stored=node_credentials,
                 cve_techniques=node.get("cve_techniques"),
+                threat_techniques=(
+                    self._threat_techniques().get(node_name, set())
+                    | self._threat_techniques().get(edge.get("dataflow_name", ""), set())
+                ),
             )
             techniques, enablers, unmet = self._pick_lead(
                 techniques, node_name, state, used_leads, is_entry=(hop_pos == "entry"),
@@ -907,6 +911,41 @@ class GDAFEngine:
         _, lead, enablers, unmet = best
         rest = [t for t in techniques if t is not lead and t.id not in enablers]
         return [lead] + rest[: self._HOP_TECHNIQUES - 1], enablers, unmet
+
+    def _threat_techniques(self) -> Dict[str, set]:
+        """ATT&CK IDs of the threats already found per element name (all models).
+
+        Rule and chained threats come from ``threats_raw``; AI threats sit on the
+        pytm elements (``element.threats``, source "AI") once enrichment ran.
+        """
+        cached = getattr(self, "_threat_tech_cache", None)
+        if cached is not None:
+            return cached
+        out: Dict[str, set] = {}
+
+        def add(element: Any, threat: Any) -> None:
+            ids = getattr(threat, "attack_ids", None)
+            if ids is None and isinstance(threat, dict):
+                ids = threat.get("attack_ids")
+            name = getattr(element, "name", None)
+            if ids and name:
+                out.setdefault(str(name), set()).update(str(i) for i in ids if i)
+
+        for model in self._all_models:
+            for item in getattr(model, "threats_raw", None) or []:
+                if isinstance(item, tuple) and len(item) == 2:
+                    add(item[1], item[0])
+            elements = (
+                [a.get("object") for a in getattr(model, "actors", []) or [] if isinstance(a, dict)]
+                + [s.get("object") for s in getattr(model, "servers", []) or [] if isinstance(s, dict)]
+                + list(getattr(model, "dataflows", []) or [])
+            )
+            for el in elements:
+                for t in getattr(el, "threats", None) or []:
+                    if getattr(t, "source", "") == "AI":
+                        add(el, t)
+        self._threat_tech_cache = out
+        return out
 
     # Hop success probability (attack-graph style: a path's likelihood is the product
     # of its steps, so long or hard chains rank lower than an average would show).

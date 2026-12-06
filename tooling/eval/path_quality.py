@@ -24,7 +24,9 @@ Counts what the 2026-11-08 evaluation measured by hand
                            small count and a high share;
 - **unmet preconditions**  share of hops whose lead technique needs something the
                            attacker does not hold yet (an account, a foothold, ...),
-                           replayed through core/technique_states.py.
+                           replayed through core/technique_states.py;
+- **threat-backed leads**  share of lead techniques that a threat found on the
+                           same element (or its dataflow) names.
 
     python -m tooling.eval.path_quality --out tooling/eval/results/path-quality-$(date +%F).json
 """
@@ -78,6 +80,10 @@ def path_metrics(scenarios: List[Any]) -> Dict[str, Any]:
         "top2_lead_share": round(top2 / len(leads), 3) if leads else 0.0,
         "hops": hops,
         "unmet_precondition_rate": round(sum(b for b, _ in unmet) / unmet_total, 3) if unmet_total else 0.0,
+        "threat_backed_leads": round(
+            sum(1 for s in scenarios for h in s.hops if h.techniques
+                and "threat on element" in (h.techniques[0].rationale or "")) / len(leads), 3
+        ) if leads else 0.0,
         "enabler_steps": sum(len(getattr(h, "enablers", []) or []) for s in scenarios for h in s.hops),
         "risk_levels": dict(sorted(levels.items())),
         "top_leads": usage.most_common(5),
@@ -95,12 +101,12 @@ def main(argv: Optional[List[str]] = None) -> int:
         p.name for p in TEMPLATE_ROOT.iterdir() if p.is_dir() and (p / "context").is_dir()
     )
     results = {name: path_metrics(scenarios_for(name)) for name in names}
-    print("| Template | Scenarios | Routes | 1-hop | Lead techniques | Top-2 share | Unmet | Enablers |")
-    print("|---|---|---|---|---|---|---|---|")
+    print("| Template | Scenarios | Routes | 1-hop | Lead techniques | Top-2 share | Unmet | Enablers | Threat-backed |")
+    print("|---|---|---|---|---|---|---|---|---|")
     for name, r in results.items():
         print(f"| {name} | {r['scenarios']} | {r['routes']} | {r['one_hop_share']} | "
               f"{r['lead_techniques']} | {r['top2_lead_share']} | "
-              f"{r['unmet_precondition_rate']} | {r['enabler_steps']} |")
+              f"{r['unmet_precondition_rate']} | {r['enabler_steps']} | {r['threat_backed_leads']} |")
     if args.out:
         args.out.parent.mkdir(parents=True, exist_ok=True)
         args.out.write_text(json.dumps(results, indent=2), encoding="utf-8")

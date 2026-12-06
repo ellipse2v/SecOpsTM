@@ -12,7 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""KEV/EPSS priors and GDAF hop/path probabilities."""
+"""GDAF path scoring: KEV/EPSS priors, hop probabilities, threat techniques."""
 
 from types import SimpleNamespace as NS
 
@@ -62,3 +62,28 @@ def test_kev_cve_and_enablers_change_probability():
     assert with_kev > base > with_enablers
     assert with_enablers == round(base * 0.8 ** 2, 3)
     assert e._hop_probability(_t(50), {}, {"exploit_prior": 1.0}, 0) <= e._P_MAX
+
+
+def test_threat_techniques_are_collected_per_element_from_rules_and_ai():
+    web = NS(name="Web", threats=[NS(source="AI", attack_ids=["T1190"])])
+    flow = NS(name="Web to DB", threats=[])
+    db = NS(name="DB", threats=[NS(source="pytm", attack_ids=["T9999"])])
+    model = NS(
+        threats_raw=[(NS(attack_ids=["T1213"]), db), (NS(attack_ids=["T1557"]), flow), (NS(), web)],
+        actors=[], servers=[{"object": web}, {"object": db}], dataflows=[flow],
+    )
+    e = _engine()
+    e._all_models = [model]
+    got = e._threat_techniques()
+    assert got == {"Web": {"T1190"}, "DB": {"T1213"}, "Web to DB": {"T1557"}}
+
+
+def test_mapper_boosts_techniques_named_by_threats_on_the_element():
+    from threat_analysis.core.asset_technique_mapper import AssetTechniqueMapper
+    m = AssetTechniqueMapper()
+    attrs = {"is_authenticated": True, "is_encrypted": True}
+    plain = {t.id: t.score for t in m.get_techniques("database", attrs, "target", top_k=200)}
+    boosted = {t.id: t for t in m.get_techniques("database", attrs, "target", top_k=200,
+                                                   threat_techniques=["T1213.006"])}
+    assert boosted["T1213"].score > plain["T1213"]
+    assert "threat on element" in boosted["T1213"].rationale

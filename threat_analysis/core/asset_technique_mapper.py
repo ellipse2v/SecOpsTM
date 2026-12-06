@@ -30,7 +30,7 @@ import logging
 import re
 import yaml
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Set
+from typing import Any, Dict, Iterable, List, Optional, Set
 from dataclasses import dataclass
 
 logger = logging.getLogger(__name__)
@@ -105,6 +105,7 @@ class AssetTechniqueMapper:
             "key_tech_service": 0.5,
             "credentials_stored": 0.4,
             "cve_technique": 0.6,
+            "threat_technique": 0.4,
         }
         from_yaml = cls._load_scoring_config().get("technique_mapper", {}).get("boosts", {})
         return {**defaults, **from_yaml}
@@ -193,6 +194,7 @@ class AssetTechniqueMapper:
         services: Optional[Set[str]] = None,
         credentials_stored: bool = False,
         cve_techniques: Optional[List[str]] = None,
+        threat_techniques: Optional[Iterable[str]] = None,
     ) -> List[ScoredTechnique]:
         """
         Return top_k ranked techniques for the given asset.
@@ -200,6 +202,11 @@ class AssetTechniqueMapper:
         cve_techniques: ATT&CK IDs that MITRE CTID mapped the asset's known CVEs to
         (exploitation technique or impact). They get the "cve_technique" boost, at the
         family level (T1003 covers T1003.006).
+
+        threat_techniques: ATT&CK IDs carried by the threats already found on this
+        asset or its incoming dataflow (rule, chained and AI threats). They get the
+        "threat_technique" boost, so the path uses what the threat model says about
+        the element instead of choosing on its own (also family level).
 
         hop_position:
           "entry"        → favor initial-access, execution
@@ -247,6 +254,7 @@ class AssetTechniqueMapper:
         capable_tactic_set = set(actor_capable_tactics) if actor_capable_tactics else None
         known_ttp_set = set(actor_known_ttps) if actor_known_ttps else set()
         cve_families = {str(t).split(".", 1)[0] for t in (cve_techniques or [])}
+        threat_families = {str(t).split(".", 1)[0] for t in (threat_techniques or [])}
 
         scored: List[ScoredTechnique] = []
 
@@ -310,6 +318,11 @@ class AssetTechniqueMapper:
             if cve_families and tech_id.split(".", 1)[0] in cve_families:
                 score += boosts.get("cve_technique", 0.6)
                 reasons.append("known CVE")
+
+            # A threat found on this element names this technique
+            if threat_families and tech_id.split(".", 1)[0] in threat_families:
+                score += boosts.get("threat_technique", 0.4)
+                reasons.append("threat on element")
 
             # Vulnerability signal boosts
             if no_auth and tech_tactics.intersection({"initial-access", "lateral-movement"}):
