@@ -136,6 +136,7 @@ class Diagram:
     nodes: Dict[int, Node] = field(default_factory=dict)
     edges: List[Tuple[int, int, str]] = field(default_factory=list)
     unparsed: int = 0
+    unparsed_lines: List[int] = field(default_factory=list)
 
 
 def clean_label(text: str) -> str:
@@ -271,7 +272,7 @@ class DiagramReader(ast.NodeVisitor):
         ids = self._eval(node.value)
         if ids is None:
             if isinstance(node.value, (ast.Call, ast.List, ast.BinOp)) and self._mentions_nodes(node.value):
-                self.diagram.unparsed += 1
+                self._skip(node)
             return
         for target in node.targets:
             if isinstance(target, ast.Name):
@@ -284,14 +285,14 @@ class DiagramReader(ast.NodeVisitor):
     def visit_Expr(self, node: ast.Expr) -> None:
         if isinstance(node.value, ast.BinOp):
             if self._chain(node.value) is None:
-                self.diagram.unparsed += 1
+                self._skip(node)
         elif isinstance(node.value, ast.Call) and self._is_node_class(self._call_name(node.value)):
             self._new_node(node.value)
 
     def visit_For(self, node: ast.For) -> None:
         items = self._eval(node.iter)
         if items is None or not isinstance(node.target, ast.Name):
-            self.diagram.unparsed += 1
+            self._skip(node)
             return
         saved = self.vars.get(node.target.id)
         for nid in items:
@@ -300,6 +301,10 @@ class DiagramReader(ast.NodeVisitor):
                 self.visit(stmt)
         if saved is not None:
             self.vars[node.target.id] = saved
+
+    def _skip(self, node: ast.AST) -> None:
+        self.diagram.unparsed += 1
+        self.diagram.unparsed_lines.append(getattr(node, "lineno", 0))
 
     def _mentions_nodes(self, expr: ast.AST) -> bool:
         return any(isinstance(n, ast.Call) and self._is_node_class(self._call_name(n)) for n in ast.walk(expr))
@@ -447,7 +452,7 @@ def capec_to_cwe(xml_path: Path) -> Dict[str, List[str]]:
     return mapping
 
 
-def import_dataset(data_dir: Path, out_dir: Path) -> List[dict]:
+def import_dataset(data_dir: Path, out_dir: Path, show_unparsed: bool = False) -> List[dict]:
     index: Dict[str, str] = {}
     jsonl = data_dir / "data.jsonl"
     if jsonl.exists():
@@ -458,7 +463,13 @@ def import_dataset(data_dir: Path, out_dir: Path) -> List[dict]:
     report = []
     for scenario_dir in sorted(p for p in data_dir.iterdir() if (p / "diagram.py").exists()):
         name = scenario_dir.name
-        diagram = read_diagram((scenario_dir / "diagram.py").read_text(encoding="utf-8"))
+        source = (scenario_dir / "diagram.py").read_text(encoding="utf-8")
+        diagram = read_diagram(source)
+        if show_unparsed and diagram.unparsed_lines:
+            src_lines = source.splitlines()
+            print(f"--- {name}: {diagram.unparsed} unparsed")
+            for ln in diagram.unparsed_lines:
+                print(f"  {ln}: {src_lines[ln - 1].strip()[:160] if 0 < ln <= len(src_lines) else '?'}")
         threats = json.loads((scenario_dir / "threat-model.json").read_text(encoding="utf-8"))
         if isinstance(threats, dict):
             threats = threats.get("threats") or next((v for v in threats.values() if isinstance(v, list)), [])
@@ -493,9 +504,11 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--data-dir", type=Path, required=True, help="local clone of the ACSE-Eval dataset")
     parser.add_argument("--out", type=Path, default=OUT_DEFAULT)
+    parser.add_argument("--show-unparsed", action="store_true",
+                        help="print the source lines the reader did not understand")
     parser.add_argument("--capec-xml", type=Path, help="CAPEC XML, to write capec_to_cwe.json next to the cases")
     args = parser.parse_args(argv)
-    report = import_dataset(args.data_dir, args.out)
+    report = import_dataset(args.data_dir, args.out, args.show_unparsed)
     (args.out / "NOTICE.md").write_text(NOTICE, encoding="utf-8")
     if args.capec_xml:
         (args.out / "capec_to_cwe.json").write_text(
