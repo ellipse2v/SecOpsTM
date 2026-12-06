@@ -59,6 +59,8 @@ FIXTURE_DSL = """# System Model: Rule Coverage
 - **Resolver**: boundary="DMZ", type=dns
 - **Log Collector**: boundary="Internal", type=siem
 - **Metrics**: boundary="Internal", type=monitoring
+- **Office PC**: boundary="Internal", type=workstation
+- **Mail Relay**: boundary="DMZ", type="mail_server"
 
 ## Data
 - **DB Password**: type=credentials, classification=SECRET

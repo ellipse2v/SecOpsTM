@@ -381,6 +381,30 @@ THREAT_RULES = {
             ]
         },
         {
+            "conditions": {"type": "workstation"},
+            "threats": [
+                {
+                    "description": "Spearphishing attachment or link opened on workstation {name} runs attacker code with the user's rights.",
+                    "stride_category": "Elevation of Privilege",
+                    "attack_ids": ["T1566.001", "T1566.002", "T1204.002"],
+                    "impact": 4,
+                    "likelihood": 4
+                }
+            ]
+        },
+        {
+            "conditions": {"type": "mail-server"},
+            "threats": [
+                {
+                    "description": "Spoofed or look-alike sender mail accepted by {name} delivers phishing to internal users.",
+                    "stride_category": "Spoofing",
+                    "attack_ids": ["T1566.001", "T1566.002"],
+                    "impact": 4,
+                    "likelihood": 4
+                }
+            ]
+        },
+        {
             "conditions": {"type": "bastion"},
             "threats": [
                 {
