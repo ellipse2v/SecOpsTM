@@ -452,6 +452,9 @@ def node_type(node: Node) -> str:
     return MODULE_TYPES.get(node.module.split(".")[-1], "server")
 
 
+IOT_DEVICE_CLASS = re.compile(r"^Iot(Device|Sensor|Thing|Factory|Car|Bicycle|Camera|Actuator|"
+                              r"Lightbulb|Thermostat|Utility|Windfarm|House|Desired|Generic|Travel|"
+                              r"Medical|Industrial|Coffee|Door|Hardware|Fire|Plc)", re.I)
 PEOPLE_LABEL = re.compile(r"\b(end.?users?|users?|clients?|customers?|viewers?|broadcasters?|players?|"
                           r"admins?|administrators?|operators?|developers?|analysts?|employees?|patients?|"
                           r"partners?|visitors?|consumers?)\b", re.I)
@@ -460,9 +463,14 @@ PEOPLE_LABEL = re.compile(r"\b(end.?users?|users?|clients?|customers?|viewers?|b
 def is_actor(node: Node) -> bool:
     if node.cls.lower() in ACTOR_CLASSES and (node.module in ACTOR_MODULES or node.module.startswith("onprem")):
         return True
-    # Generic icons (Virtualbox, Custom, Mobile...) labelled as people, e.g. "End Users (Laptops)".
+    # Field devices drawn with AWS IoT "thing" icons are outside the cloud: sensors, vehicles...
+    if node.module == "aws.iot" and IOT_DEVICE_CLASS.search(node.cls):
+        return True
+    # Generic icons (Virtualbox, Custom, Mobile...) labelled as people, e.g. "End Users (Laptops)",
+    # and people drawn with an IAM icon ("Admin Users"), but not "Users Table" or "User Pool".
     generic = not node.module.startswith("aws.") or node.module == "aws.general"
-    return generic and bool(PEOPLE_LABEL.search(node.name))
+    iam_icon = node.module == "aws.security" and node.cls.lower().startswith(("iam", "identityandaccess"))
+    return (generic or iam_icon) and bool(PEOPLE_LABEL.search(node.name))
 
 
 def boundary_of(node: Node, actor: bool) -> str:

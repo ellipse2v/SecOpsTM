@@ -234,3 +234,13 @@ with Diagram("No users"):
     assert f'- **{imp.IMPLICIT_USER}**: boundary="Internet"' in md
     assert f'from="{imp.IMPLICIT_USER}", to="API"' in md
     assert '**API**: boundary="AWS Cloud", type="api-gateway", description="aws.network APIGateway", internet_facing=True' in md
+
+
+def test_iam_icons_for_people_and_iot_things_become_actors():
+    node = imp.Node
+    assert imp.is_actor(node("Admin Users", "IAM", "aws.security", []))
+    assert not imp.is_actor(node("IAM Role", "IAM", "aws.security", []))
+    assert not imp.is_actor(node("Cognito User Pool", "Cognito", "aws.security", []))
+    assert not imp.is_actor(node("Users Table", "Dynamodb", "aws.database", []))
+    assert imp.is_actor(node("IoT Devices", "IotFactory", "aws.iot", []))
+    assert not imp.is_actor(node("IoT Core", "IotCore", "aws.iot", []))
