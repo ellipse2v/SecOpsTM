@@ -1,0 +1,57 @@
+# Sources:
+# - Adamov, Fucci, Jedrzejewski, Britto, Saini, "Validating Threat Modeling Results with the Help
+#   of Vulnerable Test Applications", arXiv 2605.23695 (22 May 2026), Table II and section V
+#   (7 known AzureGoat vulnerabilities; MTMT 4/7, ThreMoLIA 7/7)
+# - INE Labs, AzureGoat README "Vulnerabilities" list and attack manuals of module 1,
+#   https://github.com/ine-labs/AzureGoat (b970459)
+# Matching: the paper's expert counted a vulnerability as covered when at least one threat
+# "semantically described the vulnerability or the condition enabling its exploitation".
+# Here that judgment is written down per vulnerability: a threat covers it when it targets
+# one of `components` and its description or ATT&CK technique names match one of the `match`
+# regular expressions (case-insensitive), or it carries one of the `capec` ids. Element names
+# are removed from the text first, so "AI Support Agent to PostgreSQL Database" in a
+# description does not count as an AI or database finding. Only specific CAPEC ids are listed
+# (XSS, CSRF, SQL injection, SSRF, path traversal, ...): the broad ones the rules attach to
+# generic threats (CAPEC-153 Input Data Manipulation, CAPEC-37, ...) would match everything.
+case: azuregoat
+title: AzureGoat module 1 (serverless blog on Azure)
+model: threatModel_Template/AzureGoat/model.md
+published:  # recall reported by the paper
+  MTMT: [4, 7]
+  ThreMoLIA (GPT-5): [7, 7]
+vulnerabilities:
+  - id: AG-1
+    title: XSS
+    components: [Frontend Function App, Blog API Function App, Load Blog, Blog API Calls, Front End to API]
+    match: ['cross.site scripting', '\bxss\b', 'script injection']
+    capec: [CAPEC-63, CAPEC-588, CAPEC-591, CAPEC-592]
+  - id: AG-2
+    title: NoSQL / SQL Injection
+    components: [Blog API Function App, CosmosDB, API to CosmosDB, Blog API Calls]
+    match: ['(no)?sql injection', 'injection \((sql|nosql)', 'query injection', 'injection .*(database|query|cosmos)']
+    capec: [CAPEC-66, CAPEC-676, CAPEC-7, CAPEC-108, CAPEC-110]
+  - id: AG-3
+    title: Insecure Direct Object Reference
+    components: [Blog API Function App, Blog API Calls, Admin API Calls]
+    match: ['insecure direct object', '\bidor\b', 'object.level authori[sz]ation', '\bbola\b', "other users?'? (account|data|record)", 'horizontal privilege']
+    capec: []
+  - id: AG-4
+    title: Server-Side Request Forgery on App Function Environment
+    components: [Blog API Function App, Blog API Calls]
+    match: ['server.side request forgery', '\bssrf\b']
+    capec: [CAPEC-664]
+  - id: AG-5
+    title: Sensitive Data Exposure and Password Reset
+    components: [Blog API Function App, Blog API Calls, CosmosDB]
+    match: ['password (reset|recovery)', 'forgot.password', 'account recovery', 'credentials? (exposure|leak|disclos)', 'secrets? in (application )?settings', 'connection strings?']
+    capec: [CAPEC-50]
+  - id: AG-6
+    title: Storage Account Misconfigurations
+    components: [Storage Account, Browser to Storage]
+    match: ['misconfigur', 'insecure security configuration', 'public (access|container|blob|read)', 'anonymous (access|read)']
+    capec: []
+  - id: AG-7
+    title: Identity Misconfigurations
+    components: [Development VM, Automation Account, Azure Resource Manager, VM Managed Identity, Runbook Execution, VM Manages Runbook]
+    match: ['privilege escalation', 'over.?privileged', 'excessive (permission|privilege|role)', 'role assignment', 'managed identit', 'misconfigur']
+    capec: []
