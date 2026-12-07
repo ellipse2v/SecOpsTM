@@ -931,6 +931,9 @@ class GDAFEngine:
         fam = lead.id.split(".")[0]
         usage[fam] = usage.get(fam, 0) + 1
         rest = [t for t in techniques if t is not lead and t.id not in enablers]
+        # OR branches should be real alternatives: techniques of another family
+        # come before sub-techniques of the lead (T1078 → T1133, not T1078.001).
+        rest.sort(key=lambda t: t.id.split(".")[0] == fam)
         return [lead] + rest[: self._HOP_TECHNIQUES - 1], enablers, unmet
 
     def _threat_techniques(self) -> Dict[str, set]:
