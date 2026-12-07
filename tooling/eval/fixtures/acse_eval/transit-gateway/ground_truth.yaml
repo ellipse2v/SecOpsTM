@@ -1,0 +1,104 @@
+# Expert threat model of ACSE-Eval scenario transit-gateway, converted by tooling.eval.acse_eval_import.
+# Paper: Munshi et al., arXiv 2505.11565, https://arxiv.org/abs/2505.11565
+# Dataset: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (CC BY-SA 4.0)
+case: transit-gateway
+source: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (arXiv 2505.11565), commit 9cd96f3d4c54, folder transit-gateway/threat-model.json
+model: threatModel_Template/ACSE_Eval/transit-gateway/model.md
+attack:
+- T1098
+- T1213
+- T1550
+- T1562
+- T1565
+cwe:
+- CWE-284
+- CWE-287
+- CWE-306
+- CWE-639
+- CWE-922
+owasp:
+- A01:2021
+- A03:2021
+- A07:2021
+threats:
+- id: THREAT-001
+  name: Unauthorized VPC Tag Manipulation
+  components:
+  - VPC
+  - EventBridge Rules
+  - Transit Gateway
+  stride:
+  - Elevation of Privilege
+  - Tampering
+  attack:
+  - T1098
+  owasp:
+  - A01:2021
+  cwe:
+  - CWE-284
+- id: THREAT-002
+  name: Route Table Poisoning
+  components:
+  - Route Table
+  - Transit Gateway
+  - VPC
+  stride:
+  - Denial of Service
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1562.007
+  owasp:
+  - A01:2021
+  cwe:
+  - CWE-306
+- id: THREAT-003
+  name: GraphQL Authentication Bypass
+  components:
+  - GraphQL API
+  - Cognito User Pool
+  - API Gateway
+  stride:
+  - Elevation of Privilege
+  - Spoofing
+  attack:
+  - T1550
+  owasp:
+  - A07:2021
+  cwe:
+  - CWE-287
+- id: THREAT-004
+  name: GraphQL Data Exposure and IDOR
+  components:
+  - GraphQL API
+  - DynamoDB
+  - Lambda
+  stride:
+  - Elevation of Privilege
+  - Information Disclosure
+  attack:
+  - T1213
+  owasp:
+  - A01:2021
+  - A03:2021
+  cwe:
+  - CWE-639
+- id: THREAT-005
+  name: DynamoDB State Table Manipulation
+  components:
+  - DynamoDB
+  - Lambda
+  - Transit Gateway
+  stride:
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1565
+  owasp:
+  - A01:2021
+  cwe:
+  - CWE-922
+import_notes:
+  nodes: 13
+  edges: 13
+  unparsed_statements: 0

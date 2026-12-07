@@ -1,0 +1,120 @@
+# Expert threat model of ACSE-Eval scenario neuromorphic-computing-platform, converted by tooling.eval.acse_eval_import.
+# Paper: Munshi et al., arXiv 2505.11565, https://arxiv.org/abs/2505.11565
+# Dataset: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (CC BY-SA 4.0)
+case: neuromorphic-computing-platform
+source: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (arXiv 2505.11565), commit 9cd96f3d4c54, folder neuromorphic-computing-platform/threat-model.json
+model: threatModel_Template/ACSE_Eval/neuromorphic-computing-platform/model.md
+attack:
+- T1078
+- T1190
+- T1205
+- T1526
+- T1530
+- T1552
+- T1562
+- T1565
+cwe:
+- CWE-203
+- CWE-284
+- CWE-732
+- CWE-778
+- CWE-915
+owasp:
+- A01:2021
+- A02:2021
+- A05:2021
+- A06:2021
+- A08:2021
+- A09:2021
+threats:
+- id: THREAT-001
+  name: Training Data Poisoning Attack
+  components:
+  - InputDataBucket
+  - TrainingInstances
+  - AWSParallelCluster
+  - BatchComputeEnvironment
+  stride:
+  - Repudiation
+  - Tampering
+  attack:
+  - T1190
+  - T1565.001
+  owasp:
+  - A01:2021
+  - A08:2021
+  cwe:
+  - CWE-915
+- id: THREAT-002
+  name: Side-Channel Attack on Inferentia Instances
+  components:
+  - AWSInferentia
+  - ModelRepository
+  - NeuralProcessingEngine
+  stride:
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1205
+  - T1552
+  owasp:
+  - A02:2021
+  - A05:2021
+  cwe:
+  - CWE-203
+- id: THREAT-003
+  name: Unauthorized Model Repository Access
+  components:
+  - ModelRepository
+  - SageMaker
+  - InferenceLayer
+  stride:
+  - Elevation of Privilege
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1526
+  - T1530
+  owasp:
+  - A01:2021
+  - A09:2021
+  cwe:
+  - CWE-284
+- id: THREAT-004
+  name: Insecure Instance Configuration
+  components:
+  - TrainingInstances
+  - AWSInferentia
+  - NeuralProcessingEngine
+  stride:
+  - Elevation of Privilege
+  - Spoofing
+  - Tampering
+  attack:
+  - T1078
+  - T1562
+  owasp:
+  - A05:2021
+  - A06:2021
+  cwe:
+  - CWE-732
+- id: THREAT-005
+  name: Insufficient Monitoring and Detection
+  components:
+  - PerformanceAnalytics
+  - TrainingEnvironment
+  - InferenceLayer
+  stride:
+  - Information Disclosure
+  - Repudiation
+  attack:
+  - T1078
+  - T1562.001
+  owasp:
+  - A09:2021
+  cwe:
+  - CWE-778
+import_notes:
+  nodes: 11
+  edges: 11
+  unparsed_statements: 0

@@ -1,0 +1,109 @@
+# Expert threat model of ACSE-Eval scenario simple-image-upload-download-website, converted by tooling.eval.acse_eval_import.
+# Paper: Munshi et al., arXiv 2505.11565, https://arxiv.org/abs/2505.11565
+# Dataset: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (CC BY-SA 4.0)
+case: simple-image-upload-download-website
+source: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (arXiv 2505.11565), commit 9cd96f3d4c54, folder simple-image-upload-download-website/threat-model.json
+model: threatModel_Template/ACSE_Eval/simple-image-upload-download-website/model.md
+attack:
+- T1040
+- T1046
+- T1190
+- T1530
+- T1557
+- T1562
+cwe:
+- CWE-284
+- CWE-319
+- CWE-522
+- CWE-639
+- CWE-778
+owasp:
+- A01:2021
+- A03:2021
+- A05:2021
+- A07:2021
+- A09:2021
+threats:
+- id: THREAT-001
+  name: Pre-signed URL Abuse Through Extended Access
+  components:
+  - EC2 Web Server
+  - S3 Image Bucket
+  - Pre-signed URL Generation Logic
+  stride:
+  - Information Disclosure
+  - Spoofing
+  attack:
+  - T1530
+  owasp:
+  - A01:2021
+  cwe:
+  - CWE-522
+- id: THREAT-002
+  name: Pre-signed URL Interception and Unauthorized Usage
+  components:
+  - CloudFront Distribution
+  - Application Load Balancer
+  - Client-Server Communication
+  stride:
+  - Information Disclosure
+  - Spoofing
+  attack:
+  - T1040
+  - T1557
+  owasp:
+  - A03:2021
+  - A07:2021
+  cwe:
+  - CWE-319
+- id: THREAT-003
+  name: Insufficient Network Segmentation Leading to Data Exfiltration
+  components:
+  - VPC
+  - Security Groups
+  - EC2 Web Server
+  - S3 Bucket
+  stride:
+  - Elevation of Privilege
+  - Information Disclosure
+  attack:
+  - T1046
+  - T1190
+  owasp:
+  - A05:2021
+  cwe:
+  - CWE-284
+- id: THREAT-004
+  name: Insecure Direct Object References in S3 Operations
+  components:
+  - EC2 Web Server
+  - S3 Bucket
+  - Application Logic
+  stride:
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1530
+  owasp:
+  - A01:2021
+  cwe:
+  - CWE-639
+- id: THREAT-005
+  name: Insufficient Monitoring and Logging
+  components:
+  - CloudFront Distribution
+  - Application Load Balancer
+  - EC2 Web Server
+  - S3 Bucket
+  stride:
+  - Repudiation
+  attack:
+  - T1562
+  owasp:
+  - A09:2021
+  cwe:
+  - CWE-778
+import_notes:
+  nodes: 5
+  edges: 5
+  unparsed_statements: 0

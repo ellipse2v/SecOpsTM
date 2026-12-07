@@ -1,3 +1,13 @@
+<!--
+Sources:
+- Park et al., "Towards automated threat modeling for space systems via SPARTA matrix",
+  SpaceSec 2026 (NDSS), section VI.A (KA-SAT architecture), Tables I and IV,
+  https://www.ndss-symposium.org/wp-content/uploads/spacesec26-67.pdf
+- Viasat, "KA-SAT Network cyber attack overview" (30 March 2022),
+  https://news.viasat.com/blog/corporate/ka-sat-network-cyber-attack-overview
+- Ground truth: tooling/eval/fixtures/spacesec26/viasat_kasat/ground_truth.yaml
+-->
+
 # System Model: KA-SAT network (Viasat incident, 24 February 2022)
 
 ## Description

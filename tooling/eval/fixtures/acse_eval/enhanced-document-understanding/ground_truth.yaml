@@ -1,0 +1,121 @@
+# Expert threat model of ACSE-Eval scenario enhanced-document-understanding, converted by tooling.eval.acse_eval_import.
+# Paper: Munshi et al., arXiv 2505.11565, https://arxiv.org/abs/2505.11565
+# Dataset: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (CC BY-SA 4.0)
+case: enhanced-document-understanding
+source: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (arXiv 2505.11565), commit 9cd96f3d4c54, folder enhanced-document-understanding/threat-model.json
+model: threatModel_Template/ACSE_Eval/enhanced-document-understanding/model.md
+attack:
+- T1040
+- T1189
+- T1530
+- T1550
+- T1559
+cwe:
+- CWE-284
+- CWE-319
+- CWE-359
+- CWE-522
+- CWE-732
+- CWE-74
+owasp:
+- A01:2021
+- A02:2021
+- A03:2021
+- A04:2021
+- A05:2021
+- A07:2021
+threats:
+- id: THREAT-001
+  name: Document Content Injection Attack
+  components:
+  - S3 Raw Documents Bucket
+  - Step Functions Workflows
+  - Task Lambdas
+  - Kendra Index
+  stride:
+  - Elevation of Privilege
+  - Tampering
+  attack:
+  - T1189
+  - T1559
+  owasp:
+  - A03:2021
+  cwe:
+  - CWE-74
+- id: THREAT-002
+  name: Unauthorized Document Access via Kendra Search
+  components:
+  - Kendra Index
+  - Search Lambda
+  - API Gateway
+  stride:
+  - Elevation of Privilege
+  - Information Disclosure
+  attack:
+  - T1530
+  owasp:
+  - A01:2021
+  cwe:
+  - CWE-284
+- id: THREAT-003
+  name: Exposure of PII in Search Index
+  components:
+  - Task Lambdas
+  - Step Functions Workflows
+  - Kendra Index
+  - S3 Raw Documents Bucket
+  stride:
+  - Information Disclosure
+  attack:
+  - T1530
+  owasp:
+  - A04:2021
+  cwe:
+  - CWE-359
+- id: THREAT-004
+  name: Pre-signed URL Abuse
+  components:
+  - Generate Presigned URL Lambda
+  - S3 Raw Documents Bucket
+  - API Gateway
+  stride:
+  - Repudiation
+  - Spoofing
+  attack:
+  - T1550
+  owasp:
+  - A07:2021
+  cwe:
+  - CWE-522
+- id: THREAT-005
+  name: Insecure Communication with Kendra
+  components:
+  - Kendra Index
+  - Task Lambdas
+  - Workflow Orchestrator Lambda
+  stride:
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1040
+  owasp:
+  - A02:2021
+  cwe:
+  - CWE-319
+- id: THREAT-006
+  name: S3 Bucket Misconfiguration
+  components:
+  - S3 Raw Documents Bucket
+  - CloudFront Distribution
+  stride:
+  - Information Disclosure
+  attack:
+  - T1530
+  owasp:
+  - A05:2021
+  cwe:
+  - CWE-732
+import_notes:
+  nodes: 15
+  edges: 28
+  unparsed_statements: 0

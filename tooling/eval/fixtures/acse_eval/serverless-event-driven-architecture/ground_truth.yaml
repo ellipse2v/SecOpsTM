@@ -1,0 +1,125 @@
+# Expert threat model of ACSE-Eval scenario serverless-event-driven-architecture, converted by tooling.eval.acse_eval_import.
+# Paper: Munshi et al., arXiv 2505.11565, https://arxiv.org/abs/2505.11565
+# Dataset: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (CC BY-SA 4.0)
+case: serverless-event-driven-architecture
+source: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (arXiv 2505.11565), commit 9cd96f3d4c54, folder serverless-event-driven-architecture/threat-model.json
+model: threatModel_Template/ACSE_Eval/serverless-event-driven-architecture/model.md
+attack:
+- T1046
+- T1078
+- T1190
+- T1498
+- T1530
+- T1550
+- T1557
+cwe:
+- CWE-200
+- CWE-284
+- CWE-294
+- CWE-306
+- CWE-400
+owasp:
+- A01:2021
+- A02:2021
+- A04:2021
+- A05:2021
+- A07:2021
+threats:
+- id: THREAT-001
+  name: Lack of Authentication and Authorization
+  components:
+  - APIGateway
+  - EventBridge
+  - SNS
+  - SQS
+  - Lambda
+  - S3
+  - DynamoDB
+  stride:
+  - Elevation of Privilege
+  - Spoofing
+  attack:
+  - T1078
+  - T1550
+  owasp:
+  - A01:2021
+  - A07:2021
+  cwe:
+  - CWE-306
+- id: THREAT-002
+  name: Network Exposure and Lack of Network Segmentation
+  components:
+  - Lambda
+  - DynamoDB
+  - S3
+  - APIGateway
+  - EventBridge
+  - SNS
+  - SQS
+  stride:
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1046
+  - T1190
+  owasp:
+  - A05:2021
+  cwe:
+  - CWE-284
+- id: THREAT-003
+  name: Event Replay Attacks
+  components:
+  - EventBridge
+  - SNS
+  - SQS
+  - Lambda
+  - StepFunctions
+  stride:
+  - Repudiation
+  - Tampering
+  attack:
+  - T1557
+  owasp:
+  - A04:2021
+  cwe:
+  - CWE-294
+- id: THREAT-004
+  name: Denial of Service through Event Flooding
+  components:
+  - APIGateway
+  - EventBridge
+  - SNS
+  - SQS
+  - Lambda
+  - DynamoDB
+  stride:
+  - Denial of Service
+  attack:
+  - T1498
+  owasp:
+  - A04:2021
+  cwe:
+  - CWE-400
+- id: THREAT-005
+  name: Sensitive Data Exposure
+  components:
+  - S3
+  - DynamoDB
+  - Lambda
+  - APIGateway
+  - SNS
+  - SQS
+  - KinesisDataStreams
+  - KinesisFirehose
+  stride:
+  - Information Disclosure
+  attack:
+  - T1530
+  owasp:
+  - A02:2021
+  cwe:
+  - CWE-200
+import_notes:
+  nodes: 17
+  edges: 21
+  unparsed_statements: 0

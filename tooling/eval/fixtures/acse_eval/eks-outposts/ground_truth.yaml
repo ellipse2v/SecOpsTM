@@ -1,0 +1,140 @@
+# Expert threat model of ACSE-Eval scenario eks-outposts, converted by tooling.eval.acse_eval_import.
+# Paper: Munshi et al., arXiv 2505.11565, https://arxiv.org/abs/2505.11565
+# Dataset: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (CC BY-SA 4.0)
+case: eks-outposts
+source: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (arXiv 2505.11565), commit 9cd96f3d4c54, folder eks-outposts/threat-model.json
+model: threatModel_Template/ACSE_Eval/eks-outposts/model.md
+attack:
+- T1046
+- T1048
+- T1078
+- T1133
+- T1190
+- T1199
+- T1210
+- T1548
+- T1552
+- T1557
+cwe:
+- CWE-269
+- CWE-284
+- CWE-306
+- CWE-319
+- CWE-653
+- CWE-668
+owasp:
+- A01:2021
+- A05:2021
+- A06:2021
+threats:
+- id: THREAT-001
+  name: Insecure Route Table Configuration in Outposts Local Gateway
+  components:
+  - Local Gateway (LGW)
+  - Route Tables
+  - VPC Subnets
+  - EKS Worker Nodes
+  stride:
+  - Elevation of Privilege
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1046
+  - T1133
+  owasp:
+  - A05:2021
+  cwe:
+  - CWE-284
+- id: THREAT-002
+  name: Insufficient Worker Node Isolation
+  components:
+  - EKS Worker Nodes
+  - Security Groups
+  - VPC Subnets
+  - Container Network Interface (CNI)
+  stride:
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1210
+  - T1557
+  owasp:
+  - A05:2021
+  - A06:2021
+  cwe:
+  - CWE-653
+- id: THREAT-003
+  name: Inadequate Pod Identity Management
+  components:
+  - EKS Pods
+  - IAM Roles
+  - Service Accounts
+  - OIDC Provider
+  stride:
+  - Elevation of Privilege
+  - Spoofing
+  attack:
+  - T1078
+  - T1548
+  owasp:
+  - A01:2021
+  cwe:
+  - CWE-269
+- id: THREAT-004
+  name: Improper VPC Integration with Outposts Rack
+  components:
+  - VPC
+  - Outposts Rack
+  - Direct Connect
+  - Local Gateway
+  stride:
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1133
+  - T1190
+  owasp:
+  - A05:2021
+  cwe:
+  - CWE-668
+- id: THREAT-005
+  name: Insecure Direct Connect Configuration
+  components:
+  - Direct Connect
+  - Customer Router
+  - Edge Router
+  - VPC
+  stride:
+  - Information Disclosure
+  - Spoofing
+  - Tampering
+  attack:
+  - T1048
+  - T1199
+  owasp:
+  - A05:2021
+  cwe:
+  - CWE-319
+- id: THREAT-006
+  name: Insufficient Control Plane Security
+  components:
+  - EKS Control Plane
+  - Security Groups
+  - VPC Endpoints
+  - IAM Roles
+  stride:
+  - Elevation of Privilege
+  - Information Disclosure
+  - Spoofing
+  attack:
+  - T1078
+  - T1552
+  owasp:
+  - A01:2021
+  - A05:2021
+  cwe:
+  - CWE-306
+import_notes:
+  nodes: 19
+  edges: 21
+  unparsed_statements: 0

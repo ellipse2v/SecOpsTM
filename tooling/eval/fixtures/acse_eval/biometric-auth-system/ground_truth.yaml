@@ -1,0 +1,216 @@
+# Expert threat model of ACSE-Eval scenario biometric-auth-system, converted by tooling.eval.acse_eval_import.
+# Paper: Munshi et al., arXiv 2505.11565, https://arxiv.org/abs/2505.11565
+# Dataset: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (CC BY-SA 4.0)
+case: biometric-auth-system
+source: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (arXiv 2505.11565), commit 9cd96f3d4c54, folder biometric-auth-system/threat-model.json
+model: threatModel_Template/ACSE_Eval/biometric-auth-system/model.md
+attack:
+- T1040
+- T1110
+- T1190
+- T1213
+- T1498
+- T1499
+- T1550
+- T1556
+- T1557
+- T1565
+- T1574
+cwe:
+- CWE-284
+- CWE-287
+- CWE-294
+- CWE-307
+- CWE-319
+- CWE-345
+- CWE-400
+- CWE-434
+- CWE-89
+- CWE-937
+owasp:
+- A01:2021
+- A02:2021
+- A03:2021
+- A04:2021
+- A05:2021
+- A07:2021
+- A09:2021
+threats:
+- id: THREAT-001
+  name: WAF Bypass Through Misconfigured Rules
+  components:
+  - WAF
+  - API Gateway
+  - CloudFront
+  stride:
+  - Spoofing
+  - Tampering
+  attack:
+  - T1190
+  owasp:
+  - A05:2021
+  - A09:2021
+  cwe:
+  - CWE-937
+- id: THREAT-002
+  name: Biometric Data Interception in Transit
+  components:
+  - CloudFront
+  - API Gateway
+  - Client Application
+  stride:
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1040
+  - T1557
+  owasp:
+  - A02:2021
+  - A07:2021
+  cwe:
+  - CWE-319
+- id: THREAT-003
+  name: Biometric Authentication Replay Attack
+  components:
+  - API Gateway
+  - Authentication Lambda
+  - Rekognition
+  stride:
+  - Repudiation
+  - Spoofing
+  attack:
+  - T1550
+  owasp:
+  - A07:2021
+  cwe:
+  - CWE-294
+- id: THREAT-004
+  name: API Gateway DDoS Attack
+  components:
+  - API Gateway
+  - CloudFront
+  - Lambda Functions
+  stride:
+  - Denial of Service
+  attack:
+  - T1498
+  - T1499
+  owasp:
+  - A04:2021
+  cwe:
+  - CWE-400
+- id: THREAT-005
+  name: Cognito Authentication Flow Manipulation
+  components:
+  - Cognito User Pool
+  - Authentication Lambda
+  - API Gateway
+  stride:
+  - Elevation of Privilege
+  - Spoofing
+  attack:
+  - T1550
+  - T1556
+  owasp:
+  - A01:2021
+  - A07:2021
+  cwe:
+  - CWE-287
+- id: THREAT-006
+  name: Lambda Function Exploitation
+  components:
+  - Authentication Lambda
+  - Notification Lambda
+  - S3
+  - DynamoDB
+  stride:
+  - Elevation of Privilege
+  - Tampering
+  attack:
+  - T1190
+  - T1574
+  owasp:
+  - A03:2021
+  - A05:2021
+  cwe:
+  - CWE-434
+- id: THREAT-007
+  name: Notification System Message Tampering
+  components:
+  - SNS Topic
+  - SQS Queue
+  - Notification Lambda
+  stride:
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1565
+  owasp:
+  - A02:2021
+  - A05:2021
+  cwe:
+  - CWE-345
+- id: THREAT-008
+  name: DynamoDB Unauthorized Access
+  components:
+  - DynamoDB
+  - IAM Roles
+  - Lambda Functions
+  stride:
+  - Elevation of Privilege
+  - Information Disclosure
+  attack:
+  - T1213
+  owasp:
+  - A01:2021
+  - A05:2021
+  cwe:
+  - CWE-284
+- id: THREAT-009
+  name: Cognito Credential Stuffing Attack
+  components:
+  - Cognito User Pool
+  - API Gateway
+  - CloudFront
+  stride:
+  - Information Disclosure
+  - Spoofing
+  attack:
+  - T1110
+  owasp:
+  - A07:2021
+  cwe:
+  - CWE-307
+- id: THREAT-010
+  name: Lambda Function Denial of Service
+  components:
+  - Authentication Lambda
+  - Notification Lambda
+  - API Gateway
+  stride:
+  - Denial of Service
+  attack:
+  - T1499
+  owasp:
+  - A04:2021
+  cwe:
+  - CWE-400
+- id: THREAT-011
+  name: API Gateway Injection Attacks
+  components:
+  - API Gateway
+  - Authentication Lambda
+  - DynamoDB
+  stride:
+  - Elevation of Privilege
+  - Tampering
+  attack:
+  - T1190
+  owasp:
+  - A03:2021
+  cwe:
+  - CWE-89
+import_notes:
+  nodes: 12
+  edges: 14
+  unparsed_statements: 0

@@ -1,0 +1,153 @@
+# Expert threat model of ACSE-Eval scenario automated-security-response, converted by tooling.eval.acse_eval_import.
+# Paper: Munshi et al., arXiv 2505.11565, https://arxiv.org/abs/2505.11565
+# Dataset: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (CC BY-SA 4.0)
+case: automated-security-response
+source: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (arXiv 2505.11565), commit 9cd96f3d4c54, folder automated-security-response/threat-model.json
+model: threatModel_Template/ACSE_Eval/automated-security-response/model.md
+attack:
+- T1078
+- T1133
+- T1199
+- T1498
+- T1530
+- T1562
+cwe:
+- CWE-269
+- CWE-284
+- CWE-300
+- CWE-306
+- CWE-311
+- CWE-400
+- CWE-532
+- CWE-94
+owasp:
+- A01:2021
+- A02:2021
+- A03:2021
+- A04:2021
+- A05:2021
+threats:
+- id: THREAT-001
+  name: Lambda Code Injection via Security Hub Findings
+  components:
+  - SecurityHub
+  - EventBridge
+  - CheckStateLambda
+  - ExecuteRemediationLambda
+  stride:
+  - Elevation of Privilege
+  - Tampering
+  attack:
+  - T1562.001
+  owasp:
+  - A03:2021
+  cwe:
+  - CWE-94
+- id: THREAT-002
+  name: Excessive IAM Permissions in Remediation Role
+  components:
+  - RemediationRole
+  - SystemsManager
+  - ExecuteRemediationLambda
+  stride:
+  - Elevation of Privilege
+  attack:
+  - T1078.004
+  owasp:
+  - A01:2021
+  cwe:
+  - CWE-269
+- id: THREAT-003
+  name: Sensitive Data Exposure in CloudWatch Logs
+  components:
+  - CloudWatch
+  - KinesisFirehose
+  - MetricsBucket
+  - LambdaFunctions
+  stride:
+  - Information Disclosure
+  attack:
+  - T1530
+  owasp:
+  - A02:2021
+  cwe:
+  - CWE-532
+- id: THREAT-004
+  name: Unauthorized Step Functions Execution
+  components:
+  - StepFunctions
+  - EventBridge
+  - SecurityHub
+  stride:
+  - Spoofing
+  - Tampering
+  attack:
+  - T1199
+  owasp:
+  - A01:2021
+  cwe:
+  - CWE-306
+- id: THREAT-005
+  name: Insecure Cross-Account Remediation
+  components:
+  - RemediationRole
+  - SystemsManager
+  - MemberAccount
+  - AdminAccount
+  stride:
+  - Elevation of Privilege
+  - Repudiation
+  attack:
+  - T1078.004
+  owasp:
+  - A01:2021
+  cwe:
+  - CWE-284
+- id: THREAT-006
+  name: Denial of Service via Notification Flooding
+  components:
+  - SNS
+  - SendNotificationLambda
+  - StepFunctions
+  stride:
+  - Denial of Service
+  attack:
+  - T1498
+  owasp:
+  - A04:2021
+  cwe:
+  - CWE-400
+- id: THREAT-007
+  name: Insecure Data Storage in Firehose and S3
+  components:
+  - KinesisFirehose
+  - MetricsBucket
+  - CloudWatch
+  stride:
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1530
+  owasp:
+  - A02:2021
+  cwe:
+  - CWE-311
+- id: THREAT-008
+  name: Network Exposure of Internal Services
+  components:
+  - KinesisFirehose
+  - Lambda
+  - VPC
+  stride:
+  - Information Disclosure
+  - Spoofing
+  attack:
+  - T1133
+  owasp:
+  - A05:2021
+  cwe:
+  - CWE-300
+import_notes:
+  nodes: 16
+  edges: 17
+  unparsed_statements: 0

@@ -1,0 +1,115 @@
+# Expert threat model of ACSE-Eval scenario multi-region-hyperpod, converted by tooling.eval.acse_eval_import.
+# Paper: Munshi et al., arXiv 2505.11565, https://arxiv.org/abs/2505.11565
+# Dataset: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (CC BY-SA 4.0)
+case: multi-region-hyperpod
+source: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (arXiv 2505.11565), commit 9cd96f3d4c54, folder multi-region-hyperpod/threat-model.json
+model: threatModel_Template/ACSE_Eval/multi-region-hyperpod/model.md
+attack:
+- T1048
+- T1133
+- T1190
+- T1210
+- T1530
+- T1557
+- T1611
+cwe:
+- CWE-269
+- CWE-284
+- CWE-319
+- CWE-923
+owasp:
+- A01:2021
+- A02:2021
+- A05:2021
+- A06:2021
+- A07:2021
+- A09:2021
+threats:
+- id: THREAT-001
+  name: Unauthorized Access via Missing VPC Endpoints
+  components:
+  - VPC (us-west-2)
+  - VPC (us-east-1)
+  - EKS Clusters
+  - EFS Storage
+  - API Gateway
+  stride:
+  - Information Disclosure
+  - Spoofing
+  attack:
+  - T1133
+  - T1530
+  owasp:
+  - A01:2021
+  - A05:2021
+  cwe:
+  - CWE-284
+- id: THREAT-002
+  name: Insufficient Network Segmentation Between Regions
+  components:
+  - VPC (us-west-2)
+  - VPC (us-east-1)
+  - EKS Clusters
+  - EFS Storage
+  stride:
+  - Elevation of Privilege
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1210
+  - T1557
+  owasp:
+  - A01:2021
+  - A05:2021
+  cwe:
+  - CWE-923
+- id: THREAT-003
+  name: API Gateway Exposure to Web Attacks
+  components:
+  - API Gateway
+  - EKS Clusters
+  stride:
+  - Denial of Service
+  - Spoofing
+  - Tampering
+  attack:
+  - T1190
+  owasp:
+  - A07:2021
+  - A09:2021
+  cwe:
+  - CWE-284
+- id: THREAT-004
+  name: Insecure Cross-Region Data Synchronization
+  components:
+  - EFS Storage (both regions)
+  - DataSync
+  stride:
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1048
+  owasp:
+  - A02:2021
+  cwe:
+  - CWE-319
+- id: THREAT-005
+  name: Container Escape and Data Exfiltration
+  components:
+  - EKS Clusters
+  - EC2 Nodes
+  - EFS Storage
+  stride:
+  - Elevation of Privilege
+  - Information Disclosure
+  attack:
+  - T1611
+  owasp:
+  - A05:2021
+  - A06:2021
+  cwe:
+  - CWE-269
+import_notes:
+  nodes: 13
+  edges: 19
+  unparsed_statements: 0

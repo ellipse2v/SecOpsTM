@@ -1,0 +1,108 @@
+# Expert threat model of ACSE-Eval scenario digital-twin-ecosystem, converted by tooling.eval.acse_eval_import.
+# Paper: Munshi et al., arXiv 2505.11565, https://arxiv.org/abs/2505.11565
+# Dataset: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (CC BY-SA 4.0)
+case: digital-twin-ecosystem
+source: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (arXiv 2505.11565), commit 9cd96f3d4c54, folder digital-twin-ecosystem/threat-model.json
+model: threatModel_Template/ACSE_Eval/digital-twin-ecosystem/model.md
+attack:
+- T1078
+- T1498
+- T1530
+- T1562
+- T1565
+cwe:
+- CWE-223
+- CWE-284
+- CWE-311
+- CWE-345
+- CWE-436
+owasp:
+- A01:2021
+- A04:2021
+- A05:2021
+- A08:2021
+- A09:2021
+threats:
+- id: THREAT-001
+  name: Unauthorized Access to Digital Twin Data
+  components:
+  - AWS IoT TwinMaker
+  - S3 Workspace Bucket
+  - IAM Roles
+  - Regular Users Group
+  stride:
+  - Information Disclosure
+  - Spoofing
+  attack:
+  - T1078
+  - T1530
+  owasp:
+  - A01:2021
+  cwe:
+  - CWE-284
+- id: THREAT-002
+  name: Digital Twin Data Integrity Compromise
+  components:
+  - AWS IoT TwinMaker
+  - AWS IoT SiteWise
+  - Kinesis Data Stream
+  - SQS Queue
+  - Analytics Application
+  stride:
+  - Repudiation
+  - Tampering
+  attack:
+  - T1565
+  owasp:
+  - A08:2021
+  cwe:
+  - CWE-345
+- id: THREAT-003
+  name: Service Availability and Resilience Failure
+  components:
+  - AWS IoT TwinMaker
+  - Kinesis Data Stream
+  - Analytics Application
+  - All Core Services
+  stride:
+  - Denial of Service
+  attack:
+  - T1498
+  owasp:
+  - A04:2021
+  cwe:
+  - CWE-311
+- id: THREAT-004
+  name: Insufficient Monitoring and Incident Detection
+  components:
+  - All Services
+  - CloudWatch
+  - Grafana Dashboards
+  stride:
+  - Information Disclosure
+  - Repudiation
+  attack:
+  - T1562
+  owasp:
+  - A09:2021
+  cwe:
+  - CWE-223
+- id: THREAT-005
+  name: Simulation-Reality Mismatch Exploitation
+  components:
+  - AWS RoboMaker
+  - AWS IoT TwinMaker
+  - Analytics Application
+  stride:
+  - Denial of Service
+  - Tampering
+  attack:
+  - T1565.003
+  owasp:
+  - A05:2021
+  cwe:
+  - CWE-436
+import_notes:
+  nodes: 11
+  edges: 15
+  unparsed_statements: 0

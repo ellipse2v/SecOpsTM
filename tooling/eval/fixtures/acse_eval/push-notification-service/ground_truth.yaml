@@ -1,0 +1,130 @@
+# Expert threat model of ACSE-Eval scenario push-notification-service, converted by tooling.eval.acse_eval_import.
+# Paper: Munshi et al., arXiv 2505.11565, https://arxiv.org/abs/2505.11565
+# Dataset: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (CC BY-SA 4.0)
+case: push-notification-service
+source: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (arXiv 2505.11565), commit 9cd96f3d4c54, folder push-notification-service/threat-model.json
+model: threatModel_Template/ACSE_Eval/push-notification-service/model.md
+attack:
+- T1040
+- T1133
+- T1190
+- T1213
+- T1530
+- T1552
+cwe:
+- CWE-200
+- CWE-284
+- CWE-287
+- CWE-294
+- CWE-319
+- CWE-359
+- CWE-532
+owasp:
+- A02:2021
+- A04:2021
+- A05:2021
+- A07:2021
+threats:
+- id: THREAT-001
+  name: Unauthorized API Access Due to Weak Authentication
+  components:
+  - API Gateway
+  - Lambda Functions
+  stride:
+  - Elevation of Privilege
+  - Spoofing
+  attack:
+  - T1190
+  owasp:
+  - A07:2021
+  cwe:
+  - CWE-287
+- id: THREAT-002
+  name: Device Token Exfiltration from DynamoDB
+  components:
+  - DynamoDB
+  - Lambda Functions
+  stride:
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1213
+  owasp:
+  - A02:2021
+  cwe:
+  - CWE-359
+- id: THREAT-003
+  name: Insecure Direct Lambda Function Access
+  components:
+  - Lambda Functions
+  - VPC
+  stride:
+  - Elevation of Privilege
+  - Spoofing
+  attack:
+  - T1133
+  owasp:
+  - A05:2021
+  cwe:
+  - CWE-284
+- id: THREAT-004
+  name: Sensitive Data Exposure in CloudWatch Logs
+  components:
+  - CloudWatch
+  - Lambda Functions
+  - API Gateway
+  stride:
+  - Information Disclosure
+  attack:
+  - T1530
+  owasp:
+  - A04:2021
+  cwe:
+  - CWE-532
+- id: THREAT-005
+  name: Insecure Communication Channel with User Devices
+  components:
+  - Pinpoint
+  - SNS
+  - User Devices
+  stride:
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1040
+  owasp:
+  - A02:2021
+  cwe:
+  - CWE-319
+- id: THREAT-006
+  name: Token Replay Attacks
+  components:
+  - Lambda Functions
+  - DynamoDB
+  stride:
+  - Elevation of Privilege
+  - Spoofing
+  attack:
+  - T1552
+  owasp:
+  - A07:2021
+  cwe:
+  - CWE-294
+- id: THREAT-007
+  name: Analytics Data Pipeline Exposure
+  components:
+  - Kinesis Firehose
+  - S3
+  - Analytics
+  stride:
+  - Information Disclosure
+  attack:
+  - T1530
+  owasp:
+  - A05:2021
+  cwe:
+  - CWE-200
+import_notes:
+  nodes: 11
+  edges: 13
+  unparsed_statements: 0

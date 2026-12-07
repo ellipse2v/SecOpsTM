@@ -1,0 +1,105 @@
+# Expert threat model of ACSE-Eval scenario sandboxed-game-emulators, converted by tooling.eval.acse_eval_import.
+# Paper: Munshi et al., arXiv 2505.11565, https://arxiv.org/abs/2505.11565
+# Dataset: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (CC BY-SA 4.0)
+case: sandboxed-game-emulators
+source: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (arXiv 2505.11565), commit 9cd96f3d4c54, folder sandboxed-game-emulators/threat-model.json
+model: threatModel_Template/ACSE_Eval/sandboxed-game-emulators/model.md
+attack:
+- T1046
+- T1498
+- T1530
+- T1539
+- T1611
+cwe:
+- CWE-1008
+- CWE-265
+- CWE-284
+- CWE-384
+- CWE-400
+owasp:
+- A01:2021
+- A02:2021
+- A04:2021
+- A05:2021
+- A06:2021
+threats:
+- id: THREAT-001
+  name: Sandbox Escape in Game Emulator
+  components:
+  - EC2 Emulator Instances
+  - Auto Scaling Group
+  - IAM Role
+  stride:
+  - Elevation of Privilege
+  - Tampering
+  attack:
+  - T1611
+  owasp:
+  - A06:2021
+  cwe:
+  - CWE-265
+- id: THREAT-002
+  name: Redundant Public Network Entry Points
+  components:
+  - VPC
+  - Internet Gateway
+  - NAT Gateway
+  - Public Subnet
+  stride:
+  - Denial of Service
+  - Information Disclosure
+  attack:
+  - T1046
+  owasp:
+  - A05:2021
+  cwe:
+  - CWE-1008
+- id: THREAT-003
+  name: Unauthorized Access to Game ROM Storage
+  components:
+  - EFS File System
+  - EC2 Emulator Instances
+  - IAM Roles
+  stride:
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1530
+  owasp:
+  - A01:2021
+  cwe:
+  - CWE-284
+- id: THREAT-004
+  name: Session Hijacking via Cache Exploitation
+  components:
+  - ElastiCache Redis Cluster
+  - EC2 Emulator Instances
+  - Application Load Balancer
+  stride:
+  - Information Disclosure
+  - Spoofing
+  attack:
+  - T1539
+  owasp:
+  - A02:2021
+  cwe:
+  - CWE-384
+- id: THREAT-005
+  name: DDoS Attack Against Game Service
+  components:
+  - Application Load Balancer
+  - WAF
+  - Shield
+  - Auto Scaling Group
+  stride:
+  - Denial of Service
+  attack:
+  - T1498
+  owasp:
+  - A04:2021
+  cwe:
+  - CWE-400
+import_notes:
+  nodes: 18
+  edges: 12
+  unparsed_statements: 0

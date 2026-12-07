@@ -1,0 +1,111 @@
+# Expert threat model of ACSE-Eval scenario virtual-waiting-room, converted by tooling.eval.acse_eval_import.
+# Paper: Munshi et al., arXiv 2505.11565, https://arxiv.org/abs/2505.11565
+# Dataset: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (CC BY-SA 4.0)
+case: virtual-waiting-room
+source: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (arXiv 2505.11565), commit 9cd96f3d4c54, folder virtual-waiting-room/threat-model.json
+model: threatModel_Template/ACSE_Eval/virtual-waiting-room/model.md
+attack:
+- T1498
+- T1499
+- T1526
+- T1528
+- T1539
+cwe:
+- CWE-331
+- CWE-384
+- CWE-400
+- CWE-548
+- CWE-841
+owasp:
+- A01:2021
+- A02:2021
+- A04:2021
+- A05:2021
+- A07:2021
+threats:
+- id: THREAT-001
+  name: Token Generation Predictability
+  components:
+  - TokenGenerationLambda
+  - SecretsManager
+  - DynamoDB
+  stride:
+  - Elevation of Privilege
+  - Spoofing
+  attack:
+  - T1528
+  owasp:
+  - A04:2021
+  - A07:2021
+  cwe:
+  - CWE-331
+- id: THREAT-002
+  name: Queue State Manipulation
+  components:
+  - Redis
+  - QueueManagementLambda
+  - CounterManagementLambda
+  - DynamoDB
+  stride:
+  - Denial of Service
+  - Tampering
+  attack:
+  - T1499
+  owasp:
+  - A01:2021
+  - A05:2021
+  cwe:
+  - CWE-841
+- id: THREAT-003
+  name: Private API Endpoint Exposure
+  components:
+  - PrivateApi
+  - CounterManagementLambda
+  - SessionManagementLambda
+  stride:
+  - Elevation of Privilege
+  - Information Disclosure
+  attack:
+  - T1526
+  owasp:
+  - A01:2021
+  - A05:2021
+  cwe:
+  - CWE-548
+- id: THREAT-004
+  name: Token Storage and Session Management Vulnerabilities
+  components:
+  - TokenGenerationLambda
+  - SessionManagementLambda
+  - SecretsManager
+  - DynamoDB
+  stride:
+  - Information Disclosure
+  - Spoofing
+  attack:
+  - T1539
+  owasp:
+  - A02:2021
+  - A07:2021
+  cwe:
+  - CWE-384
+- id: THREAT-005
+  name: Distributed Denial of Service (DDoS) Attack
+  components:
+  - CloudFront
+  - APIGateway
+  - Lambda
+  - Redis
+  - DynamoDB
+  stride:
+  - Denial of Service
+  attack:
+  - T1498
+  owasp:
+  - A05:2021
+  cwe:
+  - CWE-400
+import_notes:
+  nodes: 14
+  edges: 24
+  unparsed_statements: 0

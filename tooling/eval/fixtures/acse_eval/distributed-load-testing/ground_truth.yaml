@@ -1,0 +1,105 @@
+# Expert threat model of ACSE-Eval scenario distributed-load-testing, converted by tooling.eval.acse_eval_import.
+# Paper: Munshi et al., arXiv 2505.11565, https://arxiv.org/abs/2505.11565
+# Dataset: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (CC BY-SA 4.0)
+case: distributed-load-testing
+source: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (arXiv 2505.11565), commit 9cd96f3d4c54, folder distributed-load-testing/threat-model.json
+model: threatModel_Template/ACSE_Eval/distributed-load-testing/model.md
+attack:
+- T1190
+- T1213
+- T1525
+- T1530
+- T1562
+cwe:
+- CWE-1104
+- CWE-200
+- CWE-306
+- CWE-778
+- CWE-923
+owasp:
+- A01:2021
+- A04:2021
+- A06:2021
+- A09:2021
+threats:
+- id: THREAT-001
+  name: Unauthenticated API Access
+  components:
+  - API Gateway
+  - Lambda Orchestrator
+  - DynamoDB Test Config Table
+  stride:
+  - Elevation of Privilege
+  - Spoofing
+  attack:
+  - T1190
+  owasp:
+  - A01:2021
+  cwe:
+  - CWE-306
+- id: THREAT-002
+  name: Insecure Direct Access to DynamoDB
+  components:
+  - DynamoDB Test Config Table
+  - Lambda Orchestrator
+  stride:
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1213
+  owasp:
+  - A01:2021
+  - A04:2021
+  cwe:
+  - CWE-923
+- id: THREAT-003
+  name: Container Image Security Risks
+  components:
+  - CodeBuild Project
+  - ECR Repository
+  - Fargate Tasks
+  stride:
+  - Elevation of Privilege
+  - Tampering
+  attack:
+  - T1525
+  owasp:
+  - A06:2021
+  cwe:
+  - CWE-1104
+- id: THREAT-004
+  name: Insufficient Monitoring and Logging
+  components:
+  - CloudWatch
+  - API Gateway
+  - Lambda
+  - ECS
+  - CodeBuild
+  stride:
+  - Repudiation
+  attack:
+  - T1562
+  owasp:
+  - A09:2021
+  cwe:
+  - CWE-778
+- id: THREAT-005
+  name: S3 Bucket Data Exposure
+  components:
+  - S3 Bucket
+  - Lambda Orchestrator
+  - Fargate Tasks
+  - CodeBuild Project
+  stride:
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1530
+  owasp:
+  - A01:2021
+  cwe:
+  - CWE-200
+import_notes:
+  nodes: 10
+  edges: 15
+  unparsed_statements: 0

@@ -1,0 +1,127 @@
+# Expert threat model of ACSE-Eval scenario iot-predictive-maintenance, converted by tooling.eval.acse_eval_import.
+# Paper: Munshi et al., arXiv 2505.11565, https://arxiv.org/abs/2505.11565
+# Dataset: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (CC BY-SA 4.0)
+case: iot-predictive-maintenance
+source: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (arXiv 2505.11565), commit 9cd96f3d4c54, folder iot-predictive-maintenance/threat-model.json
+model: threatModel_Template/ACSE_Eval/iot-predictive-maintenance/model.md
+attack:
+- T1040
+- T1078
+- T1200
+- T1213
+- T1495
+- T1498
+- T1499
+- T1530
+- T1550
+- T1557
+cwe:
+- CWE-200
+- CWE-272
+- CWE-319
+- CWE-400
+- CWE-693
+owasp:
+- A01:2021
+- A02:2021
+- A03:2021
+- A04:2021
+- A05:2021
+- A06:2021
+- A07:2021
+- A09:2021
+threats:
+- id: THREAT-001
+  name: Insecure MQTT Communication
+  components:
+  - IoT Devices
+  - IoT Core
+  - MQTT Protocol
+  stride:
+  - Information Disclosure
+  - Spoofing
+  - Tampering
+  attack:
+  - T1040
+  - T1557
+  owasp:
+  - A02:2021
+  - A07:2021
+  cwe:
+  - CWE-319
+- id: THREAT-002
+  name: Excessive Costs from False Positives
+  components:
+  - SageMaker Endpoint
+  - Lambda Processor
+  - CloudWatch Alarms
+  - Timestream Database
+  stride:
+  - Denial of Service
+  - Tampering
+  attack:
+  - T1498
+  - T1499
+  owasp:
+  - A04:2021
+  - A09:2021
+  cwe:
+  - CWE-400
+- id: THREAT-003
+  name: Insufficient IAM Role Segmentation
+  components:
+  - IAM Roles
+  - QuickSight
+  - SageMaker
+  - Lambda Functions
+  stride:
+  - Elevation of Privilege
+  - Information Disclosure
+  attack:
+  - T1078
+  - T1550
+  owasp:
+  - A01:2021
+  - A05:2021
+  cwe:
+  - CWE-272
+- id: THREAT-004
+  name: Insufficient Edge Device Security
+  components:
+  - Greengrass Core
+  - IoT Devices
+  - SageMaker Models
+  - Edge ML Models
+  stride:
+  - Information Disclosure
+  - Spoofing
+  - Tampering
+  attack:
+  - T1200
+  - T1495
+  owasp:
+  - A03:2021
+  - A06:2021
+  cwe:
+  - CWE-693
+- id: THREAT-005
+  name: Time Series Data Exposure
+  components:
+  - Timestream Database
+  - QuickSight Dashboards
+  - Lambda Processor
+  stride:
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1213
+  - T1530
+  owasp:
+  - A01:2021
+  - A02:2021
+  cwe:
+  - CWE-200
+import_notes:
+  nodes: 10
+  edges: 11
+  unparsed_statements: 0
