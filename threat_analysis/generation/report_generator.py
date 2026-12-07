@@ -46,6 +46,10 @@ from threat_analysis.generation.attack_flow_generator import AttackFlowGenerator
 from threat_analysis.core.models_module import ThreatModel
 from threat_analysis.core.stride_constants import STRIDE_CATEGORIES as _STRIDE_CATEGORIES_CONST
 from threat_analysis.core.mitre_mapping_module import MitreMapping
+from threat_analysis.core.d3fend_mapping import (
+    countermeasures_for as _d3fend_for,
+    rank_for_paths as _d3fend_rank_for_paths,
+)
 from threat_analysis.core.attack_chain import AttackChainAnalyzer
 from threat_analysis.core.model_completeness import score_model as _score_model_completeness
 from threat_analysis.core.attack_id_validator import AttackIdValidator
@@ -284,6 +288,9 @@ class ReportGenerator(ScoringMixin, AIAnalysisMixin, ProjectReportMixin):
                         "grants": list(getattr(hop, 'grants', []) or []),
                         "success_probability": getattr(hop, 'success_probability', 0.0),
                         "kev_cves": list(getattr(hop, 'kev_cves', []) or []),
+                        "d3fend": (
+                            _d3fend_for(tech_ids[0], limit=3) if tech_ids else []
+                        ),
                     })
                 gdaf_data.append({
                     "scenario_id": getattr(scenario, 'scenario_id', ''),
@@ -307,6 +314,19 @@ class ReportGenerator(ScoringMixin, AIAnalysisMixin, ProjectReportMixin):
                     "detection_coverage": round(float(getattr(scenario, 'detection_coverage', 0.0)), 2),
                     "unacceptable_risk": bool(getattr(scenario, 'unacceptable_risk', False)),
                 })
+
+            # D3FEND countermeasures that counter a step of the most GDAF scenarios.
+            gdaf_d3fend = None
+            if getattr(threat_model, 'gdaf_scenarios', None):
+                gdaf_d3fend = _d3fend_rank_for_paths(
+                    [
+                        [t.id for h in getattr(s, 'hops', []) for t in getattr(h, 'techniques', [])[:1]]
+                        + [e for h in getattr(s, 'hops', []) for e in (getattr(h, 'enablers', []) or [])]
+                        for s in threat_model.gdaf_scenarios
+                    ],
+                    limit=5,
+                ) or None
+            threat_model._gdaf_d3fend = gdaf_d3fend
 
             # Choke points: the few nodes/dataflows whose fix cuts the most scenarios
             # (core/choke_points.py). Computed on every scenario, not only the top 10.
@@ -424,6 +444,7 @@ class ReportGenerator(ScoringMixin, AIAnalysisMixin, ProjectReportMixin):
                 attack_chains=attack_chains,
                 gdaf_scenarios=gdaf_data,
                 choke_points=choke_points,
+                gdaf_d3fend=gdaf_d3fend,
                 debate_results=debate_data,
                 discovered_attack_paths=discovered_attack_paths,
                 ciso_triage=ciso_triage,
@@ -470,6 +491,10 @@ class ReportGenerator(ScoringMixin, AIAnalysisMixin, ProjectReportMixin):
                 cached_choke = _choke_analyze(_scenarios)
             if isinstance(cached_choke, dict) and cached_choke.get("scenarios"):
                 export_data["gdaf_choke_points"] = cached_choke
+
+            cached_d3fend = getattr(threat_model, "_gdaf_d3fend", None)
+            if isinstance(cached_d3fend, list) and cached_d3fend:
+                export_data["gdaf_d3fend_countermeasures"] = cached_d3fend
 
             # Include model completeness (compute fresh if not cached)
             # Include ATT&CK ID validation if cached

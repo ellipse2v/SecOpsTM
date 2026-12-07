@@ -17,29 +17,35 @@ AttackFlowBuilder — generates Attack Flow (.afb) files from GDAF AttackScenari
 
 Each scenario produces one AFB file in output_dir/gdaf/<objective_id>/<actor_id>_<scenario_id>.afb
 Also produces a summary_matrix.json for the HTML report.
+
+Files follow the Attack Flow Builder v4 format (see generation/afb_format.py)
+and carry MITRE D3FEND countermeasure blocks under each action.
 """
 
 import json
 import logging
-import uuid
-from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from threat_analysis.core.asset_technique_mapper import ScoredTechnique
+from threat_analysis.core.d3fend_mapping import countermeasures_for
 from threat_analysis.core.gdaf_engine import AttackScenario, AttackHop
+from threat_analysis.generation import afb_format
 
 logger = logging.getLogger(__name__)
 
-DARK_THEME = "dark_theme"
+DARK_THEME = afb_format.THEME
 
 
 class AttackFlowBuilder:
     """Builds AFB files from GDAF AttackScenario objects."""
 
-    def __init__(self, scenarios: List[AttackScenario], model_name: str = "Threat Model"):
+    def __init__(self, scenarios: List[AttackScenario], model_name: str = "Threat Model",
+                 countermeasures_per_action: int = 2):
         self.scenarios = scenarios
         self.model_name = model_name
+        # MITRE D3FEND countermeasure blocks linked to each action (0 disables them).
+        self.countermeasures_per_action = countermeasures_per_action
 
     def generate_and_save(self, output_dir: str) -> Dict[str, Any]:
         """
@@ -60,9 +66,6 @@ class AttackFlowBuilder:
             file_path = obj_dir / filename
 
             flow_data = self._build_afb(scenario)
-            # Strip internal tracking keys before serialisation
-            for obj in flow_data.get("objects", []):
-                obj.pop("_anchors_list", None)
             try:
                 with open(file_path, "w", encoding="utf-8") as f:
                     json.dump(flow_data, f, indent=2)
@@ -113,6 +116,7 @@ class AttackFlowBuilder:
                 enabler_node = self._make_action_node(self._enabler_technique(enabler_id, hop))
                 all_objects.extend(self._flatten(enabler_node))
                 layout[enabler_node["node"]["instance"]] = [x_pos, 0]
+                self._add_countermeasures([(enabler_node["node"], enabler_id)], x_pos, 0, all_objects, layout)
                 x_pos += 360
                 for prev in previous_nodes:
                     all_objects.extend(self._make_connection(prev, enabler_node["node"]))
@@ -126,13 +130,18 @@ class AttackFlowBuilder:
             # Build OR-branch action nodes (one per eligible technique)
             action_nodes: List[Dict] = []
             n = len(eligible)
+            lowest_y = 0
             # Spread action nodes vertically around y=0
             for idx, tech in enumerate(eligible):
-                y_offset = (idx - (n - 1) / 2) * y_increment
+                y_offset = int((idx - (n - 1) / 2) * y_increment)
+                lowest_y = max(lowest_y, y_offset)
                 action_node = self._make_action_node(tech)
                 all_objects.extend(self._flatten(action_node))
                 action_nodes.append(action_node["node"])
-                layout[action_node["node"]["instance"]] = [x_pos, int(y_offset)]
+                layout[action_node["node"]["instance"]] = [x_pos, y_offset]
+            self._add_countermeasures(
+                list(zip(action_nodes, [t.id for t in eligible])), x_pos, lowest_y, all_objects, layout
+            )
             x_pos += 360
 
             # Asset node for this hop (convergence point of all OR branches)
@@ -164,7 +173,8 @@ class AttackFlowBuilder:
             previous_nodes = [asset_node["node"]]
 
             # Condition node: what the attacker holds after this hop, which the
-            # next hop's techniques may require (Attack Flow v2 "condition").
+            # next hop's techniques may require (Attack Flow "condition"; the
+            # flow continues on its True branch).
             if getattr(hop, "grants", None):
                 cond_node = self._make_condition_node(
                     f"Attacker gains {', '.join(hop.grants)} ({hop.asset_name})"
@@ -189,98 +199,76 @@ class AttackFlowBuilder:
         for prev in previous_nodes:
             all_objects.extend(self._make_connection(prev, obj_node["node"]))
 
-        # Build flow container
-        now = datetime.now().astimezone()
-        drawable_ids = [
-            obj["instance"] for obj in all_objects
-            if obj.get("id") in ("action", "asset", "condition", "operator", "dynamic_line")
-        ]
         flow_name = (
             f"{self.model_name} | {scenario.objective_name} | {scenario.actor_name}"
         )
         flow_description = " → ".join(
             [scenario.entry_point] + [h.asset_name for h in scenario.hops] + [scenario.objective_name]
         )
-        flow_container = {
-            "id": "flow",
-            "instance": str(uuid.uuid4()),
-            "properties": [
-                ["name", flow_name],
-                ["description", flow_description],
-                ["author", [["name", "SecOpsTM GDAF"], ["identity_class", "system"], ["contact_information", ""]]],
-                ["scope", "incident"],
-                ["external_references", []],
-                ["created", {"time": now.isoformat(), "zone": str(now.tzinfo)}],
-            ],
-            "objects": drawable_ids,
+        afb = afb_format.flow_file(
+            flow_name, flow_description, all_objects, layout,
+            author="SecOpsTM GDAF", scope="attack-tree",
+        )
+        afb["_gdaf_meta"] = {
+            "scenario_id": scenario.scenario_id,
+            "objective_id": scenario.objective_id,
+            "actor_id": scenario.actor_id,
+            "path_score": scenario.path_score,
+            "risk_level": scenario.risk_level,
+            "unacceptable_risk": scenario.unacceptable_risk,
+            "hop_count": len(scenario.hops),
         }
+        return afb
 
-        return {
-            "schema": "attack_flow_v2",
-            "theme": DARK_THEME,
-            "objects": [flow_container] + all_objects,
-            "layout": layout,
-            "camera": {"x": 0, "y": 0, "k": 0.7},
-            "_gdaf_meta": {
-                "scenario_id": scenario.scenario_id,
-                "objective_id": scenario.objective_id,
-                "actor_id": scenario.actor_id,
-                "path_score": scenario.path_score,
-                "risk_level": scenario.risk_level,
-                "unacceptable_risk": scenario.unacceptable_risk,
-                "hop_count": len(scenario.hops),
-            },
-        }
+    def _add_countermeasures(self, actions, x_pos: int, lowest_y: int,
+                             all_objects: List[Dict], layout: Dict) -> None:
+        """D3FEND countermeasure blocks under a column of action blocks.
+
+        ``actions`` is a list of (action block, ATT&CK technique ID). Each action
+        links to its top ``countermeasures_per_action`` countermeasures; one block
+        per countermeasure per column, shared by the actions it counters.
+        """
+        if self.countermeasures_per_action <= 0:
+            return
+        blocks: Dict[str, Dict] = {}
+        for action, tech_id in actions:
+            if afb_format.is_sparta(tech_id):
+                continue
+            for cm in countermeasures_for(tech_id, limit=self.countermeasures_per_action):
+                block = blocks.get(cm["id"])
+                if block is None:
+                    block = afb_format.countermeasure_block(cm)
+                    blocks[cm["id"]] = block
+                    all_objects.extend(afb_format.flatten(block))
+                    layout[block["instance"]] = [x_pos, lowest_y + 200 + 130 * (len(blocks) - 1)]
+                all_objects.extend(afb_format.connect(action, block, "270", "90"))
 
     # ------------------------------------------------------------------
     # Node factories
     # ------------------------------------------------------------------
 
+    @staticmethod
+    def _wrap(block: Dict) -> Dict:
+        return {"node": block, "anchors": block["_anchors_list"]}
+
     def _make_anchors(self) -> tuple:
-        """Create 12 anchor objects (every 30°) matching the AFB corpus format."""
-        anchors: Dict[str, str] = {}
-        anchor_objs: List[Dict] = []
-        for angle in range(0, 360, 30):
-            aid = str(uuid.uuid4())
-            anchors[str(angle)] = aid
-            atype = "vertical_anchor" if angle % 90 == 0 and angle % 180 != 0 else "horizontal_anchor"
-            anchor_objs.append({"id": atype, "instance": aid, "latches": []})
-        return anchors, anchor_objs
+        """Anchors of a standard Attack Flow block (12 positions, every 30°)."""
+        block = afb_format.make_block("asset", {})
+        return block["anchors"], block["_anchors_list"]
 
     def _make_action_node(self, tech) -> Dict:
         """Create an AFB action node from a ScoredTechnique.
 
-        Detects SPARTA technique IDs (e.g. IA-0006, EX-0009.01) vs ATT&CK (T1059)
-        and emits the correct tactic field format for each framework.
+        The ttp tactic is the ATT&CK tactic ID (TA0001) the Builder expects;
+        SPARTA techniques (IA-0006) keep their ST00xx tactic code.
         """
-        import re
-        instance_id = str(uuid.uuid4())
-        anchors, anchor_objs = self._make_anchors()
-
-        is_sparta = bool(re.match(r'^[A-Z]{2,4}-\d{4}', tech.id))
-
-        if is_sparta:
-            # SPARTA format: tactic is the ST00xx code stored in the tactics list
-            # by _get_sparta_techniques (e.g. ["ST0004"])
-            tactic_id = tech.tactics[0] if tech.tactics else "ST0000"
-            ttp_value = [["tactic", tactic_id], ["technique", tech.id]]
-        else:
-            # ATT&CK format: tactic is the phase slug (e.g. "execution")
-            tactic_slug = tech.tactics[0] if tech.tactics else "unknown"
-            ttp_value = [["tactic", tactic_slug], ["technique", tech.id]]
-
-        node = {
-            "id": "action",
-            "instance": instance_id,
-            "properties": [
-                ["name", tech.name],
-                ["ttp", ttp_value],
-                ["description", f"{tech.name} ({tech.id}) — {tech.rationale}"],
-            ],
-            "anchors": anchors,
-            "_anchors_list": anchor_objs,
-        }
-        return {"node": node, "anchors": anchor_objs}
+        tactic = tech.tactics[0] if tech.tactics else None
+        if tactic is None and afb_format.is_sparta(tech.id):
+            tactic = "ST0000"
+        block = afb_format.action_block(
+            tech.name, tech.id, tactic, f"{tech.name} ({tech.id}) — {tech.rationale}"
+        )
+        return self._wrap(block)
 
     @staticmethod
     def _enabler_technique(tech_id: str, hop: AttackHop) -> ScoredTechnique:
@@ -294,87 +282,29 @@ class AttackFlowBuilder:
         )
 
     def _make_condition_node(self, description: str) -> Dict:
-        instance_id = str(uuid.uuid4())
-        anchors, anchor_objs = self._make_anchors()
-        node = {
-            "id": "condition",
-            "instance": instance_id,
-            "properties": [["description", description]],
-            "anchors": anchors,
-            "_anchors_list": anchor_objs,
-        }
-        return {"node": node, "anchors": anchor_objs}
+        return self._wrap(afb_format.make_block("condition", {"description": description}))
 
     def _make_asset_node(self, name: str, description: str) -> Dict:
-        instance_id = str(uuid.uuid4())
-        anchors, anchor_objs = self._make_anchors()
-        node = {
-            "id": "asset",
-            "instance": instance_id,
-            "properties": [
-                ["name", name],
-                ["description", description],
-            ],
-            "anchors": anchors,
-            "_anchors_list": anchor_objs,
-        }
-        return {"node": node, "anchors": anchor_objs}
+        return self._wrap(afb_format.make_block("asset", {"name": name, "description": description}))
 
     def _make_objective_node(self, name: str, description: str) -> Dict:
-        # Attack Flow Builder does not have an "objective" template type.
-        # Valid types: action, asset, condition, operator.
-        # Represent the objective as an asset node with a visual prefix.
-        instance_id = str(uuid.uuid4())
-        anchors, anchor_objs = self._make_anchors()
-        node = {
-            "id": "asset",
-            "instance": instance_id,
-            "properties": [
-                ["name", f"[Objective] {name}"],
-                ["description", description],
-            ],
-            "anchors": anchors,
-            "_anchors_list": anchor_objs,
-        }
-        return {"node": node, "anchors": anchor_objs}
+        # Attack Flow has no "objective" block: the objective is an asset with a prefix.
+        return self._make_asset_node(f"[Objective] {name}", description)
 
     def _flatten(self, node_dict: Dict) -> List[Dict]:
         """Return flat list: [node, ...anchor_objs]"""
         return [node_dict["node"]] + node_dict["anchors"]
 
     def _make_connection(self, source_node: Dict, target_node: Dict,
-                         src_angle: int = 0, tgt_angle: int = 180) -> List[Dict]:
-        """Wire a connection using the nodes' existing anchors at the given angles.
+                         src_angle=None, tgt_angle: int = 180) -> List[Dict]:
+        """Wire a forward connection between two blocks.
 
-        Matches the approach in attack_flow_generator.py: latches are attached to
-        the anchor objects (via the ``latches`` list) so the AFB builder can resolve
-        connection endpoints correctly.
+        Leaves a condition on its True branch, any other block on its east (0°)
+        anchor, and enters the target on its west (180°) anchor.
         """
-        line_id = str(uuid.uuid4())
-        src_latch_id = str(uuid.uuid4())
-        tgt_latch_id = str(uuid.uuid4())
-        handle_id = str(uuid.uuid4())
-
-        # Attach latch UUIDs to the anchor objects so the builder can resolve them
-        src_anchors_list = source_node.get("_anchors_list", [])
-        src_anchor_uuid = source_node.get("anchors", {}).get(str(src_angle))
-        src_anchor_obj = next((a for a in src_anchors_list if a["instance"] == src_anchor_uuid), None)
-        if src_anchor_obj is not None:
-            src_anchor_obj.setdefault("latches", []).append(src_latch_id)
-
-        tgt_anchors_list = target_node.get("_anchors_list", [])
-        tgt_anchor_uuid = target_node.get("anchors", {}).get(str(tgt_angle))
-        tgt_anchor_obj = next((a for a in tgt_anchors_list if a["instance"] == tgt_anchor_uuid), None)
-        if tgt_anchor_obj is not None:
-            tgt_anchor_obj.setdefault("latches", []).append(tgt_latch_id)
-
-        return [
-            {"id": "dynamic_line", "instance": line_id, "source": src_latch_id,
-             "target": tgt_latch_id, "handles": [handle_id]},
-            {"id": "generic_latch", "instance": src_latch_id},
-            {"id": "generic_latch", "instance": tgt_latch_id},
-            {"id": "generic_handle", "instance": handle_id},
-        ]
+        if src_angle is None:
+            src_angle = afb_format.outgoing_anchor(source_node) if "id" in source_node else "0"
+        return afb_format.connect(source_node, target_node, str(src_angle), str(tgt_angle))
 
     # ------------------------------------------------------------------
     # Summary

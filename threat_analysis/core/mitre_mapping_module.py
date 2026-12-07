@@ -27,6 +27,11 @@ from threat_analysis.custom_threats import get_custom_threats
 from threat_analysis import data_loader
 from threat_analysis.mitigation_suggestions import MitigationStixMapper, get_framework_mitigation_suggestions
 from threat_analysis.core.mitre_static_maps import ATTACK_D3FEND_MAPPING
+from threat_analysis.core.d3fend_mapping import countermeasures_for as d3fend_countermeasures_for
+
+# D3FEND countermeasures listed per ATT&CK technique in reports (most specific
+# first, mixing Harden / Isolate / Detect / Evict).
+D3FEND_PER_TECHNIQUE = 6
 
 
 
@@ -246,17 +251,40 @@ class MitreMapping:
             and (stride_category == "Denial of Service" or not tech_id.startswith(_DOS_ONLY_TECHNIQUES))
         }
 
+    def _d3fend_for_technique(self, tech_id: str, mitre_mitigations: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+        """D3FEND countermeasures for one ATT&CK technique.
+
+        Uses the technique-level D3FEND links (core/d3fend_mapping.py), ranked and
+        capped at D3FEND_PER_TECHNIQUE. Falls back to the coarser
+        ATT&CK-mitigation mapping when D3FEND has no link for the technique.
+        """
+        result = []
+        for cm in d3fend_countermeasures_for(tech_id, limit=D3FEND_PER_TECHNIQUE):
+            details = self.d3fend_details.get(cm['id'], {})
+            result.append({
+                "id": cm['id'],
+                "name": cm['name'],
+                "tactic": cm['tactic'],
+                "description": details.get('description') or "",
+                "url_friendly_name": cm['url_friendly_name'],
+                "source": "d3fend-attack",
+            })
+        if result:
+            return result
+        for mitre_mitigation in mitre_mitigations:
+            mitigation_id = mitre_mitigation.get('id')
+            if mitigation_id:
+                result.extend(self._get_d3fend_mitigations_for_mitre_id(mitigation_id))
+        return result
+
     def _technique_details(self, tech_id: str, from_mitre: str = 'yes') -> Dict[str, Any]:
         """ATT&CK technique data with its MITRE, D3FEND and framework mitigations."""
         technique_data = self.all_attack_techniques[tech_id].copy()
         technique_data['fromMitre'] = from_mitre
         technique_data['mitre_mitigations'] = self.technique_to_mitigation_map.get(tech_id, [])
-        d3fend_list = []
-        for mitre_mitigation in technique_data['mitre_mitigations']:
-            mitigation_id = mitre_mitigation.get('id')
-            if mitigation_id:
-                d3fend_list.extend(self._get_d3fend_mitigations_for_mitre_id(mitigation_id))
-        technique_data['defend_mitigations'] = d3fend_list
+        technique_data['defend_mitigations'] = self._d3fend_for_technique(
+            tech_id, technique_data['mitre_mitigations']
+        )
         framework_mitigations = get_framework_mitigation_suggestions([tech_id])
         technique_data['owasp_mitigations'] = [m for m in framework_mitigations if m.get('framework') == 'OWASP ASVS']
         technique_data['nist_mitigations'] = [m for m in framework_mitigations if m.get('framework') == 'NIST']

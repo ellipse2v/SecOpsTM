@@ -140,15 +140,17 @@ class TestMakeActionNode:
         props = dict(result["node"]["properties"])
         ttp = dict(props["ttp"])
         assert ttp["technique"] == "T1078"
-        assert ttp["tactic"] == "initial-access"
+        # Attack Flow Builder v4 expects the tactic ID, not the ATT&CK short name.
+        assert ttp["tactic"] == "TA0001"
 
-    def test_no_tactics_uses_unknown(self):
+    def test_no_tactics_leaves_tactic_empty(self):
+        # An invalid tactic value ("unknown") is rejected by the Builder; leave it unset.
         builder = AttackFlowBuilder([], "TestModel")
         tech = _make_tech_no_tactics("T1078", "Technique")
         result = builder._make_action_node(tech)
         props = dict(result["node"]["properties"])
         ttp = dict(props["ttp"])
-        assert ttp["tactic"] == "unknown"
+        assert ttp["tactic"] is None
 
     def test_anchors_count(self):
         builder = AttackFlowBuilder([], "TestModel")
@@ -612,15 +614,15 @@ class TestSpartaAfb:
         tech_entry = next(pair for pair in ttp if pair[0] == "technique")
         assert tech_entry[1] == "IA-0006"
 
-    def test_attack_tactic_format_uses_phase_slug(self):
-        """ATT&CK tech ID (T1059) → tactic field must remain a phase slug."""
+    def test_attack_tactic_format_uses_tactic_id(self):
+        """ATT&CK tech ID (T1059) → tactic field is the tactic ID the Builder lists (TA0002)."""
         builder = AttackFlowBuilder([], "SatModel")
         tech = _make_tech("T1059", "Command and Script Interpreter", tactics=["execution"])
         result = builder._make_action_node(tech)
         props = {k: v for k, v in result["node"]["properties"]}
         ttp = props["ttp"]
         tactic_entry = next(pair for pair in ttp if pair[0] == "tactic")
-        assert tactic_entry[1] == "execution"
+        assert tactic_entry[1] == "TA0002"
 
     def test_sparta_regex_matches_known_ids(self):
         """Verify the SPARTA ID regex covers all expected technique ID patterns."""
