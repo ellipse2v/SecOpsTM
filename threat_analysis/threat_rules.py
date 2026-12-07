@@ -43,8 +43,12 @@
 # }
 # -----------------------------------------------------------------------------
 
+from threat_analysis.web_app_rules import WEB_APP_SERVER_RULES
+
 THREAT_RULES = {
     "servers": [
+        # Application layer (OWASP Top 10, API Top 10, LLM Top 10): see web_app_rules.py
+        *WEB_APP_SERVER_RULES,
         # Generic Server Threats (Original)
         {
             "conditions": {},

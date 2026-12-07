@@ -38,6 +38,13 @@ FIXTURE_DSL = """# System Model: Rule Coverage
 - **Operator**: boundary="Internal", authenticity=two-factor, isTrusted=True
 
 ## Servers
+- **Public Portal**: boundary="DMZ", type="web_server", internet_facing=True, credentials_stored=True
+- **Public App**: boundary="DMZ", type="app_server", internet_facing=True, credentials_stored=True
+- **Public Function**: boundary="DMZ", type=faas, internet_facing=True, credentials_stored=True
+- **User Browser**: boundary="DMZ", type="client_browser"
+- **Upload Share**: boundary="Internal", type="file_server"
+- **Card Gateway**: boundary="DMZ", type="payment_gateway"
+- **Support Bot**: boundary="DMZ", type="llm_app"
 - **Edge LB**: boundary="DMZ", type="load_balancer"
 - **Edge Firewall**: boundary="DMZ", type=firewall, waf=False, ids=False
 - **Public API**: boundary="DMZ", type="api_gateway"
