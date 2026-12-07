@@ -15,7 +15,8 @@
 
 """
 Derives external_data/attack_techniques.json (~800 flat technique records) from the
-full enterprise-attack.json STIX bundle (~43 MB, thousands of unrelated STIX objects).
+full enterprise-attack.json STIX bundle, plus the ATT&CK for ICS techniques of
+ics-attack.json (marked "matrix": "ics") (~43 MB, thousands of unrelated STIX objects).
 
 data_loader.load_attack_techniques() reads the small derived file at runtime instead of
 re-parsing the full STIX bundle. Re-run this script whenever enterprise-attack.json is
@@ -26,8 +27,13 @@ import json
 from pathlib import Path
 
 
-def build_attack_techniques(stix_data: dict) -> dict:
-    """Same extraction logic as data_loader.load_attack_techniques()."""
+def build_attack_techniques(stix_data: dict, kill_chain: str = "mitre-attack",
+                            matrix: str = "") -> dict:
+    """Same extraction logic as data_loader.load_attack_techniques().
+
+    ``kill_chain`` selects the tactics to keep ("mitre-ics-attack" for the ICS bundle);
+    ``matrix`` ("ics") is stored on each record so callers can tell the matrices apart.
+    """
     techniques = {}
     for obj in stix_data.get("objects", []):
         if obj.get("type") == "attack-pattern":
@@ -47,9 +53,11 @@ def build_attack_techniques(stix_data: dict) -> dict:
                     "tactics": [
                         phase['phase_name'].replace('-', ' ').title()
                         for phase in obj.get('kill_chain_phases', [])
-                        if phase.get('kill_chain_name') == 'mitre-attack'
+                        if phase.get('kill_chain_name') == kill_chain
                     ]
                 }
+                if matrix:
+                    techniques[external_id]["matrix"] = matrix
     return techniques
 
 
@@ -64,6 +72,17 @@ def main():
         stix_data = json.load(f)
 
     techniques = build_attack_techniques(stix_data)
+
+    # ATT&CK for ICS (T08xx ids, no overlap with Enterprise): OT assets and rules use it.
+    ics_path = external_data / "ics-attack.json"
+    if ics_path.exists():
+        print(f"Reading {ics_path}...")
+        with open(ics_path, "r", encoding="utf-8") as f:
+            ics = build_attack_techniques(json.load(f), kill_chain="mitre-ics-attack", matrix="ics")
+        clash = set(ics) & set(techniques)
+        if clash:
+            raise SystemExit(f"ICS ids clash with Enterprise ids: {sorted(clash)[:5]}")
+        techniques.update(ics)
 
     with open(output_path, "w", encoding="utf-8") as f:
         json.dump(techniques, f, ensure_ascii=False, indent=2, sort_keys=True)

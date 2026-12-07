@@ -43,8 +43,12 @@
 # }
 # -----------------------------------------------------------------------------
 
+from threat_analysis.web_app_rules import WEB_APP_SERVER_RULES
+
 THREAT_RULES = {
     "servers": [
+        # Application layer (OWASP Top 10, API Top 10, LLM Top 10): see web_app_rules.py
+        *WEB_APP_SERVER_RULES,
         # Generic Server Threats (Original)
         {
             "conditions": {},
@@ -854,3 +858,124 @@ THREAT_RULES = {
         }
     ]
 }
+
+# -----------------------------------------------------------------------------
+# OT / ICS rules (ATT&CK for ICS technique ids, T08xx)
+# -----------------------------------------------------------------------------
+# Built from the ATT&CK for ICS matrix (v17.1, threat_analysis/external_data/ics-attack.json)
+# and the asset types of the OT section of config/asset_types_community.yaml.
+
+def _ot(description, stride, attack_ids, impact=5, likelihood=3):
+    return {"description": description, "stride_category": stride, "attack_ids": attack_ids,
+            "impact": impact, "likelihood": likelihood}
+
+
+_OT_SERVER_RULES = [
+    {
+        "conditions": {"type": "scada"},
+        "threats": [
+            _ot("An attacker with access to the HMI/SCADA {name} operates the process through its "
+                "graphical interface (e.g. opens breakers by remote-controlling the operator console)",
+                "Tampering", ["T0823", "T0831"], likelihood=4),
+            _ot("Loss of view or control of the process: {name} is wiped, crashed or blocked from "
+                "sending commands and receiving status", "Denial of Service",
+                ["T0813", "T0815", "T0803", "T0804"]),
+        ],
+    },
+    {
+        "conditions": {"type": "rtu"},
+        "threats": [
+            _ot("Unauthorized command messages sent to {name} open or close the equipment it drives",
+                "Tampering", ["T0855", "T0831"], likelihood=4),
+            _ot("Malicious or corrupted firmware uploaded to {name} bricks it or hides changes",
+                "Tampering", ["T0857", "T0839"]),
+            _ot("{name} is restarted, shut down or flooded so that field equipment can no longer be "
+                "controlled", "Denial of Service", ["T0816", "T0814", "T0827"]),
+        ],
+    },
+    {
+        "conditions": {"type": "ied"},
+        "threats": [
+            _ot("Protection relay {name} is put into a denial-of-service state so it no longer trips "
+                "on faults", "Denial of Service", ["T0814", "T0816", "T0837"]),
+            _ot("Unauthorized commands or setting changes on {name} (protection function disabled, "
+                "breaker operated)", "Tampering", ["T0855", "T0838", "T0880"]),
+        ],
+    },
+    {
+        "conditions": {"type": "plc"},
+        "threats": [
+            _ot("Program download or modification on {name} changes the control logic",
+                "Tampering", ["T0843", "T0821", "T0831"]),
+            _ot("Unauthorized command messages to {name} drive the process outside safe bounds",
+                "Tampering", ["T0855", "T0836"]),
+            _ot("{name} is stopped, restarted or its response functions inhibited",
+                "Denial of Service", ["T0816", "T0881", "T0814"]),
+        ],
+    },
+    {
+        "conditions": {"type": "serial-gateway"},
+        "threats": [
+            _ot("Malicious firmware written to serial-to-Ethernet gateway {name} cuts the link to the "
+                "field devices until it is replaced on site", "Tampering", ["T0857", "T0839"], likelihood=4),
+            _ot("Serial communication through {name} is blocked so commands and status no longer "
+                "reach the field", "Denial of Service", ["T0805", "T0816", "T0826"]),
+        ],
+    },
+    {
+        "conditions": {"type": "data-historian"},
+        "threats": [
+            _ot("Remote exploitation of historian {name} gives a foothold that bridges the IT and "
+                "control networks", "Elevation of Privilege", ["T0866", "T0886"], likelihood=4),
+            _ot("Process data and network details collected from historian {name}",
+                "Information Disclosure", ["T0811", "T0802"]),
+        ],
+    },
+    {
+        "conditions": {"type": "engineering-workstation"},
+        "threats": [
+            _ot("Scripts and command-line tools run on {name} to stage tools and operate the "
+                "control system", "Tampering", ["T0807", "T0853", "T0867"], likelihood=4),
+            _ot("Valid accounts and remote services reused from {name} to move through the control "
+                "network", "Elevation of Privilege", ["T0859", "T0886", "T0812"]),
+        ],
+    },
+    {
+        "conditions": {"type": "ot-jump-host"},
+        "threats": [
+            _ot("Stolen credentials used through remote access {name} to enter the control network",
+                "Spoofing", ["T0822", "T0859", "T0886"], likelihood=4),
+        ],
+    },
+    {
+        "conditions": {"type": "ups"},
+        "threats": [
+            _ot("UPS {name} is reconfigured or shut down through its management interface so that "
+                "the control centre loses power during the attack", "Denial of Service",
+                ["T0816", "T0826", "T0814"]),
+        ],
+    },
+]
+
+# Cleartext OT protocols: no authentication of the master, commands can be forged or blocked.
+_OT_PROTOCOLS = ["Modbus", "DNP3", "IEC-104", "IEC-101", "IEC-61850", "OPC-DA", "Serial"]
+
+_OT_FLOW_RULES = [
+    {
+        "conditions": {"protocol": proto, "is_authenticated": False},
+        "threats": [
+            _ot("Forged " + proto + " commands injected on the {source.name} to {sink.name} link (unauthenticated industrial protocol)",
+                "Tampering", ["T0855", "T0830"], likelihood=4),
+            _ot("Spoofed " + proto + " status reports on the {source.name} to {sink.name} link hide the attack from operators",
+                "Spoofing", ["T0856", "T0830"]),
+            _ot(proto + " traffic on the {source.name} to {sink.name} link sniffed to map the process and its devices",
+                "Information Disclosure", ["T0842", "T0840"], impact=3),
+            _ot("Commands or reports on the {source.name} to {sink.name} link blocked so the process can no longer be controlled",
+                "Denial of Service", ["T0803", "T0804"]),
+        ],
+    }
+    for proto in _OT_PROTOCOLS
+]
+
+THREAT_RULES["servers"].extend(_OT_SERVER_RULES)
+THREAT_RULES["dataflows"].extend(_OT_FLOW_RULES)

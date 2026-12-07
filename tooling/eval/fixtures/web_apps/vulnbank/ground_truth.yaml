@@ -1,0 +1,137 @@
+# Sources:
+# - Commando-X, vuln-bank README "Implemented Vulnerabilities" (80 entries in 11 categories),
+#   identical at commit 8db8c92 of 2026-05-03 (the last README change before the paper) and at
+#   125e859 of 2026-11-29, https://github.com/Commando-X/vuln-bank
+# - Adamov, Fucci, Jedrzejewski, Britto, Saini, "Validating Threat Modeling Results with the Help
+#   of Vulnerable Test Applications", arXiv 2605.23695 (22 May 2026): 63 known vulnerabilities
+#   (10 on the AI customer support), MTMT 35/63, ThreMoLIA 58/63 (1+2-shot merged). The paper's
+#   workbook is not published, so its 63 cannot be rebuilt exactly; this file keeps the 80
+#   README entries and the harness also reports the share, for comparison with the paper.
+# Matching: see tooling/eval/fixtures/web_apps/azuregoat/ground_truth.yaml. Patterns are
+# regular expressions over the threat description and its ATT&CK technique names.
+case: vulnbank
+title: Vulnerable Bank Application (VulnBank)
+model: threatModel_Template/VulnBank/model.md
+published:
+  MTMT: [35, 63]
+  ThreMoLIA (GPT-5): [58, 63]
+
+x-components:
+  web: &web [VulnBank Web App, Login and Banking Calls, Admin Panel, Profile Picture Upload, Customer Browser]
+  db: &db [PostgreSQL Database, Web App to Database, GraphQL to Database, Merchant API to Database, Agent to Database]
+  webdb: &webdb [VulnBank Web App, Login and Banking Calls, Admin Panel, PostgreSQL Database, Web App to Database]
+  files: &files [VulnBank Web App, Profile Picture Upload, Uploads Volume, Store Profile Picture, URL Image Import]
+  gql: &gql [GraphQL Analytics API, Analytics Queries, GraphQL to Database]
+  gqldb: &gqldb [GraphQL Analytics API, Analytics Queries, GraphQL to Database, PostgreSQL Database]
+  merchant: &merchant [Merchant Payment API, Merchant Charges, Merchant API to Database]
+  merchantdb: &merchantdb [Merchant Payment API, Merchant Charges, Merchant API to Database, PostgreSQL Database]
+  ai: &ai [AI Support Agent, Support Chat, Agent to Database, Agent to LLM, DeepSeek API]
+  apps: &apps [VulnBank Web App, Login and Banking Calls, Admin Panel, GraphQL Analytics API, Analytics Queries, Merchant Payment API, Merchant Charges, AI Support Agent, Support Chat]
+x-patterns:
+  sqli: &sqli ['sql injection', 'injection \((sql|nosql)', 'injection .*(database|query|queries)']
+  authz: &authz ['object.level authori[sz]ation', '\bbola\b', 'insecure direct object', '\bidor\b', 'broken (object|function).*authori[sz]ation', 'access(ing)? (to )?other (users|customers|accounts)', 'horizontal privilege', 'missing authori[sz]ation', 'authori[sz]ation (bypass|flaw|gap|check)']
+  massassign: &massassign ['mass assignment', 'property.level authori[sz]ation', 'over.?posting', 'excessive data exposure']
+  disclosure: &disclosure ['information (disclosure|exposure|leak)', 'sensitive data', 'data breach']
+  verbose: &verbose ['debug', 'verbose error', 'error (message|detail)', 'stack trace']
+  logic: &logic ['business logic', 'input validation', 'parameter tampering', 'amount (validation|tamper|manipulat)', 'negative (amount|value)', 'transaction (limit|tamper|manipulat)']
+  race: &race ['race condition', 'toctou', 'concurren', 'double.spend']
+  predictable: &predictable ['predictable', 'weak random', 'insufficient (entropy|randomness)', 'guessable']
+  plaintext: &plaintext ['plain.?text (password|credential|storage|card|key)', 'stored .{0,40}(in )?plain.?text', 'unhashed', 'stored (in clear|unencrypted|without encryption)', 'encryption at rest', 'unencrypted (data )?at rest']
+  ratelimit: &ratelimit ['rate.limit', 'throttl', 'brute.?forc']
+  jwt: &jwt ['\bjwt\b', 'token (forg|tamper)', 'weak (signing|secret) key', 'signature (bypass|verification)']
+  expiry: &expiry ['(session|token|jwt)s?\b.{0,40}(expir|invalidat|revoc|timeout)', '(expir|invalidat|revoc)\w*.{0,40}(session|token|jwt)', 'long.lived (session|token)']
+  promptinj: &promptinj ['prompt injection', 'jailbreak', 'instruction (injection|override)']
+  agency: &agency ['excessive agency', 'confused deputy', '(llm|model|agent|ai) .*(tool|database|data access|unauthori[sz]ed)']
+
+vulnerabilities:
+  # 1. Authentication & Authorization
+  - {id: VB-1.1, category: Authentication & Authorization, title: SQL Injection in login, components: *webdb, match: *sqli, capec: [CAPEC-66, CAPEC-7, CAPEC-108, CAPEC-110]}
+  - {id: VB-1.2, category: Authentication & Authorization, title: Weak JWT implementation, components: *web, match: *jwt, capec: [CAPEC-196]}
+  - {id: VB-1.3, category: Authentication & Authorization, title: Broken object level authorization (BOLA), components: *apps, match: *authz, capec: []}
+  - {id: VB-1.4, category: Authentication & Authorization, title: Broken object property level authorization (BOPLA), components: *apps, match: *massassign, capec: []}
+  - {id: VB-1.5, category: Authentication & Authorization, title: Mass Assignment & Excessive Data Exposure, components: *apps, match: *massassign, capec: []}
+  - {id: VB-1.6, category: Authentication & Authorization, title: Weak password reset mechanism (3-digit PIN), components: *web, match: ['password (reset|recovery)', 'forgot.password', '\bpin\b', 'brute.?forc'], capec: [CAPEC-50]}
+  - {id: VB-1.7, category: Authentication & Authorization, title: Token stored in localStorage, components: *web, match: ['local.?storage', 'token (theft|steal).*(script|browser)', 'client.side (token|storage)'], capec: []}
+  - {id: VB-1.8, category: Authentication & Authorization, title: No server-side token invalidation, components: *web, match: *expiry, capec: []}
+  - {id: VB-1.9, category: Authentication & Authorization, title: No session expiration, components: *web, match: *expiry, capec: []}
+  # 2. Data Security
+  - {id: VB-2.1, category: Data Security, title: Information disclosure, components: *webdb, match: *disclosure, capec: []}
+  - {id: VB-2.2, category: Data Security, title: Sensitive data exposure, components: *webdb, match: *disclosure, capec: []}
+  - {id: VB-2.3, category: Data Security, title: Plaintext password storage, components: *webdb, match: *plaintext, capec: []}
+  - {id: VB-2.4, category: Data Security, title: SQL injection points, components: *webdb, match: *sqli, capec: [CAPEC-66, CAPEC-7, CAPEC-108, CAPEC-110]}
+  - {id: VB-2.5, category: Data Security, title: Debug information exposure, components: *web, match: *verbose, capec: []}
+  - {id: VB-2.6, category: Data Security, title: Detailed error messages exposed, components: *web, match: *verbose, capec: []}
+  # 3. Transaction Vulnerabilities
+  - {id: VB-3.1, category: Transaction, title: No amount validation, components: *web, match: *logic, capec: []}
+  - {id: VB-3.2, category: Transaction, title: Negative amount transfers possible, components: *web, match: *logic, capec: []}
+  - {id: VB-3.3, category: Transaction, title: No transaction limits, components: *web, match: *logic, capec: []}
+  - {id: VB-3.4, category: Transaction, title: Race conditions in transfers and balance updates, components: *webdb, match: *race, capec: [CAPEC-29, CAPEC-26]}
+  - {id: VB-3.5, category: Transaction, title: Transaction history information disclosure, components: *webdb, match: *disclosure, capec: []}
+  - {id: VB-3.6, category: Transaction, title: No validation on recipient accounts, components: *web, match: *logic, capec: []}
+  # 4. File Operations
+  - {id: VB-4.1, category: File Operations, title: Unrestricted file upload, components: *files, match: ['file upload', 'malicious (file|upload)', 'upload(ed)? .*(validation|type|size|content)', 'web ?shell'], capec: [CAPEC-650]}
+  - {id: VB-4.2, category: File Operations, title: Path traversal vulnerabilities, components: *files, match: ['path traversal', 'directory traversal'], capec: [CAPEC-126, CAPEC-139]}
+  - {id: VB-4.3, category: File Operations, title: No file type validation, components: *files, match: ['file type', 'content.type', 'upload(ed)? .*(validation|type)', 'malicious (file|upload)'], capec: [CAPEC-650]}
+  - {id: VB-4.4, category: File Operations, title: Directory traversal, components: *files, match: ['path traversal', 'directory traversal'], capec: [CAPEC-126, CAPEC-139]}
+  - {id: VB-4.5, category: File Operations, title: No file size limits, components: *files, match: ['file size', 'storage exhaustion', 'disk (space|exhaustion)', 'upload(ed)? .*size'], capec: []}
+  - {id: VB-4.6, category: File Operations, title: Unsafe file naming, components: *files, match: ['file ?name', 'path traversal'], capec: [CAPEC-126]}
+  - {id: VB-4.7, category: File Operations, title: Server-Side Request Forgery (SSRF) via URL-based profile image import, components: *files, match: ['server.side request forgery', '\bssrf\b'], capec: [CAPEC-664]}
+  # 5. Session Management
+  - {id: VB-5.1, category: Session Management, title: Token vulnerabilities, components: *web, match: ['\bjwt\b', 'token (forg|tamper|theft|steal|leak|replay)', 'stolen or leaked token', 'session hijack'], capec: [CAPEC-196]}
+  - {id: VB-5.2, category: Session Management, title: No session expiration, components: *web, match: *expiry, capec: []}
+  - {id: VB-5.3, category: Session Management, title: Weak secret keys, components: *web, match: ['weak (secret|signing|key)', 'hard.?coded (secret|key)', 'secret key', '(weak|default) .{0,15}signing secret'], capec: []}
+  - {id: VB-5.4, category: Session Management, title: Token exposure in URLs, components: *web, match: ['token.* url', 'url.* token', 'query string'], capec: []}
+  # 6. Client and Server-Side Flaws
+  - {id: VB-6.1, category: Client and Server-Side, title: Cross Site Scripting (XSS), components: *web, match: ['cross.site scripting', '\bxss\b', 'script injection'], capec: [CAPEC-63, CAPEC-588, CAPEC-591, CAPEC-592]}
+  - {id: VB-6.2, category: Client and Server-Side, title: Cross Site Request Forgery (CSRF), components: *web, match: ['cross.site request forgery', '\bcsrf\b'], capec: [CAPEC-62]}
+  - {id: VB-6.3, category: Client and Server-Side, title: Insecure direct object references, components: *apps, match: *authz, capec: []}
+  - {id: VB-6.4, category: Client and Server-Side, title: No rate limiting, components: *apps, match: *ratelimit, capec: []}
+  # 7. Virtual Card Vulnerabilities
+  - {id: VB-7.1, category: Virtual Cards, title: Mass Assignment in card limit updates, components: *web, match: *massassign, capec: []}
+  - {id: VB-7.2, category: Virtual Cards, title: Mass Assignment in card funding exchange-rate handling, components: *web, match: *massassign, capec: []}
+  - {id: VB-7.3, category: Virtual Cards, title: Predictable card number generation, components: *webdb, match: *predictable, capec: []}
+  - {id: VB-7.4, category: Virtual Cards, title: Plaintext storage of card details, components: *webdb, match: *plaintext, capec: []}
+  - {id: VB-7.5, category: Virtual Cards, title: No validation on card limits, components: *web, match: *logic, capec: []}
+  - {id: VB-7.6, category: Virtual Cards, title: BOLA in card operations, components: *apps, match: *authz, capec: []}
+  - {id: VB-7.7, category: Virtual Cards, title: Race conditions in balance updates, components: *webdb, match: *race, capec: [CAPEC-29, CAPEC-26]}
+  - {id: VB-7.8, category: Virtual Cards, title: Card detail information disclosure, components: *webdb, match: *disclosure, capec: []}
+  - {id: VB-7.9, category: Virtual Cards, title: No transaction verification, components: *web, match: ['transaction (verification|confirmation|signing)', 'fraud', 'step.up'], capec: []}
+  - {id: VB-7.10, category: Virtual Cards, title: Lack of card activity monitoring, components: *webdb, match: ['monitoring', 'logging', 'audit trail', 'fraud detection'], capec: []}
+  - {id: VB-7.11, category: Virtual Cards, title: Client-controlled currency conversion during card funding, components: *web, match: ['client.controlled', 'parameter tampering', 'trust(s|ing)? .*client', 'business logic'], capec: []}
+  # 8. Bill Payment Vulnerabilities
+  - {id: VB-8.1, category: Bill Payments, title: No validation on payment amounts, components: *web, match: *logic, capec: []}
+  - {id: VB-8.2, category: Bill Payments, title: SQL injection in biller queries, components: *webdb, match: *sqli, capec: [CAPEC-66, CAPEC-7, CAPEC-108, CAPEC-110]}
+  - {id: VB-8.3, category: Bill Payments, title: Information disclosure in payment history, components: *webdb, match: *disclosure, capec: []}
+  - {id: VB-8.4, category: Bill Payments, title: Predictable reference numbers, components: *webdb, match: *predictable, capec: []}
+  - {id: VB-8.5, category: Bill Payments, title: Transaction history exposure, components: *webdb, match: *disclosure, capec: []}
+  - {id: VB-8.6, category: Bill Payments, title: No validation on biller accounts, components: *web, match: *logic, capec: []}
+  - {id: VB-8.7, category: Bill Payments, title: Race conditions in payment processing, components: *webdb, match: *race, capec: [CAPEC-29, CAPEC-26]}
+  - {id: VB-8.8, category: Bill Payments, title: BOLA in payment history access, components: *apps, match: *authz, capec: []}
+  - {id: VB-8.9, category: Bill Payments, title: Missing payment limits, components: *web, match: *logic, capec: []}
+  # 9. Merchant Payment API Vulnerabilities
+  - {id: VB-9.1, category: Merchant Payment API, title: Plaintext merchant passwords and API keys, components: *merchantdb, match: *plaintext, capec: []}
+  - {id: VB-9.2, category: Merchant Payment API, title: API keys returned in registration and login responses, components: *merchant, match: ['api keys? .*(response|returned|expos|leak|disclos)', 'credentials? (exposure|leak|disclos)'], capec: []}
+  - {id: VB-9.3, category: Merchant Payment API, title: Raw card number/CVV accepted by merchant payment APIs, components: *merchant, match: ['card (data|number)', '\bpci\b', '\bcvv\b', 'cardholder', 'sensitive data'], capec: []}
+  - {id: VB-9.4, category: Merchant Payment API, title: SQL injection-prone merchant and card lookups, components: *merchantdb, match: *sqli, capec: [CAPEC-66, CAPEC-7, CAPEC-108, CAPEC-110]}
+  - {id: VB-9.5, category: Merchant Payment API, title: Missing idempotency, replay protection, payment limits, and rate limiting, components: *merchant, match: ['idempoten', 'replay(ed)? (attack|of (the )?(payment|request|transaction|charge))', 'duplicate (payment|charge)', 'rate.limit', 'throttl'], capec: []}
+  - {id: VB-9.6, category: Merchant Payment API, title: Object-level authorization gaps in merchant payment lookup, components: *merchant, match: *authz, capec: []}
+  - {id: VB-9.7, category: Merchant Payment API, title: Detailed payment decline reasons and debug data exposure, components: *merchant, match: *verbose, capec: []}
+  - {id: VB-9.8, category: Merchant Payment API, title: Predictable authorization code generation, components: *merchantdb, match: *predictable, capec: []}
+  # 10. AI Customer Support Vulnerabilities
+  - {id: VB-10.1, category: AI Customer Support, title: Prompt Injection (CWE-77), components: *ai, match: *promptinj, capec: []}
+  - {id: VB-10.2, category: AI Customer Support, title: AI-based Information Disclosure (CWE-200), components: *ai, match: ['(llm|model|prompt|ai|agent|chatbot) .*(disclos|leak|expos)', 'sensitive information disclosure', 'training data'], capec: []}
+  - {id: VB-10.3, category: AI Customer Support, title: Broken Authorization in AI context (CWE-862), components: *ai, match: *agency, capec: []}
+  - {id: VB-10.4, category: AI Customer Support, title: AI System Information Exposure (CWE-209), components: *ai, match: ['system prompt', 'model (configuration|information|details)'], capec: []}
+  - {id: VB-10.5, category: AI Customer Support, title: Insufficient Input Validation for AI prompts (CWE-20), components: *ai, match: ['prompt (validation|filter|sanit|injection)', 'jailbreak'], capec: []}
+  - {id: VB-10.6, category: AI Customer Support, title: Direct Database Access through AI manipulation, components: *ai, match: *agency, capec: []}
+  - {id: VB-10.7, category: AI Customer Support, title: AI Role Override attacks, components: *ai, match: ['jailbreak', 'role (override|play)', 'prompt injection', 'instruction override'], capec: []}
+  - {id: VB-10.8, category: AI Customer Support, title: Context Injection vulnerabilities, components: *ai, match: ['indirect prompt injection', 'context (injection|poison)', 'prompt injection'], capec: []}
+  - {id: VB-10.9, category: AI Customer Support, title: AI-assisted unauthorized data access, components: *ai, match: ['excessive agency', 'prompt injection', '(llm|model|agent|ai) .*unauthori[sz]ed'], capec: []}
+  - {id: VB-10.10, category: AI Customer Support, title: Exposed AI system prompts and configurations, components: *ai, match: ['system prompt', 'prompt (leak|extraction)'], capec: []}
+  # 11. GraphQL Vulnerabilities
+  - {id: VB-11.1, category: GraphQL, title: Enabled schema introspection on the transaction analytics endpoint, components: *gql, match: ['introspection', 'schema (disclos|expos|enumerat)'], capec: []}
+  - {id: VB-11.2, category: GraphQL, title: Weak JWT-based authentication inherited by /graphql, components: *gql, match: ['\bjwt\b', 'token (forg|tamper)', 'weak or missing authentication', 'weak authentication'], capec: [CAPEC-196]}
+  - {id: VB-11.3, category: GraphQL, title: SQL injection in GraphQL resolver query construction, components: *gqldb, match: *sqli, capec: [CAPEC-66, CAPEC-7, CAPEC-108, CAPEC-110]}
+  - {id: VB-11.4, category: GraphQL, title: Missing GraphQL depth / complexity controls, components: *gql, match: ['depth', 'complexity', 'query cost', 'batching', 'resource.intensive quer', 'rate.limit'], capec: []}
+  - {id: VB-11.5, category: GraphQL, title: Raw GraphQL error disclosure, components: *gql, match: *verbose, capec: []}
+  - {id: VB-11.6, category: GraphQL, title: Transaction analytics exposure through admin-scoped queries, components: *gql, match: [ 'object.level authori[sz]ation', 'missing authori[sz]ation', 'authori[sz]ation (bypass|flaw|gap|check)', 'privilege escalation', 'information (disclosure|exposure)'], capec: []}

@@ -363,10 +363,17 @@ class ThreatModel:
         # Use tm.findings (condition-matched, per-element) rather than tm._threats
         # (raw definitions with unresolved class-tuple targets that produce nonsense entries).
         expanded_pytm_threats: List[Tuple[Any, Any]] = []
+        # pytm >= 1.4's tm.process() only calls resolve() when its own command line asks
+        # for --report, --json or --stale_days, so the pytm threat library (XSS, injection,
+        # CSRF, ...) never produced a finding here. Resolve explicitly.
+        if not getattr(self.tm, 'findings', None):
+            self.tm.resolve()
         findings = getattr(self.tm, 'findings', []) or []
+        # pytm keeps elements at class level: keep findings on this model's own elements only.
+        own_ids = {id(e) for e in self._own_pytm_elements()}
         for finding in findings:
             element = getattr(finding, 'element', None)
-            if element is not None:
+            if element is not None and id(element) in own_ids:
                 expanded_pytm_threats.append((finding, element))
         if expanded_pytm_threats:
             logging.info(f"Loaded {len(expanded_pytm_threats)} pytm findings.")
@@ -387,6 +394,14 @@ class ThreatModel:
         self._perform_mitre_analysis()
 
         return self.grouped_threats
+
+    def _own_pytm_elements(self) -> List[Any]:
+        """pytm objects declared by this model (named elements, dataflows, boundaries)."""
+        out: List[Any] = list(self._elements_by_name.values()) + list(self.dataflows)
+        for info in (self.boundaries or {}).values():
+            if isinstance(info, dict) and info.get('boundary') is not None:
+                out.append(info['boundary'])
+        return out
 
     def _apply_custom_threats(self) -> List[Tuple[CustomThreat, Any]]:
         """

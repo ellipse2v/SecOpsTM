@@ -1,0 +1,49 @@
+# Sources:
+# - INL CyOTE, "Case Study: Ukraine 2015" (30 June 2022), https://cyote.inl.gov/content/uploads/24/2025/12/CyOTE-Case-Study_Ukraine-2015.pdf
+# - MITRE ATT&CK campaign C0028, https://attack.mitre.org/campaigns/C0028/
+# Technique lists: the 'uses' relationships of campaign C0028 in the STIX bundles the
+# repository ships (enterprise-attack.json v17.1, ics-attack.json v17.1);
+# tests/test_ukraine_benchmark.py checks they still match.
+case: ukraine_2015
+campaign: C0028
+title: 2015 Ukraine Electric Power Attack (Prykarpattyaoblenergo and two other distribution companies)
+model: threatModel_Template/Power_Distribution_Utility/model.md
+attack:  # ATT&CK Enterprise
+  - T1018  # Remote System Discovery
+  - T1040  # Network Sniffing
+  - T1055  # Process Injection
+  - T1056.001  # Keylogging
+  - T1059.005  # Visual Basic
+  - T1070.004  # File Deletion
+  - T1071.001  # Web Protocols
+  - T1078  # Valid Accounts
+  - T1105  # Ingress Tool Transfer
+  - T1112  # Modify Registry
+  - T1133  # External Remote Services
+  - T1136.002  # Domain Account
+  - T1204.002  # Malicious File
+  - T1218.011  # Rundll32
+  - T1562.001  # Disable or Modify Tools
+  - T1566.001  # Spearphishing Attachment
+  - T1570  # Lateral Tool Transfer
+ics:  # ATT&CK for ICS
+  - T0803  # Block Command Message
+  - T0804  # Block Reporting Message
+  - T0805  # Block Serial COM
+  - T0813  # Denial of Control
+  - T0814  # Denial of Service
+  - T0816  # Device Restart/Shutdown
+  - T0822  # External Remote Services
+  - T0823  # Graphical User Interface
+  - T0826  # Loss of Availability
+  - T0827  # Loss of Control
+  - T0828  # Loss of Productivity and Revenue
+  - T0831  # Manipulation of Control
+  - T0846  # Remote System Discovery
+  - T0855  # Unauthorized Command Message
+  - T0857  # System Firmware
+  - T0859  # Valid Accounts
+  - T0867  # Lateral Tool Transfer
+  - T0884  # Connection Proxy
+  - T0885  # Commonly Used Port
+  - T0886  # Remote Services
