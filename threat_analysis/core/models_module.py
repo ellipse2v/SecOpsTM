@@ -20,6 +20,7 @@ from pytm import TM, Boundary, Actor, Server, Dataflow, Data, Classification, Li
 from collections import defaultdict
 from typing import List, Dict, Any, Optional, Tuple
 import logging
+import os
 import re
 from enum import Enum
 from pathlib import Path
@@ -365,8 +366,11 @@ class ThreatModel:
         expanded_pytm_threats: List[Tuple[Any, Any]] = []
         # pytm >= 1.4's tm.process() only calls resolve() when its own command line asks
         # for --report, --json or --stale_days, so the pytm threat library (XSS, injection,
-        # CSRF, ...) never produced a finding here. Resolve explicitly.
-        if not getattr(self.tm, 'findings', None):
+        # CSRF, ...) never produces a finding here. It is opt-in: with no controls declared it
+        # puts the same 15 threats (format string, LDAP injection, 6 XSS variants...) on every
+        # element, about 300 per model, and the rules cover the relevant ones.
+        use_library = os.environ.get("SECOPSTM_PYTM_LIBRARY", "").lower() == "true"
+        if use_library and not getattr(self.tm, 'findings', None):
             self.tm.resolve()
         findings = getattr(self.tm, 'findings', []) or []
         # pytm keeps elements at class level: keep findings on this model's own elements only.

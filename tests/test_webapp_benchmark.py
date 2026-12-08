@@ -91,13 +91,14 @@ def test_owasp_rules_only_target_application_components():
                      "payment-gateway", "llm-app"}
     for r in WEB_APP_SERVER_RULES:
         if r["conditions"]["type"] in ("web-server", "app-server", "faas"):
-            assert r["conditions"]["internet_facing"] is True
+            assert r["conditions"]["exposed"] is True
     assert all(r in THREAT_RULES["servers"] for r in WEB_APP_SERVER_RULES)
 
 
 def test_pytm_threat_library_produces_findings(monkeypatch):
-    """tm.process() only resolves threats when the pytm CLI asks for a report; SecOpsTM must
-    resolve them itself, or the whole pytm threat library is silently skipped."""
+    """The pytm threat library is opt-in: tm.process() only resolves it when the pytm CLI asks
+    for a report, so SecOpsTM resolves it itself when SECOPSTM_PYTM_LIBRARY=true."""
+    monkeypatch.setenv("SECOPSTM_PYTM_LIBRARY", "true")
     monkeypatch.setattr(sys, "argv", [sys.argv[0]])  # pytm parses sys.argv in process()
     tm = ThreatModel("pytm findings", "")
     ModelParser(tm, tm.mitre_mapper).parse_markdown(
