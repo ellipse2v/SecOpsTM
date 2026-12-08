@@ -50,11 +50,15 @@ _SERVER_ANCHORS = ("T1190", "T1210")
 _CATEGORY_ANCHORS = (
     "T1078", "T1557",        # Spoofing
     "T1565",                 # Tampering
-    "T1070", "T1562.001",    # Repudiation
-    "T1005", "T1040",        # Information Disclosure
+    "T1562.001",             # Repudiation
+    "T1040",                 # Information Disclosure
     "T1499", "T1498",        # Denial of Service
-    "T1068",                 # Elevation of Privilege
 )
+
+# A managed service has no desktop, registry or USB port: only techniques ATT&CK lists for
+# these platforms apply to it.
+_MANAGED_PLATFORMS = frozenset({"IaaS", "SaaS", "Containers", "Identity Provider", "Office Suite"})
+_platforms: Dict[str, Set[str]] = {}
 
 _names: Optional[Dict[str, str]] = None
 _tactics: Dict[str, List[str]] = {}
@@ -69,6 +73,7 @@ def technique_names() -> Dict[str, str]:
             for ref in tech.get("external_references", []):
                 if ref.get("source_name") == "mitre-attack" and ref.get("external_id"):
                     names[ref["external_id"]] = tech.get("name", "")
+                    _platforms[ref["external_id"]] = set(tech.get("x_mitre_platforms") or [])
                     _tactics[ref["external_id"]] = [
                         p["phase_name"] for p in tech.get("kill_chain_phases", [])
                         if p.get("kill_chain_name") == "mitre-attack"
@@ -89,6 +94,7 @@ def candidate_techniques(
     asset_attrs: Optional[Dict[str, Any]] = None,
     services: Optional[Iterable[str]] = None,
     credentials_stored: bool = False,
+    cloud_managed: bool = False,
     limit: int = MAX_CANDIDATES,
 ) -> List[Tuple[str, str]]:
     """Ranked (ID, name) pairs an LLM may use for a threat on this component."""
@@ -109,6 +115,8 @@ def candidate_techniques(
                 credentials_stored=credentials_stored,
             ):
                 best[tech.id] = max(best.get(tech.id, 0.0), tech.score)
+        if cloud_managed:
+            best = {i: s for i, s in best.items() if _platforms.get(i, set()) & _MANAGED_PLATFORMS}
         entry = mapper._load_asset_types().get(mapper._normalize_type(asset_type), {})
         for key in entry.get("key_techniques", []):
             best[key] = max(best.get(key, 0.0), 10.0)  # the registry's own choice first

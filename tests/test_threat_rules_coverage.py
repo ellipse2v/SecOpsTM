@@ -58,6 +58,8 @@ FIXTURE_DSL = """# System Model: Rule Coverage
 - **Admin Console**: boundary="Internal", type=management-server, can_pivot=True, has_management_interface=True, is_public=True, machine=serverless
 - **Source Repo**: boundary="Internal", type=git-repo
 - **Sensor**: boundary="Internal", type=iot-device
+- **Site Gateway**: boundary="Internal", type=iot-gateway
+- **Site Router**: boundary="Internal", type=router
 - **Billing App**: boundary="Internal", type=app-service
 - **Shipping App**: boundary="Internal", type=app-service
 - **Web Front**: boundary="DMZ", type="web_server"
@@ -77,12 +79,35 @@ FIXTURE_DSL = """# System Model: Rule Coverage
 - **Engineering PC**: boundary="Internal", type="engineering_workstation"
 - **OT Jump Host**: boundary="Internal", type="ot_jump_host"
 - **Control UPS**: boundary="Internal", type=ups
+- **Cloud Roles**: boundary="Internal", type=iam
+- **Login Provider**: boundary="Internal", type="identity_provider"
+- **Vault**: boundary="Internal", type="secrets_manager"
+- **Key Service**: boundary="Internal", type=pki
+- **Media Store**: boundary="Internal", type="object_storage"
+- **Build Server**: boundary="Internal", type=cicd
+- **Code Host**: boundary="Internal", type=repository
+- **Container Images**: boundary="Internal", type="container_registry"
+- **Edge Cache**: boundary="DMZ", type=cdn
+- **Web Filter**: boundary="DMZ", type=waf
+- **Warehouse**: boundary="Internal", type="data_warehouse"
+- **Lakehouse**: boundary="Internal", type="data_lakehouse"
+- **Dashboards**: boundary="Internal", type="bi_tools"
+- **Query Engine**: boundary="Internal", type="analytics_engine"
+- **Nightly Load**: boundary="Internal", type="etl_tools"
+- **App Cluster**: boundary="Internal", type="kubernetes_cluster"
+- **Staff VPN**: boundary="DMZ", type="vpn_gateway"
+- **Backup Vault**: boundary="Internal", type=backup
 
 ## Data
 - **DB Password**: type=credentials, classification=SECRET
 - **Signing Key**: type=secret, classification=TOP_SECRET
 
 ## Dataflows
+- **Manage Site Gateway**: from="Admin Console", to="Site Gateway", protocol=SSH
+- **Manage Sensor**: from="Admin Console", to="Sensor", protocol=SSH
+- **Manage Site Router**: from="Admin Console", to="Site Router", protocol=SSH
+- **Manage Core Switch**: from="Admin Console", to="Core Switch", protocol=SSH
+- **Manage Edge Firewall**: from="Admin Console", to="Edge Firewall", protocol=SSH
 - **Internet To Edge**: from="Attacker", to="Edge LB", protocol=HTTP, authentication=none
 - **Edge To DB**: from="Edge LB", to="Orders DB", protocol=FTP, data="DB Password", authentication=none, authorization=none, readonly=False, vpn=False, ip_filtered=False
 - **Repo To Registry**: from="Source Repo", to="Image Registry", protocol=HTTPS, data="Signing Key"
@@ -99,6 +124,7 @@ FIXTURE_DSL = """# System Model: Rule Coverage
 - **Relay GOOSE**: from="Field RTU", to="Feeder Relay", protocol=IEC-61850
 - **Historian Feed**: from="Control Server", to="Historian", protocol=OPC-DA
 - **Serial Link**: from="Serial Gateway", to="Feeder Relay", protocol=Serial
+- **Save Upload**: from="Public App", to="Upload Share", protocol=SMB
 """
 
 _SECTIONS = {"servers": "servers", "dataflows": "dataflows", "actors": "actors"}
@@ -256,8 +282,59 @@ def test_generic_server_threats_cover_untyped_servers():
         "# System Model: Generic\n\n## Servers\n- **Box**: machine=physical\n"
     )
     descriptions = _threats_on(tm, "Box")
-    for prefix in ("Unpatched OS", "Insecure security configuration", "Unauthorized privilege escalation", "Lack of monitoring"):
-        assert any(d.startswith(prefix) for d in descriptions)
+    assert len(descriptions) == 1 and descriptions[0].startswith("Unpatched software")
+
+
+def _parse(dsl):
+    tm = ThreatModel("Evidence", "")
+    ModelParser(tm, tm.mitre_mapper).parse_markdown("# System Model: Evidence\n\n" + dsl)
+    return tm
+
+
+def test_managed_services_get_no_host_or_layer2_threat():
+    tm = _parse("""## Servers
+- **NAT Gateway**: type=switch, description="AWS NAT gateway"
+- **Batch Job**: machine=serverless
+- **Build Host**: description="AWS EC2 instance"
+""")
+    assert _threats_on(tm, "NAT Gateway") == []
+    assert not any("Unpatched" in d for d in _threats_on(tm, "Batch Job"))
+    assert any("Unpatched" in d for d in _threats_on(tm, "Build Host"))
+
+
+def test_exposure_is_read_from_the_dataflows():
+    tm = _parse("""## Boundaries
+- **Net**: isTrusted=False
+- **LAN**: isTrusted=True
+
+## Actors
+- **Visitor**: boundary="Net"
+
+## Servers
+- **Balancer**: boundary="LAN", type=load-balancer
+- **Shop**: boundary="LAN", type=web-server
+- **Intranet**: boundary="LAN", type=web-server
+- **Closed**: boundary="LAN", type=web-server, internet_facing=False
+
+## Dataflows
+- **In**: from="Visitor", to="Balancer", protocol=HTTPS
+- **Forward**: from="Balancer", to="Shop", protocol=HTTPS
+- **Forward Closed**: from="Balancer", to="Closed", protocol=HTTPS
+- **Internal**: from="Shop", to="Intranet", protocol=HTTPS
+""")
+    exposed = {n for n in ("Shop", "Intranet", "Closed") if any("Injection" in d for d in _threats_on(tm, n))}
+    assert exposed == {"Shop"}
+
+
+def test_unencrypted_credentials_flow_is_reported_once(model):
+    hits = [d for d in _threats_on(model, "Shipping To DB") if "unencrypted" in d and "Chained" not in d]
+    assert len(hits) == 1
+
+
+def test_unspecified_authentication_is_not_a_spoofing_threat(model):
+    assert not any("authentication" in d for d in _spoofing_threats(model, "Operator To Console"))
+    assert not any("lack of authentication" in d or "without proper authentication" in d
+                   for d in _spoofing_threats(model, "Billing To Shipping"))
 
 
 def test_victim_threats_skip_an_actor_without_an_account():
@@ -280,6 +357,25 @@ def test_victim_threats_skip_an_actor_without_an_account():
     threats = RuleBasedThreatGenerator(tm).generate_threats()
     intruder = [t["description"] for t in threats if t["component"] == "Intruder"]
     clerk = [t["description"] for t in threats if t["component"] == "Clerk"]
-    assert not any("phishing" in d or "Repudiation" in d for d in intruder)
+    assert not any("Phishing" in d or "stolen account" in d for d in intruder)
     assert any("may attempt to inject" in d for d in intruder)
-    assert any("phishing" in d for d in clerk) and any("Repudiation" in d for d in clerk)
+    assert any("Phishing" in d for d in clerk) and any("stolen account" in d for d in clerk)
+
+
+def test_log_erasure_is_reported_only_when_no_collector_receives_the_logs():
+    tm = _parse("""## Servers
+- **DC Alone**: type=domain-controller
+- **DC Logged**: type=domain-controller
+- **Admin**: type=management-server
+- **Collector**: type=siem
+- **Modem**: type=iot-gateway
+
+## Dataflows
+- **Logs**: from="DC Logged", to="Collector", protocol=TCP
+- **Admin Logs**: from="Admin", to="Collector", protocol=syslog
+- **Manage**: from="Admin", to="Modem", protocol=TCP
+""")
+    assert any("clears its event logs" in d for d in _threats_on(tm, "DC Alone"))
+    assert not any("clears its event logs" in d for d in _threats_on(tm, "DC Logged"))
+    assert not any("erases the trace" in d for d in _threats_on(tm, "Admin"))
+    assert any("overwrite the firmware" in d for d in _threats_on(tm, "Manage"))

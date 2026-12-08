@@ -59,8 +59,9 @@ def test_every_case_has_a_model_and_a_sourced_ground_truth():
 
 
 def test_viasat_regression_floor(monkeypatch):
-    """Baseline of 2026-12-05 without LLM: 11/27 ATT&CK techniques. Raise the floor as rules land."""
+    """Without LLM: 13/27 ATT&CK techniques since the management server rules of 2026-12-08.
+    Raise the floor as rules land."""
     monkeypatch.setattr(sys, "argv", [sys.argv[0]])
     result = bench.run_case(bench.FIXTURES / "viasat_kasat", use_ai=False)
     assert result.attack_paths > 0
-    assert len(result.attack.found) >= 11
+    assert len(result.attack.found) >= 13

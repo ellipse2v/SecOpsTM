@@ -97,7 +97,10 @@ def test_it_assets_get_no_ics_techniques():
 
 
 # Baseline of 2026-12-06 without LLM (Enterprise found, ICS found). Raise as rules land.
-FLOORS = {"ukraine_2015": (8, 12), "ukraine_2016": (5, 5), "ukraine_2022": (1, 3)}
+# 2026-12-07: Enterprise floors lowered from 8 and 5. The lost hits (T1070, T1562, T1098...) came
+# from generic rules that fired on every server and actor, not from the OT model.
+# 2026-12-08: raised with the domain controller rules.
+FLOORS = {"ukraine_2015": (9, 12), "ukraine_2016": (7, 5), "ukraine_2022": (3, 3)}
 
 
 @pytest.mark.parametrize("case", CASES)

@@ -302,6 +302,9 @@ class MitreMapping:
 
         explicit_capec_ids = threat.get("capec_ids", [])
         explicit_attack_ids = threat.get("attack_ids") or []
+        if threat.get("attack_ids_reviewed") and not explicit_attack_ids:
+            # A reviewer found that no technique fits: guessing one through CAPEC adds noise.
+            return {"techniques": [], "capecs": []}
         if not explicit_capec_ids:
             # No CAPEC IDs provided — derive from STRIDE category, narrowed to the patterns
             # relevant to this specific threat (see _rank_capecs_by_relevance).
@@ -350,7 +353,8 @@ class MitreMapping:
 
         # Fallback: if explicit CAPEC IDs were provided but none mapped to ATT&CK techniques,
         # fall back to the stride_category lookup so reports are never empty.
-        if explicit_capec_ids and not found_techniques and stride_category:
+        # Not when the threat names its techniques: none is better than unrelated ones.
+        if explicit_capec_ids and not explicit_attack_ids and not found_techniques and stride_category:
             capec_list = self._rank_capecs_by_relevance(
                 threat.get("description", ""), self.stride_to_capec.get(stride_category, [])
             )

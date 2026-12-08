@@ -70,6 +70,10 @@ STOPWORDS = {"aws", "amazon", "the", "and", "of", "for", "a", "an", "to", "funct
 ELEMENT_LINE = re.compile(r'^- \*\*(?P<name>.+?)\*\*:(?P<attrs>.*)$')
 ATTR = re.compile(r'(\w+)="([^"]*)"')
 
+# Scenarios (alphabetical) used to work on the rules. The others are held out: do not read them
+# or tune on them, and run --split holdout only to check a finished change.
+DEV_SCENARIOS = 30
+
 logger = logging.getLogger("acse_benchmark")
 
 
@@ -281,8 +285,10 @@ def print_report(results: List[CaseResult], summary: dict, verbose: bool) -> Non
 
 def main(argv: Optional[List[str]] = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--cases", nargs="+", help="scenario names (default: all)")
-    parser.add_argument("--limit", type=int, help="only the first N scenarios")
+    parser.add_argument("--cases", nargs="+", help="scenario names (default: the whole split)")
+    parser.add_argument("--split", choices=["dev", "holdout", "all"], default="dev",
+                        help="dev: the first 30 scenarios (default); holdout: the 70 kept unseen")
+    parser.add_argument("--limit", type=int, help="only the first N scenarios of the split")
     parser.add_argument("--ai", action="store_true", help="let the configured LLM add STRIDE threats")
     parser.add_argument("--no-paths", action="store_true", help="skip GDAF attack paths (faster)")
     parser.add_argument("--out", type=Path, help="write per-scenario results and the summary as JSON")
@@ -292,6 +298,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     logging.basicConfig(level=logging.WARNING)
 
     names = args.cases or sorted(p.name for p in FIXTURES.iterdir() if (p / "ground_truth.yaml").exists())
+    if not args.cases and args.split != "all":
+        names = names[:DEV_SCENARIOS] if args.split == "dev" else names[DEV_SCENARIOS:]
     if args.limit:
         names = names[: args.limit]
     capec_cwe = load_capec_cwe()

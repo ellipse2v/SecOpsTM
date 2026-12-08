@@ -43,44 +43,39 @@
 # }
 # -----------------------------------------------------------------------------
 
+from threat_analysis.cloud_service_rules import CLOUD_SERVICE_RULES
 from threat_analysis.web_app_rules import WEB_APP_SERVER_RULES
 
 THREAT_RULES = {
     "servers": [
         # Application layer (OWASP Top 10, API Top 10, LLM Top 10): see web_app_rules.py
         *WEB_APP_SERVER_RULES,
-        # Generic Server Threats (Original)
+        # Identity, secrets, storage, delivery, data services: see cloud_service_rules.py
+        *CLOUD_SERVICE_RULES,
+        # Fallback for a server no type-specific rule covers. One threat, not a checklist,
+        # and none on a managed service: its provider patches the host.
         {
             "conditions": {},
+            "unless": [{"cloud_managed": True}, {"exposed": True}],
             "threats": [
                 {
-                    "description": "Unpatched OS or software vulnerabilities on {name} leading to system compromise",
-                    "stride_category": "Tampering",
-                    "attack_ids": ["T1190", "T1210", "T1068"],
-                    "impact": 4,
-                    "likelihood": 4
-                },
-                {
-                    "description": "Insecure security configuration or hardening on {name} leading to information exposure",
-                    "stride_category": "Information Disclosure",
-                    "attack_ids": ["T1046", "T1552.001", "T1602"],
-                    "impact": 3,
-                    "likelihood": 3,
-                    "capec_ids": ["CAPEC-511"]
-                },
-                {
-                    "description": "Unauthorized privilege escalation on {name} due to misconfiguration or vulnerability",
+                    "description": "Unpatched software or weak configuration on {name} exploited to take control of it",
                     "stride_category": "Elevation of Privilege",
-                    "attack_ids": ["T1068", "T1078"],
-                    "impact": 5,
-                    "likelihood": 4,
-                    "capec_ids": ["CAPEC-180", "CAPEC-233"]
-                },
+                    "attack_ids": ["T1210"],
+                    "impact": 4,
+                    "likelihood": 3
+                }
+            ]
+        },
+        {
+            "conditions": {},
+            "unless": [{"cloud_managed": True}, {"exposed": False}],
+            "threats": [
                 {
-                    "description": "Lack of monitoring or logging on {name}, preventing detection of malicious activities and enabling repudiation",
-                    "stride_category": "Repudiation",
-                    "attack_ids": ["T1070", "T1562.001"],
-                    "impact": 3,
+                    "description": "Unpatched software or weak configuration on exposed server {name} exploited from outside to take control of it",
+                    "stride_category": "Elevation of Privilege",
+                    "attack_ids": ["T1190"],
+                    "impact": 4,
                     "likelihood": 4
                 }
             ]
@@ -142,7 +137,7 @@ THREAT_RULES = {
                 {
                     "description": "Unauthorized access to sensitive data stored in {name} leading to data breach",
                     "stride_category": "Information Disclosure",
-                    "attack_ids": ["T1213", "T1005"],
+                    "attack_ids": ["T1213"],
                     "impact": 5,
                     "likelihood": 4,
                     "capec_ids": ["CAPEC-1"]
@@ -249,13 +244,6 @@ THREAT_RULES = {
             "conditions": {"type": "load-balancer"},
             "threats": [
                 {
-                    "description": "Session hijacking or fixation attack against the {name} leading to unauthorized access",
-                    "stride_category": "Spoofing",
-                    "attack_ids": ["T1539", "T1550.004"],
-                    "impact": 3,
-                    "likelihood": 3
-                },
-                {
                     "description": "Weak SSL/TLS configuration or ciphers used by {name} leading to information disclosure",
                     "stride_category": "Information Disclosure",
                     "attack_ids": ["T1557", "T1040"],
@@ -267,6 +255,7 @@ THREAT_RULES = {
         },
         {
             "conditions": {"type": "switch"},
+            "unless": {"cloud_managed": True},
             "threats": [
                 {
                     "description": "VLAN hopping attack to gain access to unauthorized network segments through {name} for privilege escalation",
@@ -345,6 +334,13 @@ THREAT_RULES = {
                     "attack_ids": ["T1190", "T1078"],
                     "impact": 5,
                     "likelihood": 4
+                },
+                {
+                    "description": "Stolen access token replayed against {name} to call the backend as its owner",
+                    "stride_category": "Spoofing",
+                    "attack_ids": ["T1550.001"],
+                    "impact": 4,
+                    "likelihood": 3
                 }
             ]
         },
@@ -500,7 +496,7 @@ THREAT_RULES = {
                 {
                     "description": "No audit trail of data changes in {name}, so modifications cannot be attributed to a user",
                     "stride_category": "Repudiation",
-                    "attack_ids": ["T1070"],
+                    "attack_ids": ["T1562.001"],
                     "impact": 3,
                     "likelihood": 3
                 }
@@ -524,7 +520,7 @@ THREAT_RULES = {
                 {
                     "description": "Log deletion or tampering on {name} erases the evidence of an intrusion",
                     "stride_category": "Repudiation",
-                    "attack_ids": ["T1070", "T1562.006"],
+                    "attack_ids": ["T1562.006"],
                     "impact": 4,
                     "likelihood": 3
                 }
@@ -535,6 +531,8 @@ THREAT_RULES = {
         # Original Rules
         {
             "conditions": {"is_encrypted": False},
+            # The sensitive-data and credentials rules below state the same fact more precisely.
+            "unless": [{"contains_sensitive_data": True}, {"authentication": "credentials"}, {"data.type": "credentials"}],
             "threats": [
                 {
                     "description": "Data interception on an unencrypted channel from {source.name} to {sink.name} (Man-in-the-Middle attack)",
@@ -546,7 +544,8 @@ THREAT_RULES = {
             ]
         },
         {
-            "conditions": {"is_authenticated": False},
+            "conditions": {"is_authenticated": False, "authentication": "none"},
+            "unless": {"crosses_trust_boundary": True},
             "threats": [
                 {
                     "description": "Spoofing of data from {source.name} to {sink.name} due to lack of authentication",
@@ -559,6 +558,7 @@ THREAT_RULES = {
         },
         {
             "conditions": {"contains_sensitive_data": True, "is_encrypted": False},
+            "unless": [{"authentication": "credentials"}, {"data.type": "credentials"}],
             "threats": [
                 {
                     "description": "Sensitive data transmitted in cleartext from {source.name} to {sink.name}, leading to critical information disclosure",
@@ -570,12 +570,12 @@ THREAT_RULES = {
             ]
         },
         {
-            "conditions": {"crosses_trust_boundary": True, "is_authenticated": False},
+            "conditions": {"crosses_trust_boundary": True, "is_authenticated": False, "authentication": "none"},
             "threats": [
                 {
                     "description": "Potential for spoofing attacks on data crossing trust boundaries from {source.name} to {sink.name} without proper authentication",
                     "stride_category": "Spoofing",
-                    "attack_ids": ["T1557", "T1199"],
+                    "attack_ids": ["T1557"],
                     "impact": 4,
                     "likelihood": 4
                 }
@@ -607,6 +607,7 @@ THREAT_RULES = {
         },
         {
             "conditions": {"data.type": "credentials", "is_encrypted": False},
+            "unless": {"authentication": "credentials"},
             "threats": [
                 {
                     "description": "Critical Spoofing/Info Disclosure: Credentials for {sink.name} are sent unencrypted from {source.name}.",
@@ -690,31 +691,7 @@ THREAT_RULES = {
             ]
         },
 
-        {
-            "conditions": {"protocol": "FTP"},
-            "threats": [
-                {
-                    "description": "Information Disclosure: Insecure FTP protocol between {source.name} and {sink.name} exposes credentials in cleartext.",
-                    "stride_category": "Information Disclosure",
-                    "attack_ids": ["T1040", "T1048.003"],
-                    "impact": 4,
-                    "likelihood": 4
-                }
-            ]
-        },
         # --- NEW RULES BASED ON DATAFLOW ATTRIBUTES ---
-        {
-            "conditions": {"authentication": "none", "crosses_trust_boundary": True},
-            "threats": [
-                {
-                    "description": "Spoofing risk on dataflow from {source.name} to {sink.name} as it crosses a trust boundary with no authentication.",
-                    "stride_category": "Spoofing",
-                    "attack_ids": ["T1557", "T1199"],
-                    "impact": 4,
-                    "likelihood": 4
-                }
-            ]
-        },
         {
             "conditions": {"authentication": "credentials", "is_encrypted": False},
             "threats": [
@@ -808,23 +785,30 @@ THREAT_RULES = {
             "unless": {"authenticity": "none"},
             "threats": [
                 {
-                    "description": "Identity spoofing of the actor {name} via phishing or credential theft",
+                    "description": "Identity spoofing of the actor {name} with a stolen account",
                     "stride_category": "Spoofing",
-                    "attack_ids": ["T1566", "T1078"],
+                    "attack_ids": ["T1078"],
                     "impact": 3,
                     "likelihood": 3
-                },
+                }
+            ]
+        },
+        # Insiders: they hold rights worth phishing for or abusing.
+        {
+            "conditions": {"isTrusted": True},
+            "unless": {"authenticity": "none"},
+            "threats": [
                 {
-                    "description": "Repudiation of critical actions performed by {name} due to insufficient logging or non-repudiation controls",
-                    "stride_category": "Repudiation",
-                    "attack_ids": ["T1070"],
-                    "impact": 3,
+                    "description": "Phishing of {name} to obtain their access to the system",
+                    "stride_category": "Spoofing",
+                    "attack_ids": ["T1566"],
+                    "impact": 4,
                     "likelihood": 3
                 },
                 {
                     "description": "Privilege abuse by actor {name} to gain unauthorized access or perform unauthorized actions",
                     "stride_category": "Elevation of Privilege",
-                    "attack_ids": ["T1078", "T1098"],
+                    "attack_ids": ["T1078"],
                     "impact": 4,
                     "likelihood": 3,
                     "capec_ids": ["CAPEC-122"]
@@ -979,3 +963,52 @@ _OT_FLOW_RULES = [
 
 THREAT_RULES["servers"].extend(_OT_SERVER_RULES)
 THREAT_RULES["dataflows"].extend(_OT_FLOW_RULES)
+
+# -----------------------------------------------------------------------------
+# On-premises administration: what a compromised domain controller or management
+# server gives an attacker
+# -----------------------------------------------------------------------------
+
+_ADMIN_SERVER_RULES = [
+    {
+        "conditions": {"type": "domain-controller"},
+        "threats": [
+            _ot("An attacker with administrator rights on {name} creates or alters domain accounts to keep "
+                "their access", "Elevation of Privilege", ["T1098", "T1136.002"]),
+            _ot("A group policy changed on {name} runs malware (wiper, ransomware) on every machine of the "
+                "domain through a scheduled task", "Tampering", ["T1484.001", "T1053.005"]),
+            _ot("The domain password database (ntds.dit) is copied from {name}", "Information Disclosure",
+                ["T1003.003"]),
+        ],
+    },
+    {
+        "conditions": {"type": "domain-controller", "logs_collected": False},
+        "threats": [
+            _ot("An intruder on {name} clears its event logs and turns auditing off: the model shows no "
+                "copy of these logs elsewhere", "Repudiation", ["T1070.001", "T1562.002"], impact=4),
+        ],
+    },
+    {
+        "conditions": {"type": "management-server", "logs_collected": False},
+        "threats": [
+            _ot("An intruder on {name} erases the trace of the commands sent to the systems it manages: "
+                "the model shows no copy of its logs elsewhere", "Repudiation", ["T1070"], impact=4),
+        ],
+    },
+]
+
+# Equipment that a bad firmware or configuration puts out of service until someone replaces it.
+_ADMIN_FLOW_RULES = [
+    {
+        "conditions": {"source.type": "management-server", "sink.type": sink},
+        "threats": [
+            _ot("An attacker on {source.name} uses its legitimate management channel to overwrite the "
+                "firmware or memory of {sink.name} and put it out of service", "Denial of Service",
+                ["T1495"]),
+        ],
+    }
+    for sink in ("iot-gateway", "iot-device", "router", "switch", "firewall")
+]
+
+THREAT_RULES["servers"].extend(_ADMIN_SERVER_RULES)
+THREAT_RULES["dataflows"].extend(_ADMIN_FLOW_RULES)

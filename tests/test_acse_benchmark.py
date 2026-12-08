@@ -252,15 +252,18 @@ def test_colons_are_removed_from_names_and_generic_iot_devices_are_actors():
 
 
 def test_acse_regression_floor_on_two_scenarios():
-    """Baseline without LLM (2026-12-06): 8 of the 13 expert ATT&CK techniques of these
-    two scenarios. Raise the floor when the rules improve, never lower it."""
+    """Without LLM: 7 of the 13 expert ATT&CK techniques of these two scenarios. It was 8 until
+    2026-12-07, with techniques that the generic rules put on every server of every model.
+    Few threats matter as much as recall, hence the ceiling."""
     import sys as _sys
     _sys.argv = [_sys.argv[0]]
     capec_cwe = bench.load_capec_cwe()
-    found = expected = 0
+    found = expected = threats = 0
     for case in ("app-runner", "efs-filesystem"):
         r = bench.run_case(bench.FIXTURES / case, False, capec_cwe, with_paths=False)
         found += len(r.attack.found)
         expected += r.attack.expected
+        threats += r.threats
     assert expected == 13
-    assert found >= 8
+    assert found >= 7
+    assert threats <= 70  # 720 with the pytm library, see SECOPSTM_PYTM_LIBRARY

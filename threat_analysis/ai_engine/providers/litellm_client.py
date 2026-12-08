@@ -204,6 +204,11 @@ class LiteLLMClient:
             self.ai_online = True
             return True
         except Exception as e:
+            if type(e).__name__ == "RateLimitError":
+                # The server answered. Real calls retry; turning AI off would lose the whole run.
+                logging.warning("AI health check rate-limited — %s is reachable", self.model_name)
+                self.ai_online = True
+                return True
             logging.error("[%.3fs] AI health check FAILED — model=%s url=%s",
                           time.time() - check_start_time, self.model_name, target)
             self._log_ssl_error(e, f"check_connection({self.model_name})")
@@ -238,7 +243,7 @@ class LiteLLMClient:
                                 type(e).__name__, attempt + 1, retries, delay)
                 await asyncio.sleep(delay)
 
-    async def generate_content(self, prompt: str, system_prompt: str, stream: Optional[bool] = None, output_format: str = "text", max_tokens: Optional[int] = None, timeout: Optional[float] = None, temperature: Optional[float] = None):
+    async def generate_content(self, prompt: str, system_prompt: str, stream: Optional[bool] = None, output_format: str = "text", max_tokens: Optional[int] = None, timeout: Optional[float] = None, temperature: Optional[float] = None, model: Optional[str] = None):
         """
         Generates content using LiteLLM.
         Can yield chunks if streaming is enabled.
@@ -247,6 +252,7 @@ class LiteLLMClient:
         timeout overrides the provider config value when provided (useful for batch calls).
         temperature overrides the provider config value when provided (0.0 = greedy —
         used by the Red/Blue debate to reduce run-to-run variance).
+        model names another model of the same provider for this call.
         """
         if not self.ai_online or not self._litellm_module:
             raise RuntimeError("AI server is not available or litellm not loaded. This feature is disabled.")
@@ -260,7 +266,7 @@ class LiteLLMClient:
         effective_timeout = timeout if timeout is not None else self.provider_config.get('timeout', 30)
         effective_temperature = temperature if temperature is not None else self.provider_config.get('temperature', 0.7)
         completion_params = {
-            "model": self.model_name,
+            "model": f"{self.model_name.split('/')[0]}/{model}" if model else self.model_name,
             "messages": messages,
             "stream": self.stream if stream is None else stream,
             "temperature": effective_temperature,

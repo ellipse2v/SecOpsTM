@@ -24,7 +24,7 @@ from threat_analysis.server.ai_service import AIService
 SQLI = {"title": "SQL injection in product search", "category": "Tampering", "attack_ids": ["T1190"],
         "confidence": 0.8}
 SQLI_2 = {"title": "Injected SQL through the search filter", "category": "Tampering",
-          "attack_ids": ["T1190.000"], "confidence": 0.9}
+          "attack_ids": ["T1190"], "confidence": 0.9}
 FIX = {"title": "Session fixation on login", "category": "Spoofing", "confidence": 0.9}
 DOS = {"title": "Flood of search requests exhausts the pool", "category": "Denial of Service"}
 
