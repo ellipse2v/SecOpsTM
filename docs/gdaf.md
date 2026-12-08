@@ -400,7 +400,17 @@ A JSON array of all `AttackScenario` objects:
 
 ### `.afb` files
 
-One Attack Flow `.afb` file per scenario, written to `output/gdaf/<objective_id>/<actor_id>_<scenario_id>.afb`. These files are valid Attack Flow JSON that can be opened in the [Attack Flow Builder](https://center-for-threat-informed-defense.github.io/attack-flow/ui/) web application.
+One Attack Flow `.afb` file per scenario, written to `output/gdaf/<objective_id>/<actor_id>_<scenario_id>.afb`. These files follow the **Attack Flow v4.0** Builder format (CTID, November 2026) and open in the [Attack Flow Builder](https://center-for-threat-informed-defense.github.io/attack-flow/ui/) web application:
+
+- each action's TTP holds the ATT&CK tactic ID (`TA0001`; ICS techniques use the ICS matrix, e.g. `TA0106`) and technique ID;
+- blocks carry exactly the properties and anchors of the Builder templates (`generation/afb_format.py`); a `condition` (what the attacker gains) continues on its **True** branch;
+- each action links to its top 2 **MITRE D3FEND countermeasures** (v4 `countermeasure` blocks, below the action). `AttackFlowBuilder(..., countermeasures_per_action=0)` turns them off.
+
+The STIX export (`*_stix_attack_flow.json`) validates against `attack-flow-schema-2.0.0.json` (still the STIX extension version in Attack Flow v4) and adds the D3FEND countermeasures as `course-of-action` objects (`mitre-d3fend` external reference) linked by `mitigates` relationships. `tests/test_attack_flow_v4_conformance.py` checks both formats.
+
+### MITRE D3FEND countermeasures
+
+`external_data/d3fend_attack_mapping.json` holds the official ATT&CK → D3FEND links (489 techniques, 271 countermeasures), built by `tooling/build_d3fend_attack_mapping.py` from the D3FEND data that the Attack Flow Builder v4 bundles (d3fend.mitre.org itself is not always reachable). `core/d3fend_mapping.py` ranks a technique's countermeasures: links that D3FEND makes both directly and through one of the technique's ATT&CK mitigations first, then the most specific ones, mixing Harden / Isolate / Detect / Evict when the list is cut. The HTML report shows them per threat (D3FEND column, up to 6 per technique), per GDAF hop and per discovered attack path, plus the countermeasures that counter a step of the most GDAF scenarios.
 
 ### `opengraph.json` (BloodHound CE)
 

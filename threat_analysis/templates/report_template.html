@@ -1640,6 +1640,20 @@
               </div>
             </div>
             {% endif %}
+            {% if gdaf_d3fend %}
+            <div class="gdaf-d3fend" style="margin:0 0 14px 0;padding:10px 14px;border:1px solid var(--border-color);border-radius:8px;">
+              <div style="font-weight:600;margin-bottom:6px;">MITRE D3FEND countermeasures that counter a step of the most attack paths</div>
+              <ol style="margin:0 0 0 18px;padding:0;font-size:0.85rem;">
+                {% for c in gdaf_d3fend %}
+                <li>
+                  <a href="{{ c.url }}" target="_blank" class="mitre-link">{{ c.id }}: {{ c.name }}</a>
+                  {% if c.tactic %}<span style="font-size:.72rem;color:var(--text-secondary);">({{ c.tactic }})</span>{% endif %}
+                  counters a step of {{ c.paths }} of {{ c.total_paths }} scenario(s).
+                </li>
+                {% endfor %}
+              </ol>
+            </div>
+            {% endif %}
             <div style="max-height:480px; overflow-y:auto; overflow-x:auto;">
             <table class="gdaf-table">
               <thead>
@@ -1710,12 +1724,18 @@
                       {% endif %}
                       {% if hop.techniques %}
                       <div class="gdaf-hop-tech">
-                        Techniques: {{ hop.techniques | join(' &nbsp;|&nbsp; ') }}
+                        Techniques: {{ hop.techniques | join('  |  ') }}
                       </div>
                       {% endif %}
                       {% if hop.grants %}
                       <div class="gdaf-hop-tech">
                         Attacker gains: {{ hop.grants | join(', ') }}
+                      </div>
+                      {% endif %}
+                      {% if hop.d3fend %}
+                      <div class="gdaf-hop-tech">
+                        D3FEND:
+                        {% for c in hop.d3fend %}<a href="{{ c.url }}" target="_blank" class="mitre-link" title="{{ c.tactic }}">{{ c.id }} {{ c.name }}</a>{% if not loop.last %} &nbsp;|&nbsp; {% endif %}{% endfor %}
                       </div>
                       {% endif %}
                     </div>
@@ -1768,6 +1788,7 @@
                     <div class="gdaf-hop">
                       {{ h.target }}
                       <div class="gdaf-hop-tech">{{ h.technique_id }} — {{ h.technique_name }}{% if h.tactic %} ({{ h.tactic }}){% endif %}</div>
+                      {% if h.d3fend %}<div class="gdaf-hop-tech">D3FEND: {% for c in h.d3fend %}<a href="{{ c.url }}" target="_blank" class="mitre-link" title="{{ c.tactic }}">{{ c.id }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</div>{% endif %}
                     </div>
                     {% endfor %}
                   </td>
@@ -2151,7 +2172,7 @@
                                             {% if mitigation.id and mitigation.id not in _seen_d3f %}
                                             {% do _seen_d3f.append(mitigation.id) %}
                                             <li>
-                                              <a href="https://d3fend.mitre.org/technique/d3f:{{ mitigation.url_friendly_name }}" target="_blank" class="mitre-link">{{ mitigation.id }}: {{ mitigation.name }}</a>
+                                              <a href="https://d3fend.mitre.org/technique/d3f:{{ mitigation.url_friendly_name }}/" target="_blank" class="mitre-link">{{ mitigation.id }}: {{ mitigation.name }}</a>{% if mitigation.tactic %} <span style="font-size:.72rem;color:var(--text-secondary);">({{ mitigation.tactic }})</span>{% endif %}
                                               {% if mitigation.description and 'not found' not in mitigation.description %}
                                               <div style="font-size:.8rem;color:var(--text-secondary);margin-top:2px;">{{ mitigation.description }}</div>
                                               {% endif %}
