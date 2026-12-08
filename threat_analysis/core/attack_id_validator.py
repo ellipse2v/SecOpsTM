@@ -44,6 +44,7 @@ from pathlib import Path
 from typing import Dict, FrozenSet, List, Optional, Set, Tuple
 
 from threat_analysis.core import data_loader
+from threat_analysis.core.d3fend_mapping import known_countermeasure_ids
 
 logger = logging.getLogger(__name__)
 
@@ -147,7 +148,7 @@ class AttackIdValidator:
     def _load_d3fend_index(cls) -> FrozenSet[str]:
         """Build (or return cached) set of known D3FEND IDs."""
         if cls._d3fend_index is None:
-            cls._d3fend_index = frozenset(data_loader.load_d3fend_mapping().keys())
+            cls._d3fend_index = frozenset(data_loader.load_d3fend_mapping()) | known_countermeasure_ids()
         return cls._d3fend_index
 
     @classmethod

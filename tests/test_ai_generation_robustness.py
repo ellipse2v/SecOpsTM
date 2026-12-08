@@ -44,7 +44,7 @@ from threat_analysis.generation.report_ai_analysis import (
     _is_near_duplicate,
     _narrative_has_id_leakage,
 )
-from threat_analysis.generation.report_scoring import _ai_mitigations
+from threat_analysis.generation.report_scoring import _mitigations
 from threat_analysis.severity_calculator_module import SeverityCalculator
 
 REPO = Path(__file__).resolve().parents[1]
@@ -389,9 +389,9 @@ def test_near_duplicate_narrative_is_detected():
 
 
 def test_llm_mitigations_win():
-    assert _ai_mitigations({"mitigations": ["Rotate keys"]}, [{"mitre_mitigations": [{"name": "M"}]}]) == ["Rotate keys"]
+    assert _mitigations(["Rotate keys"], [{"mitre_mitigations": [{"name": "M"}]}]) == ["Rotate keys"]
 
 
 def test_cached_threat_falls_back_to_mitre_mitigations():
     techniques = [{"mitre_mitigations": [{"name": "Audit"}, {"name": "Audit"}]}]
-    assert _ai_mitigations({}, techniques) == ["Audit"]
+    assert _mitigations(None, techniques) == ["Audit"]

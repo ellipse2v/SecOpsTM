@@ -15,14 +15,15 @@
 """
 ModelCompletenessChecker — rates DSL quality for a ThreatModel.
 
-A complete model produces more accurate threat analysis.  This module scores
+A complete model produces more accurate threat analysis.  Completeness is not security:
+"is_encrypted=False" answers the question as well as "is_encrypted=True" does.  This module scores
 ten orthogonal dimensions of model quality, each with a weight.  The weighted
 average becomes the overall completeness score (0–100).
 
 Dimension                           Weight   What is checked
 ----------------------------------- -------  --------------------------------
-dataflows_authenticated             15 pts   % of dataflows with is_authenticated=True
-dataflows_encrypted                 15 pts   % of dataflows with is_encrypted=True
+dataflows_authenticated             15 pts   % of dataflows that state their authentication
+dataflows_encrypted                 15 pts   % of dataflows that state their encryption
 dataflows_have_protocol             10 pts   % of dataflows with a non-empty protocol
 boundaries_trust_defined            15 pts   % of boundaries with isTrusted explicitly set
 boundaries_have_description          5 pts   % of boundaries with a description
@@ -82,6 +83,12 @@ class CompletenessReport:
 
 def _ratio(passed: int, total: int) -> float:
     return passed / total if total else 1.0  # empty → full score (not penalised)
+
+
+def _states(dataflow: Any, key: str, *aliases: str) -> bool:
+    """True when the author wrote the property, or when it is true (an HTTPS flow is encrypted)."""
+    declared = getattr(dataflow, "declared_properties", None) or ()
+    return bool(getattr(dataflow, key, False)) or any(k in declared for k in (key, *aliases))
 
 
 def _pct_check(
@@ -152,10 +159,10 @@ def score_model(threat_model: Any) -> CompletenessReport:
 
     # ---- dataflow checks ----
     auth_count = sum(
-        1 for df in dataflows if getattr(df, "is_authenticated", False)
+        1 for df in dataflows if _states(df, "is_authenticated", "isAuthenticated", "authentication")
     )
     enc_count = sum(
-        1 for df in dataflows if getattr(df, "is_encrypted", False)
+        1 for df in dataflows if _states(df, "is_encrypted", "isEncrypted")
     )
     proto_count = sum(
         1 for df in dataflows
@@ -215,16 +222,16 @@ def score_model(threat_model: Any) -> CompletenessReport:
 
     checks: List[CompletenessCheck] = [
         _pct_check(
-            "dataflows_authenticated", "Dataflows authenticated", 15,
+            "dataflows_authenticated", "Dataflow authentication stated", 15,
             auth_count, n_df,
-            "Add is_authenticated=true to dataflows that require credentials "
-            "or token-based auth to reduce false positives in threat scoring.",
+            "State is_authenticated=true or is_authenticated=false on each dataflow, "
+            "as it really is. A missing value counts as not authenticated.",
         ),
         _pct_check(
-            "dataflows_encrypted", "Dataflows encrypted", 15,
+            "dataflows_encrypted", "Dataflow encryption stated", 15,
             enc_count, n_df,
-            "Add is_encrypted=true to dataflows that use TLS/SSH/IPSec. "
-            "Unencrypted flows receive higher STRIDE scores.",
+            "State is_encrypted=true or is_encrypted=false on each dataflow, as it "
+            "really is. A missing value is guessed from the protocol.",
         ),
         _pct_check(
             "dataflows_have_protocol", "Dataflows have protocol", 10,

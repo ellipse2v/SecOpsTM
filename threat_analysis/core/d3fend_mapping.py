@@ -37,7 +37,7 @@ import json
 import math
 from functools import lru_cache
 from pathlib import Path
-from typing import Dict, Iterable, List, Optional
+from typing import Dict, FrozenSet, Iterable, List, Optional
 
 _PATH = Path(__file__).resolve().parent.parent / "external_data" / "d3fend_attack_mapping.json"
 
@@ -64,6 +64,11 @@ def _idf() -> Dict[str, float]:
         for d3f in set(tables[0].get(tid, [])) | set(tables[1].get(tid, [])):
             df[d3f] = df.get(d3f, 0) + 1
     return {d3f: math.log(n / count) for d3f, count in df.items()}
+
+
+def known_countermeasure_ids() -> FrozenSet[str]:
+    """Every D3FEND ID of the mapping file, which is newer than d3fend.csv."""
+    return frozenset(_data().get("countermeasures", {}))
 
 
 def countermeasure(d3f_id: str) -> Optional[Dict[str, str]]:

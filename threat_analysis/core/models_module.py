@@ -71,7 +71,8 @@ def is_adversary_actor(actor_props: Dict[str, Any]) -> bool:
 
 class CustomThreat:
     """A simple class to represent a custom threat."""
-    def __init__(self, name, description, stride_category, impact, likelihood, target, capec_ids=None, attack_ids=None):
+    def __init__(self, name, description, stride_category, impact, likelihood, target, capec_ids=None, attack_ids=None,
+                 mitigations=None):
         self.name = name
         self.description = description
         self.stride_category = stride_category
@@ -80,6 +81,7 @@ class CustomThreat:
         self.target = target
         self.capec_ids = capec_ids or []
         self.attack_ids = attack_ids or []
+        self.mitigations = mitigations or []
         self.severity_info = None # To store calculated severity
 
     def __str__(self):
@@ -277,6 +279,10 @@ class ThreatModel:
         for key, value in remaining_kwargs.items():
             setattr(dataflow, key, value)
             
+        # What the author stated, as opposed to defaults: "is_encrypted=False" is an answer,
+        # a missing is_encrypted is a gap (see model_completeness.py).
+        dataflow.declared_properties = frozenset(kwargs)
+
         self.dataflows.append(dataflow)
         self._elements_by_name[name.lower()] = dataflow # Add dataflow to elements by name
         return dataflow
@@ -429,6 +435,7 @@ class ThreatModel:
                     target=target_obj,
                     capec_ids=threat_dict.get('capec_ids'),
                     attack_ids=threat_dict.get('attack_ids'),
+                    mitigations=threat_dict.get('mitigations'),
                 )
                 
                 # Calculate and store severity for custom threats

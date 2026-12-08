@@ -30,6 +30,9 @@ from threat_analysis.core.data_loader import load_cis_to_mitre_mapping, load_nis
 
 # Define the path to the STIX data file
 STIX_DATA_FILE = Path(__file__).parent / 'external_data' / 'enterprise-attack.json'
+ICS_STIX_DATA_FILE = Path(__file__).parent / 'external_data' / 'ics-attack.json'
+# "Mitigation Limited or Not Effective" is not something a reader can apply.
+_NOT_A_MEASURE = {'M0816'}
 
 # Parsed technique -> mitigations map, shared by every MitigationStixMapper.
 # A project run builds one mapper per (sub-)model; re-parsing the ~40 MB STIX
@@ -56,16 +59,19 @@ class MitigationStixMapper:
         with _STIX_MITIGATIONS_LOCK:
             if cache_key is not None and cache_key in _STIX_MITIGATIONS_CACHE:
                 return _STIX_MITIGATIONS_CACHE[cache_key]
-            mitigations_map = self._parse_stix_mitigations()
+            mitigations_map = {
+                **self._parse_stix_mitigations(ICS_STIX_DATA_FILE),
+                **self._parse_stix_mitigations(STIX_DATA_FILE),
+            }
             if cache_key is not None and mitigations_map:
                 _STIX_MITIGATIONS_CACHE.clear()
                 _STIX_MITIGATIONS_CACHE[cache_key] = mitigations_map
             return mitigations_map
 
-    def _parse_stix_mitigations(self):
+    def _parse_stix_mitigations(self, stix_file):
         mitigations_map = {}
         try:
-            with open(STIX_DATA_FILE, 'r', encoding='utf-8') as f:
+            with open(stix_file, 'r', encoding='utf-8') as f:
                 stix_data = json.load(f)
 
             # Extract mitigations and their relationships to techniques
@@ -77,7 +83,7 @@ class MitigationStixMapper:
             for obj in objects:
                 if obj.get('type') == 'course-of-action':
                     external_id = next((ref['external_id'] for ref in obj.get('external_references', []) if ref.get('source_name') == 'mitre-attack'), None)
-                    if external_id:
+                    if external_id and external_id not in _NOT_A_MEASURE:
                         mitigations[obj['id']] = {
                             'id': external_id,
                             'name': obj.get('name'),
@@ -102,7 +108,7 @@ class MitigationStixMapper:
                                 mitigations_map[technique_external_id].append(mitigations[source_ref])
 
         except FileNotFoundError:
-            logging.error(f"Error: STIX data file not found at {STIX_DATA_FILE}.")
+            logging.error(f"Error: STIX data file not found at {stix_file}.")
         except Exception as e:
             logging.error(f"Error processing STIX data for mitigations: {e}")
         

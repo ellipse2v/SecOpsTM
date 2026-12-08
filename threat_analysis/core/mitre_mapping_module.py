@@ -257,7 +257,13 @@ class MitreMapping:
         Uses the technique-level D3FEND links (core/d3fend_mapping.py), ranked and
         capped at D3FEND_PER_TECHNIQUE. Falls back to the coarser
         ATT&CK-mitigation mapping when D3FEND has no link for the technique.
+
+        None for ATT&CK for ICS techniques: D3FEND links them only through generic digital
+        artifacts ("Web Session Access Mediation" for a jammed radio link), and no second
+        source confirms them. Their official ATT&CK for ICS mitigations are used instead.
         """
+        if tech_id.startswith("T0"):
+            return []
         result = []
         for cm in d3fend_countermeasures_for(tech_id, limit=D3FEND_PER_TECHNIQUE):
             details = self.d3fend_details.get(cm['id'], {})
@@ -305,7 +311,11 @@ class MitreMapping:
         if threat.get("attack_ids_reviewed") and not explicit_attack_ids:
             # A reviewer found that no technique fits: guessing one through CAPEC adds noise.
             return {"techniques": [], "capecs": []}
-        if not explicit_capec_ids:
+        if explicit_attack_ids and not explicit_capec_ids:
+            # The threat names its techniques and no CAPEC: the word-overlap ranking below would
+            # only add unrelated patterns (GNSS spoofing got "Counterfeit Websites").
+            direct_capec_ids = []
+        elif not explicit_capec_ids:
             # No CAPEC IDs provided — derive from STRIDE category, narrowed to the patterns
             # relevant to this specific threat (see _rank_capecs_by_relevance).
             capec_list = self._rank_capecs_by_relevance(

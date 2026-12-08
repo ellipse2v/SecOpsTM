@@ -31,6 +31,11 @@
 # - "likelihood": An integer from 1 to 5 representing the likelihood of the
 #   threat occurring.
 #
+# - "mitigations": One or two concrete measures, shown in the reports.
+#
+# - "attack_ids": The ATT&CK techniques of the threat. "capec_ids" is optional: without it,
+#   no CAPEC pattern is shown.
+#
 # A rule (the dict that holds "conditions" and "threats") may also have "unless":
 # conditions that, when they all match, skip the rule for that component.
 #
@@ -68,7 +73,11 @@ THREAT_RULES = {
                     "stride_category": "Elevation of Privilege",
                     "attack_ids": ["T1210"],
                     "impact": 4,
-                    "likelihood": 3
+                    "likelihood": 3,
+                    "mitigations": [
+                        "Track the versions in use, apply security updates on a set schedule, and isolate what cannot be updated",
+                        "Remove unused services and default accounts according to a hardening guide"
+                    ]
                 }
             ]
         },
@@ -81,7 +90,11 @@ THREAT_RULES = {
                     "stride_category": "Elevation of Privilege",
                     "attack_ids": ["T1190"],
                     "impact": 4,
-                    "likelihood": 4
+                    "likelihood": 4,
+                    "mitigations": [
+                        "Apply updates for exploited flaws within days, or filter the service until the update is possible",
+                        "Expose only the necessary ports and keep administration off the Internet"
+                    ]
                 }
             ]
         },
@@ -95,7 +108,11 @@ THREAT_RULES = {
                     "attack_ids": ["T1611"],
                     "impact": 5,
                     "likelihood": 3,
-                    "capec_ids": ["CAPEC-585"]
+                    "capec_ids": ["CAPEC-480"],
+                    "mitigations": [
+                        "Run the container unprivileged, with seccomp and without host mounts",
+                        "Keep the kernel and container runtime up to date"
+                    ]
                 }
             ]
         },
@@ -107,7 +124,11 @@ THREAT_RULES = {
                     "stride_category": "Tampering",
                     "attack_ids": ["T1648", "T1059"],
                     "impact": 4,
-                    "likelihood": 3
+                    "likelihood": 3,
+                    "mitigations": [
+                        "Validate each event against a schema before use",
+                        "Give the function a role limited to its task"
+                    ]
                 }
             ]
         },
@@ -119,7 +140,11 @@ THREAT_RULES = {
                     "stride_category": "Denial of Service",
                     "attack_ids": ["T1499", "T1498"],
                     "impact": 5,
-                    "likelihood": 4
+                    "likelihood": 4,
+                    "mitigations": [
+                        "Add a second instance on independent infrastructure with automatic failover",
+                        "Test the failover and define a degraded mode"
+                    ]
                 }
             ]
         },
@@ -131,7 +156,10 @@ THREAT_RULES = {
                     "stride_category": "Information Disclosure",
                     "attack_ids": ["T1005", "T1530"],
                     "impact": 5,
-                    "likelihood": 5
+                    "likelihood": 5,
+                    "mitigations": [
+                        "Encrypt the disks or database with keys kept outside the server"
+                    ]
                 }
             ]
         },
@@ -145,14 +173,22 @@ THREAT_RULES = {
                     "attack_ids": ["T1213"],
                     "impact": 5,
                     "likelihood": 4,
-                    "capec_ids": ["CAPEC-1"]
+                    "capec_ids": ["CAPEC-1"],
+                    "mitigations": [
+                        "Restrict database access to named service accounts with the least rights",
+                        "Encrypt sensitive columns and alert on unusual reads"
+                    ]
                 },
                 {
                     "description": "Data corruption or tampering in {name} via unauthorized write access",
                     "stride_category": "Tampering",
                     "attack_ids": ["T1565.001"],
                     "impact": 5,
-                    "likelihood": 4
+                    "likelihood": 4,
+                    "mitigations": [
+                        "Limit write rights to the applications that need them and keep a history of changes",
+                        "Keep backups that the database administrators cannot alter, and test restoration"
+                    ]
                 },
                 {
                     "description": "Denial of Service against {name} through resource-intensive queries or excessive connections",
@@ -160,7 +196,11 @@ THREAT_RULES = {
                     "attack_ids": ["T1499.003", "T1499.002"],
                     "impact": 4,
                     "likelihood": 3,
-                    "capec_ids": ["CAPEC-488", "CAPEC-115"]
+                    "capec_ids": ["CAPEC-130"],
+                    "mitigations": [
+                        "Set time, memory and connection limits per account",
+                        "Put a connection pool in front and watch slow queries"
+                    ]
                 }
             ]
         },
@@ -172,7 +212,11 @@ THREAT_RULES = {
                     "stride_category": "Tampering",
                     "attack_ids": ["T1190", "T1565.001"],
                     "impact": 5,
-                    "likelihood": 5
+                    "likelihood": 5,
+                     "mitigations": [
+                         "Use parameterized queries in every client application",
+                         "Disable command execution from SQL and remove administrator rights from application accounts"
+                     ]
                 }
             ]
         },
@@ -184,7 +228,11 @@ THREAT_RULES = {
                     "stride_category": "Spoofing",
                     "attack_ids": ["T1599", "T1133"],
                     "impact": 4,
-                    "likelihood": 4
+                    "likelihood": 4,
+                    "mitigations": [
+                        "Deny by default, and give each rule an owner and an expiry date",
+                        "Test the filtering from each zone after every change"
+                    ]
                 },
                 {
                     "description": "Vulnerability in the management interface of {name} leading to critical privilege escalation",
@@ -192,7 +240,11 @@ THREAT_RULES = {
                     "attack_ids": ["T1190", "T1068"],
                     "impact": 5,
                     "likelihood": 5,
-                    "capec_ids": ["CAPEC-51"]
+                    "capec_ids": ["CAPEC-233"],
+                    "mitigations": [
+                        "Open the management interface only to a dedicated administration network",
+                        "Apply the vendor's fixes within days and require multi-factor authentication"
+                    ]
                 }
             ]
         },
@@ -204,7 +256,10 @@ THREAT_RULES = {
                     "stride_category": "Tampering",
                     "attack_ids": ["T1190"],
                     "impact": 4,
-                    "likelihood": 4
+                    "likelihood": 4,
+                    "mitigations": [
+                        "Filter web traffic with a WAF in front of the applications, and fix the flaws in the applications themselves"
+                    ]
                 }
             ]
         },
@@ -216,7 +271,10 @@ THREAT_RULES = {
                     "stride_category": "Repudiation",
                     "attack_ids": ["T1562.001"],
                     "impact": 3,
-                    "likelihood": 4
+                    "likelihood": 4,
+                    "mitigations": [
+                        "Mirror the traffic to a network detection sensor and send its alerts to the monitoring team"
+                    ]
                 }
             ]
         },
@@ -228,7 +286,10 @@ THREAT_RULES = {
                     "stride_category": "Spoofing",
                     "attack_ids": ["T1110", "T1078"],
                     "impact": 5,
-                    "likelihood": 4
+                    "likelihood": 4,
+                    "mitigations": [
+                        "Enforce phishing-resistant multi-factor authentication, administrators first"
+                    ]
                 }
             ]
         },
@@ -240,7 +301,11 @@ THREAT_RULES = {
                     "stride_category": "Elevation of Privilege",
                     "attack_ids": ["T1190"],
                     "impact": 5,
-                    "likelihood": 3
+                    "likelihood": 3,
+                    "mitigations": [
+                        "Escape user input in LDAP filters with the library's functions",
+                        "Bind with a read-only account"
+                    ]
                 }
             ]
         },
@@ -254,7 +319,10 @@ THREAT_RULES = {
                     "attack_ids": ["T1557", "T1040"],
                     "impact": 3,
                     "likelihood": 3,
-                    "capec_ids": ["CAPEC-17"]
+                    "capec_ids": ["CAPEC-217"],
+                    "mitigations": [
+                        "Allow only TLS 1.2 and 1.3 with forward-secret ciphers, and check the configuration regularly"
+                    ]
                 }
             ]
         },
@@ -267,14 +335,21 @@ THREAT_RULES = {
                     "stride_category": "Elevation of Privilege",
                     "attack_ids": ["T1599"],
                     "impact": 4,
-                    "likelihood": 4
+                    "likelihood": 4,
+                    "mitigations": [
+                        "Disable trunk negotiation on access ports and do not use the native VLAN",
+                        "Filter between VLANs on a firewall"
+                    ]
                 },
                 {
                     "description": "MAC flooding attack on {name} to force it into a hub-like state, enabling network sniffing and information disclosure",
                     "stride_category": "Information Disclosure",
                     "attack_ids": ["T1040"],
                     "impact": 3,
-                    "likelihood": 3
+                    "likelihood": 3,
+                    "mitigations": [
+                        "Limit MAC addresses per port (port security) or use 802.1X"
+                    ]
                 }
             ]
         },
@@ -286,7 +361,11 @@ THREAT_RULES = {
                     "stride_category": "Denial of Service",
                     "attack_ids": ["T1498", "T1499"],
                     "impact": 5,
-                    "likelihood": 4
+                    "likelihood": 4,
+                    "mitigations": [
+                        "Put anti-DDoS protection and rate limiting in front of the service",
+                        "Write and test a response procedure with the provider"
+                    ]
                 }
             ]
         },
@@ -298,7 +377,11 @@ THREAT_RULES = {
                     "stride_category": "Elevation of Privilege",
                     "attack_ids": ["T1021", "T1210", "T1570"],
                     "impact": 4,
-                    "likelihood": 4
+                    "likelihood": 4,
+                    "mitigations": [
+                        "Block connections between this system and those it does not need to reach",
+                        "Use separate administration accounts with different passwords on each system"
+                    ]
                 }
             ]
         },
@@ -310,7 +393,11 @@ THREAT_RULES = {
                     "stride_category": "Elevation of Privilege",
                     "attack_ids": ["T1133", "T1078"],
                     "impact": 5,
-                    "likelihood": 5
+                    "likelihood": 5,
+                    "mitigations": [
+                        "Reach the interface only through a bastion with multi-factor authentication",
+                        "Replace default accounts and log administrator actions"
+                    ]
                 },
                 {
                     "description": "Authentication bypass on the management interface of {name}",
@@ -318,7 +405,11 @@ THREAT_RULES = {
                     "attack_ids": ["T1556", "T1190"],
                     "impact": 5,
                     "likelihood": 4,
-                    "capec_ids": ["CAPEC-115"]
+                    "capec_ids": ["CAPEC-115"],
+                    "mitigations": [
+                        "Keep the interface off user and Internet networks",
+                        "Apply the vendor's fixes and alert on new administrator accounts"
+                    ]
                 }
             ]
         },
@@ -331,21 +422,32 @@ THREAT_RULES = {
                     "attack_ids": ["T1499.003", "T1499.002"],
                     "impact": 4,
                     "likelihood": 4,
-                    "capec_ids": ["CAPEC-601", "CAPEC-301"]
+                    "capec_ids": ["CAPEC-125"],
+                    "mitigations": [
+                        "Set quotas per client and per route, and limits on request size and duration"
+                    ]
                 },
                 {
                     "description": "Weak or missing authentication on routes managed by {name}, allowing unauthorized access to backend services.",
                     "stride_category": "Spoofing",
                     "attack_ids": ["T1190", "T1078"],
                     "impact": 5,
-                    "likelihood": 4
+                    "likelihood": 4,
+                    "mitigations": [
+                        "Refuse by default any route without an authentication policy",
+                        "Make the backend services verify the caller's token too"
+                    ]
                 },
                 {
                     "description": "Stolen access token replayed against {name} to call the backend as its owner",
                     "stride_category": "Spoofing",
                     "attack_ids": ["T1550.001"],
                     "impact": 4,
-                    "likelihood": 3
+                    "likelihood": 3,
+                    "mitigations": [
+                        "Use short-lived tokens bound to the client (mTLS or DPoP)",
+                        "Check audience and scope, and allow revocation"
+                    ]
                 }
             ]
         },
@@ -357,7 +459,11 @@ THREAT_RULES = {
                     "stride_category": "Tampering",
                     "attack_ids": ["T1195.002", "T1525", "T1610"],
                     "impact": 5,
-                    "likelihood": 4
+                    "likelihood": 4,
+                    "mitigations": [
+                        "Allow only signed images from approved bases",
+                        "Scan images at build and rebuild them when a fix is published"
+                    ]
                 }
             ]
         },
@@ -369,7 +475,10 @@ THREAT_RULES = {
                     "stride_category": "Information Disclosure",
                     "attack_ids": ["T1530"],
                     "impact": 5,
-                    "likelihood": 5
+                    "likelihood": 5,
+                    "mitigations": [
+                        "Turn on Block Public Access for the account and serve public files through a CDN"
+                    ]
                 }
             ]
         },
@@ -381,7 +490,11 @@ THREAT_RULES = {
                     "stride_category": "Information Disclosure",
                     "attack_ids": ["T1558.003"],
                     "impact": 5,
-                    "likelihood": 4
+                    "likelihood": 4,
+                    "mitigations": [
+                        "Use group managed service accounts, or service passwords of at least 25 random characters",
+                        "Disable RC4 and alert on bursts of service ticket requests"
+                    ]
                 }
             ]
         },
@@ -393,7 +506,11 @@ THREAT_RULES = {
                     "stride_category": "Elevation of Privilege",
                     "attack_ids": ["T1566.001", "T1566.002", "T1204.002"],
                     "impact": 4,
-                    "likelihood": 4
+                    "likelihood": 4,
+                    "mitigations": [
+                        "Block macros and unsigned programs from the Internet and deploy an EDR",
+                        "Work without local administrator rights"
+                    ]
                 }
             ]
         },
@@ -405,7 +522,11 @@ THREAT_RULES = {
                     "stride_category": "Spoofing",
                     "attack_ids": ["T1566.001", "T1566.002"],
                     "impact": 4,
-                    "likelihood": 4
+                    "likelihood": 4,
+                    "mitigations": [
+                        "Enforce DMARC, with SPF and DKIM, and flag external senders",
+                        "Give users a one-click way to report a message"
+                    ]
                 }
             ]
         },
@@ -418,7 +539,11 @@ THREAT_RULES = {
                     "attack_ids": ["T1021.004", "T1021", "T1078"],
                     "impact": 4,
                     "likelihood": 4,
-                    "capec_ids": ["CAPEC-555", "CAPEC-645"]
+                    "capec_ids": ["CAPEC-555", "CAPEC-645"],
+                    "mitigations": [
+                        "Require multi-factor authentication for each session and record the sessions",
+                        "Allow from the bastion only the administration flows that are needed"
+                    ]
                 }
             ]
         },
@@ -431,7 +556,11 @@ THREAT_RULES = {
                     "attack_ids": ["T1072", "T1021"],
                     "impact": 4,
                     "likelihood": 4,
-                    "capec_ids": ["CAPEC-555", "CAPEC-645"]
+                    "capec_ids": ["CAPEC-555", "CAPEC-645"],
+                    "mitigations": [
+                        "Administer from dedicated workstations with a separate account per tier",
+                        "Filter the management server's outgoing connections"
+                    ]
                 }
             ]
         },
@@ -443,7 +572,10 @@ THREAT_RULES = {
                     "stride_category": "Denial of Service",
                     "attack_ids": ["T1499.002", "T1499.003"],
                     "impact": 3,
-                    "likelihood": 4
+                    "likelihood": 4,
+                    "mitigations": [
+                        "Limit requests and connection time per client, and cache at the edge"
+                    ]
                 }
             ]
         },
@@ -455,7 +587,10 @@ THREAT_RULES = {
                     "stride_category": "Denial of Service",
                     "attack_ids": ["T1498.001"],
                     "impact": 4,
-                    "likelihood": 3
+                    "likelihood": 3,
+                    "mitigations": [
+                        "Subscribe to upstream anti-DDoS filtering sized above the link's capacity"
+                    ]
                 }
             ]
         },
@@ -467,7 +602,11 @@ THREAT_RULES = {
                     "stride_category": "Denial of Service",
                     "attack_ids": ["T1499.003"],
                     "impact": 3,
-                    "likelihood": 3
+                    "likelihood": 3,
+                    "mitigations": [
+                        "Reserve a concurrency limit per function and throttle at the API gateway",
+                        "Set a budget alert"
+                    ]
                 }
             ]
         },
@@ -479,7 +618,11 @@ THREAT_RULES = {
                     "stride_category": "Denial of Service",
                     "attack_ids": ["T1499.003"],
                     "impact": 3,
-                    "likelihood": 3
+                    "likelihood": 3,
+                    "mitigations": [
+                        "Set quotas on message size, queue length and rate per producer",
+                        "Send unprocessable messages to a dead-letter queue"
+                    ]
                 }
             ]
         },
@@ -491,7 +634,11 @@ THREAT_RULES = {
                     "stride_category": "Denial of Service",
                     "attack_ids": ["T1498.002"],
                     "impact": 4,
-                    "likelihood": 3
+                    "likelihood": 3,
+                    "mitigations": [
+                        "Refuse recursion for outside clients and turn on response rate limiting",
+                        "Serve the zone from several networks (anycast or secondary servers)"
+                    ]
                 }
             ]
         },
@@ -503,7 +650,10 @@ THREAT_RULES = {
                     "stride_category": "Repudiation",
                     "attack_ids": ["T1562.001"],
                     "impact": 3,
-                    "likelihood": 3
+                    "likelihood": 3,
+                    "mitigations": [
+                        "Turn on the database audit log with named accounts and send it to another system"
+                    ]
                 }
             ]
         },
@@ -515,7 +665,11 @@ THREAT_RULES = {
                     "stride_category": "Repudiation",
                     "attack_ids": ["T1070", "T1562.006"],
                     "impact": 4,
-                    "likelihood": 3
+                    "likelihood": 3,
+                    "mitigations": [
+                        "Keep a write-once copy of the logs under separate administration",
+                        "Alert when a source stops sending"
+                    ]
                 }
             ]
         },
@@ -527,7 +681,11 @@ THREAT_RULES = {
                     "stride_category": "Repudiation",
                     "attack_ids": ["T1562.006"],
                     "impact": 4,
-                    "likelihood": 3
+                    "likelihood": 3,
+                    "mitigations": [
+                        "Keep a write-once copy of the logs under separate administration",
+                        "Alert when a source stops sending"
+                    ]
                 }
             ]
         }
@@ -545,7 +703,10 @@ THREAT_RULES = {
                     "stride_category": "Information Disclosure",
                     "attack_ids": ["T1040", "T1557"],
                     "impact": 4,
-                    "likelihood": 4
+                    "likelihood": 4,
+                    "mitigations": [
+                        "Encrypt the link with TLS 1.2 or later, or with a VPN when the protocol cannot be changed"
+                    ]
                 }
             ]
         },
@@ -558,7 +719,10 @@ THREAT_RULES = {
                     "stride_category": "Spoofing",
                     "attack_ids": ["T1557"],
                     "impact": 3,
-                    "likelihood": 3
+                    "likelihood": 3,
+                    "mitigations": [
+                        "Authenticate the sender of each message (mutual TLS, signature or shared key)"
+                    ]
                 }
             ]
         },
@@ -571,7 +735,11 @@ THREAT_RULES = {
                     "stride_category": "Information Disclosure",
                     "attack_ids": ["T1040", "T1557"],
                     "impact": 5,
-                    "likelihood": 5
+                    "likelihood": 5,
+                    "mitigations": [
+                        "Encrypt the link (TLS 1.2 or later, WPA3 on Wi-Fi, VPN otherwise)",
+                        "Encrypt or remove the sensitive fields before sending"
+                    ]
                 }
             ]
         },
@@ -584,7 +752,11 @@ THREAT_RULES = {
                     "stride_category": "Spoofing",
                     "attack_ids": ["T1557"],
                     "impact": 4,
-                    "likelihood": 4
+                    "likelihood": 4,
+                    "mitigations": [
+                        "Authenticate both ends at the boundary (mutual TLS or signed messages)",
+                        "Accept only the expected sources and message formats"
+                    ]
                 }
             ]
         },
@@ -596,7 +768,11 @@ THREAT_RULES = {
                     "stride_category": "Elevation of Privilege",
                     "attack_ids": ["T1021", "T1210"],
                     "impact": 4,
-                    "likelihood": 3
+                    "likelihood": 3,
+                    "mitigations": [
+                        "Allow from the DMZ only the listed flows, through a firewall with logging",
+                        "Reverse the flow where possible, so that the internal network opens the connection"
+                    ]
                 }
             ]
         },
@@ -608,7 +784,10 @@ THREAT_RULES = {
                     "stride_category": "Tampering",
                     "attack_ids": ["T1190"],
                     "impact": 4,
-                    "likelihood": 4
+                    "likelihood": 4,
+                    "mitigations": [
+                        "End inbound connections on a reverse proxy that inspects the requests"
+                    ]
                 }
             ]
         },
@@ -621,7 +800,10 @@ THREAT_RULES = {
                     "stride_category": "Information Disclosure",
                     "attack_ids": ["T1040", "T1552"],
                     "impact": 5,
-                    "likelihood": 5
+                    "likelihood": 5,
+                    "mitigations": [
+                        "Encrypt the link and change the credentials already exposed"
+                    ]
                 }
             ]
         },
@@ -633,7 +815,11 @@ THREAT_RULES = {
                     "stride_category": "Elevation of Privilege",
                     "attack_ids": ["T1210", "T1213"],
                     "impact": 5,
-                    "likelihood": 4
+                    "likelihood": 4,
+                    "mitigations": [
+                        "Require a named service account for each client of the database",
+                        "Accept connections only from the application servers"
+                    ]
                 }
             ]
         },
@@ -645,7 +831,10 @@ THREAT_RULES = {
                     "stride_category": "Information Disclosure",
                     "attack_ids": ["T1040", "T1048.003"],
                     "impact": 4,
-                    "likelihood": 4
+                    "likelihood": 4,
+                    "mitigations": [
+                        "Replace FTP with SFTP or FTPS and change the passwords already used"
+                    ]
                 }
             ]
         },
@@ -657,7 +846,11 @@ THREAT_RULES = {
                     "stride_category": "Information Disclosure",
                     "attack_ids": ["T1552.001", "T1213.003"],
                     "impact": 5,
-                    "likelihood": 5
+                    "likelihood": 5,
+                    "mitigations": [
+                        "Revoke the exposed secrets, then move them to a vault",
+                        "Block secrets at commit time with a scanner"
+                    ]
                 }
             ]
         },
@@ -669,7 +862,11 @@ THREAT_RULES = {
                     "stride_category": "Tampering",
                     "attack_ids": ["T1525", "T1195.002"],
                     "impact": 5,
-                    "likelihood": 4
+                    "likelihood": 4,
+                    "mitigations": [
+                        "Require authentication, with separate rights to read and to publish",
+                        "Verify image signatures at deployment"
+                    ]
                 }
             ]
         },
@@ -681,7 +878,10 @@ THREAT_RULES = {
                     "stride_category": "Spoofing",
                     "attack_ids": ["T1036"],
                     "impact": 4,
-                    "likelihood": 5
+                    "likelihood": 5,
+                    "mitigations": [
+                        "Give each device its own certificate or key and reject unknown devices"
+                    ]
                 }
             ]
         },
@@ -693,7 +893,10 @@ THREAT_RULES = {
                     "stride_category": "Elevation of Privilege",
                     "attack_ids": ["T1021", "T1210"],
                     "impact": 4,
-                    "likelihood": 4
+                    "likelihood": 4,
+                    "mitigations": [
+                        "Turn on mutual TLS between services (service mesh) with an explicit allow policy"
+                    ]
                 }
             ]
         },
@@ -707,7 +910,10 @@ THREAT_RULES = {
                     "stride_category": "Information Disclosure",
                     "attack_ids": ["T1040", "T1552"],
                     "impact": 5,
-                    "likelihood": 5
+                    "likelihood": 5,
+                    "mitigations": [
+                        "Encrypt the link and change the credentials already exposed"
+                    ]
                 }
             ]
         },
@@ -719,7 +925,11 @@ THREAT_RULES = {
                     "stride_category": "Spoofing",
                     "attack_ids": ["T1078", "T1110"],
                     "impact": 3,
-                    "likelihood": 3
+                    "likelihood": 3,
+                    "mitigations": [
+                        "Add a second factor, or a client certificate for machine accounts",
+                        "Alert on connections from an unusual place or at an unusual time"
+                    ]
                 }
             ]
         },
@@ -731,7 +941,10 @@ THREAT_RULES = {
                     "stride_category": "Spoofing",
                     "attack_ids": ["T1550.001"],
                     "impact": 3,
-                    "likelihood": 2
+                    "likelihood": 2,
+                    "mitigations": [
+                        "Shorten the token's life and bind it to the client (mTLS or DPoP)"
+                    ]
                 }
             ]
         },
@@ -743,7 +956,10 @@ THREAT_RULES = {
                     "stride_category": "Tampering",
                     "attack_ids": ["T1565.002"],
                     "impact": 4,
-                    "likelihood": 3
+                    "likelihood": 3,
+                    "mitigations": [
+                        "Check the sender's rights on the receiving side for each write operation"
+                    ]
                 }
             ]
         },
@@ -755,7 +971,10 @@ THREAT_RULES = {
                     "stride_category": "Information Disclosure",
                     "attack_ids": ["T1040", "T1557"],
                     "impact": 3,
-                    "likelihood": 4
+                    "likelihood": 4,
+                    "mitigations": [
+                        "Carry this flow in a VPN, or use TLS with mutual authentication"
+                    ]
                 }
             ]
         },
@@ -767,7 +986,10 @@ THREAT_RULES = {
                     "stride_category": "Spoofing",
                     "attack_ids": ["T1133"],
                     "impact": 3,
-                    "likelihood": 4
+                    "likelihood": 4,
+                    "mitigations": [
+                        "Accept only the expected source addresses, in addition to authentication"
+                    ]
                 }
             ]
         },
@@ -779,7 +1001,11 @@ THREAT_RULES = {
                     "stride_category": "Repudiation",
                     "attack_ids": ["T1562.006", "T1070"],
                     "impact": 3,
-                    "likelihood": 3
+                    "likelihood": 3,
+                    "mitigations": [
+                        "Send syslog over TLS with client certificates (RFC 5425)",
+                        "Alert when a source goes silent"
+                    ]
                 }
             ]
         }
@@ -796,7 +1022,10 @@ THREAT_RULES = {
                     "stride_category": "Spoofing",
                     "attack_ids": ["T1078"],
                     "impact": 3,
-                    "likelihood": 3
+                    "likelihood": 3,
+                    "mitigations": [
+                        "Require multi-factor authentication and alert on unusual sign-ins"
+                    ]
                 }
             ]
         },
@@ -810,7 +1039,11 @@ THREAT_RULES = {
                     "stride_category": "Spoofing",
                     "attack_ids": ["T1566"],
                     "impact": 4,
-                    "likelihood": 3
+                    "likelihood": 3,
+                    "mitigations": [
+                        "Use phishing-resistant authentication (FIDO2 key or passkey)",
+                        "Train users to report suspicious messages"
+                    ]
                 },
                 {
                     "description": "Privilege abuse by actor {name} to gain unauthorized access or perform unauthorized actions",
@@ -818,7 +1051,11 @@ THREAT_RULES = {
                     "attack_ids": ["T1078"],
                     "impact": 4,
                     "likelihood": 3,
-                    "capec_ids": ["CAPEC-122"]
+                    "capec_ids": ["CAPEC-122"],
+                    "mitigations": [
+                        "Limit rights to the role and review them regularly",
+                        "Log sensitive actions and require a second person for the most critical ones"
+                    ]
                 }
             ]
         },
@@ -831,7 +1068,10 @@ THREAT_RULES = {
                     "stride_category": "Spoofing",
                     "attack_ids": ["T1110.004", "T1566"],
                     "impact": 4,
-                    "likelihood": 4
+                    "likelihood": 4,
+                    "mitigations": [
+                        "Add a second factor, preferably a FIDO2 key or passkey"
+                    ]
                 }
             ]
         },
@@ -843,7 +1083,11 @@ THREAT_RULES = {
                     "stride_category": "Tampering",
                     "attack_ids": ["T1190", "T1059"],
                     "impact": 4,
-                    "likelihood": 5
+                    "likelihood": 5,
+                    "mitigations": [
+                        "Validate all input from this actor and filter it at the boundary",
+                        "Limit what it can reach to the published services"
+                    ]
                 }
             ]
         }
@@ -856,9 +1100,10 @@ THREAT_RULES = {
 # Built from the ATT&CK for ICS matrix (v17.1, threat_analysis/external_data/ics-attack.json)
 # and the asset types of the OT section of config/asset_types_community.yaml.
 
-def _ot(description, stride, attack_ids, impact=5, likelihood=3):
+def _ot(description, stride, attack_ids, impact=5, likelihood=3, mitigations=(), capec_ids=()):
     return {"description": description, "stride_category": stride, "attack_ids": attack_ids,
-            "impact": impact, "likelihood": likelihood}
+            "impact": impact, "likelihood": likelihood, "mitigations": list(mitigations),
+            "capec_ids": list(capec_ids)}
 
 
 _OT_SERVER_RULES = [
@@ -867,75 +1112,109 @@ _OT_SERVER_RULES = [
         "threats": [
             _ot("An attacker with access to the HMI/SCADA {name} operates the process through its "
                 "graphical interface (e.g. opens breakers by remote-controlling the operator console)",
-                "Tampering", ["T0823", "T0831"], likelihood=4),
+                "Tampering", ["T0823", "T0831"], likelihood=4,
+                mitigations=["Keep remote access to operator consoles closed by default, and open it on request with multi-factor authentication",
+                             "Require a confirmation at the console for critical commands"]),
             _ot("Loss of view or control of the process: {name} is wiped, crashed or blocked from "
                 "sending commands and receiving status", "Denial of Service",
-                ["T0813", "T0815", "T0803", "T0804"]),
+                ["T0813", "T0815", "T0803", "T0804"],
+                mitigations=["Keep offline images of the station and rehearse its restoration",
+                             "Keep a backup console and a manual operating procedure"]),
         ],
     },
     {
         "conditions": {"type": "rtu"},
         "threats": [
             _ot("Unauthorized command messages sent to {name} open or close the equipment it drives",
-                "Tampering", ["T0855", "T0831"], likelihood=4),
+                "Tampering", ["T0855", "T0831"], likelihood=4,
+                mitigations=["Accept commands only from the declared masters (allowlist or OT firewall)",
+                             "Use the authenticated version of the protocol where the equipment supports it"]),
             _ot("Malicious or corrupted firmware uploaded to {name} bricks it or hides changes",
-                "Tampering", ["T0857", "T0839"]),
+                "Tampering", ["T0857", "T0839"],
+                mitigations=["Accept only firmware signed by the manufacturer and lock remote updates outside maintenance",
+                             "Keep spare units and a reference copy of the firmware"]),
             _ot("{name} is restarted, shut down or flooded so that field equipment can no longer be "
-                "controlled", "Denial of Service", ["T0816", "T0814", "T0827"]),
+                "controlled", "Denial of Service", ["T0816", "T0814", "T0827"],
+                mitigations=["Limit who can reach the device with an OT firewall",
+                             "Plan local manual control and a watchdog that restarts the device safely"]),
         ],
     },
     {
         "conditions": {"type": "ied"},
         "threats": [
             _ot("Protection relay {name} is put into a denial-of-service state so it no longer trips "
-                "on faults", "Denial of Service", ["T0814", "T0816", "T0837"]),
+                "on faults", "Denial of Service", ["T0814", "T0816", "T0837"],
+                mitigations=["Isolate protection relays in their own zone and block their maintenance ports",
+                             "Add independent backup protection and monitor each relay's health"]),
             _ot("Unauthorized commands or setting changes on {name} (protection function disabled, "
-                "breaker operated)", "Tampering", ["T0855", "T0838", "T0880"]),
+                "breaker operated)", "Tampering", ["T0855", "T0838", "T0880"],
+                mitigations=["Require a password and a local switch to change settings",
+                             "Compare the settings with an approved reference regularly"]),
         ],
     },
     {
         "conditions": {"type": "plc"},
         "threats": [
             _ot("Program download or modification on {name} changes the control logic",
-                "Tampering", ["T0843", "T0821", "T0831"]),
+                "Tampering", ["T0843", "T0821", "T0831"],
+                mitigations=["Leave the controller's key switch in RUN and protect its program with a password",
+                             "Compare the running program with the approved version"]),
             _ot("Unauthorized command messages to {name} drive the process outside safe bounds",
-                "Tampering", ["T0855", "T0836"]),
+                "Tampering", ["T0855", "T0836"],
+                mitigations=["Check commands and limits in the controller itself",
+                             "Keep safety functions on an independent system"]),
             _ot("{name} is stopped, restarted or its response functions inhibited",
-                "Denial of Service", ["T0816", "T0881", "T0814"]),
+                "Denial of Service", ["T0816", "T0881", "T0814"],
+                mitigations=["Block stop and restart commands from anything but the engineering workstation",
+                             "Define a safe state on loss of the controller"]),
         ],
     },
     {
         "conditions": {"type": "serial-gateway"},
         "threats": [
             _ot("Malicious firmware written to serial-to-Ethernet gateway {name} cuts the link to the "
-                "field devices until it is replaced on site", "Tampering", ["T0857", "T0839"], likelihood=4),
+                "field devices until it is replaced on site", "Tampering", ["T0857", "T0839"], likelihood=4,
+                mitigations=["Change default passwords and block firmware updates from the operational network",
+                             "Keep configured spare gateways on site"]),
             _ot("Serial communication through {name} is blocked so commands and status no longer "
-                "reach the field", "Denial of Service", ["T0805", "T0816", "T0826"]),
+                "reach the field", "Denial of Service", ["T0805", "T0816", "T0826"],
+                mitigations=["Monitor the link and alert on silence",
+                             "Plan a second path or local operation of the equipment"]),
         ],
     },
     {
         "conditions": {"type": "data-historian"},
         "threats": [
             _ot("Remote exploitation of historian {name} gives a foothold that bridges the IT and "
-                "control networks", "Elevation of Privilege", ["T0866", "T0886"], likelihood=4),
+                "control networks", "Elevation of Privilege", ["T0866", "T0886"], likelihood=4,
+                mitigations=["Place the historian in a DMZ, with data pushed one way from the control network",
+                             "Apply its updates and forbid connections from it to the control network"]),
             _ot("Process data and network details collected from historian {name}",
-                "Information Disclosure", ["T0811", "T0802"]),
+                "Information Disclosure", ["T0811", "T0802"],
+                mitigations=["Limit read access to named accounts and needed tags",
+                             "Remove network diagrams and configurations from the historian"]),
         ],
     },
     {
         "conditions": {"type": "engineering-workstation"},
         "threats": [
             _ot("Scripts and command-line tools run on {name} to stage tools and operate the "
-                "control system", "Tampering", ["T0807", "T0853", "T0867"], likelihood=4),
+                "control system", "Tampering", ["T0807", "T0853", "T0867"], likelihood=4,
+                mitigations=["Allow only approved programs (application allowlisting)",
+                             "Do not use this workstation for e-mail or web browsing"]),
             _ot("Valid accounts and remote services reused from {name} to move through the control "
-                "network", "Elevation of Privilege", ["T0859", "T0886", "T0812"]),
+                "network", "Elevation of Privilege", ["T0859", "T0886", "T0812"],
+                mitigations=["Use accounts separate from the office domain, different for each zone",
+                             "Filter remote services between zones"]),
         ],
     },
     {
         "conditions": {"type": "ot-jump-host"},
         "threats": [
             _ot("Stolen credentials used through remote access {name} to enter the control network",
-                "Spoofing", ["T0822", "T0859", "T0886"], likelihood=4),
+                "Spoofing", ["T0822", "T0859", "T0886"], likelihood=4,
+                mitigations=["Require multi-factor authentication and open each session on request for a limited time",
+                             "Record the sessions and cut inactive ones"]),
         ],
     },
     {
@@ -943,7 +1222,8 @@ _OT_SERVER_RULES = [
         "threats": [
             _ot("UPS {name} is reconfigured or shut down through its management interface so that "
                 "the control centre loses power during the attack", "Denial of Service",
-                ["T0816", "T0826", "T0814"]),
+                ["T0816", "T0826", "T0814"],
+                mitigations=["Put the management card on an isolated network, change its default password and disable remote shutdown"]),
         ],
     },
 ]
@@ -956,13 +1236,20 @@ _OT_FLOW_RULES = [
         "conditions": {"protocol": proto, "is_authenticated": False},
         "threats": [
             _ot("Forged " + proto + " commands injected on the {source.name} to {sink.name} link (unauthenticated industrial protocol)",
-                "Tampering", ["T0855", "T0830"], likelihood=4),
+                "Tampering", ["T0855", "T0830"], likelihood=4,
+                mitigations=["Accept commands only from the declared masters (OT firewall that understands the protocol)",
+                             "Use the secure version of the protocol, or an authenticated tunnel between sites"]),
             _ot("Spoofed " + proto + " status reports on the {source.name} to {sink.name} link hide the attack from operators",
-                "Spoofing", ["T0856", "T0830"]),
+                "Spoofing", ["T0856", "T0830"],
+                mitigations=["Compare reports with an independent measurement and alert on differences",
+                             "Isolate the link and authenticate its two ends (tunnel or secure version of the protocol)"]),
             _ot(proto + " traffic on the {source.name} to {sink.name} link sniffed to map the process and its devices",
-                "Information Disclosure", ["T0842", "T0840"], impact=3),
+                "Information Disclosure", ["T0842", "T0840"], impact=3,
+                mitigations=["Isolate the control network and encrypt the links that leave the site"]),
             _ot("Commands or reports on the {source.name} to {sink.name} link blocked so the process can no longer be controlled",
-                "Denial of Service", ["T0803", "T0804"]),
+                "Denial of Service", ["T0803", "T0804"],
+                mitigations=["Monitor the link and alert on loss of communication",
+                             "Plan a second path and a local operating procedure"]),
         ],
     }
     for proto in _OT_PROTOCOLS
@@ -976,26 +1263,35 @@ THREAT_RULES["dataflows"].extend(_OT_FLOW_RULES)
 # -----------------------------------------------------------------------------
 
 _JAMMING = {
-    "radio": "The radio link between {source.name} and {sink.name} is jammed or saturated with false "
-             "messages, so that genuine ones no longer get through",
-    "wifi": "The Wi-Fi link between {source.name} and {sink.name} is cut with forged deauthentication "
-            "frames or jamming",
+    "radio": ("The radio link between {source.name} and {sink.name} is jammed or saturated with false "
+              "messages, so that genuine ones no longer get through",
+              "CAPEC-601",
+              ["Plan an independent second means (other frequency, other link) and a procedure for loss of signal",
+               "Monitor the spectrum or signal quality and have a way to locate and report the interference"]),
+    "wifi": ("The Wi-Fi link between {source.name} and {sink.name} is cut with forged deauthentication "
+             "frames or jamming",
+             "CAPEC-604",
+             ["Require protected management frames (802.11w, mandatory in WPA3)",
+              "Use a cable, or plan a second link, for what must not stop"]),
 }
 
 _RADIO_FLOW_RULES = [
     rule
-    for medium, jamming in _JAMMING.items()
+    for medium, (jamming, capec, fallback) in _JAMMING.items()
     for rule in (
         {
             "conditions": {"medium": medium, "first_of_link": True},
-            "threats": [_ot(jamming, "Denial of Service", ["T0814"], impact=4)],
+            "threats": [_ot(jamming, "Denial of Service", ["T0814"], impact=4, capec_ids=[capec],
+                            mitigations=fallback)],
         },
         {
             "conditions": {"medium": medium, "is_authenticated": False, "is_encrypted": False},
             "threats": [
                 _ot("A nearby transmitter sends forged or replayed messages that {sink.name} accepts as coming "
                     "from {source.name}: the radio link does not authenticate its sender",
-                    "Spoofing", ["T0860", "T0856"], impact=4, likelihood=4),
+                    "Spoofing", ["T0860", "T0856"], impact=4, likelihood=4,
+                    mitigations=["Authenticate messages at protocol level where a standard allows it, or else cross-check them with an independent source",
+                                 "Reject implausible or repeated messages and alert the operator"]),
             ],
         },
         {
@@ -1004,7 +1300,8 @@ _RADIO_FLOW_RULES = [
             "unless": {"contains_sensitive_data": True},
             "threats": [
                 _ot("Anyone in radio range reads the unencrypted messages between {source.name} and {sink.name}",
-                    "Information Disclosure", ["T0887"], impact=3, likelihood=4),
+                    "Information Disclosure", ["T0887"], impact=3, likelihood=4,
+                    mitigations=["Encrypt the link where the standard allows it, or else keep sensitive data off it"]),
             ],
         },
     )
@@ -1013,9 +1310,13 @@ _RADIO_FLOW_RULES = [
         "conditions": {"medium": "gnss", "first_of_link": True},
         "threats": [
             _ot("Counterfeit satellite navigation signals give {sink.name} a false position or time",
-                "Spoofing", ["T0856"], impact=4),
+                "Spoofing", ["T0856"], impact=4, capec_ids=["CAPEC-628"],
+                mitigations=["Cross-check position and time with independent sources (inertial, radio navigation aids, local clock) and alert on differences",
+                             "Use a multi-constellation receiver with spoofing detection and, where available, Galileo OSNMA"]),
             _ot("Satellite navigation signals received by {sink.name} are jammed: position or time is lost",
-                "Denial of Service", ["T0814"], impact=4),
+                "Denial of Service", ["T0814"], impact=4, capec_ids=["CAPEC-601"],
+                mitigations=["Keep an alternative means of navigation and a holdover clock, with a tested procedure",
+                             "Use an antenna that rejects interference and alert on loss of signal quality"]),
         ],
     },
 ]
@@ -1032,20 +1333,28 @@ _FEED_RULES = [
         "conditions": {"open_feed": "asterix"},
         "threats": [
             _ot("Any host of the network injects forged ASTERIX messages in the name of {source.name}: {sink.name} "
-                "shows false targets or no longer shows real ones", "Spoofing", ["T0856"], likelihood=4),
+                "shows false targets or no longer shows real ones", "Spoofing", ["T0856"], likelihood=4,
+                mitigations=["Carry the feed on a dedicated network or an authenticated tunnel, and accept only declared sources",
+                             "Correlate tracks from several sensors and flag those seen by only one"]),
             _ot("{sink.name} is made unusable by ASTERIX messages that flood it or fill its picture with false "
-                "echoes", "Denial of Service", ["T0814", "T0815"], impact=4),
+                "echoes", "Denial of Service", ["T0814", "T0815"], impact=4,
+                mitigations=["Limit the rate per source and filter unexpected senders before the display system",
+                             "Keep an independent fallback display"]),
             _ot("Cleartext ASTERIX traffic from {source.name} to {sink.name} is read to follow what the radar sees",
-                "Information Disclosure", ["T0842"], impact=3),
+                "Information Disclosure", ["T0842"], impact=3,
+                mitigations=["Encrypt the feed between sites (IPsec) and isolate it from other networks"]),
         ],
     },
     {
         "conditions": {"open_feed": "nmea"},
         "threats": [
             _ot("Forged NMEA sentences sent in the name of {source.name} give {sink.name} a false position, "
-                "heading, speed or AIS target", "Spoofing", ["T0856"], impact=4, likelihood=4),
+                "heading, speed or AIS target", "Spoofing", ["T0856"], impact=4, likelihood=4,
+                mitigations=["Separate the navigation network from the other on-board networks with a filtering gateway (IEC 61162-460)",
+                             "Compare position, heading and speed between independent sensors"]),
             _ot("Cleartext NMEA traffic from {source.name} to {sink.name} is read to follow the position and state "
-                "of the vehicle", "Information Disclosure", ["T0842"], impact=3),
+                "of the vehicle", "Information Disclosure", ["T0842"], impact=3,
+                mitigations=["Keep the navigation network closed to other equipment and encrypt what leaves the vehicle"]),
         ],
     },
 ]
@@ -1062,25 +1371,33 @@ _ADMIN_SERVER_RULES = [
         "conditions": {"type": "domain-controller"},
         "threats": [
             _ot("An attacker with administrator rights on {name} creates or alters domain accounts to keep "
-                "their access", "Elevation of Privilege", ["T1098", "T1136.002"]),
+                "their access", "Elevation of Privilege", ["T1098", "T1136.002"],
+                mitigations=["Give administrator rights for a limited time, from dedicated workstations",
+                             "Alert on new accounts and on changes to privileged groups"]),
             _ot("A group policy changed on {name} runs malware (wiper, ransomware) on every machine of the "
-                "domain through a scheduled task", "Tampering", ["T1484.001", "T1053.005"]),
+                "domain through a scheduled task", "Tampering", ["T1484.001", "T1053.005"],
+                mitigations=["Limit who can edit group policies and alert on each change",
+                             "Keep an offline backup of the directory and rehearse its restoration"]),
             _ot("The domain password database (ntds.dit) is copied from {name}", "Information Disclosure",
-                ["T1003.003"]),
+                ["T1003.003"],
+                mitigations=["Administer domain controllers only from dedicated workstations and protect their backups",
+                             "Alert on volume shadow copies and on replication requests from other machines"]),
         ],
     },
     {
         "conditions": {"type": "domain-controller", "logs_collected": False},
         "threats": [
             _ot("An intruder on {name} clears its event logs and turns auditing off: the model shows no "
-                "copy of these logs elsewhere", "Repudiation", ["T1070.001", "T1562.002"], impact=4),
+                "copy of these logs elsewhere", "Repudiation", ["T1070.001", "T1562.002"], impact=4,
+                mitigations=["Forward the event logs at once to a collector that domain administrators cannot change"]),
         ],
     },
     {
         "conditions": {"type": "management-server", "logs_collected": False},
         "threats": [
             _ot("An intruder on {name} erases the trace of the commands sent to the systems it manages: "
-                "the model shows no copy of its logs elsewhere", "Repudiation", ["T1070"], impact=4),
+                "the model shows no copy of its logs elsewhere", "Repudiation", ["T1070"], impact=4,
+                mitigations=["Forward the administration logs at once to a separate system"]),
         ],
     },
 ]
@@ -1092,7 +1409,9 @@ _ADMIN_FLOW_RULES = [
         "threats": [
             _ot("An attacker on {source.name} uses its legitimate management channel to overwrite the "
                 "firmware or memory of {sink.name} and put it out of service", "Denial of Service",
-                ["T1495"]),
+                ["T1495"],
+                mitigations=["Require a second person's approval for mass firmware or configuration changes, and roll out in stages",
+                             "Accept only signed firmware and keep a local recovery method"]),
         ],
     }
     for sink in ("iot-gateway", "iot-device", "router", "switch", "firewall")

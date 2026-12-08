@@ -101,7 +101,10 @@ def second_order_threats(
             "stride_category": "Spoofing",
             "impact": int(cause.get("impact", 3) or 3),
             "likelihood": max(1, int(cause.get("likelihood", 3) or 3) - 1),
-            "mitigations": [],
+            "mitigations": [
+                "Use a different account for each connection between servers, valid only from its usual source",
+                "Replace stored passwords with short-lived credentials or a managed identity",
+            ],
             "capec_ids": [],
             "attack_ids": ["T1078"],
         })
@@ -128,7 +131,9 @@ def second_order_threats(
             "stride_category": "Tampering",
             "impact": int(cause.get("impact", 3) or 3),
             "likelihood": max(1, int(cause.get("likelihood", 3) or 3) - 1),
-            "mitigations": [],
+            "mitigations": [
+                "Protect the integrity of the messages: authenticated encryption on the link, or signed messages",
+            ],
             "capec_ids": [],
             "attack_ids": ["T1565.002"],
         })

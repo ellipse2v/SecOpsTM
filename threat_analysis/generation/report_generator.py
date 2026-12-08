@@ -586,7 +586,7 @@ class ReportGenerator(ScoringMixin, AIAnalysisMixin, ProjectReportMixin):
                 "ID", "Component", "Trust Boundary", "STRIDE Category",
                 "Severity", "Score", "Source", "Description",
                 "MITRE Techniques", "CAPEC IDs", "CVE IDs", "D3FEND Mitigations",
-                "Confidence", "Status",
+                "Confidence", "Status", "Recommended Measures",
             ])
             for i, t in enumerate(all_threats, start=1):
                 target = t.get("target", "")
@@ -617,6 +617,7 @@ class ReportGenerator(ScoringMixin, AIAnalysisMixin, ProjectReportMixin):
                     defend,
                     f"{t.get('confidence', 1.0):.2f}",
                     "TODO",
+                    "; ".join(t.get("mitigations") or []),
                 ])
         logging.info(f"Remediation checklist: {output_file} ({len(all_threats)} threats)")
         return output_file
