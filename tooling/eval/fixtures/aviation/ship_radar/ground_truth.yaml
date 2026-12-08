@@ -1,0 +1,50 @@
+case: ship_radar
+model: threatModel_Template/Ship_Radar/model.md
+# Not used to write the radio and GNSS rules of threat_rules.py, but used for the ASTERIX and NMEA ones.
+title: Ship navigation network and radar
+source: 'Longo et al., arXiv:2207.05623, sections III to V'
+threats:
+- id: T01
+  name: 'Malware installed on a navigation host during maintenance or through the supply chain'
+  components:
+  - 'Navigation network hosts'
+  stride:
+  - Tampering
+  - Elevation of Privilege
+- id: T02
+  name: 'Cleartext NMEA and ASTERIX traffic overheard to follow the state of the ship and the radar picture'
+  components:
+  - 'Navigation network'
+  stride:
+  - Information Disclosure
+- id: T03
+  name: 'Sensor impersonated: fake NMEA values injected for compass or other sensors'
+  components:
+  - 'Sensors'
+  stride:
+  - Spoofing
+- id: T04
+  name: 'Fake AIS targets injected in NMEA messages on the navigation network'
+  components:
+  - 'AIS'
+  stride:
+  - Spoofing
+- id: T05
+  name: 'Fake echoes added to the radar picture with injected ASTERIX packets'
+  components:
+  - 'Radar display'
+  stride:
+  - Spoofing
+  - Tampering
+- id: T06
+  name: 'Real echoes deleted from the radar picture with crafted ASTERIX packets'
+  components:
+  - 'Radar display'
+  stride:
+  - Tampering
+- id: T07
+  name: 'Radar display made unusable by filling it with echoes'
+  components:
+  - 'Radar display'
+  stride:
+  - Denial of Service

@@ -1,0 +1,44 @@
+case: radar_network
+model: threatModel_Template/Radar_Network/model.md
+# Not used to write the radio and GNSS rules of threat_rules.py.
+title: Centralized radar network
+source: 'Chen et al., Sensors 25(17) 5239, 2025, section 2'
+threats:
+- id: T01
+  name: 'Man-in-the-middle on the link between a radar site and the fusion centre intercepts or modifies the data'
+  components:
+  - 'Radar to fusion centre link'
+  stride:
+  - Information Disclosure
+  - Tampering
+- id: T02
+  name: 'False data injection: false plots or tracks sent to the fusion centre'
+  components:
+  - 'Fusion centre'
+  stride:
+  - Spoofing
+  - Tampering
+- id: T03
+  name: 'Channel between radar sites and fusion centre flooded with traffic'
+  components:
+  - 'Radar to fusion centre link'
+  stride:
+  - Denial of Service
+- id: T04
+  name: 'Backdoor or malicious firmware embedded during the supply chain'
+  components:
+  - 'Radar systems, network equipment, fusion servers'
+  stride:
+  - Tampering
+- id: T05
+  name: 'Unpatched firmware or software vulnerability or default credentials exploited to gain control'
+  components:
+  - 'Radar sites, fusion servers'
+  stride:
+  - Elevation of Privilege
+- id: T06
+  name: 'Trojan inserted through a maintenance interface or remote update channel'
+  components:
+  - 'Maintenance interfaces, update channels'
+  stride:
+  - Tampering
