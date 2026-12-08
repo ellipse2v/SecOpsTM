@@ -129,13 +129,14 @@ async def _ask(provider: Any, prompt: str, system_prompt: str, temperature: Any 
 
 async def review_system(
     provider: Any, name: str, context: Dict[str, Any], components: Sequence[Dict[str, Any]],
-    rule_threats: Sequence[Dict[str, Any]], limit: int = 5,
+    rule_threats: Sequence[Dict[str, Any]], limit: int = 5, references: str = "- none",
 ) -> List[Dict[str, Any]]:
     """Threats the rules miss, proposed by one LLM call and filtered by a second one."""
     by_name = {str(c["name"]).lower(): c for c in components}
     architecture, known = describe_architecture(name, context, components), describe_known(rule_threats)
     raw = await _ask(
-        provider, _get_prompt("system_review", "propose", architecture=architecture, known=known, limit=str(limit)),
+        provider, _get_prompt("system_review", "propose", architecture=architecture, known=known,
+                              references=references, limit=str(limit)),
         _get_prompt("system_review", "propose_system"),
     )
     proposals = check_proposals(raw, by_name, limit)

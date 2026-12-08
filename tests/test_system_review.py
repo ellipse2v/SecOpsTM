@@ -15,9 +15,10 @@
 """System-level LLM review: propose, check, judge (core/system_review.py)."""
 
 import asyncio
-from unittest.mock import AsyncMock, MagicMock
+from unittest.mock import AsyncMock, MagicMock, patch
 
 from threat_analysis.core.system_review import describe_architecture, review_system
+from threat_analysis.core.threat_knowledge import PER_COMPONENT, reference_section, select_cards
 
 COMPONENTS = [
     {"name": "Client", "type": "Actor", "trust_boundary": "Internet (UNTRUSTED)",
@@ -79,3 +80,20 @@ def test_architecture_lists_each_flow_once():
     text = describe_architecture("Game", {"system_description": "A game"}, COMPONENTS)
     assert text.count("Client → Scores") == 1
     assert "internet-facing" in text and "None" not in text
+
+
+def test_reference_cards_closest_to_the_components_come_first():
+    class Embeddings:
+        """Two axes: texts about cache, everything else."""
+        def embed_documents(self, texts):
+            return [[1.0, 0.0] if "cache" in t.lower() else [0.0, 1.0] for t in texts]
+
+    cards = select_cards("Shop", [{"name": "Edge Cache", "type": "cdn"}], Embeddings())
+    assert any("cache" in (c["name"] + c["text"]).lower() for c in cards)
+    assert len(cards) <= 2 * PER_COMPONENT
+
+
+def test_reference_cards_are_optional():
+    assert reference_section("Shop", [], {"embedding": {"provider": "google"}}) == "- none"
+    with patch("threat_analysis.ai_engine.embedding_factory.get_embeddings", side_effect=ImportError("no model")):
+        assert reference_section("Shop", [], {}) == "- none"

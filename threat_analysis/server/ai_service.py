@@ -42,6 +42,7 @@ from threat_analysis.ai_engine.ai_runtime import (
 )
 from threat_analysis.ai_engine.rag_service import RAGThreatGenerator
 from threat_analysis.core.system_review import review_system
+from threat_analysis.core.threat_knowledge import reference_section
 from threat_analysis.ai_engine.providers.base_provider import BaseLLMProvider
 from threat_analysis.ai_engine.providers.litellm_provider import LiteLLMProvider
 
@@ -1159,12 +1160,17 @@ class AIService:
         """Attach the threats the rules miss to their components (core/system_review.py)."""
         details = [d for _, d in elements]
         name = str(threat_model.tm.name)
-        key = AIThreatCache.compute_hash({"system": name, "context": str(context), "components": details})
+        use_cards = bool((self.ai_config.get("threat_generation") or {}).get("reference_cards", False))
+        key = AIThreatCache.compute_hash({"system": name, "context": str(context), "components": details,
+                                          "reference_cards": use_cards})
         threats = cache.get(key)
         if threats is None:
             try:
+                references = await asyncio.to_thread(
+                    reference_section, name, details, self.ai_config) if use_cards else "- none"
                 async with self._ai_semaphore:
-                    threats = await review_system(self.provider, name, context, details, rule_threats, limit)
+                    threats = await review_system(
+                        self.provider, name, context, details, rule_threats, limit, references)
             except Exception as exc:
                 logging.warning("AI system review failed (non-fatal): %s", exc)
                 return
