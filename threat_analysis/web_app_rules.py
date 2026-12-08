@@ -149,10 +149,10 @@ def _per_type(types, threats, **extra):
 
 
 WEB_APP_SERVER_RULES = (
-    _per_type(_WEB_APP_TYPES, _WEB_APP_THREATS, internet_facing=True)
-    + _per_type(_WEB_APP_TYPES, _WEB_APP_SECRETS, internet_facing=True, credentials_stored=True)
+    _per_type(_WEB_APP_TYPES, _WEB_APP_THREATS, exposed=True)
+    + _per_type(_WEB_APP_TYPES, _WEB_APP_SECRETS, exposed=True, credentials_stored=True)
     + _per_type(["client-browser"], _BROWSER_THREATS)
-    + _per_type(["file-server"], _FILE_STORE_THREATS)
+    + _per_type(["file-server"], _FILE_STORE_THREATS, fed_by_web_app=True)
     + _per_type(["payment-gateway"], _PAYMENT_THREATS)
     + _per_type(["llm-app"], _LLM_THREATS)
 )

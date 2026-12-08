@@ -15,6 +15,12 @@
 from .threat_rules import THREAT_RULES
 from typing import Dict
 import logging
+import re
+
+_CLOUD = re.compile(r"\b(aws|amazon|azure|gcp|google cloud)\b", re.IGNORECASE)
+_CLOUD_VM = re.compile(r"\b(ec2|vm|vms|virtual machines?|instances?|compute engine)\b", re.IGNORECASE)
+_PASS_THROUGH = ("load-balancer", "cdn", "waf", "firewall")
+_WEB_SOURCES = ("web-server", "app-server", "faas", "client-browser", "mobile-application")
 
 class RuleBasedThreatGenerator:
     """
@@ -41,6 +47,11 @@ class RuleBasedThreatGenerator:
             id(props["object"]): props
             for props in list(getattr(threat_model, "servers", []) or []) + list(getattr(threat_model, "actors", []) or [])
             if isinstance(props, dict) and props.get("object") is not None
+        }
+
+        self._actor_ids = {
+            id(a["object"]) for a in getattr(threat_model, "actors", []) or []
+            if isinstance(a, dict) and a.get("object") is not None
         }
 
     def _add_threat(self, component_name, description, stride_category, impact, likelihood, mitigations=None, capec_ids=None, attack_ids=None):
@@ -104,6 +115,47 @@ class RuleBasedThreatGenerator:
         method = self._get_property(flow, 'authentication')
         return isinstance(method, str) and method.strip().lower() not in ('', 'none')
 
+    def _is_cloud_managed(self, server) -> bool:
+        """A service whose host and network the cloud provider runs (not a virtual machine)."""
+        if self._normalize(self._get_property(server, 'machine')) in ('saas', 'serverless'):
+            return True
+        text = f"{self._get_property(server, 'name')} {self._get_property(server, 'description')}"
+        return bool(_CLOUD.search(text)) and not _CLOUD_VM.search(text)
+
+    def _is_fed_by_web_app(self, server) -> bool:
+        """A web application, or a browser or actor directly, sends data to this server."""
+        return any(
+            id(flow.source) in self._actor_ids
+            or self._normalize(self._get_property(flow, 'source.type')) in _WEB_SOURCES
+            for flow in self._flows_into(server)
+        )
+
+    def _is_exposed(self, server, _seen=()) -> bool:
+        """Declared internet_facing, or called by an actor or browser of an untrusted boundary,
+        directly or through a load balancer, CDN, WAF or firewall."""
+        declared = self._get_property(server, 'internet_facing')
+        if isinstance(declared, (bool, str)) and declared != '':
+            return self._normalize(declared) in (True, 'true')
+        for flow in self._flows_into(server):
+            source_type = self._normalize(self._get_property(flow, 'source.type'))
+            if id(flow.source) in self._actor_ids or source_type in ('client-browser', 'mobile-application'):
+                boundary = self._get_property(flow, 'source.inBoundary')
+                if boundary is not None and not getattr(boundary, 'isTrusted', False):
+                    return True
+            elif source_type in _PASS_THROUGH and id(flow.source) not in _seen:
+                proxy = self._props_by_element.get(id(flow.source))
+                if proxy and self._is_exposed(proxy, (*_seen, id(flow.source))):
+                    return True
+        return False
+
+    def _flows_into(self, server):
+        target = server.get('object') if isinstance(server, dict) else server
+        return [f for f in self.threat_model.dataflows if target is not None and f.sink is target]
+
+    def _is_excluded(self, component, unless) -> bool:
+        options = unless if isinstance(unless, list) else [unless]
+        return any(o and self._matches(component, o) for o in options)
+
     def _matches(self, component, conditions):
         """
         Checks if a component's properties match the given conditions, supporting dot notation
@@ -134,6 +186,21 @@ class RuleBasedThreatGenerator:
                 if has_sensitive != expected_value:
                     return False
                 continue # Move to the next condition
+
+            if key == 'cloud_managed':
+                if self._is_cloud_managed(component) != expected_value:
+                    return False
+                continue
+
+            if key == 'exposed':
+                if self._is_exposed(component) != expected_value:
+                    return False
+                continue
+
+            if key == 'fed_by_web_app':
+                if self._is_fed_by_web_app(component) != expected_value:
+                    return False
+                continue
 
             if key == 'is_authenticated':
                 if self._is_authenticated(component) != expected_value:
@@ -168,7 +235,8 @@ class RuleBasedThreatGenerator:
         rules = ([] if has_type_rule else self._rules_universal[key]) + matched
         # "unless": the rule is skipped when these conditions match (e.g. an actor
         # declared with authenticity=none is the adversary, not a user to phish).
-        rules = [r for r in rules if not (r.get("unless") and self._matches(component, r["unless"]))]
+        # A list means "any of these".
+        rules = [r for r in rules if not self._is_excluded(component, r.get("unless"))]
         for rule in rules:
             for tpl in rule["threats"]:
                 desc = tpl["description"].format(**fmt_kwargs)
