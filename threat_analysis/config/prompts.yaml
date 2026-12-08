@@ -795,12 +795,14 @@ system_review:
     Answer for each proposed threat:
     - "covered": true if a threat of the rule engine already makes the same point on the
       same component.
-    - "starts_inside": true if, before the attack starts, the attacker must already control
-      an internal component, its role, a cloud account or an administrator. A user, a
-      partner or an employee abusing the access the model gives them is not "inside".
     - "useful": 0 to 3, what a design review would gain from it (0 nothing, 1 reminder,
       2 worth a discussion, 3 changes the design).
     - "attack_ids": 0 to 2 ATT&CK IDs copied from that threat's "candidates", only if they
       name what the attacker does in it. [] if none does.
-    JSON only, one entry per threat:
-    {"verdicts": [{"n": 0, "covered": false, "starts_inside": false, "useful": 0, "attack_ids": []}]}
+    Then rank them. A panel of security experts will write the threat model of this system
+    and keep only what matters: put first the threat the panel is most likely to keep. A
+    threat ranks high when it hits what this system is for or its most sensitive data, when
+    the attack is realistic and when the impact is serious. It ranks low when it is
+    far-fetched, minor, vague, or a variant of one ranked above it.
+    JSON only, one entry per threat, best first:
+    {"verdicts": [{"n": 0, "covered": false, "useful": 0, "attack_ids": []}]}

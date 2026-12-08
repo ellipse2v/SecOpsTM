@@ -978,7 +978,7 @@ class AIService:
         if system_scope:
             await self._review_system(
                 threat_model, context, [(e, _build_component_details(e)) for e in all_elements],
-                rule_threats, cache, int(gen_cfg.get("max_system_threats", 5)),
+                rule_threats, cache, int(gen_cfg.get("max_system_threats", 3)),
             )
             for element in all_elements:
                 await _update_progress(str(element.name))

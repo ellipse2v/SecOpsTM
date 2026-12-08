@@ -935,8 +935,7 @@ def test_system_scope_attaches_reviewed_threats(ai_service):
     ai_service._enrich_with_soc_analysis = AsyncMock()
     ai_service.provider.generate_json = AsyncMock(side_effect=[
         {"threats": [{"component": "Scores", "category": "Tampering", "title": "Forged score", "description": "d"}]},
-        {"verdicts": [{"n": 0, "covered": False, "starts_inside": False,
-                       "useful": 3, "attack_ids": []}]},
+        {"verdicts": [{"n": 0, "covered": False, "useful": 3, "attack_ids": []}]},
     ])
 
     asyncio.run(ai_service._enrich_with_ai_threats(model))
