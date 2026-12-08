@@ -29,7 +29,7 @@ COMPONENTS = [
 ]
 
 
-OK = {"covered": False, "starts_inside": False}
+OK = {"covered": False}
 
 
 def _threat(title="Forged score", component="scores", **extra):
@@ -53,11 +53,17 @@ def test_useful_threat_is_kept_with_a_candidate_technique_only():
 
 def test_reviewer_rejects_covered_useless_and_unjudged_threats():
     _, kept = _review(
-        [_threat("a"), _threat("b"), _threat("unjudged"), _threat("d"), _threat("e")],
+        [_threat("a"), _threat("b"), _threat("unjudged"), _threat("d")],
         [{**OK, "n": 0, "useful": 3, "covered": True}, {**OK, "n": 1, "useful": 1},
-         {**OK, "n": 3, "useful": "2"}, {**OK, "n": 4, "useful": 3, "starts_inside": True}],
+         {**OK, "n": 3, "useful": "2"}],
     )
     assert [t["title"] for t in kept] == ["d"]
+
+
+def test_only_the_three_best_ranked_are_kept_in_order():
+    order = [4, 2, 0, 1, 3, 2]  # a repeated entry is ignored
+    _, kept = _review([_threat(str(n)) for n in range(5)], [{**OK, "n": n, "useful": 2} for n in order])
+    assert [t["title"] for t in kept] == ["4", "2", "0"]
 
 
 def test_code_drops_unknown_component_category_and_invented_identifiers():

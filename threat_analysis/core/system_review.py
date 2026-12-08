@@ -20,7 +20,7 @@ rule threats, and is asked only for what is missing. Three controls follow:
 
 1. the code drops threats on unknown components, with an invalid category, or citing an
    invented identifier;
-2. a second LLM call judges each threat: already covered, attacker already inside, useful;
+2. a second LLM call rejects what is covered or useless and ranks the rest; the best are kept;
 3. ATT&CK IDs are picked by the reviewer from the component's closed candidate list.
 
 This replaces one call per batch of components, which produced generic threats: the model
@@ -40,8 +40,8 @@ from threat_analysis.core.attack_candidates import filter_attack_ids
 logger = logging.getLogger(__name__)
 
 MIN_USEFUL = 2
-# A threat is kept only if the reviewer answers false to each of these.
-_REJECT_IF = ("covered", "starts_inside")
+# Asked of the LLM, so that the reviewer has something to choose from.
+PROPOSALS = 5
 
 
 def describe_architecture(name: str, context: Dict[str, Any], components: Sequence[Dict[str, Any]]) -> str:
@@ -97,19 +97,21 @@ def check_proposals(raw: Any, components: Dict[str, Dict[str, Any]], limit: int)
 
 
 def apply_verdicts(
-    raw: Any, threats: Sequence[Dict[str, Any]], components: Dict[str, Dict[str, Any]],
+    raw: Any, threats: Sequence[Dict[str, Any]], components: Dict[str, Dict[str, Any]], limit: int,
 ) -> List[Dict[str, Any]]:
-    """Keeps the threats the reviewer finds useful, new and founded. No verdict means not kept."""
-    verdicts = {str(v.get("n")): v for v in _items(raw)}
-    kept = []
-    for n, threat in enumerate(threats):
-        verdict = verdicts.get(str(n), {})
+    """The best threats in the reviewer's order, among those it finds useful and new."""
+    kept: List[Dict[str, Any]] = []
+    left = {str(n): t for n, t in enumerate(threats)}
+    for verdict in _items(raw):
+        threat = left.pop(str(verdict.get("n")), None)
+        if threat is None:
+            continue
         try:
             useful = int(verdict.get("useful", 0))
         except (TypeError, ValueError):
             useful = 0
-        if useful < MIN_USEFUL or any(verdict.get(k) is not False for k in _REJECT_IF):
-            logger.info("AI review: '%s' rejected by the reviewer %s", threat["title"], verdict)
+        if useful < MIN_USEFUL or verdict.get("covered") is not False or len(kept) >= limit:
+            logger.info("AI review: '%s' not kept by the reviewer %s", threat["title"], verdict)
             continue
         allowed = components[threat["component"].lower()].get("attack_candidate_ids", [])
         attack_ids, _ = filter_attack_ids(verdict.get("attack_ids"), allowed)
@@ -129,17 +131,17 @@ async def _ask(provider: Any, prompt: str, system_prompt: str, temperature: Any 
 
 async def review_system(
     provider: Any, name: str, context: Dict[str, Any], components: Sequence[Dict[str, Any]],
-    rule_threats: Sequence[Dict[str, Any]], limit: int = 5, references: str = "- none",
+    rule_threats: Sequence[Dict[str, Any]], limit: int = 3, references: str = "- none",
 ) -> List[Dict[str, Any]]:
     """Threats the rules miss, proposed by one LLM call and filtered by a second one."""
     by_name = {str(c["name"]).lower(): c for c in components}
     architecture, known = describe_architecture(name, context, components), describe_known(rule_threats)
     raw = await _ask(
         provider, _get_prompt("system_review", "propose", architecture=architecture, known=known,
-                              references=references, limit=str(limit)),
+                              references=references, limit=str(PROPOSALS)),
         _get_prompt("system_review", "propose_system"),
     )
-    proposals = check_proposals(raw, by_name, limit)
+    proposals = check_proposals(raw, by_name, PROPOSALS)
     if not proposals:
         logger.warning("AI review: no usable threat in the LLM answer")
         return []
@@ -155,6 +157,6 @@ async def review_system(
     )
     if not _items(raw):
         logger.warning("AI review: the reviewer did not answer, %d threat(s) left out", len(proposals))
-    kept = apply_verdicts(raw, proposals, by_name)
+    kept = apply_verdicts(raw, proposals, by_name, limit)
     logger.info("AI review: %d threat(s) proposed, %d kept", len(proposals), len(kept))
     return kept
