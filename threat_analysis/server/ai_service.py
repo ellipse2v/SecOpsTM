@@ -41,6 +41,7 @@ from threat_analysis.ai_engine.ai_runtime import (
     select_provider,
 )
 from threat_analysis.ai_engine.rag_service import RAGThreatGenerator
+from threat_analysis.core.system_review import review_system
 from threat_analysis.ai_engine.providers.base_provider import BaseLLMProvider
 from threat_analysis.ai_engine.providers.litellm_provider import LiteLLMProvider
 
@@ -559,7 +560,9 @@ class AIService:
         # 1. System-level RAG threats — isolated in its own try/except so a RAG-side bug
         # (e.g. a malformed prompt template) degrades to "no RAG threats" instead of
         # aborting the per-component enrichment below, which is the main value driver.
-        if self.ai_online and self.rag_generator:
+        gen_cfg = self.ai_config.get("threat_generation", {}) or {}
+        system_scope = gen_cfg.get("ai_scope", "component") == "system"
+        if self.ai_online and self.rag_generator and not system_scope:
             try:
                 system_rag_threats = await self._generate_rag_threats(threat_model)
             except Exception as exc:
@@ -971,11 +974,20 @@ class AIService:
                 }
                 ai_status_event_queue.put(f"event: ai_progress\ndata: {json.dumps(data)}\n\n")
 
+        if system_scope:
+            await self._review_system(
+                threat_model, context, [(e, _build_component_details(e)) for e in all_elements],
+                rule_threats, cache, int(gen_cfg.get("max_system_threats", 5)),
+            )
+            for element in all_elements:
+                await _update_progress(str(element.name))
+            await self._enrich_with_soc_analysis(threat_model, ai_status_event_queue)
+            return
+
         # ── 3. Build all component details + split cached / uncached ──────────────
 
         # Self-consistency vote (core/threat_vote.py): N generations per component,
         # keep threats found in a majority of them. Off (1) by default: N× the calls.
-        gen_cfg = self.ai_config.get("threat_generation", {}) or {}
         vote_runs = max(1, int(gen_cfg.get("vote_runs", 1) or 1))
         vote_min = gen_cfg.get("vote_min_agreement")
         vote_min = int(vote_min) if vote_min else None
@@ -1139,6 +1151,42 @@ class AIService:
 
         # SOC persona pass — runs after component enrichment so all AI threats are available.
         await self._enrich_with_soc_analysis(threat_model, ai_status_event_queue)
+
+    async def _review_system(
+        self, threat_model, context: Dict[str, Any], elements: List, rule_threats: List[Dict],
+        cache: AIThreatCache, limit: int,
+    ) -> None:
+        """Attach the threats the rules miss to their components (core/system_review.py)."""
+        details = [d for _, d in elements]
+        name = str(threat_model.tm.name)
+        key = AIThreatCache.compute_hash({"system": name, "context": str(context), "components": details})
+        threats = cache.get(key)
+        if threats is None:
+            try:
+                async with self._ai_semaphore:
+                    threats = await review_system(self.provider, name, context, details, rule_threats, limit)
+            except Exception as exc:
+                logging.warning("AI system review failed (non-fatal): %s", exc)
+                return
+            cache.put(key, name, type(self.provider).__name__, threats)
+            cache.save()
+        by_name = {str(d["name"]): e for e, d in elements}
+        levels = {"critical": 5, "high": 4, "medium": 3, "low": 2}
+        for t in threats:
+            impact = t.get("business_impact")
+            severity = impact.get("severity") if isinstance(impact, dict) else impact
+            threat = ExtendedThreat(
+                SID=str(t["title"]), description=f"(AI) {t['title']}: {t.get('description', '')}",
+                category=t["category"], impact=levels.get(str(severity).lower(), 3), source="AI",
+            )
+            threat.likelihood_score = {"high": 5, "low": 1}.get(str(t.get("likelihood")).lower(), 3)
+            threat.capec_ids = []
+            threat.attack_ids = t["attack_ids"]
+            threat.attack_ids_reviewed = True
+            threat.ai_details = t
+            threat.confidence = t["confidence"]
+            by_name[t["component"]].threats.append(threat)
+        logging.info("AI run so far (%s profile): %s", self.profile, run_stats.summary())
 
     # ------------------------------------------------------------------
     # SOC Analyst enrichment

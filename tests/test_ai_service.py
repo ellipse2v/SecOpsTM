@@ -919,3 +919,29 @@ def test_ai_threats_that_repeat_a_rule_or_each_other_are_dropped(ai_service):
     new = {"title": "Account reuse", "category": "Spoofing", "attack_ids": ["T1078"]}
     elements = _enrich_servers(ai_service, names, {n: [dict(known), dict(new)] for n in names})
     assert [[t.ai_details["title"] for t in e.threats] for e in elements] == [["Account reuse"], ["Account reuse"], []]
+
+
+def test_system_scope_attaches_reviewed_threats(ai_service):
+    """ai_scope: system — two calls for the whole model, no per-component generation."""
+    from threat_analysis.core.models_module import ThreatModel
+
+    model = ThreatModel("Game", "A game")
+    model.add_boundary("Cloud", isTrusted=True)
+    model.add_server("Scores", boundary_name="Cloud")
+    ai_service.ai_config["threat_generation"] = {"ai_scope": "system"}
+    ai_service.ai_online = True
+    ai_service.provider = MagicMock()
+    ai_service.provider.generate_threats_batch = AsyncMock()
+    ai_service._enrich_with_soc_analysis = AsyncMock()
+    ai_service.provider.generate_json = AsyncMock(side_effect=[
+        {"threats": [{"component": "Scores", "category": "Tampering", "title": "Forged score", "description": "d"}]},
+        {"verdicts": [{"n": 0, "covered": False, "starts_inside": False,
+                       "useful": 3, "attack_ids": []}]},
+    ])
+
+    asyncio.run(ai_service._enrich_with_ai_threats(model))
+
+    threats = [t for t in model.servers[0]["object"].threats if getattr(t, "source", "") == "AI"]
+    assert [t.ai_details["title"] for t in threats] == ["Forged score"]
+    assert threats[0].attack_ids_reviewed is True
+    ai_service.provider.generate_threats_batch.assert_not_awaited()

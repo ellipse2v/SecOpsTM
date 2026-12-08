@@ -13,7 +13,7 @@
 # limitations under the License.
 
 from abc import ABC, abstractmethod
-from typing import AsyncGenerator, Dict, List, Optional
+from typing import Any, AsyncGenerator, Dict, List, Optional
 
 
 class BaseLLMProvider(ABC):
@@ -87,6 +87,15 @@ class BaseLLMProvider(ABC):
             ``siem_rules``, ``iocs``.
         """
         return []
+
+    async def generate_json(
+        self, prompt: str, system_prompt: str, temperature: Optional[float] = None, review: bool = False,
+    ) -> Any:
+        """One call, parsed JSON back. ``review`` selects the provider's ``review_model``.
+
+        Optional — returns an empty dict on failure or when not overridden.
+        """
+        return {}
 
     async def generate_debate_turn(
         self,
