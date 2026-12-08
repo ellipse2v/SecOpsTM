@@ -26,6 +26,7 @@ from threat_analysis.utils import extract_json_from_llm_response, resolve_model_
 from pytm import Threat  # Keep original Threat import for direct pytm usage where needed
 from threat_analysis.core.models_module import ExtendedThreat, is_adversary_actor
 from threat_analysis.core.ai_cache import AIThreatCache
+from threat_analysis.custom_threats import RuleBasedThreatGenerator
 from threat_analysis.core.ai_threat_grounding import contains_placeholder, score_grounding
 from threat_analysis.core.threat_vote import vote as threat_vote
 from threat_analysis.core.asset_technique_mapper import AssetTechniqueMapper
@@ -46,6 +47,9 @@ from threat_analysis.ai_engine.providers.litellm_provider import LiteLLMProvider
 
 _RAG_BUILD_CMD = "python tooling/build_vector_store.py"
 _RAG_DEPS_CMD = "pip install -r requirements.txt"
+
+# AI threats with the same STRIDE category and techniques kept across one model.
+_MAX_SAME_AI_THREAT = 2
 
 
 def _log_rag_init_failure(exc: Exception) -> None:
@@ -605,12 +609,19 @@ class AIService:
             [a['object'] for a in threat_model.actors if not is_adversary_actor(a)]
             + [s['object'] for s in threat_model.servers]
         )
-        boundary_objects = [
-            b_info['boundary']
-            for b_info in threat_model.boundaries.values()
-            if b_info.get('boundary') is not None
-        ]
-        all_elements = all_elements + boundary_objects
+        # Boundaries are not analysed: a zone is not an asset, and its threats repeated
+        # those of the components inside it.
+
+        # What the rules already report, so that the LLM adds to it instead of repeating it.
+        rule_engine = RuleBasedThreatGenerator(threat_model)
+        try:
+            rule_threats = rule_engine.generate_threats()
+        except Exception as exc:
+            logging.warning("AI: rule threats unavailable for the prompts (non-fatal): %s", exc)
+            rule_threats = []
+        known_by_component: Dict[str, List[Dict]] = {}
+        for t in rule_threats:
+            known_by_component.setdefault(str(t["component"]), []).append(t)
 
         for element in all_elements:
             if not hasattr(element, 'threats'):
@@ -693,6 +704,8 @@ class AIService:
         _progress_lock = asyncio.Lock()
 
         # ── Inner helpers ──────────────────────────────────────────────────────────
+
+        ai_seen: Dict[Any, int] = {}  # (category, technique families) → AI threats kept
 
         def _build_component_details(element) -> Dict:
             """Extract a component_details dict from a model element."""
@@ -805,7 +818,14 @@ class AIService:
                 },
                 services=services,
                 credentials_stored=bool(props.get('credentials_stored', False)),
+                cloud_managed=element in _server_props_map and rule_engine._is_cloud_managed(props),
             )
+            known = known_by_component.get(str(element.name), [])
+            connected = set()
+            for df in inbound_flows + outbound_flows:
+                other = df.source if df.sink is element else df.sink
+                connected |= {str(getattr(df, 'name', '') or ''), str(other.name)}
+                connected |= {str(d.name) for d in getattr(df, 'data', []) or []}
             return {
                 "name": element.name,
                 "type": elem_type,
@@ -825,6 +845,9 @@ class AIService:
                 "attack_candidates": format_candidates(candidates),
                 "attack_candidate_ids": [tid for tid, _ in candidates],
                 "example_type": type_key,
+                "known_threats": "\n".join(f"- {t['stride_category']}: {t['description']}" for t in known) or "- none",
+                "known_attack_ids": sorted({i for t in known for i in t["attack_ids"]}),
+                "connected_names": sorted(connected - {""}),
             }
 
         def _apply_threats_to_element(element, ai_threats_json: List[Dict], details: Dict) -> None:
@@ -899,7 +922,7 @@ class AIService:
                     if isinstance(c, str) and re.fullmatch(r'CAPEC-\d+', c, re.IGNORECASE)
                 ]
                 # ATT&CK IDs must come from the element's candidate list: an ID outside
-                # it is dropped, and the threat falls back to CAPEC-derived techniques.
+                # it is dropped, and so is a threat left with none.
                 attack_ids, off_list = filter_attack_ids(
                     threat_json.get('attack_ids'), details.get("attack_candidate_ids", [])
                 )
@@ -907,6 +930,23 @@ class AIService:
                     run_stats.add("dropped_off_list_attack_id", len(off_list))
                     logging.info("AI filter: %s — '%s' cited %s outside its candidate list",
                                  details["name"], title, ", ".join(off_list))
+                if not attack_ids and (off_list or self.confidence_threshold > 0):
+                    # No technique of this component fits: CAPEC would attach unrelated ones.
+                    run_stats.add("dropped_low_confidence")
+                    continue
+                families = {i.split(".")[0] for i in attack_ids}
+                known = {i.split(".")[0] for i in details.get("known_attack_ids", [])}
+                if families and families <= known:
+                    run_stats.add("dropped_duplicate")
+                    logging.info("AI filter: %s — '%s' repeats a rule threat", details["name"], title)
+                    continue
+                # The same idea on every component is a checklist, not an analysis.
+                repeat_key = (threat_json.get('category'), tuple(sorted(families)))
+                if families and ai_seen.get(repeat_key, 0) >= _MAX_SAME_AI_THREAT:
+                    run_stats.add("dropped_duplicate")
+                    logging.info("AI filter: %s — '%s' repeats other AI threats", details["name"], title)
+                    continue
+                ai_seen[repeat_key] = ai_seen.get(repeat_key, 0) + 1
                 new_threat.attack_ids = attack_ids
                 new_threat.ai_details = threat_json
                 new_threat.confidence = float(threat_json.get('confidence', 0.5))
@@ -992,7 +1032,8 @@ class AIService:
 
             # Distribute results back to elements
             for comp_name, threats_json in results.items():
-                if comp_name in elem_by_name and threats_json:
+                # An empty list is an answer: nothing specific applies to this component.
+                if comp_name in elem_by_name:
                     elem, h, det = elem_by_name[comp_name]
                     cache.put(h, comp_name, provider_name, threats_json)
                     _apply_threats_to_element(elem, threats_json, det)
@@ -1000,7 +1041,7 @@ class AIService:
                     logging.debug("AI cache MISS %-32s [%s]  → stored %d threats (batch)",
                                   comp_name, h[:8], len(threats_json))
 
-            missing = [(elem, det, h) for elem, det, h in batch if not results.get(det["name"])]
+            missing = [(elem, det, h) for elem, det, h in batch if det["name"] not in results]
             if not missing:
                 return
 

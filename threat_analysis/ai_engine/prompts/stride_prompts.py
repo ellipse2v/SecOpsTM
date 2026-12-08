@@ -156,6 +156,7 @@ def build_component_prompt(component: Dict, context: Dict) -> str:
         inbound_flows=component.get("inbound_flows", "  None"),
         outbound_flows=component.get("outbound_flows", "  None"),
         attack_candidates=component.get("attack_candidates", "- none"),
+        known_threats=component.get("known_threats", "- none"),
         examples_section=build_examples_section([component.get("example_type", "default")]),
         deployment=context.get("deployment_environment", "Unknown"),
         system_desc_section=(
@@ -232,6 +233,9 @@ def build_batch_prompt(components: List[Dict], context: Dict) -> str:
         block_lines.append("")
         block_lines.append("**Candidate ATT&CK** (the only IDs allowed in attack_ids):")
         block_lines.append(comp.get("attack_candidates", "- none"))
+        block_lines.append("")
+        block_lines.append("**Already reported** (do not repeat):")
+        block_lines.append(comp.get("known_threats", "- none"))
         block_lines.append("")
         block_lines.append(f"**Inbound:** {comp.get('inbound_flows', '  None')}")
         block_lines.append(f"**Outbound:** {comp.get('outbound_flows', '  None')}")

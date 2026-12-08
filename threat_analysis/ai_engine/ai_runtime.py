@@ -108,7 +108,7 @@ class AIRunStats:
     _COUNTERS = (
         "calls", "failed_calls", "truncated_calls", "offline_checks",
         "dropped_low_confidence", "dropped_placeholder", "dropped_off_list_attack_id",
-        "dropped_by_vote",
+        "dropped_by_vote", "dropped_duplicate",
     )
 
     def __init__(self) -> None:
@@ -165,6 +165,8 @@ class AIRunStats:
             f"{counters['dropped_off_list_attack_id']} ATT&CK ID(s) outside the candidate lists"
             + (f"; {counters['dropped_by_vote']} threat(s) not confirmed by the vote"
                if counters.get("dropped_by_vote") else "")
+            + (f"; {counters['dropped_duplicate']} threat(s) already reported"
+               if counters.get("dropped_duplicate") else "")
         )
 
 

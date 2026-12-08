@@ -109,3 +109,31 @@ def test_non_stride_category_is_flagged():
     t = {"category": "Data Manipulation", "title": "t", "description": "https", "attack_scenario": ""}
     r = score_grounding(t, _details())
     assert any("not a STRIDE category" in f for f in r.flags)
+
+
+def test_threat_must_name_something_connected_to_the_component():
+    details = _details(connected_names=["db-01", "Card Numbers"])
+    base = {"category": "Information Disclosure", "title": "Bulk read", "description": "Reads the card table"}
+    assert not any("names no connected" in f for f in
+                   score_grounding({**base, "evidence": "web-01 reads Card Numbers from db-01"}, details).flags)
+    for evidence in ("", "The server is exposed", "db-010 is reachable"):
+        assert any("names no connected" in f for f in
+                   score_grounding({**base, "evidence": evidence}, details).flags), evidence
+
+
+def test_invented_defect_is_flagged_unless_the_model_states_it():
+    t = {"category": "Elevation of Privilege", "title": "Default admin credentials on web-01", "description": ""}
+    assert any("default credentials" in f for f in score_grounding(t, _details()).flags)
+    stated = _details(description="Appliance still using default credentials")
+    assert not any("default credentials" in f for f in score_grounding(t, stated).flags)
+
+
+def test_hypothetical_misconfiguration_is_flagged():
+    def flagged(description):
+        t = {"category": "Information Disclosure", "title": "Data theft", "description": description}
+        return any("hypothetical" in f for f in score_grounding(t, _details()).flags)
+
+    assert flagged("If the bucket policy is misconfigured, anyone can read it.")
+    assert flagged("The function does not validate the object key.")
+    assert not flagged("An attacker who controls web-01 reads every order through its db-01 account.")
+    assert not flagged("If an attacker takes over web-01, its session with db-01 gives them all orders.")

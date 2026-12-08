@@ -70,7 +70,8 @@ from typing import Any, Dict, List, Optional
 logger = logging.getLogger(__name__)
 
 # 2: threats carry attack_ids chosen from a closed candidate list.
-_CACHE_VERSION = 2
+# 3: 0 to 2 threats per component, each with its evidence.
+_CACHE_VERSION = 3
 _CACHE_FILENAME = ".secopstm_ai_cache.json"
 
 
