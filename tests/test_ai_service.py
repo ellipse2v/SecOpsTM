@@ -13,6 +13,7 @@
 # limitations under the License.
 
 import asyncio
+from types import SimpleNamespace
 import json
 import pytest
 from unittest.mock import MagicMock, AsyncMock, patch, mock_open
@@ -332,7 +333,7 @@ def test_enrich_with_ai_threats_confidence_threshold_filters_low_confidence(ai_s
         threat_model = MagicMock()
         threat_model.actors = [{'object': actor}]
         threat_model.servers = []
-        threat_model.dataflows = []
+        threat_model.dataflows = [SimpleNamespace(name="Login", source=actor, sink=MockElement("Portal"), protocol="")]
         threat_model.tm.description = "System desc"
 
         # confidence is now GROUNDING-derived, not the LLM's number (docs/evaluation.md):
@@ -340,7 +341,8 @@ def test_enrich_with_ai_threats_confidence_threshold_filters_low_confidence(ai_s
         # "High" targets real (absent) controls -> grounded -> high
         low_conf = {"title": "Low", "description": "RCE via CVE-2019-0708", "category": "Spoofing"}
         high_conf = {"title": "High", "description": "auth bypass with no WAF, no MFA, no IDS",
-                     "category": "Spoofing", "capec_ids": ["CAPEC-115"]}
+                     "category": "Spoofing", "capec_ids": ["CAPEC-115"],
+                     "attack_ids": ["T1539"], "evidence": "Actor 1 sends Login to Portal"}
         ai_service.provider.generate_threats_batch = AsyncMock(
             return_value={"Actor 1": [low_conf, high_conf]}
         )
@@ -884,3 +886,36 @@ class TestEnrichWithSocAnalysis:
             assert len(calls) == 3  # 10 threats / 4 per batch → 3 batches
             assert sum(calls) == 10
         asyncio.run(_run())
+
+
+def _enrich_servers(ai_service, names, batch_result):
+    class Element:
+        description, stereotype = "", "Server"
+
+        def __init__(self, name):
+            self.name, self.threats = name, []
+
+    elements = [Element(n) for n in names]
+    tm = MagicMock()
+    tm.actors, tm.dataflows, tm.boundaries = [], [], {}
+    tm.servers = [{"object": e, "name": e.name, "type": "database"} for e in elements]
+    tm.tm.description = ""
+    ai_service.ai_online, ai_service.confidence_threshold, ai_service.rate_limit_sleep = True, 0, 0
+    ai_service.provider = MagicMock()
+    ai_service.provider.generate_threats_batch = AsyncMock(return_value=batch_result)
+    ai_service.provider.generate_threats = AsyncMock(return_value=[])
+    asyncio.run(ai_service._enrich_with_ai_threats(tm))
+    return elements
+
+
+def test_empty_threat_list_is_an_answer_not_a_failure(ai_service):
+    _enrich_servers(ai_service, ["Orders DB"], {"Orders DB": []})
+    ai_service.provider.generate_threats.assert_not_awaited()
+
+
+def test_ai_threats_that_repeat_a_rule_or_each_other_are_dropped(ai_service):
+    names = ["DB 1", "DB 2", "DB 3"]
+    known = {"title": "Data theft", "category": "Information Disclosure", "attack_ids": ["T1213"]}
+    new = {"title": "Account reuse", "category": "Spoofing", "attack_ids": ["T1078"]}
+    elements = _enrich_servers(ai_service, names, {n: [dict(known), dict(new)] for n in names})
+    assert [[t.ai_details["title"] for t in e.threats] for e in elements] == [["Account reuse"], ["Account reuse"], []]

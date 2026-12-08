@@ -120,6 +120,17 @@ stride_analysis:
     - Which D3FEND defensive technique most effectively counters it
 
     GROUNDING RULES:
+    - Few and relevant beats many. Returning no threat for a component is a good answer
+      when nothing specific applies to it.
+    - Every threat needs "evidence": the fact from the model that makes it possible. Quote
+      the connected component, the dataflow, the data item or the declared attribute by
+      its exact name.
+    - Do not invent defects. Nothing tells you that a component has default or hard-coded
+      credentials, plaintext storage, debug logs or missing validation. Describe what an
+      attacker gains from the design (who talks to whom, with which data and trust), not
+      an imagined misconfiguration. A threat that starts with "if X is misconfigured" or
+      "without proper validation" is true of any system: leave it out.
+    - Do not repeat or rephrase a threat listed under "Already reported".
     - Do not cite CVEs: you are given no CVE data. Never write a placeholder identifier
       such as CVE-2023-XXXX or T1XXX.
     - The title must say the same thing as the description. Do not title a threat
@@ -183,9 +194,13 @@ stride_analysis:
     The only ATT&CK IDs you may put in attack_ids for <<comp_name>>, with their tactics:
     <<attack_candidates>>
 
+    ## Already reported for <<comp_name>>
+    <<known_threats>>
+
     <<examples_section>>
     ## Your Task
-    Identify 3 to 5 realistic STRIDE threats for <<comp_name>>.
+    Identify 0 to 2 STRIDE threats for <<comp_name>> that follow from its role and its flows
+    and are not already reported. Return an empty "threats" list if there is none.
     ⚠️ REMINDER: Type=«<<comp_type>>», Tags=«<<technology_tags>>», Machine=«<<machine_type>>».
     Generate ONLY threats relevant to these exact technologies. Do NOT add threats for
     technologies not listed above. Use the flows and CIA requirements to calibrate severity.
@@ -206,6 +221,7 @@ stride_analysis:
        above: the techniques this threat's attack scenario uses. Pick IDs whose tactic
        fits the category (Repudiation → defense-evasion; Denial of Service → impact).
        STRICT RULE: never write an ID that is not in that list. Return [] if none fits.
+       The technique must be what the attacker does in this threat, not a related topic.
     8b. **capec_ids** — array of 0 to 3 CAPEC IDs from the MITRE CAPEC taxonomy that best
        describe this specific attack pattern (e.g. ["CAPEC-66", "CAPEC-115"]).
        STRICT RULE: only use real CAPEC IDs that exist in the MITRE CAPEC taxonomy.
@@ -216,6 +232,7 @@ stride_analysis:
     11. **detection_opportunities** — specific log sources or behavioral signals
     12. **confidence** — float 0.0–1.0 reflecting your certainty this threat is exploitable
     13. **mitigations** — array of 1 to 3 concrete remediation steps for this component
+    14. **evidence** — the model fact this threat relies on, with the exact names
 
     ## Output
     Return ONLY valid JSON (no markdown wrapper, no preamble):
@@ -224,6 +241,7 @@ stride_analysis:
       "threats": [
         {
           "category": "Information Disclosure",
+          "evidence": "Receives <data item> from <connected component> over <protocol>",
           "title": "Specific threat title for <<comp_name>>",
           "description": "Root cause and technical detail…",
           "attack_scenario": "1. Attacker…\n2. …\n3. …",
@@ -266,7 +284,9 @@ stride_analysis:
 
     <<examples_section>>
     ## Your Task
-    For EACH component listed above, identify 3 to 5 realistic STRIDE threats.
+    For EACH component listed above, identify 0 to 2 STRIDE threats that follow from its
+    role and its flows and are not already reported. Return every component, with
+    "threats": [] when nothing specific applies.
     STRICT RULE: generate threats ONLY for the exact technology tags of each component.
     Do NOT cross-contaminate threats between components.
     STRICT RULE: attack_ids holds 1 to 3 IDs copied from that component's "Candidate
@@ -280,6 +300,7 @@ stride_analysis:
         "threats": [
           {
             "category": "Spoofing|Tampering|Repudiation|Information Disclosure|Denial of Service|Elevation of Privilege",
+            "evidence": "Model fact this threat relies on, with exact component, flow or data names",
             "title": "Specific threat title",
             "description": "Root cause and technical detail",
             "attack_scenario": "1. Step\n2. Step\n3. Step",
