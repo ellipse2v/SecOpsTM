@@ -91,15 +91,19 @@ ai_providers:
   # export NVIDIA_NIM_API_KEY=nvapi-...
   nvidia_nim:
     enabled: false
-    # Tested 2026-11-07: 73 threats in 5 min on the cloud demo model, reasoning off.
-    # Not usable then: mistral-large-4-1t-a52b (~14 tok/s, over the timeout), gpt-oss-20b
+    # 2026-12-07: better than nemotron-3.5-lightning-30b-a3b and as fast, reasoning off.
+    # With reasoning on, it spent 12000 tokens without answering.
+    # Not usable on 2026-11-07: mistral-large-4-1t-a52b (~14 tok/s, over the timeout), gpt-oss-20b
     # (no answer), nemotron-3-super-120b-a12b (404), meta/llama-3.3-70b-instruct (410).
-    model: "nvidia/nemotron-3.5-lightning-30b-a3b"      # any model from build.nvidia.com
+    model: "nvidia/nemotron-3.5-super-vl-120b-a12b"      # any model from build.nvidia.com
+    # Does the system review (ai_scope: "system"), where quality matters more than speed:
+    # two calls per model, about 30 s. Absent = the model above. Any LiteLLM provider.
+    review_model: "nvidia/nemotron-3-ultra-550b-a55b"
     api_key_env: "NVIDIA_NIM_API_KEY"
     api_base: "https://integrate.api.nvidia.com/v1"
     temperature: 0.2
     top_p: 0.7
-    # With reasoning on, this model took 38 min for 4 threats instead of 5 min for 18.
+    # With reasoning on, the 30B took 38 min for 4 threats instead of 5 min for 18.
     enable_thinking: false
     # 1024 truncated batch calls.
     max_tokens: 8192
@@ -149,6 +153,13 @@ ai_providers:
 threat_generation:
   mode: "hybrid"             # "traditional" | "ai" | "hybrid"
   fallback_to_traditional: true
+  # system:    the LLM reads the whole architecture and the rule threats, proposes only what
+  #            the rules miss, and a second call judges each proposal. 2 calls per model.
+  #            The RAG pass is skipped.
+  # component: the former mode, one call per batch of components. More and weaker threats.
+  ai_scope: "system"
+  # Cap on the threats the system review may add to a model.
+  max_system_threats: 5
   # Speed against quality, also settable per run with --ai-profile.
   #   quality: confidence_threshold below applies as set, enable_thinking as set per
   #            provider. Nothing is relaxed. The default.

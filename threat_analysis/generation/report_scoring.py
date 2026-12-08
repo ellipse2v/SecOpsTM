@@ -253,6 +253,7 @@ def score_threat(
     likelihood: Optional[int] = None,
     classification: Optional[str] = None,
     attack_ids: Optional[List[str]] = None,
+    attack_ids_reviewed: bool = False,
 ) -> Dict[str, Any]:
     """Runs the MITRE + CVE/CWE + network exposure + D3FEND + severity scoring
     pipeline for one threat.
@@ -271,6 +272,7 @@ def score_threat(
         "stride_category": stride_category,
         "capec_ids": capec_ids,
         "attack_ids": attack_ids or [],
+        "attack_ids_reviewed": attack_ids_reviewed,
         "source": source,
     }
     mapping_results = mitre_mapping.map_threat_to_mitre(threat_dict)
@@ -482,6 +484,7 @@ class ScoringMixin:
                     stride_category=stride_category,
                     capec_ids=getattr(et, 'capec_ids', []),
                     attack_ids=getattr(et, 'attack_ids', []),
+                    attack_ids_reviewed=getattr(et, 'attack_ids_reviewed', False) is True,
                     source="AI",
                     target_name=target_name,
                     cve_lookup_names=[target_name],

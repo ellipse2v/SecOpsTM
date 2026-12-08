@@ -106,6 +106,11 @@ def contains_placeholder(value: Any) -> bool:
     return False
 
 
+def cites_cve(value: Any) -> bool:
+    """True if a threat cites a CVE: the LLM is given none, so it made it up."""
+    return _CVE_RE.search(str(value)) is not None
+
+
 def scrub_placeholders(value: Any) -> Any:
     """Copy of ``value`` with placeholder identifiers replaced, for prose worth keeping."""
     if isinstance(value, str):

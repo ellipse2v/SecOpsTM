@@ -274,6 +274,9 @@ class MitreMapping:
 
         explicit_capec_ids = threat.get("capec_ids", [])
         explicit_attack_ids = threat.get("attack_ids") or []
+        if threat.get("attack_ids_reviewed") and not explicit_attack_ids:
+            # A reviewer found that no technique fits: guessing one through CAPEC adds noise.
+            return {"techniques": [], "capecs": []}
         if not explicit_capec_ids:
             # No CAPEC IDs provided — derive from STRIDE category, narrowed to the patterns
             # relevant to this specific threat (see _rank_capecs_by_relevance).

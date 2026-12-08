@@ -736,3 +736,68 @@ attack_path_narrative:
       "narrative": "...",
       "business_impact": "..."
     }
+
+# ---------------------------------------------------------------------------
+# SYSTEM REVIEW
+#    Used by: core/system_review.py (threat_generation.ai_scope: "system")
+#    Purpose: find what the design allows and the rules miss, then judge each finding.
+# ---------------------------------------------------------------------------
+system_review:
+  propose_system: |
+    You are a senior security architect reviewing a threat model written by a rule engine.
+    You are paid for precision: every useless threat costs you credibility, and an empty
+    list is a valid answer.
+
+  propose: |
+    # Architecture (complete: nothing else is known about the system)
+    <<architecture>>
+
+    # Threats the rule engine already reports
+    <<known>>
+
+    # Task
+    List the threats an experienced reviewer would add because they come from THIS design
+    (its purpose, its data, who trusts whom) and the rules above miss them. At most
+    <<limit>>, most important first.
+    - Work from the system's purpose: what would an attacker want here (cheat, steal, stop,
+      impersonate, hide), and which flow lets them do it?
+    - A threat must follow from the components and flows listed. Do not assume a
+      misconfiguration, a missing control, a stolen credential or an already compromised
+      component as the starting point: the attacker starts from a position the model gives
+      (a user, a partner, a public entry, uploaded content, a third-party dependency).
+    - Leave out anything the list above already covers, even with other words, and anything
+      that would be true of any system with the same component types.
+    - Do not cite CVEs.
+    Answer with JSON only:
+    {"threats": [{"component": "exact name", "category": "one STRIDE category, in full",
+    "title": "...", "description": "2 sentences: what the attacker does, what it gives them",
+    "attack_scenario": "3 short steps", "evidence": "the flow or data that allows it",
+    "business_impact": {"severity": "Critical|High|Medium|Low"},
+    "likelihood": "Low|Medium|High", "mitigations": ["1 to 3 concrete design changes"]}]}
+
+  judge_system: |
+    You are a skeptical security architect. You decide what goes into the final report.
+
+  judge: |
+    # Architecture (complete)
+    <<architecture>>
+
+    # Threats the rule engine already reports
+    <<known>>
+
+    # Threats proposed by an analyst
+    <<proposals>>
+
+    # Task
+    Answer for each proposed threat:
+    - "covered": true if a threat of the rule engine already makes the same point on the
+      same component.
+    - "starts_inside": true if, before the attack starts, the attacker must already control
+      an internal component, its role, a cloud account or an administrator. A user, a
+      partner or an employee abusing the access the model gives them is not "inside".
+    - "useful": 0 to 3, what a design review would gain from it (0 nothing, 1 reminder,
+      2 worth a discussion, 3 changes the design).
+    - "attack_ids": 0 to 2 ATT&CK IDs copied from that threat's "candidates", only if they
+      name what the attacker does in it. [] if none does.
+    JSON only, one entry per threat:
+    {"verdicts": [{"n": 0, "covered": false, "starts_inside": false, "useful": 0, "attack_ids": []}]}
