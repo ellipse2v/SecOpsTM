@@ -1,0 +1,701 @@
+[
+  {
+    "case": "azuregoat",
+    "title": "AzureGoat module 1 (serverless blog on Azure)",
+    "threats": 241,
+    "found": 7,
+    "expected": 7,
+    "published": {
+      "MTMT": [
+        4,
+        7
+      ],
+      "ThreMoLIA (GPT-5)": [
+        7,
+        7
+      ]
+    },
+    "per_category": {
+      "": [
+        7,
+        7
+      ]
+    },
+    "entries": [
+      {
+        "id": "AG-1",
+        "title": "XSS",
+        "category": "",
+        "covered": true,
+        "by": "Frontend Function App: XSS Targeting Non-Script Elements"
+      },
+      {
+        "id": "AG-2",
+        "title": "NoSQL / SQL Injection",
+        "category": "",
+        "covered": true,
+        "by": "Blog API Function App: Command Line Execution through SQL Injection"
+      },
+      {
+        "id": "AG-3",
+        "title": "Insecure Direct Object Reference",
+        "category": "",
+        "covered": true,
+        "by": "Blog API Function App: Broken object level authorization (IDOR): Blog API Function App reads or changes records chosen by a client-supplied ide"
+      },
+      {
+        "id": "AG-4",
+        "title": "Server-Side Request Forgery on App Function Environment",
+        "category": "",
+        "covered": true,
+        "by": "Blog API Function App: Server-side request forgery: a URL accepted by Blog API Function App (import, webhook, preview) makes the server fetch i"
+      },
+      {
+        "id": "AG-5",
+        "title": "Sensitive Data Exposure and Password Reset",
+        "category": "",
+        "covered": true,
+        "by": "Blog API Calls: Credentials Disclosure"
+      },
+      {
+        "id": "AG-6",
+        "title": "Storage Account Misconfigurations",
+        "category": "",
+        "covered": true,
+        "by": "Storage Account: Unauthorized privilege escalation on Storage Account due to misconfiguration or vulnerability"
+      },
+      {
+        "id": "AG-7",
+        "title": "Identity Misconfigurations",
+        "category": "",
+        "covered": true,
+        "by": "Development VM: Unauthorized privilege escalation on Development VM due to misconfiguration or vulnerability"
+      }
+    ]
+  },
+  {
+    "case": "vulnbank",
+    "title": "Vulnerable Bank Application (VulnBank)",
+    "threats": 319,
+    "found": 73,
+    "expected": 80,
+    "published": {
+      "MTMT": [
+        35,
+        63
+      ],
+      "ThreMoLIA (GPT-5)": [
+        58,
+        63
+      ]
+    },
+    "per_category": {
+      "Authentication & Authorization": [
+        9,
+        9
+      ],
+      "Data Security": [
+        5,
+        6
+      ],
+      "Transaction": [
+        6,
+        6
+      ],
+      "File Operations": [
+        7,
+        7
+      ],
+      "Session Management": [
+        3,
+        4
+      ],
+      "Client and Server-Side": [
+        4,
+        4
+      ],
+      "Virtual Cards": [
+        9,
+        11
+      ],
+      "Bill Payments": [
+        9,
+        9
+      ],
+      "Merchant Payment API": [
+        7,
+        8
+      ],
+      "AI Customer Support": [
+        10,
+        10
+      ],
+      "GraphQL": [
+        4,
+        6
+      ]
+    },
+    "entries": [
+      {
+        "id": "VB-1.1",
+        "title": "SQL Injection in login",
+        "category": "Authentication & Authorization",
+        "covered": true,
+        "by": "PostgreSQL Database: SQL injection vulnerability on PostgreSQL Database allowing command execution or data manipulation"
+      },
+      {
+        "id": "VB-1.2",
+        "title": "Weak JWT implementation",
+        "category": "Authentication & Authorization",
+        "covered": true,
+        "by": "VulnBank Web App: Weak session and token handling in VulnBank Web App: long-lived or non-expiring session tokens or JWTs, no server-side i"
+      },
+      {
+        "id": "VB-1.3",
+        "title": "Broken object level authorization (BOLA)",
+        "category": "Authentication & Authorization",
+        "covered": true,
+        "by": "VulnBank Web App: Broken object level authorization (IDOR): VulnBank Web App reads or changes records chosen by a client-supplied identifi"
+      },
+      {
+        "id": "VB-1.4",
+        "title": "Broken object property level authorization (BOPLA)",
+        "category": "Authentication & Authorization",
+        "covered": true,
+        "by": "VulnBank Web App: Mass assignment and excessive data exposure: VulnBank Web App binds client JSON to internal fields (role, balance, limit"
+      },
+      {
+        "id": "VB-1.5",
+        "title": "Mass Assignment & Excessive Data Exposure",
+        "category": "Authentication & Authorization",
+        "covered": true,
+        "by": "VulnBank Web App: Mass assignment and excessive data exposure: VulnBank Web App binds client JSON to internal fields (role, balance, limit"
+      },
+      {
+        "id": "VB-1.6",
+        "title": "Weak password reset mechanism (3-digit PIN)",
+        "category": "Authentication & Authorization",
+        "covered": true,
+        "by": "VulnBank Web App: Brute force and enumeration of login, password reset codes, PINs and one-time codes on VulnBank Web App because it has n"
+      },
+      {
+        "id": "VB-1.7",
+        "title": "Token stored in localStorage",
+        "category": "Authentication & Authorization",
+        "covered": true,
+        "by": "Customer Browser: Session tokens kept in browser storage (localStorage, sessionStorage) by Customer Browser can be read by any script inje"
+      },
+      {
+        "id": "VB-1.8",
+        "title": "No server-side token invalidation",
+        "category": "Authentication & Authorization",
+        "covered": true,
+        "by": "VulnBank Web App: Weak session and token handling in VulnBank Web App: long-lived or non-expiring session tokens or JWTs, no server-side i"
+      },
+      {
+        "id": "VB-1.9",
+        "title": "No session expiration",
+        "category": "Authentication & Authorization",
+        "covered": true,
+        "by": "VulnBank Web App: Weak session and token handling in VulnBank Web App: long-lived or non-expiring session tokens or JWTs, no server-side i"
+      },
+      {
+        "id": "VB-2.1",
+        "title": "Information disclosure",
+        "category": "Data Security",
+        "covered": true,
+        "by": "Login and Banking Calls: Sensitive data transmitted in cleartext from Customer Browser to VulnBank Web App, leading to critical information discl"
+      },
+      {
+        "id": "VB-2.2",
+        "title": "Sensitive data exposure",
+        "category": "Data Security",
+        "covered": true,
+        "by": "Login and Banking Calls: Sensitive data transmitted in cleartext from Customer Browser to VulnBank Web App, leading to critical information discl"
+      },
+      {
+        "id": "VB-2.3",
+        "title": "Plaintext password storage",
+        "category": "Data Security",
+        "covered": false,
+        "by": null
+      },
+      {
+        "id": "VB-2.4",
+        "title": "SQL injection points",
+        "category": "Data Security",
+        "covered": true,
+        "by": "PostgreSQL Database: SQL injection vulnerability on PostgreSQL Database allowing command execution or data manipulation"
+      },
+      {
+        "id": "VB-2.5",
+        "title": "Debug information exposure",
+        "category": "Data Security",
+        "covered": true,
+        "by": "VulnBank Web App: Credentials, keys and connection strings kept in the environment, application settings or configuration files of VulnBan"
+      },
+      {
+        "id": "VB-2.6",
+        "title": "Detailed error messages exposed",
+        "category": "Data Security",
+        "covered": true,
+        "by": "VulnBank Web App: Credentials, keys and connection strings kept in the environment, application settings or configuration files of VulnBan"
+      },
+      {
+        "id": "VB-3.1",
+        "title": "No amount validation",
+        "category": "Transaction",
+        "covered": true,
+        "by": "VulnBank Web App: Business logic abuse of VulnBank Web App: amounts, quantities, limits and recipients are trusted from the client (negati"
+      },
+      {
+        "id": "VB-3.2",
+        "title": "Negative amount transfers possible",
+        "category": "Transaction",
+        "covered": true,
+        "by": "VulnBank Web App: Business logic abuse of VulnBank Web App: amounts, quantities, limits and recipients are trusted from the client (negati"
+      },
+      {
+        "id": "VB-3.3",
+        "title": "No transaction limits",
+        "category": "Transaction",
+        "covered": true,
+        "by": "VulnBank Web App: Business logic abuse of VulnBank Web App: amounts, quantities, limits and recipients are trusted from the client (negati"
+      },
+      {
+        "id": "VB-3.4",
+        "title": "Race conditions in transfers and balance updates",
+        "category": "Transaction",
+        "covered": true,
+        "by": "VulnBank Web App: Business logic abuse of VulnBank Web App: amounts, quantities, limits and recipients are trusted from the client (negati"
+      },
+      {
+        "id": "VB-3.5",
+        "title": "Transaction history information disclosure",
+        "category": "Transaction",
+        "covered": true,
+        "by": "Login and Banking Calls: Sensitive data transmitted in cleartext from Customer Browser to VulnBank Web App, leading to critical information discl"
+      },
+      {
+        "id": "VB-3.6",
+        "title": "No validation on recipient accounts",
+        "category": "Transaction",
+        "covered": true,
+        "by": "VulnBank Web App: Business logic abuse of VulnBank Web App: amounts, quantities, limits and recipients are trusted from the client (negati"
+      },
+      {
+        "id": "VB-4.1",
+        "title": "Unrestricted file upload",
+        "category": "File Operations",
+        "covered": true,
+        "by": "Uploads Volume: Unrestricted file upload to Uploads Volume: no type, content or size check lets attackers store scripts or web shells th"
+      },
+      {
+        "id": "VB-4.2",
+        "title": "Path traversal vulnerabilities",
+        "category": "File Operations",
+        "covered": true,
+        "by": "VulnBank Web App: XSS Targeting Error Pages"
+      },
+      {
+        "id": "VB-4.3",
+        "title": "No file type validation",
+        "category": "File Operations",
+        "covered": true,
+        "by": "Uploads Volume: Unrestricted file upload to Uploads Volume: no type, content or size check lets attackers store scripts or web shells th"
+      },
+      {
+        "id": "VB-4.4",
+        "title": "Directory traversal",
+        "category": "File Operations",
+        "covered": true,
+        "by": "VulnBank Web App: XSS Targeting Error Pages"
+      },
+      {
+        "id": "VB-4.5",
+        "title": "No file size limits",
+        "category": "File Operations",
+        "covered": true,
+        "by": "Uploads Volume: Unrestricted file upload to Uploads Volume: no type, content or size check lets attackers store scripts or web shells th"
+      },
+      {
+        "id": "VB-4.6",
+        "title": "Unsafe file naming",
+        "category": "File Operations",
+        "covered": true,
+        "by": "VulnBank Web App: XSS Targeting Error Pages"
+      },
+      {
+        "id": "VB-4.7",
+        "title": "Server-Side Request Forgery (SSRF) via URL-based profile image import",
+        "category": "File Operations",
+        "covered": true,
+        "by": "VulnBank Web App: Server-side request forgery: a URL accepted by VulnBank Web App (import, webhook, preview) makes the server fetch intern"
+      },
+      {
+        "id": "VB-5.1",
+        "title": "Token vulnerabilities",
+        "category": "Session Management",
+        "covered": true,
+        "by": "VulnBank Web App: Weak session and token handling in VulnBank Web App: long-lived or non-expiring session tokens or JWTs, no server-side i"
+      },
+      {
+        "id": "VB-5.2",
+        "title": "No session expiration",
+        "category": "Session Management",
+        "covered": true,
+        "by": "VulnBank Web App: Weak session and token handling in VulnBank Web App: long-lived or non-expiring session tokens or JWTs, no server-side i"
+      },
+      {
+        "id": "VB-5.3",
+        "title": "Weak secret keys",
+        "category": "Session Management",
+        "covered": true,
+        "by": "VulnBank Web App: Weak session and token handling in VulnBank Web App: long-lived or non-expiring session tokens or JWTs, no server-side i"
+      },
+      {
+        "id": "VB-5.4",
+        "title": "Token exposure in URLs",
+        "category": "Session Management",
+        "covered": false,
+        "by": null
+      },
+      {
+        "id": "VB-6.1",
+        "title": "Cross Site Scripting (XSS)",
+        "category": "Client and Server-Side",
+        "covered": true,
+        "by": "Customer Browser: XSS Targeting Non-Script Elements"
+      },
+      {
+        "id": "VB-6.2",
+        "title": "Cross Site Request Forgery (CSRF)",
+        "category": "Client and Server-Side",
+        "covered": true,
+        "by": "VulnBank Web App: Cross-site request forgery: state-changing requests to VulnBank Web App are accepted from another site without an anti-C"
+      },
+      {
+        "id": "VB-6.3",
+        "title": "Insecure direct object references",
+        "category": "Client and Server-Side",
+        "covered": true,
+        "by": "VulnBank Web App: Broken object level authorization (IDOR): VulnBank Web App reads or changes records chosen by a client-supplied identifi"
+      },
+      {
+        "id": "VB-6.4",
+        "title": "No rate limiting",
+        "category": "Client and Server-Side",
+        "covered": true,
+        "by": "VulnBank Web App: Brute force and enumeration of login, password reset codes, PINs and one-time codes on VulnBank Web App because it has n"
+      },
+      {
+        "id": "VB-7.1",
+        "title": "Mass Assignment in card limit updates",
+        "category": "Virtual Cards",
+        "covered": true,
+        "by": "VulnBank Web App: Mass assignment and excessive data exposure: VulnBank Web App binds client JSON to internal fields (role, balance, limit"
+      },
+      {
+        "id": "VB-7.2",
+        "title": "Mass Assignment in card funding exchange-rate handling",
+        "category": "Virtual Cards",
+        "covered": true,
+        "by": "VulnBank Web App: Mass assignment and excessive data exposure: VulnBank Web App binds client JSON to internal fields (role, balance, limit"
+      },
+      {
+        "id": "VB-7.3",
+        "title": "Predictable card number generation",
+        "category": "Virtual Cards",
+        "covered": true,
+        "by": "PostgreSQL Database: (Chained) Credentials obtained on Merchant Payment API (Predictable identifiers generated by Merchant Payment API (card "
+      },
+      {
+        "id": "VB-7.4",
+        "title": "Plaintext storage of card details",
+        "category": "Virtual Cards",
+        "covered": false,
+        "by": null
+      },
+      {
+        "id": "VB-7.5",
+        "title": "No validation on card limits",
+        "category": "Virtual Cards",
+        "covered": true,
+        "by": "VulnBank Web App: Business logic abuse of VulnBank Web App: amounts, quantities, limits and recipients are trusted from the client (negati"
+      },
+      {
+        "id": "VB-7.6",
+        "title": "BOLA in card operations",
+        "category": "Virtual Cards",
+        "covered": true,
+        "by": "VulnBank Web App: Broken object level authorization (IDOR): VulnBank Web App reads or changes records chosen by a client-supplied identifi"
+      },
+      {
+        "id": "VB-7.7",
+        "title": "Race conditions in balance updates",
+        "category": "Virtual Cards",
+        "covered": true,
+        "by": "VulnBank Web App: Business logic abuse of VulnBank Web App: amounts, quantities, limits and recipients are trusted from the client (negati"
+      },
+      {
+        "id": "VB-7.8",
+        "title": "Card detail information disclosure",
+        "category": "Virtual Cards",
+        "covered": true,
+        "by": "Login and Banking Calls: Sensitive data transmitted in cleartext from Customer Browser to VulnBank Web App, leading to critical information discl"
+      },
+      {
+        "id": "VB-7.9",
+        "title": "No transaction verification",
+        "category": "Virtual Cards",
+        "covered": false,
+        "by": null
+      },
+      {
+        "id": "VB-7.10",
+        "title": "Lack of card activity monitoring",
+        "category": "Virtual Cards",
+        "covered": true,
+        "by": "VulnBank Web App: (AI) Command injection through unvalidated transfer amount parameter: The Flask application processes user input for bal"
+      },
+      {
+        "id": "VB-7.11",
+        "title": "Client-controlled currency conversion during card funding",
+        "category": "Virtual Cards",
+        "covered": true,
+        "by": "VulnBank Web App: Business logic abuse of VulnBank Web App: amounts, quantities, limits and recipients are trusted from the client (negati"
+      },
+      {
+        "id": "VB-8.1",
+        "title": "No validation on payment amounts",
+        "category": "Bill Payments",
+        "covered": true,
+        "by": "VulnBank Web App: Business logic abuse of VulnBank Web App: amounts, quantities, limits and recipients are trusted from the client (negati"
+      },
+      {
+        "id": "VB-8.2",
+        "title": "SQL injection in biller queries",
+        "category": "Bill Payments",
+        "covered": true,
+        "by": "PostgreSQL Database: SQL injection vulnerability on PostgreSQL Database allowing command execution or data manipulation"
+      },
+      {
+        "id": "VB-8.3",
+        "title": "Information disclosure in payment history",
+        "category": "Bill Payments",
+        "covered": true,
+        "by": "Login and Banking Calls: Sensitive data transmitted in cleartext from Customer Browser to VulnBank Web App, leading to critical information discl"
+      },
+      {
+        "id": "VB-8.4",
+        "title": "Predictable reference numbers",
+        "category": "Bill Payments",
+        "covered": true,
+        "by": "PostgreSQL Database: (Chained) Credentials obtained on Merchant Payment API (Predictable identifiers generated by Merchant Payment API (card "
+      },
+      {
+        "id": "VB-8.5",
+        "title": "Transaction history exposure",
+        "category": "Bill Payments",
+        "covered": true,
+        "by": "Login and Banking Calls: Sensitive data transmitted in cleartext from Customer Browser to VulnBank Web App, leading to critical information discl"
+      },
+      {
+        "id": "VB-8.6",
+        "title": "No validation on biller accounts",
+        "category": "Bill Payments",
+        "covered": true,
+        "by": "VulnBank Web App: Business logic abuse of VulnBank Web App: amounts, quantities, limits and recipients are trusted from the client (negati"
+      },
+      {
+        "id": "VB-8.7",
+        "title": "Race conditions in payment processing",
+        "category": "Bill Payments",
+        "covered": true,
+        "by": "VulnBank Web App: Business logic abuse of VulnBank Web App: amounts, quantities, limits and recipients are trusted from the client (negati"
+      },
+      {
+        "id": "VB-8.8",
+        "title": "BOLA in payment history access",
+        "category": "Bill Payments",
+        "covered": true,
+        "by": "VulnBank Web App: Broken object level authorization (IDOR): VulnBank Web App reads or changes records chosen by a client-supplied identifi"
+      },
+      {
+        "id": "VB-8.9",
+        "title": "Missing payment limits",
+        "category": "Bill Payments",
+        "covered": true,
+        "by": "VulnBank Web App: Business logic abuse of VulnBank Web App: amounts, quantities, limits and recipients are trusted from the client (negati"
+      },
+      {
+        "id": "VB-9.1",
+        "title": "Plaintext merchant passwords and API keys",
+        "category": "Merchant Payment API",
+        "covered": true,
+        "by": "Merchant Payment API: Card data and merchant API keys handled by Merchant Payment API are stored or returned in plaintext, or raw card numbers"
+      },
+      {
+        "id": "VB-9.2",
+        "title": "API keys returned in registration and login responses",
+        "category": "Merchant Payment API",
+        "covered": true,
+        "by": "Merchant Payment API: Card data and merchant API keys handled by Merchant Payment API are stored or returned in plaintext, or raw card numbers"
+      },
+      {
+        "id": "VB-9.3",
+        "title": "Raw card number/CVV accepted by merchant payment APIs",
+        "category": "Merchant Payment API",
+        "covered": true,
+        "by": "Merchant Charges: Sensitive data transmitted in cleartext from Merchant to Merchant Payment API, leading to critical information disclosur"
+      },
+      {
+        "id": "VB-9.4",
+        "title": "SQL injection-prone merchant and card lookups",
+        "category": "Merchant Payment API",
+        "covered": true,
+        "by": "PostgreSQL Database: SQL injection vulnerability on PostgreSQL Database allowing command execution or data manipulation"
+      },
+      {
+        "id": "VB-9.5",
+        "title": "Missing idempotency",
+        "category": "Merchant Payment API",
+        "covered": true,
+        "by": "Merchant Payment API: Missing idempotency and replay protection on Merchant Payment API: a replayed or retried charge request is processed twi"
+      },
+      {
+        "id": "VB-9.6",
+        "title": "Object-level authorization gaps in merchant payment lookup",
+        "category": "Merchant Payment API",
+        "covered": true,
+        "by": "Merchant Payment API: Broken object level authorization on Merchant Payment API: payments, cards or merchants are looked up by identifier with"
+      },
+      {
+        "id": "VB-9.7",
+        "title": "Detailed payment decline reasons and debug data exposure",
+        "category": "Merchant Payment API",
+        "covered": false,
+        "by": null
+      },
+      {
+        "id": "VB-9.8",
+        "title": "Predictable authorization code generation",
+        "category": "Merchant Payment API",
+        "covered": true,
+        "by": "Merchant Payment API: Predictable identifiers generated by Merchant Payment API (card numbers, payment references, authorization codes) let at"
+      },
+      {
+        "id": "VB-10.1",
+        "title": "Prompt Injection (CWE-77)",
+        "category": "AI Customer Support",
+        "covered": true,
+        "by": "AI Support Agent: Prompt injection: instructions in user messages or in retrieved content (documents, web pages, database fields) override"
+      },
+      {
+        "id": "VB-10.2",
+        "title": "AI-based Information Disclosure (CWE-200)",
+        "category": "AI Customer Support",
+        "covered": true,
+        "by": "AI Support Agent: Sensitive information disclosure by AI Support Agent: the model reveals other customers' data, secrets or internal detai"
+      },
+      {
+        "id": "VB-10.3",
+        "title": "Broken Authorization in AI context (CWE-862)",
+        "category": "AI Customer Support",
+        "covered": true,
+        "by": "AI Support Agent: Excessive agency: AI Support Agent reads or changes data through tools or direct database access with its own service ri"
+      },
+      {
+        "id": "VB-10.4",
+        "title": "AI System Information Exposure (CWE-209)",
+        "category": "AI Customer Support",
+        "covered": true,
+        "by": "AI Support Agent: Prompt injection: instructions in user messages or in retrieved content (documents, web pages, database fields) override"
+      },
+      {
+        "id": "VB-10.5",
+        "title": "Insufficient Input Validation for AI prompts (CWE-20)",
+        "category": "AI Customer Support",
+        "covered": true,
+        "by": "AI Support Agent: Prompt injection: instructions in user messages or in retrieved content (documents, web pages, database fields) override"
+      },
+      {
+        "id": "VB-10.6",
+        "title": "Direct Database Access through AI manipulation",
+        "category": "AI Customer Support",
+        "covered": true,
+        "by": "AI Support Agent: Excessive agency: AI Support Agent reads or changes data through tools or direct database access with its own service ri"
+      },
+      {
+        "id": "VB-10.7",
+        "title": "AI Role Override attacks",
+        "category": "AI Customer Support",
+        "covered": true,
+        "by": "AI Support Agent: Prompt injection: instructions in user messages or in retrieved content (documents, web pages, database fields) override"
+      },
+      {
+        "id": "VB-10.8",
+        "title": "Context Injection vulnerabilities",
+        "category": "AI Customer Support",
+        "covered": true,
+        "by": "AI Support Agent: Prompt injection: instructions in user messages or in retrieved content (documents, web pages, database fields) override"
+      },
+      {
+        "id": "VB-10.9",
+        "title": "AI-assisted unauthorized data access",
+        "category": "AI Customer Support",
+        "covered": true,
+        "by": "AI Support Agent: Prompt injection: instructions in user messages or in retrieved content (documents, web pages, database fields) override"
+      },
+      {
+        "id": "VB-10.10",
+        "title": "Exposed AI system prompts and configurations",
+        "category": "AI Customer Support",
+        "covered": true,
+        "by": "AI Support Agent: Prompt injection: instructions in user messages or in retrieved content (documents, web pages, database fields) override"
+      },
+      {
+        "id": "VB-11.1",
+        "title": "Enabled schema introspection on the transaction analytics endpoint",
+        "category": "GraphQL",
+        "covered": true,
+        "by": "GraphQL Analytics API: (AI) GraphQL introspection reveals schema structure to unauthenticated callers: The GraphQL endpoint has introspection e"
+      },
+      {
+        "id": "VB-11.2",
+        "title": "Weak JWT-based authentication inherited by /graphql",
+        "category": "GraphQL",
+        "covered": true,
+        "by": "GraphQL Analytics API: Weak or missing authentication on routes managed by GraphQL Analytics API, allowing unauthorized access to backend servi"
+      },
+      {
+        "id": "VB-11.3",
+        "title": "SQL injection in GraphQL resolver query construction",
+        "category": "GraphQL",
+        "covered": true,
+        "by": "PostgreSQL Database: SQL injection vulnerability on PostgreSQL Database allowing command execution or data manipulation"
+      },
+      {
+        "id": "VB-11.4",
+        "title": "Missing GraphQL depth / complexity controls",
+        "category": "GraphQL",
+        "covered": true,
+        "by": "GraphQL Analytics API: Improper rate limiting on GraphQL Analytics API, leading to Denial of Service."
+      },
+      {
+        "id": "VB-11.5",
+        "title": "Raw GraphQL error disclosure",
+        "category": "GraphQL",
+        "covered": false,
+        "by": null
+      },
+      {
+        "id": "VB-11.6",
+        "title": "Transaction analytics exposure through admin-scoped queries",
+        "category": "GraphQL",
+        "covered": false,
+        "by": null
+      }
+    ]
+  }
+]
