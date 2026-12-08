@@ -963,3 +963,52 @@ _OT_FLOW_RULES = [
 
 THREAT_RULES["servers"].extend(_OT_SERVER_RULES)
 THREAT_RULES["dataflows"].extend(_OT_FLOW_RULES)
+
+# -----------------------------------------------------------------------------
+# On-premises administration: what a compromised domain controller or management
+# server gives an attacker
+# -----------------------------------------------------------------------------
+
+_ADMIN_SERVER_RULES = [
+    {
+        "conditions": {"type": "domain-controller"},
+        "threats": [
+            _ot("An attacker with administrator rights on {name} creates or alters domain accounts to keep "
+                "their access", "Elevation of Privilege", ["T1098", "T1136.002"]),
+            _ot("A group policy changed on {name} runs malware (wiper, ransomware) on every machine of the "
+                "domain through a scheduled task", "Tampering", ["T1484.001", "T1053.005"]),
+            _ot("The domain password database (ntds.dit) is copied from {name}", "Information Disclosure",
+                ["T1003.003"]),
+        ],
+    },
+    {
+        "conditions": {"type": "domain-controller", "logs_collected": False},
+        "threats": [
+            _ot("An intruder on {name} clears its event logs and turns auditing off: the model shows no "
+                "copy of these logs elsewhere", "Repudiation", ["T1070.001", "T1562.002"], impact=4),
+        ],
+    },
+    {
+        "conditions": {"type": "management-server", "logs_collected": False},
+        "threats": [
+            _ot("An intruder on {name} erases the trace of the commands sent to the systems it manages: "
+                "the model shows no copy of its logs elsewhere", "Repudiation", ["T1070"], impact=4),
+        ],
+    },
+]
+
+# Equipment that a bad firmware or configuration puts out of service until someone replaces it.
+_ADMIN_FLOW_RULES = [
+    {
+        "conditions": {"source.type": "management-server", "sink.type": sink},
+        "threats": [
+            _ot("An attacker on {source.name} uses its legitimate management channel to overwrite the "
+                "firmware or memory of {sink.name} and put it out of service", "Denial of Service",
+                ["T1495"]),
+        ],
+    }
+    for sink in ("iot-gateway", "iot-device", "router", "switch", "firewall")
+]
+
+THREAT_RULES["servers"].extend(_ADMIN_SERVER_RULES)
+THREAT_RULES["dataflows"].extend(_ADMIN_FLOW_RULES)
