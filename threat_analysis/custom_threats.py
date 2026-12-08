@@ -152,6 +152,20 @@ class RuleBasedThreatGenerator:
         target = server.get('object') if isinstance(server, dict) else server
         return [f for f in self.threat_model.dataflows if target is not None and f.sink is target]
 
+    def _sends_logs(self, server) -> bool:
+        """A dataflow links this server to a SIEM or monitoring system, or carries syslog from it."""
+        target = server.get('object') if isinstance(server, dict) else server
+        collectors = ('siem', 'monitoring', 'log-server')
+        for flow in self.threat_model.dataflows:
+            if flow.source is target and (
+                self._normalize(self._get_property(flow, 'sink.type')) in collectors
+                or self._normalize(self._get_property(flow, 'protocol')) == 'syslog'
+            ):
+                return True
+            if flow.sink is target and self._normalize(self._get_property(flow, 'source.type')) in collectors:
+                return True
+        return False
+
     def _is_excluded(self, component, unless) -> bool:
         options = unless if isinstance(unless, list) else [unless]
         return any(o and self._matches(component, o) for o in options)
@@ -194,6 +208,11 @@ class RuleBasedThreatGenerator:
 
             if key == 'exposed':
                 if self._is_exposed(component) != expected_value:
+                    return False
+                continue
+
+            if key == 'logs_collected':
+                if self._sends_logs(component) != expected_value:
                     return False
                 continue
 

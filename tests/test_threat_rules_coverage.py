@@ -58,6 +58,8 @@ FIXTURE_DSL = """# System Model: Rule Coverage
 - **Admin Console**: boundary="Internal", type=management-server, can_pivot=True, has_management_interface=True, is_public=True, machine=serverless
 - **Source Repo**: boundary="Internal", type=git-repo
 - **Sensor**: boundary="Internal", type=iot-device
+- **Site Gateway**: boundary="Internal", type=iot-gateway
+- **Site Router**: boundary="Internal", type=router
 - **Billing App**: boundary="Internal", type=app-service
 - **Shipping App**: boundary="Internal", type=app-service
 - **Web Front**: boundary="DMZ", type="web_server"
@@ -101,6 +103,11 @@ FIXTURE_DSL = """# System Model: Rule Coverage
 - **Signing Key**: type=secret, classification=TOP_SECRET
 
 ## Dataflows
+- **Manage Site Gateway**: from="Admin Console", to="Site Gateway", protocol=SSH
+- **Manage Sensor**: from="Admin Console", to="Sensor", protocol=SSH
+- **Manage Site Router**: from="Admin Console", to="Site Router", protocol=SSH
+- **Manage Core Switch**: from="Admin Console", to="Core Switch", protocol=SSH
+- **Manage Edge Firewall**: from="Admin Console", to="Edge Firewall", protocol=SSH
 - **Internet To Edge**: from="Attacker", to="Edge LB", protocol=HTTP, authentication=none
 - **Edge To DB**: from="Edge LB", to="Orders DB", protocol=FTP, data="DB Password", authentication=none, authorization=none, readonly=False, vpn=False, ip_filtered=False
 - **Repo To Registry**: from="Source Repo", to="Image Registry", protocol=HTTPS, data="Signing Key"
@@ -353,3 +360,22 @@ def test_victim_threats_skip_an_actor_without_an_account():
     assert not any("Phishing" in d or "stolen account" in d for d in intruder)
     assert any("may attempt to inject" in d for d in intruder)
     assert any("Phishing" in d for d in clerk) and any("stolen account" in d for d in clerk)
+
+
+def test_log_erasure_is_reported_only_when_no_collector_receives_the_logs():
+    tm = _parse("""## Servers
+- **DC Alone**: type=domain-controller
+- **DC Logged**: type=domain-controller
+- **Admin**: type=management-server
+- **Collector**: type=siem
+- **Modem**: type=iot-gateway
+
+## Dataflows
+- **Logs**: from="DC Logged", to="Collector", protocol=TCP
+- **Admin Logs**: from="Admin", to="Collector", protocol=syslog
+- **Manage**: from="Admin", to="Modem", protocol=TCP
+""")
+    assert any("clears its event logs" in d for d in _threats_on(tm, "DC Alone"))
+    assert not any("clears its event logs" in d for d in _threats_on(tm, "DC Logged"))
+    assert not any("erases the trace" in d for d in _threats_on(tm, "Admin"))
+    assert any("overwrite the firmware" in d for d in _threats_on(tm, "Manage"))
