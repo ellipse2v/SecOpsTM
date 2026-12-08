@@ -61,6 +61,33 @@ DEMOS = [
         "blurb": "DMZ, Active Directory, OT/SCADA, finance and dev zones: 40+ elements. "
                  "Shows how the threat layer and STRIDE filter scale.",
     },
+    {
+        "slug": "air-traffic-control",
+        "title": "Air Traffic Control",
+        "model": "threatModel_Template/Air_Traffic_Control/model.md",
+        "blurb": "Radar, ADS-B, multilateration, navigation aids and data links, with the "
+                 "networked systems of the aircraft.",
+    },
+    {
+        "slug": "px4-drone",
+        "title": "PX4 Drone",
+        "model": "threatModel_Template/PX4_Drone/model.md",
+        "blurb": "Drone on the PX4 autopilot, its remote controller, ground control stations, "
+                 "mission server and firmware updates.",
+    },
+    {
+        "slug": "radar-network",
+        "title": "Radar Network",
+        "model": "threatModel_Template/Radar_Network/model.md",
+        "blurb": "Fixed and mobile radar sites that feed a fusion centre over fibre and radio.",
+    },
+    {
+        "slug": "ship-radar",
+        "title": "Ship Radar",
+        "model": "threatModel_Template/Ship_Radar/model.md",
+        "blurb": "Navigation network of a ship: radar, chart display, AIS and sensors on one "
+                 "Ethernet network.",
+    },
 ]
 
 

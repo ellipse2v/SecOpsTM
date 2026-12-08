@@ -100,7 +100,7 @@ Open <http://localhost:5000>. Reports land in `$(pwd)/output/<timestamp>/`.
 
 #### With AI enrichment (LLM + RAG)
 
-**Default provider: NVIDIA NIM** (Nemotron 3.5 Lightning) — free API key at https://build.nvidia.com/models
+**Default provider: NVIDIA NIM** (Nemotron 3.5 Super, and Nemotron 3 Ultra for the system review) — free API key at https://build.nvidia.com/models
 
 ```bash
 # Step 1 — Download RAG vector store (one-time, ~200 MB)
@@ -209,8 +209,8 @@ An honest comparison with the open-source tools you are most likely to consider:
 |---|---|---|---|---|
 | Model written as | Markdown DSL (or web editor) | Python code | Diagram drawn in a GUI (stored as JSON) | YAML |
 | Methodology | STRIDE | STRIDE-style threat library | STRIDE, LINDDUN, CIA, DIE, PLOT4ai | Built-in risk rules |
-| Threats found by | Rule engine + optional LLM / RAG | Rule engine (threat library) | Per-element suggestions, then manual editing | Rule engine |
-| ATT&CK / CAPEC / D3FEND / CVE mapping | All four, per threat | CAPEC / CWE references | Not built in | CWE references |
+| Threats found by | Rule engine + optional LLM review of the whole architecture (at most 3 extra threats by default) | Rule engine (threat library) | Per-element suggestions, then manual editing | Rule engine |
+| ATT&CK / CAPEC / D3FEND / CVE mapping | All four, plus ATT&CK for ICS (OT) and SPARTA (space) | CAPEC / CWE references | Not built in | CWE references |
 | Attack paths across dataflows | Yes | No | No | No |
 | Output | Interactive HTML diagram + report, JSON, SARIF, STIX, ATT&CK Navigator | DFD, sequence diagram, templated report | In-app diagram, PDF report | PDF report, Excel, diagrams, JSON |
 | CI gate | GitHub Action with PR comment and baseline | Scriptable CLI | Not designed for it | CLI / Docker |
@@ -225,7 +225,9 @@ An honest comparison with the open-source tools you are most likely to consider:
 
 **Pick SecOpsTM if** you want threat models reviewed like code, threats that come with
 ATT&CK techniques and countermeasures rather than a generic list, a gate in CI, and a
-report your developers will open. AI is optional: everything above works offline with the
+report your developers will open. It also has rules or templates for OT, space, drones, radar
+and air traffic control, and it is [tested against published threat models and real
+attacks](docs/evaluations), misses included. AI is optional: everything above works offline with the
 rule engine, and AI-generated threats are labelled as such so you can review them.
 
 ---
@@ -242,8 +244,9 @@ rule engine, and AI-generated threats are labelled as such so you can review the
 - VEX support: fixed CVEs lower the severity without manual edits.
 
 **AI (optional)**
-- Hybrid mode: pytm rules, a per-component LLM pass and a cross-model RAG pipeline
-  (local ChromaDB), deduplicated into one list.
+- Hybrid mode: the rule engine, then one LLM review of the whole system that keeps at most
+  3 threats the rules missed. The former per-component LLM and RAG passes are available
+  with `ai_scope: "component"`.
 - Any LiteLLM provider: NVIDIA NIM, Gemini, OpenAI, Mistral, Groq, xAI, or Ollama fully
   offline. Configured in `config/ai_config.yaml`.
 - SOC detection rules, CISO briefing, attack path narratives and an opt-in Red/Blue

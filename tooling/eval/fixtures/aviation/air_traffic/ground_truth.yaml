@@ -1,0 +1,300 @@
+case: air_traffic
+model: threatModel_Template/Air_Traffic_Control/model.md
+# Used to write the radio and GNSS rules of threat_rules.py.
+title: Air traffic and aircraft systems
+source: Habler et al., Evaluating the Security of Aircraft Systems, arXiv:2209.04028, Table 3
+threats:
+- id: T01
+  name: 'Aircraft reconnaissance: receive and collect ADS-B messages to track aircraft'
+  components:
+  - ADS-B
+  stride:
+  - Information Disclosure
+- id: T02
+  name: 'Aircraft flood denial: interference on 1090 MHz makes the view lost'
+  components:
+  - ADS-B
+  stride:
+  - Denial of Service
+- id: T03
+  name: Ghost aircraft injection with messages that mirror legitimate traffic
+  components:
+  - ADS-B
+  stride:
+  - Spoofing
+- id: T04
+  name: Virtual trajectory modification by overshadowing or flipping bits of ADS-B messages
+  components:
+  - ADS-B
+  stride:
+  - Tampering
+- id: T05
+  name: 'Aircraft disappearance: interference removes the messages of one aircraft'
+  components:
+  - ADS-B
+  stride:
+  - Denial of Service
+- id: T06
+  name: Loss of synchronization of the MLAT receivers by blocking their GPS signals
+  components:
+  - MLAT
+  stride:
+  - Spoofing
+- id: T07
+  name: Spoofed locations by sending false GPS signals
+  components:
+  - MLAT
+  stride:
+  - Spoofing
+- id: T08
+  name: 'Interrogation overload: flood of interrogations on 1030 MHz'
+  components:
+  - SSR
+  stride:
+  - Denial of Service
+- id: T09
+  name: Blocked or deleted SSR transmissions
+  components:
+  - SSR
+  stride:
+  - Spoofing
+- id: T10
+  name: Ghost aircraft with fake SSR replies
+  components:
+  - SSR
+  stride:
+  - Tampering
+- id: T11
+  name: Altered, blocked or injected Mode A, C or S messages with an SDR
+  components:
+  - SSR
+  stride:
+  - Tampering
+- id: T12
+  name: 'Overshadowing: stronger crafted ILS signals replace the legitimate ones'
+  components:
+  - ILS
+  stride:
+  - Spoofing
+- id: T13
+  name: Single tone attack deflects the course deviation indicator
+  components:
+  - ILS
+  stride:
+  - Spoofing
+- id: T14
+  name: Aircraft reconnaissance from VOR signals
+  components:
+  - VOR
+  stride:
+  - Information Disclosure
+- id: T15
+  name: Landing approach disrupted by spoofed GNSS and augmentation signals
+  components:
+  - GNSS
+  stride:
+  - Denial of Service
+- id: T16
+  name: GPS receiver deceived by a slightly stronger signal
+  components:
+  - GNSS
+  stride:
+  - Denial of Service
+- id: T17
+  name: Interference makes the displayed FMS position unreliable
+  components:
+  - GNSS
+  stride:
+  - Tampering
+- id: T18
+  name: Aircraft reconnaissance from DME signals
+  components:
+  - DME
+  stride:
+  - Information Disclosure
+- id: T19
+  name: 'Aircraft reconnaissance: collect ACARS messages with a radio receiver'
+  components:
+  - ACARS
+  stride:
+  - Information Disclosure
+- id: T20
+  name: Bogus flight plan update sent over ACARS
+  components:
+  - ACARS
+  stride:
+  - Spoofing
+- id: T21
+  name: Weight and balance data manipulated through ACARS
+  components:
+  - ACARS
+  stride:
+  - Spoofing
+- id: T22
+  name: Malicious ACARS requests to obtain passenger information
+  components:
+  - ACARS
+  stride:
+  - Spoofing
+- id: T23
+  name: Distorted weather information sent over ACARS
+  components:
+  - ACARS
+  stride:
+  - Spoofing
+- id: T24
+  name: Read and collect controller-pilot messages
+  components:
+  - CPDLC
+  stride:
+  - Information Disclosure
+- id: T25
+  name: Impersonate air traffic control with injected CPDLC messages
+  components:
+  - CPDLC
+  stride:
+  - Spoofing
+- id: T26
+  name: Disrupt an ongoing connection handover between aircraft and ATS unit
+  components:
+  - CPDLC
+  stride:
+  - Tampering
+- id: T27
+  name: Selective jamming of the session termination message
+  components:
+  - CPDLC
+  stride:
+  - Denial of Service
+- id: T28
+  name: CPDLC channel filled with noise so that the aircraft is isolated
+  components:
+  - CPDLC
+  stride:
+  - Denial of Service
+- id: T29
+  name: 'Ghost aircraft messaging: unauthorized CPDLC messages sent as an aircraft'
+  components:
+  - CPDLC
+  stride:
+  - Spoofing
+- id: T30
+  name: Incorrect commands issued through unauthorized CPDLC messages
+  components:
+  - CPDLC
+  stride:
+  - Spoofing
+- id: T31
+  name: In-flight Wi-Fi disrupted, intercepted or modified at the SATCOM router
+  components:
+  - SATCOM
+  stride:
+  - Denial of Service
+- id: T32
+  name: Content injected into crew and passenger devices through SATCOM
+  components:
+  - SATCOM
+  stride:
+  - Denial of Service
+- id: T33
+  name: Aircraft SATCOM traffic blocked with destructive interference
+  components:
+  - SATCOM
+  stride:
+  - Denial of Service
+- id: T34
+  name: False data injected into the FMS through loaded configuration
+  components:
+  - Loadable software
+  stride:
+  - Tampering
+- id: T35
+  name: Flight management computer updated with corrupted navigation data
+  components:
+  - Loadable software
+  stride:
+  - Tampering
+- id: T36
+  name: Malicious airline modifiable information loaded remotely
+  components:
+  - Loadable software
+  stride:
+  - Tampering
+- id: T37
+  name: Aircraft reconnaissance from TCAS messages
+  components:
+  - TCAS
+  stride:
+  - Information Disclosure
+- id: T38
+  name: 'Ghost aircraft: answer interrogations to keep a false track and declare a threat'
+  components:
+  - TCAS
+  stride:
+  - Spoofing
+- id: T39
+  name: 'Alpha-beta drop: corrupted replies on behalf of a target aircraft'
+  components:
+  - TCAS
+  stride:
+  - Denial of Service
+- id: T40
+  name: Address flooding with many unique ICAO addresses
+  components:
+  - TCAS
+  stride:
+  - Spoofing
+- id: T41
+  name: Malicious engine alerting messages injected
+  components:
+  - Engine alerting
+  stride:
+  - Spoofing
+- id: T42
+  name: Messages displayed on passenger panels after taking control of the display system
+  components:
+  - IFEC
+  stride:
+  - Tampering
+- id: T43
+  name: Cabin lighting controlled through the cabin attendant panel
+  components:
+  - IFEC
+  stride:
+  - Elevation of Privilege
+- id: T44
+  name: Passenger credit card details collected from IFEC servers
+  components:
+  - IFEC
+  stride:
+  - Information Disclosure
+- id: T45
+  name: Remote control of the EFB through Bluetooth, Wi-Fi or cellular
+  components:
+  - EFB
+  stride:
+  - Tampering
+- id: T46
+  name: Manuals and technical logs stolen from the EFB
+  components:
+  - EFB
+  stride:
+  - Information Disclosure
+- id: T47
+  name: Flight planning and navigation data modified by hacking EFB applications
+  components:
+  - EFB
+  stride:
+  - Elevation of Privilege
+- id: T48
+  name: Malicious application installed through removable media or social engineering
+  components:
+  - EFB
+  stride:
+  - Tampering
+- id: T49
+  name: Cabin lighting controlled by abusing EFB applications
+  components:
+  - EFB
+  stride:
+  - Information Disclosure

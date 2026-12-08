@@ -256,11 +256,18 @@ class SeverityCalculator:
         return min(10.0, max(1.0, score))
     
     def get_severity_level(self, score: float) -> Tuple[str, str]:
-        """Converts the numeric score to a severity level"""
-        for level_name, (min_score, max_score, css_class) in self.severity_levels.items():
-            if min_score <= score <= max_score:
-                return level_name, css_class
-        return "INFORMATIONAL", "info"
+        """Converts the numeric score to a severity level.
+
+        The level is the highest one whose lower bound the score reaches, after rounding to
+        the decimal shown in reports. Upper bounds are not used: 8.94 sits between HIGH
+        (up to 8.9) and CRITICAL (from 9.0) and used to come out as INFORMATIONAL.
+        """
+        shown = round(score, 1)
+        reached = [(low, name, css) for name, (low, _high, css) in self.severity_levels.items() if low <= shown]
+        if not reached:
+            return "INFORMATIONAL", "info"
+        _low, level_name, css_class = max(reached)
+        return level_name, css_class
     
     def get_severity_info(
         self,

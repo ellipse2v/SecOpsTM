@@ -20,6 +20,16 @@ import re
 _CLOUD = re.compile(r"\b(aws|amazon|azure|gcp|google cloud)\b", re.IGNORECASE)
 _CLOUD_VM = re.compile(r"\b(ec2|vm|vms|virtual machines?|instances?|compute engine)\b", re.IGNORECASE)
 _PASS_THROUGH = ("load-balancer", "cdn", "waf", "firewall")
+# Dataflow protocols by medium, compared without punctuation ("Wi-Fi" -> "wifi").
+_WIFI = frozenset({"wifi", "wlan"})
+_RADIO = frozenset({
+    "rf", "radio", "vhf", "uhf", "hf", "satcom", "adsb", "ais", "acars", "cpdlc", "bluetooth", "ble",
+    "zigbee", "zwave", "lora", "lorawan", "cellular", "4g", "5g", "lte",
+})
+# Carried by radio between two zones, by a wire inside one.
+_RADIO_BETWEEN_ZONES = frozenset({"mavlink", "ccsds"})
+_GNSS = frozenset({"gnss", "gps", "galileo", "glonass", "sbas"})
+_LOCAL = frozenset({"local", "console", "keyboard", "inperson"})
 _WEB_SOURCES = ("web-server", "app-server", "faas", "client-browser", "mobile-application")
 
 class RuleBasedThreatGenerator:
@@ -166,6 +176,44 @@ class RuleBasedThreatGenerator:
                 return True
         return False
 
+    def _protocol_words(self, flow) -> set:
+        protocol = str(self._get_property(flow, 'protocol') or '').lower()
+        return {re.sub(r'[^a-z0-9]', '', w) for w in re.split(r'[\s/,+()]+', protocol)}
+
+    def _open_feed(self, flow):
+        """'asterix' or 'nmea' for a surveillance or navigation feed that nothing protects."""
+        if self._get_property(flow, 'is_encrypted') is True or self._is_authenticated(flow):
+            return None
+        words = self._protocol_words(flow)
+        return next((f for f in ('asterix', 'nmea') if any(w.startswith(f) for w in words)), None)
+
+    def _medium(self, flow) -> str:
+        """What carries the flow, from its protocol: gnss, wifi, radio, local or network."""
+        words = self._protocol_words(flow)
+        if words & _GNSS:
+            return 'gnss'
+        if words & _WIFI or any(w.startswith('80211') for w in words):
+            return 'wifi'
+        if words & _RADIO:
+            return 'radio'
+        if words & _RADIO_BETWEEN_ZONES:
+            source, sink = (self._get_property(flow, f'{end}.inBoundary') for end in ('source', 'sink'))
+            if source is not sink:
+                return 'radio'
+        return 'local' if words & _LOCAL else 'network'
+
+    def _is_first_of_link(self, flow) -> bool:
+        """First flow between its two ends on this medium: a link is jammed once, not per direction."""
+        ends, medium = {id(flow.source), id(flow.sink)}, self._medium(flow)
+        for other in self.threat_model.dataflows:
+            if {id(other.source), id(other.sink)} == ends and self._medium(other) == medium:
+                return other is flow
+        return True
+
+    def _carries_private_data(self, flow) -> bool:
+        """The flow declares at least one data item that is not PUBLIC."""
+        return any(self._normalize(c) != 'public' for c in self._get_property(flow, 'data.classification') or [])
+
     def _is_excluded(self, component, unless) -> bool:
         options = unless if isinstance(unless, list) else [unless]
         return any(o and self._matches(component, o) for o in options)
@@ -218,6 +266,26 @@ class RuleBasedThreatGenerator:
 
             if key == 'fed_by_web_app':
                 if self._is_fed_by_web_app(component) != expected_value:
+                    return False
+                continue
+
+            if key == 'medium':
+                if self._medium(component) != expected_value:
+                    return False
+                continue
+
+            if key == 'open_feed':
+                if self._open_feed(component) != expected_value:
+                    return False
+                continue
+
+            if key == 'first_of_link':
+                if self._is_first_of_link(component) != expected_value:
+                    return False
+                continue
+
+            if key == 'private_data':
+                if self._carries_private_data(component) != expected_value:
                     return False
                 continue
 

@@ -2,13 +2,17 @@
 
 The live demo at <https://ellipse2v.github.io/SecOpsTM/> is built by
 `.github/workflows/pages-demo.yml`, which runs `tooling/build_demo_site.py` on
-every push to `main` that touches the engine, the two demo templates or the
+every push to `main` that touches the engine, the demo templates or the
 demo files.
 
 | Demo slug | Template |
 |---|---|
 | `advanced-cloud-webapp` | `threatModel_Template/Advanced_Cloud_WebApp/model.md` |
 | `on-prem-enterprise-network` | `threatModel_Template/On-Prem_Enterprise_Network/model.md` |
+| `air-traffic-control` | `threatModel_Template/Air_Traffic_Control/model.md` |
+| `px4-drone` | `threatModel_Template/PX4_Drone/model.md` |
+| `radar-network` | `threatModel_Template/Radar_Network/model.md` |
+| `ship-radar` | `threatModel_Template/Ship_Radar/model.md` |
 
 By default CI regenerates each demo with the **rule engine only** (no API key in
 CI, `--no-rag`).

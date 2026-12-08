@@ -1,0 +1,216 @@
+case: px4_drone
+model: threatModel_Template/PX4_Drone/model.md
+# Used to write the radio and GNSS rules of threat_rules.py.
+title: PX4 drone system
+source: Kim et al., Technical Gazette 32(5) 2025, doi:10.17559/TV-20241210002187, Table 3; cases = attack cases
+  counted by the paper
+threats:
+- id: T01
+  name: Jamming of the control link
+  components:
+  - Drone communication
+  stride:
+  - Denial of Service
+  cases: 12
+- id: T02
+  name: Deauthentication frames disconnect the Wi-Fi control link
+  components:
+  - Drone communication
+  stride:
+  - Spoofing
+  - Denial of Service
+  - Elevation of Privilege
+  cases: 14
+- id: T03
+  name: 'Fabrication: forged commands or messages sent while posing as the controller'
+  components:
+  - Drone communication
+  stride:
+  - Spoofing
+  - Tampering
+  - Denial of Service
+  - Information Disclosure
+  cases: 37
+- id: T04
+  name: Modification of messages in transit
+  components:
+  - Drone communication
+  stride:
+  - Tampering
+  cases: 4
+- id: T05
+  name: Replay of captured control messages
+  components:
+  - Drone communication
+  stride:
+  - Spoofing
+  cases: 5
+- id: T06
+  name: Sniffing of telemetry, video or commands
+  components:
+  - Drone communication
+  stride:
+  - Information Disclosure
+  cases: 16
+- id: T07
+  name: Flooding overwhelms the drone with traffic
+  components:
+  - Drone communication
+  stride:
+  - Denial of Service
+  cases: 9
+- id: T08
+  name: GPS jamming
+  components:
+  - Drone GPS
+  stride:
+  - Denial of Service
+  cases: 5
+- id: T09
+  name: 'GPS spoofing: forged satellite signals'
+  components:
+  - Drone GPS
+  stride:
+  - Spoofing
+  - Denial of Service
+  cases: 16
+- id: T10
+  name: Jamming of sensors such as the gyroscope, by sound or signal
+  components:
+  - Drone sensors
+  stride:
+  - Denial of Service
+  cases: 2
+- id: T11
+  name: Forged sensor input
+  components:
+  - Drone sensors
+  stride:
+  - Spoofing
+  - Denial of Service
+  cases: 3
+- id: T12
+  name: Unauthorized firmware modification
+  components:
+  - Drone firmware
+  stride:
+  - Tampering
+  - Information Disclosure
+  cases: 11
+- id: T13
+  name: Reverse engineering of the firmware to extract keys or secrets
+  components:
+  - Drone firmware
+  stride:
+  - Information Disclosure
+  cases: 4
+- id: T14
+  name: Buffer overflow in the firmware through an external interface
+  components:
+  - Drone firmware
+  stride:
+  - Tampering
+  cases: 4
+- id: T15
+  name: Weak or default password brute-forced to access the drone
+  components:
+  - Drone firmware
+  stride:
+  - Elevation of Privilege
+  - Information Disclosure
+  cases: 23
+- id: T16
+  name: Malware inserted into the drone
+  components:
+  - Drone firmware
+  stride:
+  - Elevation of Privilege
+  - Tampering
+  cases: 5
+- id: T17
+  name: Password or pairing secret of the remote controller guessed
+  components:
+  - Remote controller
+  stride:
+  - Tampering
+  - Elevation of Privilege
+  cases: 2
+- id: T18
+  name: Forged messages sent to the smartphone
+  components:
+  - Smartphone GCS
+  stride:
+  - Spoofing
+  cases: 1
+- id: T19
+  name: GPS of the smartphone jammed
+  components:
+  - Smartphone GCS
+  stride:
+  - Denial of Service
+  cases: 1
+- id: T20
+  name: GPS of the smartphone spoofed
+  components:
+  - Smartphone GCS
+  stride:
+  - Spoofing
+  cases: 1
+- id: T21
+  name: Ground control application modified
+  components:
+  - Smartphone GCS
+  stride:
+  - Tampering
+  cases: 1
+- id: T22
+  name: Ground control application reverse engineered
+  components:
+  - Smartphone GCS
+  stride:
+  - Information Disclosure
+  cases: 4
+- id: T23
+  name: Malware on the smartphone
+  components:
+  - Smartphone GCS
+  stride:
+  - Spoofing
+  cases: 2
+- id: T24
+  name: Forged messages sent to the laptop
+  components:
+  - Laptop GCS
+  stride:
+  - Spoofing
+  cases: 1
+- id: T25
+  name: Forged input to the ground control software
+  components:
+  - Laptop GCS
+  stride:
+  - Spoofing
+  cases: 1
+- id: T26
+  name: Malware on the laptop
+  components:
+  - Laptop GCS
+  stride:
+  - Tampering
+  - Information Disclosure
+  - Elevation of Privilege
+  cases: 3
+- id: T27
+  name: Reverse engineering of firmware from the update server
+  components:
+  - Update server
+  stride:
+  - Information Disclosure
+  cases: 1
+- id: T28
+  name: Social engineering of developers or users
+  components:
+  - Human
+  stride:
+  - Information Disclosure
+  cases: 2
