@@ -271,3 +271,12 @@ class TestSeverityCalculatorMarkdownContent:
     def test_markdown_content_with_no_multipliers_section_is_empty(self):
         calc = SeverityCalculator(markdown_content="# System Model: X\n\n## Boundaries\n")
         assert calc.target_multipliers == {}
+
+
+@pytest.mark.parametrize("score, level", [
+    (3.94, "INFORMATIONAL"), (3.96, "LOW"), (5.94, "LOW"), (5.96, "MEDIUM"), (7.44, "MEDIUM"),
+    (7.46, "HIGH"), (8.94, "HIGH"), (8.96, "CRITICAL"), (10.0, "CRITICAL"), (1.0, "INFORMATIONAL"),
+])
+def test_no_score_falls_between_two_levels(score, level):
+    with patch("threat_analysis.severity_calculator_module._load_scoring_config", return_value={}):
+        assert SeverityCalculator().get_severity_level(score)[0] == level

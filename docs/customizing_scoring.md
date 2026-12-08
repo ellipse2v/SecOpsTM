@@ -39,13 +39,13 @@ stride:
 
 ### `stride.severity_thresholds`
 
-Bands that map numeric scores to severity labels.  Must be non-overlapping and
-cover the full 1.0–10.0 range to avoid `INFORMATIONAL` fallback for gaps.
+Bands that map numeric scores to severity labels.  The score is rounded to one decimal
+and gets the highest band whose lower bound it reaches; upper bounds are informative.
 
 ```yaml
 stride:
   severity_thresholds:
-    CRITICAL:      [9.0, 10.0]   # [min_inclusive, max_inclusive]
+    CRITICAL:      [9.0, 10.0]   # [min_inclusive, max (informative)]
     HIGH:          [7.5,  8.9]
     MEDIUM:        [6.0,  7.4]
     LOW:           [4.0,  5.9]
