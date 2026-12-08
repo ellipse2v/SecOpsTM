@@ -101,6 +101,7 @@ FIXTURE_DSL = """# System Model: Rule Coverage
 ## Data
 - **DB Password**: type=credentials, classification=SECRET
 - **Signing Key**: type=secret, classification=TOP_SECRET
+- **Work Order**: classification=RESTRICTED
 
 ## Dataflows
 - **Manage Site Gateway**: from="Admin Console", to="Site Gateway", protocol=SSH
@@ -125,6 +126,11 @@ FIXTURE_DSL = """# System Model: Rule Coverage
 - **Historian Feed**: from="Control Server", to="Historian", protocol=OPC-DA
 - **Serial Link**: from="Serial Gateway", to="Feeder Relay", protocol=Serial
 - **Save Upload**: from="Public App", to="Upload Share", protocol=SMB
+- **Radio Link**: from="Field RTU", to="Control Server", protocol=RF, data="Work Order", is_encrypted=False
+- **Wifi Link**: from="Office PC", to="Historian", protocol=WiFi, data="Work Order", is_encrypted=False
+- **Clock Signal**: from="Resolver", to="Metrics", protocol=GNSS
+- **Radar Feed**: from="Sensor", to="Control Server", protocol=ASTERIX
+- **Compass Feed**: from="Sensor", to="Historian", protocol="NMEA 0183"
 """
 
 _SECTIONS = {"servers": "servers", "dataflows": "dataflows", "actors": "actors"}
@@ -379,3 +385,60 @@ def test_log_erasure_is_reported_only_when_no_collector_receives_the_logs():
     assert not any("clears its event logs" in d for d in _threats_on(tm, "DC Logged"))
     assert not any("erases the trace" in d for d in _threats_on(tm, "Admin"))
     assert any("overwrite the firmware" in d for d in _threats_on(tm, "Manage"))
+
+
+def test_radio_and_gnss_links_get_their_own_threats():
+    tm = _parse("""## Boundaries
+- **Air**: isTrusted=True
+- **Ground**: isTrusted=True
+
+## Actors
+- **Pilot**: boundary="Ground", isTrusted=True
+
+## Servers
+- **Drone**: boundary="Air", type=drone
+- **Payload**: boundary="Air", type=drone
+- **Station**: boundary="Ground", type=workstation
+- **Sky**: type=satellite
+
+## Data
+- **Orders**: classification="RESTRICTED"
+- **Beacon**: classification="PUBLIC"
+
+## Dataflows
+- **Up**: from="Station", to="Drone", protocol=MAVLink, data="Orders", is_encrypted=False
+- **Down**: from="Drone", to="Station", protocol=MAVLink, data="Orders", is_encrypted=False
+- **Bus**: from="Payload", to="Drone", protocol=MAVLink, is_encrypted=False
+- **Open Beacon**: from="Payload", to="Station", protocol=RF, data="Beacon", is_encrypted=False
+- **Safe Wifi**: from="Station", to="Payload", protocol="Wi-Fi", is_encrypted=True, is_authenticated=True
+- **Fix**: from="Sky", to="Drone", protocol=GNSS, is_encrypted=False
+- **Screen**: from="Pilot", to="Station", protocol=local, is_encrypted=False
+""")
+    up, down = _threats_on(tm, "Up"), _threats_on(tm, "Down")
+    assert len(up) == 3 and any("jammed" in d for d in up) and any("Anyone in radio range" in d for d in up)
+    # The other direction can be forged too, but the link is jammed and read only once.
+    assert len(down) == 1 and "forged or replayed" in down[0]
+    # Inside one zone MAVLink runs on a wire.
+    assert not any("radio" in d for d in _threats_on(tm, "Bus"))
+    assert not any("Anyone in radio range" in d for d in _threats_on(tm, "Open Beacon"))
+    assert len(_threats_on(tm, "Safe Wifi")) == 1 and "deauthentication" in _threats_on(tm, "Safe Wifi")[0]
+    assert len(_threats_on(tm, "Fix")) == 2
+    assert _threats_on(tm, "Screen") == []
+
+
+def test_asterix_and_nmea_feeds_get_their_own_threats():
+    tm = _parse("""## Servers
+- **Radar**: type=radar
+- **Display**: type=server
+
+## Dataflows
+- **Video**: from="Radar", to="Display", protocol="ASTERIX CAT-240", is_encrypted=False
+- **Heading**: from="Radar", to="Display", protocol="NMEA 0183", authentication=none
+- **Tunnel**: from="Radar", to="Display", protocol=ASTERIX, is_encrypted=True, is_authenticated=True
+""")
+    video, heading = _threats_on(tm, "Video"), _threats_on(tm, "Heading")
+    assert len(video) == 3 and any("false targets" in d for d in video) and any("unusable" in d for d in video)
+    assert len(heading) == 2 and any("Forged NMEA" in d for d in heading)
+    # Own rules replace the generic ones, and a protected feed gets none of them.
+    assert not any("Man-in-the-Middle" in d or "Chained" in d for d in video + heading)
+    assert _threats_on(tm, "Tunnel") == []

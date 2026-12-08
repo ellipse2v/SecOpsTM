@@ -46,6 +46,11 @@
 from threat_analysis.cloud_service_rules import CLOUD_SERVICE_RULES
 from threat_analysis.web_app_rules import WEB_APP_SERVER_RULES
 
+# Flows the generic "in the middle" rules skip: radio links and ASTERIX/NMEA feeds have their own
+# rules (_RADIO_FLOW_RULES, _FEED_RULES), and a user at a screen has no link to intercept.
+_OWN_RULES = [{"medium": m} for m in ("radio", "wifi", "gnss", "local")] + [
+    {"open_feed": f} for f in ("asterix", "nmea")]
+
 THREAT_RULES = {
     "servers": [
         # Application layer (OWASP Top 10, API Top 10, LLM Top 10): see web_app_rules.py
@@ -532,7 +537,8 @@ THREAT_RULES = {
         {
             "conditions": {"is_encrypted": False},
             # The sensitive-data and credentials rules below state the same fact more precisely.
-            "unless": [{"contains_sensitive_data": True}, {"authentication": "credentials"}, {"data.type": "credentials"}],
+            "unless": [{"contains_sensitive_data": True}, {"authentication": "credentials"}, {"data.type": "credentials"},
+                       *_OWN_RULES],
             "threats": [
                 {
                     "description": "Data interception on an unencrypted channel from {source.name} to {sink.name} (Man-in-the-Middle attack)",
@@ -545,7 +551,7 @@ THREAT_RULES = {
         },
         {
             "conditions": {"is_authenticated": False, "authentication": "none"},
-            "unless": {"crosses_trust_boundary": True},
+            "unless": [{"crosses_trust_boundary": True}, *_OWN_RULES],
             "threats": [
                 {
                     "description": "Spoofing of data from {source.name} to {sink.name} due to lack of authentication",
@@ -558,7 +564,7 @@ THREAT_RULES = {
         },
         {
             "conditions": {"contains_sensitive_data": True, "is_encrypted": False},
-            "unless": [{"authentication": "credentials"}, {"data.type": "credentials"}],
+            "unless": [{"authentication": "credentials"}, {"data.type": "credentials"}, {"medium": "local"}],
             "threats": [
                 {
                     "description": "Sensitive data transmitted in cleartext from {source.name} to {sink.name}, leading to critical information disclosure",
@@ -571,6 +577,7 @@ THREAT_RULES = {
         },
         {
             "conditions": {"crosses_trust_boundary": True, "is_authenticated": False, "authentication": "none"},
+            "unless": _OWN_RULES,
             "threats": [
                 {
                     "description": "Potential for spoofing attacks on data crossing trust boundaries from {source.name} to {sink.name} without proper authentication",
@@ -963,6 +970,87 @@ _OT_FLOW_RULES = [
 
 THREAT_RULES["servers"].extend(_OT_SERVER_RULES)
 THREAT_RULES["dataflows"].extend(_OT_FLOW_RULES)
+
+# -----------------------------------------------------------------------------
+# Radio links and satellite navigation: anyone in range can transmit, nobody sits "in the middle"
+# -----------------------------------------------------------------------------
+
+_JAMMING = {
+    "radio": "The radio link between {source.name} and {sink.name} is jammed or saturated with false "
+             "messages, so that genuine ones no longer get through",
+    "wifi": "The Wi-Fi link between {source.name} and {sink.name} is cut with forged deauthentication "
+            "frames or jamming",
+}
+
+_RADIO_FLOW_RULES = [
+    rule
+    for medium, jamming in _JAMMING.items()
+    for rule in (
+        {
+            "conditions": {"medium": medium, "first_of_link": True},
+            "threats": [_ot(jamming, "Denial of Service", ["T0814"], impact=4)],
+        },
+        {
+            "conditions": {"medium": medium, "is_authenticated": False, "is_encrypted": False},
+            "threats": [
+                _ot("A nearby transmitter sends forged or replayed messages that {sink.name} accepts as coming "
+                    "from {source.name}: the radio link does not authenticate its sender",
+                    "Spoofing", ["T0860", "T0856"], impact=4, likelihood=4),
+            ],
+        },
+        {
+            # Sensitive data in cleartext has its own rule above.
+            "conditions": {"medium": medium, "is_encrypted": False, "first_of_link": True, "private_data": True},
+            "unless": {"contains_sensitive_data": True},
+            "threats": [
+                _ot("Anyone in radio range reads the unencrypted messages between {source.name} and {sink.name}",
+                    "Information Disclosure", ["T0887"], impact=3, likelihood=4),
+            ],
+        },
+    )
+] + [
+    {
+        "conditions": {"medium": "gnss", "first_of_link": True},
+        "threats": [
+            _ot("Counterfeit satellite navigation signals give {sink.name} a false position or time",
+                "Spoofing", ["T0856"], impact=4),
+            _ot("Satellite navigation signals received by {sink.name} are jammed: position or time is lost",
+                "Denial of Service", ["T0814"], impact=4),
+        ],
+    },
+]
+
+THREAT_RULES["dataflows"].extend(_RADIO_FLOW_RULES)
+
+# -----------------------------------------------------------------------------
+# ASTERIX (radar) and NMEA (navigation sensors): often multicast or broadcast, so any host of
+# the network can read them and send its own messages, without sitting between the two ends
+# -----------------------------------------------------------------------------
+
+_FEED_RULES = [
+    {
+        "conditions": {"open_feed": "asterix"},
+        "threats": [
+            _ot("Any host of the network injects forged ASTERIX messages in the name of {source.name}: {sink.name} "
+                "shows false targets or no longer shows real ones", "Spoofing", ["T0856"], likelihood=4),
+            _ot("{sink.name} is made unusable by ASTERIX messages that flood it or fill its picture with false "
+                "echoes", "Denial of Service", ["T0814", "T0815"], impact=4),
+            _ot("Cleartext ASTERIX traffic from {source.name} to {sink.name} is read to follow what the radar sees",
+                "Information Disclosure", ["T0842"], impact=3),
+        ],
+    },
+    {
+        "conditions": {"open_feed": "nmea"},
+        "threats": [
+            _ot("Forged NMEA sentences sent in the name of {source.name} give {sink.name} a false position, "
+                "heading, speed or AIS target", "Spoofing", ["T0856"], impact=4, likelihood=4),
+            _ot("Cleartext NMEA traffic from {source.name} to {sink.name} is read to follow the position and state "
+                "of the vehicle", "Information Disclosure", ["T0842"], impact=3),
+        ],
+    },
+]
+
+THREAT_RULES["dataflows"].extend(_FEED_RULES)
 
 # -----------------------------------------------------------------------------
 # On-premises administration: what a compromised domain controller or management
