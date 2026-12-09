@@ -793,6 +793,38 @@ This repeats at every level, so an Internet actor of `main.md` is still known th
   LLM review sees, and where GDAF enters the sub-model.
 - An actor that the sub-model declares itself (same name) is not overwritten.
 
+### Naming the component a dataflow reaches inside a sub-model
+
+A `submodel=` server is a box: seen from the parent, an ADS-B broadcast and a radar reply both
+go "to the ground segment". Name the component of the sub-model the flow actually reaches with
+`to_component=`, or leaves from with `from_component=`:
+
+```markdown
+## Dataflows
+- **ADS-B-Out**: from="Aircraft", from_component="Mode-S-Transponder", to="ATC-Ground-Segment", to_component="ADS-B-Ground-Station", protocol="RF"
+- **GNSS-Signal**: from="GNSS-Satellites", to="Aircraft", to_component="Navigation-Receivers", protocol="GNSS"
+- **Software-Loading**: from="Data-Loader", to="Aircraft", to_component="Core-Network-Cabinet/Terminal-Wireless-LAN-Unit", protocol="WiFi"
+```
+
+- **Inherited actors** enter the sub-model at that component, not at every entry component
+  (a passenger reaches the entertainment system, not the transponder).
+- **Paths across a sibling sub-model** are kept only when the component the data enters by can
+  reach, inside that sub-model, the component the next flow leaves from. A passenger whose data
+  enters the aircraft at the entertainment system reaches the ground segment only if the
+  aircraft model routes it to the unit that transmits to the ground.
+- **Threats on the link** name the component, e.g. "jammed ... between Mode-S-Transponder
+  (Aircraft) and ADS-B-Ground-Station (ATC-Ground-Segment)", and two radio links to two
+  components of the same box are two links (one jamming threat each), as in a flat model.
+- **Ghost nodes** of the child diagram and **GDAF** bridging use the named component.
+- A path `A/B` goes one level further down: `A` in the sub-model, `B` in `A`'s own sub-model.
+- `secopstm` rejects `to_component=` / `from_component=` when that end of the flow is not a
+  `submodel=` server. An unknown component name logs a warning and falls back to the entry
+  components.
+
+The `submodel=` server itself gets no server-rule threats ("unpatched software on Aircraft"):
+its components get them in the sub-model's report. Dataflow threats stay in the parent.
+`threatModel_Template/projects/air_traffic_control` uses all of this on three levels.
+
 ### Reverse proxy pattern
 
 When a reverse proxy sits in front of a backend and routes all traffic:
@@ -1154,6 +1186,7 @@ Every attribute across all sections. "Required" means the model cannot function 
 | `tags` | Servers | list | [] | No | None | Legacy signal, service hints |
 | `submodel` | Servers | string (path) | None | No | None | Sub-model bridging edges |
 | `entry_point` | Servers | bool | False | No | None | Ghost wiring in child diagrams — marks the server that receives external (parent) traffic; see [Ghost node mechanism](#ghost-node-mechanism--how-child-diagrams-show-parent-connections) |
+| `to_component` / `from_component` | Dataflows | string | None | No | Link threats name the component; one radio link per component | Ghost wiring, actor inheritance and GDAF bridging into a `submodel=` server; see [Naming the component](#naming-the-component-a-dataflow-reaches-inside-a-sub-model) |
 | `classification` | Data | string | UNKNOWN | No | Data sensitivity threats | `data_value` on edges |
 | `credentialsLife` | Data | string | UNKNOWN | No | Credential threats | None |
 | `description` (data) | Data | string | "" | No | None | None |

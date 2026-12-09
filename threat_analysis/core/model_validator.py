@@ -48,6 +48,7 @@ class ModelValidator:
         self._validate_dataflow_references()
         self._validate_element_boundaries()
         self._validate_dataflow_endpoints()
+        self._validate_inner_components()
         self._validate_unused_boundaries()
 
         return self.errors
@@ -121,6 +122,24 @@ class ModelValidator:
                 for data_item in dataflow.data:
                     if data_item.name.lower() not in self.threat_model.data_objects:
                         self._add_error(f"Dataflow '{dataflow.name}' refers to non-existent data: '{data_item.name}'.")
+
+    def _validate_inner_components(self):
+        """
+        to_component= / from_component= name a component inside a sub-model: the
+        dataflow's 'to' / 'from' element must then be a server with submodel=.
+        """
+        submodel_servers = {
+            server_info['name'].lower()
+            for server_info in self.threat_model.servers
+            if server_info.get('submodel')
+        }
+        for dataflow in self.threat_model.dataflows:
+            for end, element in (("to", dataflow.sink), ("from", dataflow.source)):
+                if getattr(dataflow, f"{end}_component", None) and element.name.lower() not in submodel_servers:
+                    self._add_error(
+                        f"Dataflow '{dataflow.name}' sets {end}_component=, but its '{end}' element "
+                        f"'{element.name}' is not a server with submodel=."
+                    )
 
     def _validate_element_boundaries(self):
         """

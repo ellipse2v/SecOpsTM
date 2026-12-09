@@ -34,7 +34,7 @@ from typing import Any, Dict, List, Optional, Tuple
 from threat_analysis.core.asset_technique_mapper import AssetTechniqueMapper, ScoredTechnique
 from threat_analysis.core.bom_loader import BOMLoader
 from threat_analysis.core.cve_service import ctid_attack_mapping
-from threat_analysis.core.submodel_inheritance import entry_components
+from threat_analysis.core.submodel_inheritance import entry_components, inner_component
 from threat_analysis.core import technique_states
 from threat_analysis.core.exploit_priors import node_prior
 from threat_analysis.core.technique_cooccurrence import affinity
@@ -466,6 +466,9 @@ class GDAFEngine:
                     "data_value": data_value,
                     "traversal_difficulty": snk_traversal,
                     "bidirectional": bidirectional,
+                    # Component of a sub-model the flow reaches / leaves from (bridging below)
+                    "to_component": inner_component(df, "to"),
+                    "from_component": inner_component(df, "from"),
                 }
                 graph[src_name]["edges"].append(edge)
 
@@ -571,14 +574,25 @@ class GDAFEngine:
                     })
                     logger.debug("GDAF: bridge %s → %s (sub-model root)", parent_name, root_name)
 
-                # Exit bridging: sub-model leaves inherit parent's outgoing edges
+                # A parent flow that names the component it reaches (to_component=)
+                # also lands on that component directly.
+                for node_name, node in graph.items():
+                    for edge in list(node["edges"]):
+                        inner = edge.get("to_component") or ""
+                        if edge["target"] == parent_name and inner in sub_names and node_name != inner:
+                            node["edges"].append(dict(edge, target=inner, to_component=""))
+                            logger.debug("GDAF: bridge %s → %s (to_component)", node_name, inner)
+
+                # Exit bridging: sub-model leaves inherit parent's outgoing edges; an edge
+                # that names the component it leaves from (from_component=) starts there only.
                 parent_outgoing = list(graph[parent_name]["edges"])
-                for leaf_name in sub_leaves:
-                    for edge in parent_outgoing:
-                        if edge["target"] in sub_names:
-                            continue  # internal — already wired
-                        graph[leaf_name]["edges"].append(dict(edge))
-                        logger.debug("GDAF: bridge %s → %s (sub-model leaf exit)", leaf_name, edge["target"])
+                for edge in parent_outgoing:
+                    if edge["target"] in sub_names:
+                        continue  # internal — already wired
+                    inner = edge.get("from_component") or ""
+                    for leaf_name in ([inner] if inner in sub_names else sub_leaves):
+                        graph[leaf_name]["edges"].append(dict(edge, from_component=""))
+                        logger.debug("GDAF: bridge %s → %s (sub-model exit)", leaf_name, edge["target"])
 
         self._graph = graph
         logger.debug("GDAF: graph built with %d nodes from %d model(s)", len(graph), len(self._all_models))

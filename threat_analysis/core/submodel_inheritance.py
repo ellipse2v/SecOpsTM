@@ -56,7 +56,10 @@ _DATA_ATTRS = (
     "credentialsLife", "isStored", "isDestEncryptedAtRest", "isSourceEncryptedAtRest",
 )
 # Dataflow properties handled separately (endpoints, data objects).
-_SKIPPED_FLOW_PROPS = {"from", "to", "data", "name"}
+# inherited_from/relayed: set again on the new flow; *_component: names inside the parent's sub-model.
+_SKIPPED_FLOW_PROPS = {
+    "from", "to", "data", "name", "inherited_from", "relayed", "to_component", "from_component",
+}
 
 
 def _name(obj: Any) -> str:
@@ -71,6 +74,39 @@ def _is_true(value: Any) -> bool:
     if isinstance(value, str):
         return value.strip().lower() == "true"
     return bool(value)
+
+
+def inner_component(flow: Any, end: str) -> str:
+    """Sub-model component that a parent dataflow reaches (end="to") or leaves from (end="from").
+
+    A dataflow whose ``to`` (or ``from``) is a ``submodel=`` server can say which component
+    of the sub-model it actually reaches with ``to_component=`` (or ``from_component=``):
+    an ADS-B broadcast enters the ground segment at the ADS-B station, not at every
+    entry component. Empty when not declared.
+
+    A path ``"Core-Network-Cabinet/Terminal-Wireless-LAN-Unit"`` goes down several
+    levels: this returns its first part, and the flow inherited by the sub-model
+    carries the rest (see ``inner_component_rest``).
+    """
+    value = getattr(flow, f"{end}_component", None)
+    return str(value).split("/")[0].strip() if value else ""
+
+
+def inner_component_rest(flow: Any, end: str) -> str:
+    """What follows the first part of a ``to_component=`` / ``from_component=`` path."""
+    value = getattr(flow, f"{end}_component", None)
+    parts = [p.strip() for p in str(value).split("/")] if value else []
+    return "/".join(p for p in parts[1:] if p)
+
+
+def _server_named(threat_model: Any, name: str) -> str:
+    """The sub-model server called ``name`` (any case), or "" when there is none."""
+    wanted = name.strip().lower()
+    for server in getattr(threat_model, "servers", []):
+        server_name = _name(server)
+        if server_name and server_name.lower() == wanted:
+            return server_name
+    return ""
 
 
 def entry_components(threat_model: Any) -> List[str]:
@@ -97,49 +133,102 @@ def entry_components(threat_model: Any) -> List[str]:
     return roots or names
 
 
-def _flow_index(threat_model: Any) -> Dict[str, List[Tuple[str, Any]]]:
-    """Adjacency list: element name (lower case) -> [(next element name, flow)]."""
-    adj: Dict[str, List[Tuple[str, Any]]] = {}
+def _flow_index(threat_model: Any) -> Dict[str, List[Tuple[str, Any, bool]]]:
+    """Adjacency list: element name (lower case) -> [(next element name, flow, reversed)].
+
+    ``reversed`` marks the way back along a bidirectional flow.
+    """
+    adj: Dict[str, List[Tuple[str, Any, bool]]] = {}
     for df in getattr(threat_model, "dataflows", []):
         src, snk = _name(getattr(df, "source", None)), _name(getattr(df, "sink", None))
         if not src or not snk:
             continue
-        adj.setdefault(src.lower(), []).append((snk, df))
+        adj.setdefault(src.lower(), []).append((snk, df, False))
         if _is_true(getattr(df, "bidirectional", False)):
-            adj.setdefault(snk.lower(), []).append((src, df))
+            adj.setdefault(snk.lower(), []).append((src, df, True))
     return adj
 
 
-def actors_reaching(parent_tm: Any, server_name: str) -> List[Dict[str, Any]]:
+def internal_reach(threat_model: Any) -> Dict[str, set]:
+    """For each server of a model: the servers its data can reach through the model's
+    own dataflows (itself included). Used to tell whether data that enters a
+    sub-model at one component can leave it at another."""
+    adj: Dict[str, set] = {}
+    for df in getattr(threat_model, "dataflows", []):
+        if getattr(df, "inherited_from", None):
+            continue
+        src, snk = _name(getattr(df, "source", None)).lower(), _name(getattr(df, "sink", None)).lower()
+        adj.setdefault(src, set()).add(snk)
+        if _is_true(getattr(df, "bidirectional", False)):
+            adj.setdefault(snk, set()).add(src)
+    reach: Dict[str, set] = {}
+    for server in getattr(threat_model, "servers", []):
+        start = _name(server).lower()
+        seen, todo = {start}, [start]
+        while todo:
+            for nxt in adj.get(todo.pop(), ()):
+                if nxt not in seen:
+                    seen.add(nxt)
+                    todo.append(nxt)
+        reach[start] = seen
+    return reach
+
+
+def _flow_end_component(flow: Any, reversed_: bool, side: str) -> str:
+    """Component of a sub-model a flow reaches (side="arrive") or leaves from (side="leave")."""
+    end = {("arrive", False): "to", ("arrive", True): "from",
+           ("leave", False): "from", ("leave", True): "to"}[(side, reversed_)]
+    return inner_component(flow, end).lower()
+
+
+def actors_reaching(
+    parent_tm: Any,
+    server_name: str,
+    inner_reach: Optional[Dict[str, Dict[str, set]]] = None,
+) -> List[Dict[str, Any]]:
     """Parent actors that can send data to ``server_name``, with how they get there.
 
     Each result holds the actor's props, the path of element names from the
     actor to the server, and the flow that arrives at the server on that path.
     The shortest path is kept for each actor.
+
+    ``inner_reach`` maps a ``submodel=`` server of the parent (lower case) to the
+    ``internal_reach`` of its sub-model. A path may then cross that server only when
+    the component its data enters by (``to_component=``) can reach the component the
+    next flow leaves from (``from_component=``): a passenger's Wi-Fi traffic reaches
+    the aircraft's entertainment system, not the transponder that answers the radar.
     """
     target = server_name.lower()
     adj = _flow_index(parent_tm)
+    inner_reach = inner_reach or {}
     results = []
     actor_names = {_name(a).lower() for a in getattr(parent_tm, "actors", [])}
     for actor in getattr(parent_tm, "actors", []):
         start = _name(actor)
         if not start or start.lower() == target:
             continue
-        # Breadth-first search; never walks through another actor.
-        queue = deque([(start, [start], None)])
-        seen = {start.lower()}
+        # Breadth-first search; never walks through another actor. A node is visited
+        # once per component it is entered by (a sub-model box can be entered twice).
+        queue = deque([(start, [start], "")])
+        seen = {(start.lower(), "")}
         found = None
         while queue and found is None:
-            node, path, _last = queue.popleft()
-            for nxt, flow in adj.get(node.lower(), []):
+            node, path, entered_at = queue.popleft()
+            reach = inner_reach.get(node.lower())
+            for nxt, flow, reversed_ in adj.get(node.lower(), []):
+                leaves_from = _flow_end_component(flow, reversed_, "leave")
+                if reach is not None and entered_at and leaves_from:
+                    if leaves_from not in reach.get(entered_at, {entered_at}):
+                        continue  # the data does not get from there to here inside the box
                 key = nxt.lower()
                 if key == target:
                     found = (path + [nxt], flow)
                     break
-                if key in seen or key in actor_names:
+                arrives_at = _flow_end_component(flow, reversed_, "arrive")
+                if (key, arrives_at) in seen or key in actor_names:
                     continue
-                seen.add(key)
-                queue.append((nxt, path + [nxt], flow))
+                seen.add((key, arrives_at))
+                queue.append((nxt, path + [nxt], arrives_at))
         if found:
             results.append({"actor": actor, "path": found[0], "last_flow": found[1]})
     return results
@@ -199,12 +288,13 @@ def inherit_parent_actors(
     parent_tm: Any,
     server_name: str,
     parent_label: Optional[str] = None,
+    inner_reach: Optional[Dict[str, Dict[str, set]]] = None,
 ) -> List[str]:
     """Add to ``sub_tm`` the parent actors that reach ``server_name``.
 
     Must run before ``sub_tm.process_threats()`` and, like model creation,
     under ``pytm_build_lock`` (pytm elements register in a shared registry).
-    Returns the names of the actors added.
+    ``inner_reach``: see ``actors_reaching``. Returns the names of the actors added.
     """
     parent_label = parent_label or _name(getattr(parent_tm, "tm", None)) or "parent model"
     entries = entry_components(sub_tm)
@@ -212,7 +302,7 @@ def inherit_parent_actors(
         return []
     local_names = {k.lower() for k in sub_tm._elements_by_name}
     added: List[str] = []
-    for item in actors_reaching(parent_tm, server_name):
+    for item in actors_reaching(parent_tm, server_name, inner_reach):
         actor = item["actor"]
         actor_name = _name(actor)
         if actor_name.lower() in local_names:
@@ -258,7 +348,25 @@ def inherit_parent_actors(
         if data_name:
             flow_props["data"] = data_name
         route = f"{actor_name} via {', '.join(via)}"
-        for entry in entries:
+        # The flow that arrives at the parent server may name the component it reaches:
+        # the actor then enters there only, not at every entry component.
+        named = inner_component(last_flow, "to")
+        targets = entries
+        if named:
+            inner = _server_named(sub_tm, named)
+            if inner:
+                targets = [inner]
+            else:
+                logger.warning(
+                    "Dataflow '%s' names to_component='%s', which sub-model %s does not declare: "
+                    "the actor is connected to the entry components instead.",
+                    _name(last_flow), named, _name(sub_tm.tm),
+                )
+        rest = inner_component_rest(last_flow, "to") if named else ""
+        if rest:
+            # The path goes further down: the inherited flow names the next level.
+            flow_props["to_component"] = rest
+        for entry in targets:
             entry_obj = sub_tm._elements_by_name.get(entry.lower())
             if entry_obj is None:
                 continue

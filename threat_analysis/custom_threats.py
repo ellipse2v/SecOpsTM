@@ -204,11 +204,21 @@ class RuleBasedThreatGenerator:
                 return 'radio'
         return 'local' if words & _LOCAL else 'network'
 
+    @staticmethod
+    def _link_ends(flow) -> frozenset:
+        """The two ends of a flow. A sub-model end counts with the component the flow names
+        in it (to_component= / from_component=): the ADS-B and multilateration receptions
+        of an aircraft by the ground segment are two radio links, not one."""
+        return frozenset((
+            (id(flow.source), str(getattr(flow, 'from_component', '') or '').strip().lower()),
+            (id(flow.sink), str(getattr(flow, 'to_component', '') or '').strip().lower()),
+        ))
+
     def _is_first_of_link(self, flow) -> bool:
         """First flow between its two ends on this medium: a link is jammed once, not per direction."""
-        ends, medium = {id(flow.source), id(flow.sink)}, self._medium(flow)
+        ends, medium = self._link_ends(flow), self._medium(flow)
         for other in self.threat_model.dataflows:
-            if {id(other.source), id(other.sink)} == ends and self._medium(other) == medium:
+            if self._link_ends(other) == ends and self._medium(other) == medium:
                 return other is flow
         return True
 
@@ -336,6 +346,10 @@ class RuleBasedThreatGenerator:
         Generates all threats for the threat model by applying rules to each component.
         """
         for server_info in self.threat_model.servers:
+            if server_info.get('submodel'):
+                # The server stands for a whole sub-model whose own components get their
+                # threats there: rules on the box itself repeated them under its name.
+                continue
             self._apply_rules(server_info, "servers", {"name": server_info['name']}, server_info['name'])
 
         for flow in self.threat_model.dataflows:
@@ -344,7 +358,7 @@ class RuleBasedThreatGenerator:
             # nothing, so every dataflow rule threat was silently dropped.
             self._apply_rules(
                 flow, "dataflows",
-                {"source": flow.source, "sink": flow.sink},
+                {"source": _end_label(flow, "from"), "sink": _end_label(flow, "to")},
                 str(getattr(flow, "name", "") or f"Flow from {flow.source.name} to {flow.sink.name}"),
             )
 
@@ -361,6 +375,23 @@ class RuleBasedThreatGenerator:
             self._add_threat(t.pop("component"), t.pop("description"), **t)
 
         return self.threats
+
+class _Label:
+    """Stands for a flow end in a threat description ({source.name}, {sink.name})."""
+
+    def __init__(self, name: str):
+        self.name = name
+
+
+def _end_label(flow, end: str):
+    """The flow end, or "Component (Sub-model server)" when the flow names the component
+    of a sub-model it reaches (to_component=) or leaves from (from_component=)."""
+    element = flow.source if end == "from" else flow.sink
+    path = [p.strip() for p in str(getattr(flow, f"{end}_component", "") or "").split("/") if p.strip()]
+    if not path:
+        return element
+    return _Label(f"{path[-1]} ({element.name})")
+
 
 def get_custom_threats(threat_model):
     """
