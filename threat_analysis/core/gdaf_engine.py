@@ -34,6 +34,7 @@ from typing import Any, Dict, List, Optional, Tuple
 from threat_analysis.core.asset_technique_mapper import AssetTechniqueMapper, ScoredTechnique
 from threat_analysis.core.bom_loader import BOMLoader
 from threat_analysis.core.cve_service import ctid_attack_mapping
+from threat_analysis.core.submodel_inheritance import entry_components
 from threat_analysis.core import technique_states
 from threat_analysis.core.exploit_priors import node_prior
 from threat_analysis.core.technique_cooccurrence import affinity
@@ -423,6 +424,11 @@ class GDAFEngine:
 
             # Add directed edges from dataflows
             for df in model.dataflows:
+                if getattr(df, "inherited_from", None):
+                    # Copy of a parent actor's flow into a sub-model: the bridging
+                    # below already routes the parent server to the entry
+                    # components, and this shortcut would skip the parent hops.
+                    continue
                 src_obj = getattr(df, "source", None)
                 snk_obj = getattr(df, "sink", None)
                 if src_obj is None or snk_obj is None:
@@ -540,14 +546,9 @@ class GDAFEngine:
                 if not sub_names:
                     continue
 
-                # Root servers: not the sink of any sub-model dataflow
-                sub_sinks: set = set()
-                for df in sub_tm.dataflows:
-                    snk = getattr(df, "sink", None)
-                    snk_n = snk.name if hasattr(snk, "name") else str(snk)
-                    if snk_n in sub_names:
-                        sub_sinks.add(snk_n)
-                sub_roots = sub_names - sub_sinks or sub_names
+                # Entry servers: declared entry_point=True, else those that no
+                # other sub-model server sends to (same rule as actor inheritance).
+                sub_roots = {n for n in entry_components(sub_tm) if n in sub_names} or sub_names
 
                 # Leaf servers: not the source of any sub-model dataflow
                 sub_srcs: set = set()
