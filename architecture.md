@@ -386,7 +386,7 @@ ReportGenerator._get_all_threats_with_mitre_info()
         → MitreMapping.analyze_pytm_threats_list()   (STRIDE → CAPEC → ATT&CK → D3FEND)
         → _resolve_active_cves() + CVEService.get_cwes_for_cve()
         → _is_network_exposed(target)                (Dataflow auth/encryption, Boundary trust)
-        → has_fixed_cves → treated as D3FEND-equivalent mitigation signal
+        → mitigation in place: implemented_mitigations.txt id, or a fixed CVE
         → RiskContext(has_cve_match, cwe_ids, network_exposed, has_d3fend_mitigations)
         → SeverityCalculator.calculate_score(..., risk_context)
 

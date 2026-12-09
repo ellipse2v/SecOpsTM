@@ -359,6 +359,8 @@
         .voc-cwe  { background: #fff3cd; color: #856404; border: 1px solid #ffc107; }
         .voc-net  { background: #fce8ff; color: #7b2fa8; border: 1px solid #d6a0f7; }
         .voc-def  { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .threat-measures { margin-top: 6px; font-size: .85rem; color: var(--text-secondary); }
+        .threat-measures ul { margin: 2px 0 0; padding-left: 1.1rem; }
         .voc-nodef{ background: #f0f0f0; color: #888;    border: 1px solid #ccc; }
 
         /* Accepted risk row styling */
@@ -2061,6 +2063,12 @@
                             <td>
                                 <div class="scrollable-cell">
                                     {{ threat.description }}
+                                    {% if threat.mitigations %}
+                                    <div class="threat-measures">
+                                        <strong>Measures</strong>
+                                        <ul>{% for m in threat.mitigations %}<li>{{ m }}</li>{% endfor %}</ul>
+                                    </div>
+                                    {% endif %}
                                     {% if ar %}
                                     <div class="accepted-risk-block">
                                         <span class="voc-badge badge-{{ ar.decision | replace('_', '-') }}"
@@ -2111,7 +2119,7 @@
                                     {% if rs.get('cve_match') %}<span class="voc-badge voc-cve" title="Known CVE for this target">CVE</span>{% endif %}
                                     {% if rs.get('cwe_high_risk') %}<span class="voc-badge voc-cwe" title="High-risk CWE class (injection, memory corruption…)">CWE&#x26A0;</span>{% endif %}
                                     {% if rs.get('network_exposed') %}<span class="voc-badge voc-net" title="Target reachable without auth/encryption">NET</span>{% endif %}
-                                    {% if not rs.get('d3fend_mitigations') %}<span class="voc-badge voc-nodef" title="No D3FEND defensive control mapped">&#x26D4;D3F</span>{% else %}<span class="voc-badge voc-def" title="D3FEND defensive controls present">D3F</span>{% endif %}
+                                    {% if rs.get('d3fend_mitigations') %}<span class="voc-badge voc-def" title="A mitigation of this threat is in place">CTRL</span>{% endif %}
                                 </div>
                             </td>
                             <td>

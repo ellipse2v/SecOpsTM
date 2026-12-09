@@ -316,7 +316,7 @@ The `SeverityCalculator` provides a nuanced risk score for each threat.
     -   `has_cve_match` → +0.5 (confirmed CVE for this target/STRIDE category)
     -   `cwe_high_risk` → +0.3 (CWE in the 14 most weaponised classes: injection, memory corruption, hardcoded creds…)
     -   `network_exposed` → +0.7 (dataflow without auth/encryption, or element in untrusted boundary)
-    -   `has_d3fend_mitigations` → −0.5 (active D3FEND controls reduce residual risk)
+    -   `has_d3fend_mitigations` → −0.5 (a mitigation in place, from `implemented_mitigations.txt` or a fixed CVE)
 -   **Why CWE instead of CVSS**: The CVE JSONL corpus carries only `CWE`, `CAPEC`, and `TECHNIQUES` keys — no CVSS scores. CWE class is used as an offline exploitability proxy.
 
 ### 4.6b. AI-Enhanced Threat Analysis (`ai_engine/` + `server/ai_service.py`)

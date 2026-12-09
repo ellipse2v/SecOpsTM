@@ -70,7 +70,7 @@ class RiskContext:
         has_cve_match          +0.5   confirmed exploitability evidence
         cwe_high_risk          +0.3   easily weaponisable vulnerability class
         network_exposed        +0.7   reachable without authentication or encryption
-        has_d3fend_mitigations −0.5   active defensive controls reduce residual risk
+        has_d3fend_mitigations −0.5   a measure in place (or a fixed CVE) reduces residual risk
     """
     has_cve_match: bool = False
     """A known CVE mapping exists for this target and threat category."""
@@ -82,7 +82,8 @@ class RiskContext:
     """Target is reachable by an unauthenticated/unencrypted path."""
 
     has_d3fend_mitigations: bool = False
-    """At least one D3FEND defensive technique counters this threat."""
+    """A mitigation of this threat is in place: listed in implemented_mitigations.txt, or a CVE
+    of the target is marked fixed. One that merely exists in D3FEND does not count."""
 
     @property
     def cwe_high_risk(self) -> bool:
@@ -326,7 +327,7 @@ class SeverityCalculator:
             f"    - Known CVE match for this target: {'+' if voc.get('cve_match', 0.5) >= 0 else ''}{voc.get('cve_match', 0.5)}\n"
             f"    - High-risk CWE class (injection, buffer overflow, hardcoded creds…): {'+' if voc.get('cwe_high_risk', 0.3) >= 0 else ''}{voc.get('cwe_high_risk', 0.3)}\n"
             f"    - Network-exposed without authentication or encryption: {'+' if voc.get('network_exposed', 0.7) >= 0 else ''}{voc.get('network_exposed', 0.7)}\n"
-            f"    - Active D3FEND defensive controls in place: {voc.get('d3fend_mitigations', -0.5)}\n\n"
+            f"    - Mitigation in place (implemented_mitigations.txt or fixed CVE): {voc.get('d3fend_mitigations', -0.5)}\n\n"
             "The final score is clamped to [1.0, 10.0] and mapped to "
             "INFORMATIONAL / LOW / MEDIUM / HIGH / CRITICAL."
         )
