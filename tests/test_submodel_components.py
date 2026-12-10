@@ -232,9 +232,11 @@ def test_gdaf_bridges_to_and_from_the_named_components():
     graph = GDAFEngine(main, None, extra_models=[ground, aircraft])._build_graph()
     assert "Entertainment" in {e["target"] for e in graph["Passenger"]["edges"]}
     assert "Centre" in {e["target"] for e in graph["Controller"]["edges"]}
-    # The radar link leaves the aircraft from the transponder only.
-    assert "GroundSegment" in {e["target"] for e in graph["Transponder"]["edges"]}
-    assert "GroundSegment" not in {e["target"] for e in graph["Entertainment"]["edges"]}
+    # The radar link leaves the aircraft from the transponder only, and lands on the
+    # named ground components (the boxes themselves are no longer hops).
+    assert {e["target"] for e in graph["Transponder"]["edges"]} == {"Radar", "AdsbStation"}
+    assert not {"Radar", "AdsbStation", "GroundSegment"} & {e["target"] for e in graph["Entertainment"]["edges"]}
+    assert graph["GroundSegment"]["edges"] == [] and graph["GroundSegment"]["submodel_box"]
 
 
 # --- The multi-level air traffic control template -----------------------------------

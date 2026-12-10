@@ -378,6 +378,12 @@ def run_gdaf_engine(threat_model, export_path=None, progress_callback=None):
         
         _context_path = resolve_gdaf_context(threat_model)
         if not _context_path:
+            # Project mode: a sub-model may hold the only context file.
+            for _sub in getattr(threat_model, "sub_models", []) or []:
+                _context_path = resolve_gdaf_context(_sub)
+                if _context_path:
+                    break
+        if not _context_path:
             logging.debug("GDAF: no context file found, skipping.")
             return []
         

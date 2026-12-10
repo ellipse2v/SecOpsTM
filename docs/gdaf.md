@@ -427,14 +427,17 @@ The export is a one-way view for exploration; a MAL (Meta Attack Language) expor
 
 ## Integration with Project Mode (Sub-model Bridging)
 
-In project mode (multiple markdown files), `GDAFEngine` accepts an `extra_models` parameter. The attack graph is unified across all models: actors and servers from each sub-model are added as nodes (first definition wins on name conflict), and their dataflows become edges.
+In project mode (multiple markdown files), `GDAFEngine` accepts an `extra_models` parameter. The attack graph is unified across all models: actors and servers from each sub-model are added as nodes, and their dataflows become edges. An actor repeated in a sub-model is the same node (inherited copies). A **server** name declared by two models is two hosts: the second one gets a qualified node name, e.g. `LoadBalancer (api_gateway)`, so a path never jumps from one to the other's peers. Each node takes the BOM of the model that declares it, then the main model's. Objectives and threat actors from a sub-model's own `context/` file are added to the main context (main wins on the same id); if only a sub-model has a context, it is used.
 
-When a server in any model has a `_submodel_tm` reference (set by `_recursively_generate_reports()` for servers with `submodel=` in the DSL), GDAF adds **bridging edges**:
+A server with a `_submodel_tm` reference (set by `_recursively_generate_reports()` for servers with `submodel=` in the DSL) is a **box**, not a host. GDAF replaces it by its components:
 
-1. **Entry bridge** — `parent_server` → `sub_entry_servers`: represents internal access after the parent component is compromised. Entry servers are those declared `entry_point=True`, otherwise the servers that no other sub-model server sends to. Dataflows copied from parent actors into a sub-model (`inherited_from`, see "Actors inherited by sub-models" in defining_threat_models.md) are not graph edges: they would let a path skip the parent hops.
-2. **Exit bridge** — `sub_leaf_servers` → `original_targets`: sub-model leaf servers inherit the parent's outgoing edges, so attack paths can exit through the component's internal structure.
+1. **Into the box** — an edge to the box goes to the component the dataflow names (`to_component=`, `"A/B"` going down several levels), otherwise to the sub-model's entry components (`entry_point=True`, else the servers no other sub-model server sends to). It keeps the real flow's protocol, encryption and authentication.
+2. **Out of the box** — an edge from the box leaves from the named component (`from_component=`), otherwise from the sub-model's exit components (servers that send to no other sub-model server).
+3. The box keeps no edge and is never an entry point or an objective target. Dataflows copied from parent actors into a sub-model (`inherited_from`) are not graph edges.
 
-This enables GDAF to trace an attack path that starts in the external network, enters a monolithic server node, "drills into" its internal sub-model architecture, and exits toward the final target.
+A path therefore crosses the firewalls and gateways modelled inside a box instead of hopping over it, and an objective is reached on the database inside a `type=database` box, not on the box.
+
+A sub-model file referenced by two boxes is analysed once; the second box points to the same sub-model.
 
 ---
 
