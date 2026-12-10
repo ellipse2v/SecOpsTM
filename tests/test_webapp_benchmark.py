@@ -12,7 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""AzureGoat / VulnBank benchmark (Adamov et al. 2026), OWASP rules and pytm threat library."""
+"""AzureGoat / VulnBank benchmark (Adamov et al. 2026), Juice Shop held out, OWASP rules and pytm threat library."""
 
 import re
 import sys
@@ -25,13 +25,14 @@ from threat_analysis.threat_rules import THREAT_RULES
 from threat_analysis.web_app_rules import WEB_APP_SERVER_RULES
 from tooling.eval import webapp_benchmark as bench
 
-CASES = ["azuregoat", "vulnbank"]
+CASES = ["azuregoat", "juiceshop", "vulnbank"]
+SOURCES = {"azuregoat": "2605.23695", "vulnbank": "2605.23695", "juiceshop": "juice-shop/juice-shop"}
 
 
 @pytest.mark.parametrize("case", CASES)
 def test_ground_truth_is_sourced_and_well_formed(case):
     text = (bench.FIXTURES / case / "ground_truth.yaml").read_text(encoding="utf-8")
-    assert text.startswith("# Sources:") and "2605.23695" in text
+    assert text.startswith("# Sources:") and SOURCES[case] in text
     truth = bench.load_ground_truth(bench.FIXTURES / case)
     model = bench.REPO_ROOT / truth["model"]
     assert model.exists() and model.parent.parent.name == "threatModel_Template"
@@ -41,7 +42,7 @@ def test_ground_truth_is_sourced_and_well_formed(case):
     assert len(ids) == len(set(ids))
     for v in truth["vulnerabilities"]:
         assert v["match"] or v["capec"], v["id"]
-        for p in v["match"]:
+        for p in bench.flatten(v["match"]):
             re.compile(p)
         assert set(v["components"]) <= names, (v["id"], set(v["components"]) - names)
 
@@ -52,6 +53,23 @@ def test_ground_truth_sizes_match_the_sources():
     bank = bench.load_ground_truth(bench.FIXTURES / "vulnbank")
     assert len(bank["vulnerabilities"]) == 80  # README "Implemented Vulnerabilities"
     assert sum(v["category"] == "AI Customer Support" for v in bank["vulnerabilities"]) == 10
+    juice = bench.load_ground_truth(bench.FIXTURES / "juiceshop")
+    assert juice["held_out"] is True
+    assert len(juice["vulnerabilities"]) == 106  # 118 challenges of v20.5.0 minus 12 out of scope
+    assert len({v["category"] for v in juice["vulnerabilities"]}) == 15
+
+
+def test_nested_pattern_lists_are_flattened():
+    entry = {"components": [], "match": [["sql injection"], "csrf"], "capec": []}
+    assert bench.flatten(entry["match"]) == ["sql injection", "csrf"]
+    assert bench.covering_threat(entry, [_threat("App", "CSRF on App")])
+
+
+def test_precision_counts_threats_that_cover_something():
+    truth = {"case": "c", "title": "t", "vulnerabilities": [
+        {"id": "1", "title": "a", "components": [], "match": ["xss"], "capec": []}]}
+    result = bench.score_case(truth, [_threat("App", "XSS in App"), _threat("App", "Flood of App")])
+    assert (result.useful, result.threats, result.precision) == (1, 2, 0.5)
 
 
 def _threat(target, description, capecs=()):
@@ -112,8 +130,10 @@ def test_pytm_threat_library_produces_findings(monkeypatch):
     assert len(tm.threats_raw) > len(tm._apply_custom_threats())
 
 
-# Baseline of 2026-12-06 without LLM. Raise as rules land.
-FLOORS = {"azuregoat": 7, "vulnbank": 72}
+# Baseline without LLM (AzureGoat and VulnBank 2026-12-06, Juice Shop 2026-12-10). Raise as rules
+# land. Juice Shop is held out: raising its floor with rules written for its challenges would
+# turn it into a training case, so say so in the commit if it ever happens.
+FLOORS = {"azuregoat": 7, "juiceshop": 78, "vulnbank": 72}
 
 
 @pytest.mark.parametrize("case", CASES)

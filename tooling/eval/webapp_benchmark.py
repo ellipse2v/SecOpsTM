@@ -12,7 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""Web application benchmark: AzureGoat and VulnBank, as in Adamov et al. (arXiv 2605.23695).
+"""Web application benchmark: AzureGoat and VulnBank (Adamov et al.), plus OWASP Juice Shop held out.
 
 The paper threat-modelled two deliberately vulnerable applications with Microsoft Threat
 Modeling Tool (MTMT) and with an LLM tool (ThreMoLIA), and measured recall against their
@@ -21,7 +21,11 @@ when a threat "semantically described the vulnerability or the condition enablin
 exploitation". This harness writes that judgment down in each ground truth entry
 (components + regular expressions + CAPEC ids), so the score is reproducible.
 
-Models: threatModel_Template/AzureGoat and threatModel_Template/VulnBank.
+OWASP Juice Shop is a held-out case: its 106 in-scope challenges were never used to write
+rules, so its score shows how SecOpsTM does on an application it was not tuned for.
+
+Models: threatModel_Template/AzureGoat, threatModel_Template/VulnBank and
+threatModel_Template/OWASP_Juice_Shop.
 Ground truth: tooling/eval/fixtures/web_apps/<case>/ground_truth.yaml.
 
 Usage::
@@ -69,10 +73,18 @@ class CaseResult:
     published: Dict[str, List[int]]
     per_category: Dict[str, List[int]] = field(default_factory=dict)
     entries: List[Coverage] = field(default_factory=list)
+    useful: int = 0  # threats that cover at least one known vulnerability
+    held_out: bool = False
 
     @property
     def recall(self) -> float:
         return self.found / self.expected if self.expected else 0.0
+
+    @property
+    def precision(self) -> float:
+        """Share of threats that cover a known vulnerability. A lower bound: the lists of
+        known vulnerabilities are not exhaustive, so a threat outside them is not always wrong."""
+        return self.useful / self.threats if self.threats else 0.0
 
 
 def load_ground_truth(case_dir: Path) -> dict:
@@ -109,19 +121,26 @@ def element_names(model_md: Path) -> Set[str]:
     return names
 
 
-def covering_threat(entry: dict, threats: List[dict], names: Iterable[str] = ()) -> Optional[dict]:
+def flatten(values) -> List[str]:
+    """Pattern lists may combine YAML anchors (``[*sqli, 'extra']``): flatten one level or more."""
+    out: List[str] = []
+    for v in values or []:
+        out.extend(flatten(v) if isinstance(v, list) else [v])
+    return out
+
+
+def covers(entry: dict, threat: dict, names: Iterable[str] = ()) -> bool:
     components = set(entry.get("components") or [])
-    patterns = [re.compile(p, re.IGNORECASE) for p in entry.get("match") or []]
-    capecs = set(entry.get("capec") or [])
-    for t in threats:
-        if components and t.get("target") not in components:
-            continue
-        text = threat_text(t, names)
-        if any(p.search(text) for p in patterns):
-            return t
-        if capecs & {c.get("capec_id") for c in t.get("capecs") or []}:
-            return t
-    return None
+    if components and threat.get("target") not in components:
+        return False
+    patterns = [re.compile(p, re.IGNORECASE) for p in flatten(entry.get("match"))]
+    if any(p.search(threat_text(threat, names)) for p in patterns):
+        return True
+    return bool(set(entry.get("capec") or []) & {c.get("capec_id") for c in threat.get("capecs") or []})
+
+
+def covering_threat(entry: dict, threats: List[dict], names: Iterable[str] = ()) -> Optional[dict]:
+    return next((t for t in threats if covers(entry, t, names)), None)
 
 
 def score_case(truth: dict, threats: List[dict], names: Iterable[str] = ()) -> CaseResult:
@@ -134,10 +153,11 @@ def score_case(truth: dict, threats: List[dict], names: Iterable[str] = ()) -> C
                                 f"{hit.get('target')}: {hit.get('description', '')[:120]}" if hit else None))
         per_category[category][1] += 1
         per_category[category][0] += hit is not None
+    useful = sum(any(covers(v, t, names) for v in truth["vulnerabilities"]) for t in threats)
     return CaseResult(case=truth["case"], title=truth["title"], threats=len(threats),
                       found=sum(e.covered for e in entries), expected=len(entries),
                       published=truth.get("published") or {}, per_category=dict(per_category),
-                      entries=entries)
+                      entries=entries, useful=useful, held_out=bool(truth.get("held_out")))
 
 
 def run_case(case_dir: Path, use_ai: bool) -> CaseResult:
@@ -148,8 +168,10 @@ def run_case(case_dir: Path, use_ai: bool) -> CaseResult:
 
 def print_report(results: List[CaseResult], verbose: bool) -> None:
     for r in results:
-        print(f"\n== {r.title} ({r.case}) — {r.threats} threats")
+        tag = ", held out: no rule written for it" if r.held_out else ""
+        print(f"\n== {r.title} ({r.case}) — {r.threats} threats{tag}")
         print(f"   SecOpsTM: {r.found}/{r.expected} = {r.recall * 100:.0f}%")
+        print(f"   Threats that cover a known vulnerability: {r.useful}/{r.threats} = {r.precision * 100:.0f}%")
         for tool, (found, total) in r.published.items():
             print(f"   {tool} (paper): {found}/{total} = {found / total * 100:.0f}%")
         if len(r.per_category) > 1:
