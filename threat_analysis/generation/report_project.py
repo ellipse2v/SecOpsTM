@@ -33,7 +33,7 @@ from threat_analysis.generation.diagram_generator import DiagramGenerator
 from threat_analysis.generation.stix_generator import StixGenerator
 from threat_analysis.generation.attack_navigator_generator import AttackNavigatorGenerator
 from threat_analysis.generation.attack_flow_generator import AttackFlowGenerator
-from threat_analysis.core.submodel_inheritance import inherit_parent_actors
+from threat_analysis.core.submodel_inheritance import inherit_parent_actors, inner_component, internal_reach
 from .utils import get_enriched_threats
 
 
@@ -331,6 +331,8 @@ class ProjectReportMixin:
             df_name = getattr(df, "name", "")
 
             if snk_name.lower() == server_name.lower():
+                # to_component=: the sub-model component the flow reaches (ghost wiring)
+                inner = inner_component(df, "to")
                 result.append({
                     "direction": "incoming",
                     "peer": src_name,
@@ -338,6 +340,7 @@ class ProjectReportMixin:
                     "is_encrypted": is_enc,
                     "is_authenticated": is_auth,
                     "name": df_name,
+                    "inner": inner,
                 })
                 if is_bidir:
                     # bidirectional=True: server also sends back to the same peer
@@ -348,8 +351,10 @@ class ProjectReportMixin:
                         "is_encrypted": is_enc,
                         "is_authenticated": is_auth,
                         "name": df_name,
+                        "inner": inner,
                     })
             elif src_name.lower() == server_name.lower():
+                inner = inner_component(df, "from")
                 result.append({
                     "direction": "outgoing",
                     "peer": snk_name,
@@ -357,6 +362,7 @@ class ProjectReportMixin:
                     "is_encrypted": is_enc,
                     "is_authenticated": is_auth,
                     "name": df_name,
+                    "inner": inner,
                 })
                 if is_bidir:
                     # bidirectional=True: peer also sends back to server
@@ -367,8 +373,33 @@ class ProjectReportMixin:
                         "is_encrypted": is_enc,
                         "is_authenticated": is_auth,
                         "name": df_name,
+                        "inner": inner,
                     })
         return result
+
+    def _submodel_reach(self, threat_model: ThreatModel, model_path: Path, project_path: Path) -> Dict[str, Dict[str, set]]:
+        """internal_reach() of each sub-model of ``threat_model``, by parent server name (lower case)."""
+        reach: Dict[str, Dict[str, set]] = {}
+        for server_props in threat_model.servers:
+            if 'submodel' not in server_props:
+                continue
+            try:
+                path = safe_join(model_path.parent, server_props['submodel'], root=project_path)
+                if not path.is_file():
+                    continue
+                with pytm_build_lock():
+                    sub_tm = create_threat_model(
+                        markdown_content=path.read_text(encoding="utf-8"),
+                        model_name=path.stem,
+                        model_description=f"Sub-model of {server_props['name']}",
+                        cve_service=self.cve_service,
+                        validate=False,
+                    )
+                if sub_tm:
+                    reach[server_props['name'].lower()] = internal_reach(sub_tm)
+            except (OSError, ValueError) as e:
+                logging.debug(f"No internal reach for sub-model of {server_props.get('name')}: {e}")
+        return reach
 
     def _recursively_generate_reports(self, model_path: Path, project_path: Path, output_dir: Path, breadcrumb: List[tuple[str, str]], project_protocols: set, project_protocol_styles: dict, all_project_models: List[ThreatModel], threat_model: Optional[ThreatModel] = None, grouped_threats: Optional[Dict] = None, progress_callback = None, parent_connections: Optional[List[Dict]] = None):
         """
@@ -464,6 +495,10 @@ class ProjectReportMixin:
             except Exception as e:
                 logging.error(f"❌ Failed to generate Attack Flow for {model_name}: {e}")
 
+            # How data moves inside each sub-model of this model: an actor's path may
+            # cross a sibling sub-model only where its components connect.
+            inner_reach = self._submodel_reach(threat_model, model_path, project_path)
+
             for server_props in threat_model.servers:
                 if 'submodel' in server_props:
                     submodel_path_str = server_props['submodel']
@@ -509,6 +544,7 @@ class ProjectReportMixin:
                                     inherited = inherit_parent_actors(
                                         sub_tm, threat_model, server_props['name'],
                                         parent_label=_model_label(model_path),
+                                        inner_reach=inner_reach,
                                     )
                                     sub_grouped_threats = sub_tm.process_threats()
                             if sub_tm:

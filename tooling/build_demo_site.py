@@ -22,6 +22,10 @@ templates and lays the outputs out under stable names:
     <out>/<slug>/report.html    full STRIDE / MITRE ATT&CK report
     <out>/<slug>/model.md       the model the demo was generated from
 
+A project demo (``"project"``: a folder with main.md and submodel= links)
+keeps the whole output tree instead: one diagram and one report per level,
+linked to each other, entered through ``main_diagram.html``.
+
 A demo can instead be pinned to reports you generated yourself (for
 example with the AI enrichment on, which CI cannot do without an API key):
 put them in ``docs/demo/<slug>/`` and the build copies them as they are
@@ -67,6 +71,17 @@ DEMOS = [
         "model": "threatModel_Template/Air_Traffic_Control/model.md",
         "blurb": "Radar, ADS-B, multilateration, navigation aids and data links, with the "
                  "networked systems of the aircraft.",
+    },
+    {
+        "slug": "air-traffic-control-multilevel",
+        "title": "Air Traffic Control, three levels",
+        "project": "threatModel_Template/projects/air_traffic_control",
+        "model": "threatModel_Template/projects/air_traffic_control/main.md",
+        "diagram": "main_diagram.html",
+        "report": "global_threat_report.html",
+        "blurb": "The same system split into sub-models: overview, then the ground segment and the "
+                 "aircraft, then the aircraft's core network cabinet. Click a box to go down a level; "
+                 "the passenger and the technician follow you down.",
     },
     {
         "slug": "px4-drone",
@@ -116,13 +131,50 @@ def _copy_pair(report: Path, diagram: Path, dest: Path) -> None:
 
 def pinned_dir(demo: dict) -> Path | None:
     """docs/demo/<slug>/ when it holds a pinned report.html + diagram.html."""
+    if "project" in demo:
+        return None  # project demos are always regenerated
     folder = PINNED_DIR / demo["slug"]
     if (folder / "report.html").is_file() and (folder / "diagram.html").is_file():
         return folder
     return None
 
 
+# What a project demo keeps of the output folder: the pages and what they load.
+_PROJECT_SKIPPED_DIRS = {"gdaf", "afb", "debug"}
+_PROJECT_KEPT_SUFFIXES = {".html", ".md", ".css", ".js", ".svg", ".png", ".woff", ".woff2"}
+
+
+def build_project_demo(demo: dict, out: Path) -> None:
+    """Multi-model project (main.md + submodel=): every level's diagram and report."""
+    dest = out / demo["slug"]
+    project = REPO_ROOT / demo["project"]
+    before = _run_dirs()
+    cmd = [sys.executable, "-m", "threat_analysis", "--project", demo["project"], "--no-rag"]
+    print("+", " ".join(cmd), flush=True)
+    subprocess.run(cmd, cwd=REPO_ROOT, check=True)
+    # Project mode can leave more than one timestamped folder: keep the one with the project.
+    new_dirs = _run_dirs() - before
+    trees = [d / project.name for d in new_dirs if (d / project.name).is_dir()]
+    if len(trees) != 1:
+        raise RuntimeError(f"could not find the output folder of {demo['project']}: {new_dirs}")
+    tree = trees[0]
+    for path in sorted(tree.rglob("*")):
+        rel = path.relative_to(tree)
+        if not path.is_file() or _PROJECT_SKIPPED_DIRS & set(rel.parts[:-1]) or path.suffix not in _PROJECT_KEPT_SUFFIXES:
+            continue
+        target = dest / rel
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(path, target)
+    for page in (demo["diagram"], demo["report"]):
+        if not (dest / page).is_file():
+            raise RuntimeError(f"{demo['slug']}: {page} was not generated")
+    shutil.rmtree(tree.parent, ignore_errors=True)
+
+
 def build_demo(demo: dict, out: Path) -> None:
+    if "project" in demo:
+        build_project_demo(demo, out)
+        return
     dest = out / demo["slug"]
     pinned = pinned_dir(demo)
     if pinned is not None:
@@ -159,6 +211,8 @@ def _demo(slug: str) -> dict:
 def import_run(slug: str, run_dir: Path) -> None:
     """Pin the report + diagram of one secopstm output folder to a demo."""
     demo = _demo(slug)
+    if "project" in demo:
+        raise SystemExit(f"{slug} is a multi-model project: it is always regenerated, not pinned.")
     run_dir = run_dir.resolve()
     dest = PINNED_DIR / slug
     _copy_pair(_single(run_dir, "stride_mitre_report_*.html"),
@@ -193,8 +247,8 @@ def render_index(out: Path) -> None:
         <p>{html.escape(demo['blurb'])}</p>
         <p class="source">{html.escape(source)}</p>
         <div class="links">
-          <a class="primary" href="{slug}/diagram.html">Interactive diagram</a>
-          <a href="{slug}/report.html">Full threat report</a>
+          <a class="primary" href="{slug}/{html.escape(demo.get('diagram', 'diagram.html'))}">Interactive diagram</a>
+          <a href="{slug}/{html.escape(demo.get('report', 'report.html'))}">Full threat report</a>
           <a href="{html.escape(model_url)}">Model source (Markdown)</a>
         </div>
       </article>""")
