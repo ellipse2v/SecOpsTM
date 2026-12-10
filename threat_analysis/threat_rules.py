@@ -1046,6 +1046,18 @@ THREAT_RULES = {
                     ]
                 },
                 {
+                    "description": "Social engineering of {name} (fake support call, recruiter, conference contact) "
+                                   "to learn how the system is built and run, before an attack",
+                    "stride_category": "Information Disclosure",
+                    "attack_ids": ["T1598", "T1589"],
+                    "impact": 2,
+                    "likelihood": 3,
+                    "mitigations": [
+                        "Tell staff which information about the system is not public, and how to check who is asking",
+                        "Limit what is published about the architecture, suppliers and staff"
+                    ]
+                },
+                {
                     "description": "Privilege abuse by actor {name} to gain unauthorized access or perform unauthorized actions",
                     "stride_category": "Elevation of Privilege",
                     "attack_ids": ["T1078"],
@@ -1295,6 +1307,27 @@ _RADIO_FLOW_RULES = [
             ],
         },
         {
+            "conditions": {"medium": medium, "is_authenticated": False, "is_encrypted": False, "first_of_link": True},
+            "threats": [
+                _ot("Messages between {source.name} and {sink.name} are altered over the air (a stronger signal "
+                    "overshadows a frame, or flips some of its bits): {sink.name} acts on modified content",
+                    "Tampering", ["T0830"], impact=4,
+                    mitigations=["Authenticate messages at protocol level where a standard allows it, or else check them against an independent source",
+                                 "Reject implausible changes (position jumps, impossible values) and alert the operator"]),
+            ],
+        },
+        {
+            # The emissions themselves give away who is there, even when they carry nothing private.
+            "conditions": {"medium": medium, "is_encrypted": False, "first_of_link": True},
+            "unless": {"private_data": True},
+            "threats": [
+                _ot("The emissions between {source.name} and {sink.name} are received by anyone in range, who uses "
+                    "them to detect, identify and follow the equipment that sends them",
+                    "Information Disclosure", ["T0887"], impact=2, likelihood=4,
+                    mitigations=["Limit emissions to what operations need, and assume that what is sent in clear is public"]),
+            ],
+        },
+        {
             # Sensitive data in cleartext has its own rule above.
             "conditions": {"medium": medium, "is_encrypted": False, "first_of_link": True, "private_data": True},
             "unless": {"contains_sensitive_data": True},
@@ -1313,6 +1346,11 @@ _RADIO_FLOW_RULES = [
                 "Spoofing", ["T0856"], impact=4, capec_ids=["CAPEC-628"],
                 mitigations=["Cross-check position and time with independent sources (inertial, radio navigation aids, local clock) and alert on differences",
                              "Use a multi-constellation receiver with spoofing detection and, where available, Galileo OSNMA"]),
+            _ot("Interference or a slowly drifting counterfeit signal degrades the position or time of {sink.name} "
+                "without an alarm: the systems that use it display or act on wrong values",
+                "Tampering", ["T0832"], impact=4, capec_ids=["CAPEC-628"],
+                mitigations=["Monitor the integrity of position and time (RAIM, comparison with inertial or a local clock) and alert on drift",
+                             "Show the crew or operator which source the position comes from and its estimated quality"]),
             _ot("Satellite navigation signals received by {sink.name} are jammed: position or time is lost",
                 "Denial of Service", ["T0814"], impact=4, capec_ids=["CAPEC-601"],
                 mitigations=["Keep an alternative means of navigation and a holdover clock, with a tested procedure",
@@ -1333,9 +1371,13 @@ _FEED_RULES = [
         "conditions": {"open_feed": "asterix"},
         "threats": [
             _ot("Any host of the network injects forged ASTERIX messages in the name of {source.name}: {sink.name} "
-                "shows false targets or no longer shows real ones", "Spoofing", ["T0856"], likelihood=4,
+                "shows false targets", "Spoofing", ["T0856"], likelihood=4,
                 mitigations=["Carry the feed on a dedicated network or an authenticated tunnel, and accept only declared sources",
                              "Correlate tracks from several sensors and flag those seen by only one"]),
+            _ot("Crafted ASTERIX messages sent in the name of {source.name} delete or move real targets in the "
+                "picture of {sink.name}", "Tampering", ["T0832"], impact=4,
+                mitigations=["Carry the feed on a dedicated network or an authenticated tunnel, and accept only declared sources",
+                             "Compare the picture with a second sensor and alert when a track disappears from one only"]),
             _ot("{sink.name} is made unusable by ASTERIX messages that flood it or fill its picture with false "
                 "echoes", "Denial of Service", ["T0814", "T0815"], impact=4,
                 mitigations=["Limit the rate per source and filter unexpected senders before the display system",
@@ -1419,3 +1461,80 @@ _ADMIN_FLOW_RULES = [
 
 THREAT_RULES["servers"].extend(_ADMIN_SERVER_RULES)
 THREAT_RULES["dataflows"].extend(_ADMIN_FLOW_RULES)
+
+# -----------------------------------------------------------------------------
+# Sensors, mobile devices, avionics displays, radars and the software they receive
+# -----------------------------------------------------------------------------
+
+_DEVICE_SERVER_RULES = [
+    {
+        # Transduction attacks: the sensor measures what an attacker makes it measure.
+        "conditions": {"type": "sensor"},
+        "threats": [
+            _ot("A physical signal (sound, light, electromagnetic or radio) aimed at {name} makes it measure "
+                "false values that the systems relying on it accept", "Spoofing", ["T0856"], impact=4,
+                mitigations=["Cross-check the measurement with another sensor of a different kind and reject outliers",
+                             "Shield and filter the sensor (acoustic damping, optical filters, input filtering)"]),
+            _ot("{name} is saturated by noise (acoustic resonance, jamming, glare) and stops giving usable "
+                "measurements", "Denial of Service", ["T0814"], impact=4,
+                mitigations=["Detect a saturated or frozen sensor and switch to a degraded mode that does without it"]),
+        ],
+    },
+    {
+        "conditions": {"type": "radar"},
+        "threats": [
+            _ot("{name} is delivered with a backdoor or malicious firmware planted by a supplier, an integrator "
+                "or during transport", "Tampering", ["T1195.002", "T1195.003"],
+                mitigations=["Buy from vetted suppliers, check firmware signatures and hashes on receipt and at each update",
+                             "Inspect and test equipment before it joins the network, and keep it isolated from what it does not need"]),
+        ],
+    },
+] + [
+    {
+        "conditions": {"type": t},
+        "threats": [
+            _ot("{name} is taken over through one of its wireless interfaces (Wi-Fi, Bluetooth, cellular) and "
+                "controlled remotely", "Tampering", ["T1210"],
+                mitigations=["Turn off the wireless interfaces that operations do not need, and keep the device patched",
+                             "Manage the device (MDM) and alert when it joins an unknown network or pairs with an unknown device"]),
+            _ot("A malicious or modified application is installed on {name} (side-loading, removable media, fake "
+                "update or a user who is tricked)", "Tampering", ["T1204.002", "T1091"],
+                mitigations=["Allow only signed applications from a managed store, and block removable media",
+                             "Check the integrity of the critical applications at start-up"]),
+            _ot("A flaw in an application or the system of {name} is exploited to gain its rights and change "
+                "the data its applications use (plans, settings, calculations)", "Elevation of Privilege",
+                ["T1068"],
+                mitigations=["Keep the system and applications up to date, and retire devices that no longer get updates"]),
+            _ot("Documents and data stored on {name} are read by a malicious application, or after the device "
+                "is lost or stolen", "Information Disclosure", ["T1005"],
+                mitigations=["Encrypt the device, lock it automatically and be able to wipe it remotely",
+                             "Separate the professional applications and data from the rest (work profile)"]),
+        ],
+    }
+    for t in ("mobile", "tablet", "smartphone")
+]
+
+_DEVICE_FLOW_RULES = [
+    {
+        # An avionics unit that shows its result to the crew: false inputs become false alerts.
+        "conditions": {"source.type": "avionics", "medium": "local"},
+        "threats": [
+            _ot("Forged data reaching {source.name} makes it show false indications or alerts to {sink.name}, "
+                "who may act on them", "Spoofing", ["T0856"], impact=4,
+                mitigations=["Check incoming data for plausibility and against a second source before alerting",
+                             "Train crews on procedures that confirm an alert with independent indications"]),
+        ],
+    },
+    {
+        "conditions": {"carries_software": True},
+        "threats": [
+            _ot("The software sent by {source.name} is copied and reverse engineered to find keys, passwords and "
+                "flaws to exploit", "Information Disclosure", ["T1592.002"], impact=3,
+                mitigations=["Keep no secrets (keys, passwords) in the software, and encrypt firmware images",
+                             "Give access to downloads only to identified customers and devices"]),
+        ],
+    },
+]
+
+THREAT_RULES["servers"].extend(_DEVICE_SERVER_RULES)
+THREAT_RULES["dataflows"].extend(_DEVICE_FLOW_RULES)
