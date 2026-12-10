@@ -49,7 +49,7 @@
 # -----------------------------------------------------------------------------
 
 from threat_analysis.cloud_service_rules import CLOUD_SERVICE_RULES
-from threat_analysis.web_app_rules import WEB_APP_SERVER_RULES
+from threat_analysis.web_app_rules import GRAPHQL_FLOW_RULES, WEB_APP_SERVER_RULES
 
 # Flows the generic "in the middle" rules skip: radio links and ASTERIX/NMEA feeds have their own
 # rules (_RADIO_FLOW_RULES, _FEED_RULES), and a user at a screen has no link to intercept.
@@ -1538,3 +1538,17 @@ _DEVICE_FLOW_RULES = [
 
 THREAT_RULES["servers"].extend(_DEVICE_SERVER_RULES)
 THREAT_RULES["dataflows"].extend(_DEVICE_FLOW_RULES)
+THREAT_RULES["dataflows"].extend(GRAPHQL_FLOW_RULES)
+
+# A database that holds passwords or keys: how they are stored decides what a dump gives away.
+THREAT_RULES["servers"].append({
+    "conditions": {"type": "database", "credentials_stored": True},
+    "threats": [
+        _ot("Passwords, PINs and card or key data kept in {name} are stored in plaintext or with a fast "
+            "unsalted hash, and the database is not encrypted at rest: any dump (SQL injection, backup, "
+            "stolen disk) gives them away", "Information Disclosure", ["T1552.001", "T1213"], impact=5,
+            capec_ids=["CAPEC-37"],
+            mitigations=["Hash passwords and PINs with a slow salted algorithm (Argon2id, bcrypt) and tokenize card numbers",
+                         "Encrypt the database and its backups at rest, with keys kept outside the database host"]),
+    ],
+})

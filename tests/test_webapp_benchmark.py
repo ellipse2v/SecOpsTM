@@ -113,7 +113,7 @@ def test_pytm_threat_library_produces_findings(monkeypatch):
 
 
 # Baseline of 2026-12-06 without LLM. Raise as rules land.
-FLOORS = {"azuregoat": 7, "vulnbank": 72}
+FLOORS = {"azuregoat": 7, "vulnbank": 80}
 
 
 @pytest.mark.parametrize("case", CASES)

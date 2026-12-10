@@ -103,6 +103,7 @@ FIXTURE_DSL = """# System Model: Rule Coverage
 - **Flight Bag**: boundary="Internal", type=tablet
 - **Crew Phone**: boundary="DMZ", type=smartphone
 - **Alert Unit**: boundary="Internal", type=avionics
+- **User DB**: boundary="Internal", type=database, credentials_stored=True
 
 ## Data
 - **DB Password**: type=credentials, classification=SECRET
@@ -139,6 +140,7 @@ FIXTURE_DSL = """# System Model: Rule Coverage
 - **Radar Feed**: from="Sensor", to="Control Server", protocol=ASTERIX
 - **Compass Feed**: from="Sensor", to="Historian", protocol="NMEA 0183"
 - **Alert Display**: from="Alert Unit", to="Operator", protocol=local
+- **Graph Queries**: from="Web Front", to="Billing App", protocol=GraphQL, is_encrypted=True
 - **Firmware Push**: from="Build Server", to="Pump PLC", protocol=HTTPS, data="Firmware Image", is_encrypted=True
 """
 
@@ -486,3 +488,22 @@ def test_sensors_mobiles_avionics_displays_and_software_get_their_own_threats():
     assert any("reverse engineered" in d for d in _threats_on(tm, "Load"))
     assert not any("reverse engineered" in d for d in _threats_on(tm, "Plans Load"))
     assert any("Social engineering of Crew" in d for d in _threats_on(tm, "Crew"))
+
+
+def test_graphql_flows_and_password_databases_get_their_own_threats():
+    tm = _parse("""## Servers
+- **Front**: type=web-server
+- **Graph API**: type=api-gateway
+- **Users**: type=database, credentials_stored=True
+- **Logs**: type=database
+
+## Dataflows
+- **Queries**: from="Front", to="Graph API", protocol=GraphQL, is_encrypted=True
+- **Rest**: from="Front", to="Users", protocol=HTTPS, is_encrypted=True
+""")
+    queries = _threats_on(tm, "Queries")
+    assert any("introspection" in d for d in queries) and any("Missing authorization" in d for d in queries)
+    assert any("nested" in d for d in queries) and any("error messages" in d for d in queries)
+    assert not any("introspection" in d for d in _threats_on(tm, "Rest"))
+    assert any("unsalted hash" in d for d in _threats_on(tm, "Users"))
+    assert not any("unsalted hash" in d for d in _threats_on(tm, "Logs"))
