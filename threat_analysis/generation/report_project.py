@@ -33,7 +33,7 @@ from threat_analysis.generation.diagram_generator import DiagramGenerator
 from threat_analysis.generation.stix_generator import StixGenerator
 from threat_analysis.generation.attack_navigator_generator import AttackNavigatorGenerator
 from threat_analysis.generation.attack_flow_generator import AttackFlowGenerator
-from threat_analysis.core.submodel_inheritance import inherit_parent_actors, inner_component, internal_reach
+from threat_analysis.core.submodel_inheritance import inherit_box_attributes, inherit_parent_actors, inner_component, internal_reach
 from .utils import get_enriched_threats
 
 
@@ -583,6 +583,12 @@ class ProjectReportMixin:
                                         sub_tm, threat_model, server_props['name'],
                                         parent_label=_model_label(model_path),
                                         inner_reach=inner_reach,
+                                    )
+                                    # The box's impact levels and multiplier apply to the
+                                    # components that declare none of their own.
+                                    inherit_box_attributes(
+                                        sub_tm, server_props,
+                                        (getattr(threat_model, "severity_multipliers", {}) or {}).get(server_props['name']),
                                     )
                                     sub_grouped_threats = sub_tm.process_threats()
                             if sub_tm:

@@ -784,6 +784,11 @@ A sub-model file referenced by several `submodel=` servers is analysed once (act
 inherited from the first parent that reaches it). The `submodel=` server itself is not
 treated as a host: it gets no server-rule threats, and GDAF replaces it by its components.
 
+The impact levels of a `submodel=` server (`confidentiality`, `integrity`, `availability`) and
+its severity multiplier describe the whole sub-system. A component of the sub-model that
+declares none of the three levels takes the box's values (marked `inherited_impact_from`), and
+one without its own multiplier takes the box's. A component that declares any level keeps its own.
+
 ### Actors inherited by sub-models
 
 Each sub-model file is parsed on its own, but its threats are computed with the parent's
