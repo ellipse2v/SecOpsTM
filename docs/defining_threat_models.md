@@ -780,6 +780,10 @@ the model that declares each component, then the main model's. In reports, STIX,
 GDAF, a sub-model is named by its folder from the project root (`aircraft`, `aircraft/core_network`);
 its output files keep the names `model_diagram.html`, `model_threat_report.html`, etc.
 
+A sub-model file referenced by several `submodel=` servers is analysed once (actors are
+inherited from the first parent that reaches it). The `submodel=` server itself is not
+treated as a host: it gets no server-rule threats, and GDAF replaces it by its components.
+
 ### Actors inherited by sub-models
 
 Each sub-model file is parsed on its own, but its threats are computed with the parent's

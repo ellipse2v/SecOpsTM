@@ -34,7 +34,7 @@ from typing import Any, Dict, List, Optional, Tuple
 from threat_analysis.core.asset_technique_mapper import AssetTechniqueMapper, ScoredTechnique
 from threat_analysis.core.bom_loader import BOMLoader
 from threat_analysis.core.cve_service import ctid_attack_mapping
-from threat_analysis.core.submodel_inheritance import entry_components, inner_component
+from threat_analysis.core.submodel_inheritance import entry_components
 from threat_analysis.core import technique_states
 from threat_analysis.core.exploit_priors import node_prior
 from threat_analysis.core.technique_cooccurrence import affinity
@@ -148,6 +148,12 @@ class AttackScenario:
     debate_factor: float = 1.0  # multiplier applied to path_score by RedBlueDebateEngine
 
 
+def _component_path(flow: Any, end: str) -> str:
+    """Full ``to_component=`` / ``from_component=`` value of a flow ("A/B"), or ""."""
+    value = getattr(flow, f"{end}_component", None)
+    return "/".join(p.strip() for p in str(value).split("/") if p.strip()) if value else ""
+
+
 class GDAFEngine:
     """Builds goal-driven attack scenarios from ThreatModel + context YAML.
 
@@ -229,7 +235,7 @@ class GDAFEngine:
             "acceptable_risk_score":  float(_dfl.get("acceptable_risk_score", 5.0)),
             "gdaf_min_technique_score": float(_dfl.get("gdaf_min_technique_score", 0.8)),
         }
-        ctx = self._load_context(context_path)
+        ctx = self._merge_submodel_contexts(self._load_context(context_path), context_path)
         if ctx and ("attack_objectives" in ctx or "threat_actors" in ctx):
             # Context explicitly declares GDAF sections (even if empty lists) — use as-is.
             self.context = ctx
@@ -310,9 +316,11 @@ class GDAFEngine:
             # Identify target assets: match the declared type or its registry key
             target_nodes = [
                 name for name, node in graph.items()
-                if name.lower() in target_names
+                if not node.get("submodel_box")
+                and (name.lower() in target_names
+                     or str(node.get("attrs", {}).get("name", "")).lower() in target_names
                 or str(node.get("type", "")).lower().replace("_", "-") in target_types
-                or self.mapper._normalize_type(node.get("type", "")).replace("_", "-") in target_types
+                     or self.mapper._normalize_type(node.get("type", "")).replace("_", "-") in target_types)
             ]
             if not target_nodes:
                 logger.debug("GDAF: no target nodes for objective %s", objective["id"])
@@ -372,13 +380,23 @@ class GDAFEngine:
             return self._graph
 
         graph: Dict[str, Dict] = {}
+        # (model id, element name) -> graph key. Two sub-models may each declare a
+        # "LoadBalancer": they are different hosts, so the second one gets a key
+        # qualified by its model ("LoadBalancer (api_gateway)") instead of being merged
+        # into the first one, which made GDAF walk from one to the other's peers.
+        node_key: Dict[Tuple[int, str], str] = {}
+        self._node_key = node_key
 
         # Iterate over all models (main + sub-models in project mode)
         for model in self._all_models:
-            # Add actors as nodes (skip duplicates — first definition wins)
+            # Add actors as nodes (skip duplicates — first definition wins: an actor
+            # repeated in a sub-model is the same person, e.g. an inherited copy)
             for actor_props in model.actors:
                 name = actor_props.get("name", "")
-                if not name or name in graph:
+                if not name:
+                    continue
+                node_key[(id(model), name)] = name
+                if name in graph:
                     continue
                 boundary_obj = actor_props.get("boundary")
                 boundary_trusted = True
@@ -402,8 +420,13 @@ class GDAFEngine:
             # Add servers as nodes (skip duplicates)
             for server_props in model.servers:
                 name = server_props.get("name", "")
-                if not name or name in graph:
+                if not name or (id(model), name) in node_key:
                     continue
+                key = name
+                if key in graph:
+                    key = f"{name} ({self._model_label(model)})"
+                    logger.info("GDAF: '%s' is declared by several models; this one is '%s'", name, key)
+                node_key[(id(model), name)] = key
                 boundary_obj = server_props.get("boundary")
                 boundary_trusted = True
                 traversal_difficulty = "low"
@@ -413,7 +436,7 @@ class GDAFEngine:
                     traversal_difficulty = b_info.get("traversal_difficulty", "low")
                 internet_facing = bool(server_props.get("internet_facing", False))
                 credentials_stored = bool(server_props.get("credentials_stored", False))
-                graph[name] = {
+                graph[key] = {
                     "_model_id": id(model),
                     "kind": "server",
                     "type": server_props.get("type", "default"),
@@ -447,6 +470,8 @@ class GDAFEngine:
                     continue
                 src_name = src_obj.name if hasattr(src_obj, "name") else str(src_obj)
                 snk_name = snk_obj.name if hasattr(snk_obj, "name") else str(snk_obj)
+                src_name = node_key.get((id(model), src_name), src_name)
+                snk_name = node_key.get((id(model), snk_name), snk_name)
                 if src_name not in graph or snk_name not in graph:
                     continue
 
@@ -479,8 +504,8 @@ class GDAFEngine:
                     "traversal_difficulty": snk_traversal,
                     "bidirectional": bidirectional,
                     # Component of a sub-model the flow reaches / leaves from (bridging below)
-                    "to_component": inner_component(df, "to"),
-                    "from_component": inner_component(df, "from"),
+                    "to_component": _component_path(df, "to"),
+                    "from_component": _component_path(df, "from"),
                 }
                 graph[src_name]["edges"].append(edge)
 
@@ -503,6 +528,8 @@ class GDAFEngine:
                         "traversal_difficulty": src_traversal,
                         "bidirectional": True,
                         "bidirectional_reverse": True,
+                        "to_component": _component_path(df, "from"),
+                        "from_component": _component_path(df, "to"),
                     }
                     graph[snk_name]["edges"].append(reverse_edge)
 
@@ -512,7 +539,8 @@ class GDAFEngine:
         if self._bom or self._bom_by_model:
             for node_name, node in graph.items():
                 own = self._bom_by_model.get(node_model.get(node_name))
-                bom = (own.get(node_name) if own else {}) or self._bom.get(node_name)
+                real_name = node.get("attrs", {}).get("name") or node_name
+                bom = (own.get(real_name) if own else {}) or self._bom.get(real_name)
                 if not bom:
                     continue
                 # credentials_stored: BOM overrides DSL value
@@ -542,76 +570,138 @@ class GDAFEngine:
                 # Store BOM metadata for reference
                 node["bom"] = bom
 
-        # Second pass: add bridging edges for servers that have a sub-model reference.
-        # server_props['_submodel_tm'] is set by _recursively_generate_reports when
-        # a sub-model is pre-created.  Bridging means:
-        #   parent_server → sub_root_servers   (internal access after compromise)
-        #   sub_leaf_servers → original_targets (exit paths inherit parent's outgoing edges)
+        self._collapse_submodel_boxes(graph)
+
+        self._graph = graph
+        logger.debug("GDAF: graph built with %d nodes from %d model(s)", len(graph), len(self._all_models))
+        return graph
+
+    def _collapse_submodel_boxes(self, graph: Dict) -> None:
+        """Replace every ``submodel=`` server by the sub-model it stands for.
+
+        The box is not a host: an attacker reaches one of its components, and leaves
+        it from one of them. So:
+
+        - an edge into the box goes to the component it names (``to_component=``,
+          ``"A/B"`` going down several levels), else to the sub-model's entry
+          components, and keeps the real flow's protocol, encryption and authentication;
+        - an edge out of the box leaves from the component it names
+          (``from_component=``), else from the sub-model's exit components;
+        - the box keeps no edge and is never an entry point or a target.
+
+        Before this, the box stayed a hop with its own outgoing edges: GDAF went
+        "DMZTier -> BackendServices" without crossing the DMZ's firewalls, and reached
+        objectives on the box instead of the database inside it.
+        """
+        boxes: Dict[str, Dict[str, Any]] = {}
         for model in self._all_models:
             for server_props in model.servers:
                 sub_tm = server_props.get("_submodel_tm") if isinstance(server_props, dict) else None
                 if sub_tm is None:
                     continue
-                parent_name = server_props.get("name", "") if isinstance(server_props, dict) else ""
-                if not parent_name or parent_name not in graph:
+                key = self._node_key.get((id(model), server_props.get("name", "")))
+                if not key or key not in graph:
                     continue
-
-                # Collect sub-model server names present in the graph
-                sub_names = {
-                    sp.get("name", "") for sp in sub_tm.servers
-                    if isinstance(sp, dict) and sp.get("name", "") in graph
+                inner = {
+                    sp.get("name", ""): self._node_key.get((id(sub_tm), sp.get("name", "")))
+                    for sp in sub_tm.servers if isinstance(sp, dict)
                 }
-                if not sub_names:
+                inner = {name: k for name, k in inner.items() if k in graph}
+                if not inner:
                     continue
-
-                # Entry servers: declared entry_point=True, else those that no
-                # other sub-model server sends to (same rule as actor inheritance).
-                sub_roots = {n for n in entry_components(sub_tm) if n in sub_names} or sub_names
-
-                # Leaf servers: not the source of any sub-model dataflow
-                sub_srcs: set = set()
+                entries = [inner[n] for n in entry_components(sub_tm) if n in inner] or list(inner.values())
+                sources = set()
                 for df in sub_tm.dataflows:
+                    if getattr(df, "inherited_from", None):
+                        continue
                     src = getattr(df, "source", None)
                     src_n = src.name if hasattr(src, "name") else str(src)
-                    if src_n in sub_names:
-                        sub_srcs.add(src_n)
-                sub_leaves = sub_names - sub_srcs or sub_names
+                    if src_n in inner:
+                        sources.add(inner[src_n])
+                exits = [k for k in inner.values() if k not in sources] or list(inner.values())
+                boxes[key] = {"inner": inner, "entries": entries, "exits": exits}
+        if not boxes:
+            return
 
-                # Bridging edge: parent → each sub-model root
-                for root_name in sub_roots:
-                    graph[parent_name]["edges"].append({
-                        "target": root_name,
-                        "dataflow_name": f"internal:{parent_name}→{root_name}",
-                        "protocol": "internal",
-                        "is_encrypted": False,
-                        "is_authenticated": False,
-                        "authentication": "none",
-                    })
-                    logger.debug("GDAF: bridge %s → %s (sub-model root)", parent_name, root_name)
+        def _split(path: str) -> Tuple[str, str]:
+            parts = [p.strip() for p in str(path or "").split("/") if p.strip()]
+            return (parts[0] if parts else ""), "/".join(parts[1:])
 
-                # A parent flow that names the component it reaches (to_component=)
-                # also lands on that component directly.
-                for node_name, node in graph.items():
-                    for edge in list(node["edges"]):
-                        inner = edge.get("to_component") or ""
-                        if edge["target"] == parent_name and inner in sub_names and node_name != inner:
-                            node["edges"].append(dict(edge, target=inner, to_component=""))
-                            logger.debug("GDAF: bridge %s → %s (to_component)", node_name, inner)
+        # Exits first, so that a box nested in a box hands its edges down level by level.
+        for key, box in boxes.items():
+            for edge in graph[key]["edges"]:
+                first, rest = _split(edge.get("from_component"))
+                starts = [box["inner"][first]] if first in box["inner"] else box["exits"]
+                for start in starts:
+                    if start != edge["target"]:
+                        graph[start]["edges"].append(dict(edge, from_component=rest))
+            graph[key]["edges"] = []
+            graph[key]["submodel_box"] = True
 
-                # Exit bridging: sub-model leaves inherit parent's outgoing edges; an edge
-                # that names the component it leaves from (from_component=) starts there only.
-                parent_outgoing = list(graph[parent_name]["edges"])
-                for edge in parent_outgoing:
-                    if edge["target"] in sub_names:
-                        continue  # internal — already wired
-                    inner = edge.get("from_component") or ""
-                    for leaf_name in ([inner] if inner in sub_names else sub_leaves):
-                        graph[leaf_name]["edges"].append(dict(edge, from_component=""))
-                        logger.debug("GDAF: bridge %s → %s (sub-model exit)", leaf_name, edge["target"])
+        # Entries: repeat while an edge still lands on a box (boxes inside boxes).
+        for _ in range(len(boxes) + 1):
+            changed = False
+            for name, node in graph.items():
+                kept: List[Dict] = []
+                for edge in node["edges"]:
+                    box = boxes.get(edge["target"])
+                    if box is None:
+                        kept.append(edge)
+                        continue
+                    changed = True
+                    first, rest = _split(edge.get("to_component"))
+                    targets = [box["inner"][first]] if first in box["inner"] else box["entries"]
+                    for target in targets:
+                        if target != name:
+                            kept.append(dict(edge, target=target, to_component=rest))
+                # Same flow redirected twice to the same component: keep one.
+                seen = set()
+                node["edges"] = []
+                for edge in kept:
+                    sig = (edge["target"], edge.get("dataflow_name", ""), edge.get("to_component", ""))
+                    if sig not in seen:
+                        seen.add(sig)
+                        node["edges"].append(edge)
+            if not changed:
+                break
 
-        self._graph = graph
-        logger.debug("GDAF: graph built with %d nodes from %d model(s)", len(graph), len(self._all_models))
-        return graph
+    @staticmethod
+    def _model_label(model: Any) -> str:
+        """Short name of a model, to tell apart components declared in several models."""
+        name = str(getattr(getattr(model, "tm", None), "name", "") or "")
+        if name and name != "model":
+            return name
+        path = getattr(model, "_model_file_path", None)
+        return Path(path).parent.name if path else (name or "sub-model")
+
+    def _merge_submodel_contexts(self, ctx: Dict, context_path: Optional[str]) -> Dict:
+        """Add the attack objectives and threat actors that sub-models declare in their
+        own context/ file (project mode). The main model's entries win on the same id."""
+        from threat_analysis.utils import resolve_gdaf_context
+        merged = dict(ctx or {})
+        seen_paths = {str(Path(context_path).resolve())} if context_path else set()
+        for model in self._all_models[1:]:
+            try:
+                sub_path = resolve_gdaf_context(model)
+            except Exception:
+                sub_path = None
+            if not sub_path or str(Path(sub_path).resolve()) in seen_paths:
+                continue
+            seen_paths.add(str(Path(sub_path).resolve()))
+            sub_ctx = self._load_context(sub_path)
+            for section in ("attack_objectives", "threat_actors"):
+                extra = [e for e in (sub_ctx.get(section) or []) if isinstance(e, dict)]
+                if not extra:
+                    continue
+                current = list(merged.get(section) or [])
+                ids = {e.get("id") for e in current if isinstance(e, dict)}
+                for entry in extra:
+                    if entry.get("id") not in ids:
+                        current.append(entry)
+                        ids.add(entry.get("id"))
+                merged[section] = current
+                logger.info("GDAF: %s from sub-model context %s merged", section, sub_path)
+        return merged
 
     @staticmethod
     def _model_bom_directory(model: Any) -> Optional[str]:
