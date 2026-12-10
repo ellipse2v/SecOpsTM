@@ -147,6 +147,8 @@ class RuleBasedThreatGenerator:
         if isinstance(declared, (bool, str)) and declared != '':
             return self._normalize(declared) in (True, 'true')
         for flow in self._flows_into(server):
+            if getattr(flow, 'relayed', False):
+                continue  # actor's data forwarded by another component (sub-model inheritance)
             source_type = self._normalize(self._get_property(flow, 'source.type'))
             if id(flow.source) in self._actor_ids or source_type in ('client-browser', 'mobile-application'):
                 boundary = self._get_property(flow, 'source.inBoundary')

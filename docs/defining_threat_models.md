@@ -772,6 +772,27 @@ topologies.
 **What must match:** the server name used in the parent's `## Dataflows` must equal the `submodel=`
 server name after `.lower().strip()`. The child model declares nothing else about its parent.
 
+### Actors inherited by sub-models
+
+Each sub-model file is parsed on its own, but its threats are computed with the parent's
+actors in mind. Every parent actor that can send data to the `submodel=` server, directly or
+through other components, is copied into the sub-model and connected to its entry components
+(`entry_point=True`, otherwise the servers that no other server of the sub-model sends to).
+This repeats at every level, so an Internet actor of `main.md` is still known three models down.
+
+- **Direct actor** (a dataflow goes from the actor to the `submodel=` server): the copied flow
+  keeps that dataflow's protocol, encryption, authentication and data. An untrusted actor then
+  makes the entry component exposed, exactly as if it were declared in the sub-model.
+- **Relayed actor** (its data reaches the server through other components): the copied flow
+  takes the attributes of the last hop, without its credentials (they belong to the relay), and
+  marked `relayed`. It does not make the entry component Internet-exposed.
+- The actor keeps its trust level and its boundary, shown as `"<boundary> (from <parent>)"`.
+  Its flow is named `"<actor> via <path> to <entry> (inherited from <model>)"`.
+- Threats on the inherited actor and flow are not repeated: the parent model already reports
+  them. Inheritance changes what the sub-model's own components are exposed to, what the
+  LLM review sees, and where GDAF enters the sub-model.
+- An actor that the sub-model declares itself (same name) is not overwritten.
+
 ### Reverse proxy pattern
 
 When a reverse proxy sits in front of a backend and routes all traffic:

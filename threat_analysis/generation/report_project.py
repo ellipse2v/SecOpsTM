@@ -33,7 +33,15 @@ from threat_analysis.generation.diagram_generator import DiagramGenerator
 from threat_analysis.generation.stix_generator import StixGenerator
 from threat_analysis.generation.attack_navigator_generator import AttackNavigatorGenerator
 from threat_analysis.generation.attack_flow_generator import AttackFlowGenerator
+from threat_analysis.core.submodel_inheritance import inherit_parent_actors
 from .utils import get_enriched_threats
+
+
+def _model_label(model_path: Path) -> str:
+    """Readable name of a model file: its folder for model.md, else its stem."""
+    if model_path.stem == "model" and model_path.parent.name:
+        return model_path.parent.name
+    return model_path.stem
 
 
 class ProjectReportMixin:
@@ -484,6 +492,7 @@ class ProjectReportMixin:
                             with open(submodel_path, "r", encoding="utf-8") as f:
                                 sub_md = f.read()
                             sub_grouped_threats = None
+                            inherited: List[str] = []
                             with pytm_build_lock():
                                 sub_tm = create_threat_model(
                                     markdown_content=sub_md,
@@ -493,6 +502,14 @@ class ProjectReportMixin:
                                     validate=True,
                                 )
                                 if sub_tm:
+                                    # Parent actors that reach this server are part of
+                                    # the sub-model's threat landscape: add them before
+                                    # the threats are computed (any depth, since the
+                                    # parent already holds what it inherited).
+                                    inherited = inherit_parent_actors(
+                                        sub_tm, threat_model, server_props['name'],
+                                        parent_label=_model_label(model_path),
+                                    )
                                     sub_grouped_threats = sub_tm.process_threats()
                             if sub_tm:
                                 # Store reference for GDAF attack-path bridging
@@ -501,6 +518,12 @@ class ProjectReportMixin:
                                 parent_conns = self._collect_parent_connections(
                                     threat_model, server_props['name']
                                 )
+                                # Inherited actors are drawn as real nodes: no ghost twin.
+                                inherited_lower = {n.lower() for n in inherited}
+                                parent_conns = [
+                                    c for c in parent_conns
+                                    if str(c.get("peer", "")).lower() not in inherited_lower
+                                ]
                                 self._recursively_generate_reports(
                                     model_path=submodel_path,
                                     threat_model=sub_tm,

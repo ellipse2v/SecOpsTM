@@ -397,6 +397,15 @@ class ThreatModel:
         # Combine pytm findings with custom threats
         self.threats_raw = expanded_pytm_threats + custom_threats_tuples
 
+        # Actors and flows inherited from a parent model (sub-model inheritance) only
+        # give context: the parent model already reports the threats on them.
+        inherited_ids = self._inherited_element_ids()
+        if inherited_ids:
+            self.threats_raw = [
+                (threat, target) for threat, target in self.threats_raw
+                if id(target) not in inherited_ids
+            ]
+
         # Normalization and grouping of threats
         self.grouped_threats = self._group_threats()
 
@@ -404,6 +413,18 @@ class ThreatModel:
         self._perform_mitre_analysis()
 
         return self.grouped_threats
+
+    def _inherited_element_ids(self) -> set:
+        """ids of the pytm objects a sub-model inherited from its parent model."""
+        ids = {
+            id(a['object']) for a in self.actors
+            if isinstance(a, dict) and a.get('inherited_from') and a.get('object') is not None
+        }
+        ids.update(id(df) for df in self.dataflows if getattr(df, 'inherited_from', None))
+        for info in (self.boundaries or {}).values():
+            if isinstance(info, dict) and info.get('inherited_from') and info.get('boundary') is not None:
+                ids.add(id(info['boundary']))
+        return ids
 
     def _own_pytm_elements(self) -> List[Any]:
         """pytm objects declared by this model (named elements, dataflows, boundaries)."""

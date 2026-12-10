@@ -431,7 +431,7 @@ In project mode (multiple markdown files), `GDAFEngine` accepts an `extra_models
 
 When a server in any model has a `_submodel_tm` reference (set by `_recursively_generate_reports()` for servers with `submodel=` in the DSL), GDAF adds **bridging edges**:
 
-1. **Entry bridge** — `parent_server` → `sub_root_servers`: represents internal access after the parent component is compromised. Root servers are those that are not the sink of any sub-model dataflow.
+1. **Entry bridge** — `parent_server` → `sub_entry_servers`: represents internal access after the parent component is compromised. Entry servers are those declared `entry_point=True`, otherwise the servers that no other sub-model server sends to. Dataflows copied from parent actors into a sub-model (`inherited_from`, see "Actors inherited by sub-models" in defining_threat_models.md) are not graph edges: they would let a path skip the parent hops.
 2. **Exit bridge** — `sub_leaf_servers` → `original_targets`: sub-model leaf servers inherit the parent's outgoing edges, so attack paths can exit through the component's internal structure.
 
 This enables GDAF to trace an attack path that starts in the external network, enters a monolithic server node, "drills into" its internal sub-model architecture, and exits toward the final target.
