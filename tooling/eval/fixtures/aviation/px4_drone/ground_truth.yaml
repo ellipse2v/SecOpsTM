@@ -4,6 +4,16 @@ model: threatModel_Template/PX4_Drone/model.md
 title: PX4 drone system
 source: Kim et al., Technical Gazette 32(5) 2025, doi:10.17559/TV-20241210002187, Table 3; cases = attack cases
   counted by the paper
+component_patterns:
+  Drone communication: 'RC-Link|Smartphone-Commands|Laptop-Commands|Telemetry-to-Laptop|Video-to-Smartphone'
+  Drone GPS: 'GNSS-to-Drone|GPS-to-FCB|GPS-Receiver'
+  Drone sensors: 'Flight-Sensors|Sensors-to-FCB'
+  Drone firmware: 'Flight-Control-Board|Mission-Computer|Firmware-Install'
+  Remote controller: 'Remote-Controller|Pilot-to-RC'
+  Smartphone GCS: 'Smartphone'
+  Laptop GCS: 'Laptop'
+  Update server: 'Update-Server|Firmware-Download'
+  Human: '^Drone Pilot$|^UAV Developer$'
 threats:
 - id: T01
   name: Jamming of the control link
