@@ -90,7 +90,11 @@ class ProjectReportMixin:
         with pytm_build_lock():
             dummy_model = ThreatModel("Global Project", cve_service=self.cve_service)
         if all_models:
+            # The main model's ## Context first; keys only a sub-model declares are kept.
             dummy_model.context_config = all_models[0].context_config.copy()
+            for model in all_models[1:]:
+                for key, value in (getattr(model, "context_config", {}) or {}).items():
+                    dummy_model.context_config.setdefault(key, value)
         dummy_model.mitre_analysis_results = {
             'total_threats': total_threats_analyzed,
             'mitre_techniques_count': total_mitre_techniques_mapped,
@@ -200,6 +204,8 @@ class ProjectReportMixin:
             percent = 20 + int((min(max(effective, 0), total_models) / total_models) * 70)
             if progress_callback: progress_callback(percent, message)
 
+        # Sub-model files already analysed in this run (resolved path -> model).
+        self._project_models_by_path = {main_model_path.resolve(): main_threat_model}
         self._recursively_generate_reports(
             model_path=main_model_path,
             project_path=project_path,
@@ -522,6 +528,18 @@ class ProjectReportMixin:
                             raise ValueError(f"Path does not exist: {submodel_path_str}")
 
                         if submodel_path.is_file():
+                            # A sub-model file referenced by two boxes (example_3's
+                            # database, under DatabaseCluster and under ProductDB) is the
+                            # same system: analyse it once, and let the second box point
+                            # to it for GDAF instead of reporting its threats twice.
+                            done = self.__dict__.setdefault("_project_models_by_path", {}).get(submodel_path.resolve())
+                            if done is not None:
+                                server_props['_submodel_tm'] = done
+                                logging.info(
+                                    "Sub-model %s is already analysed: '%s' refers to it.",
+                                    submodel_path_str, server_props['name'],
+                                )
+                                continue
                             submodel_relative_parent = Path(submodel_path_str).parent
                             sub_output_dir = output_dir / submodel_relative_parent
                             sub_output_dir.mkdir(parents=True, exist_ok=True)
@@ -570,6 +588,7 @@ class ProjectReportMixin:
                             if sub_tm:
                                 # Store reference for GDAF attack-path bridging
                                 server_props['_submodel_tm'] = sub_tm
+                                self.__dict__.setdefault("_project_models_by_path", {})[submodel_path.resolve()] = sub_tm
                                 # Collect incoming/outgoing dataflows of the parent server
                                 parent_conns = self._collect_parent_connections(
                                     threat_model, server_props['name']

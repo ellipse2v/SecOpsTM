@@ -200,10 +200,13 @@ def test_gdaf_ignores_inherited_flows_and_bridges_to_entry_points():
 
     engine = GDAFEngine(main, None, extra_models=[site, controller])
     graph = engine._build_graph()
+    # The submodel= boxes are not hops: the engineer lands on the site's entry
+    # component, with no shortcut to the controller's CellSwitch.
     engineer_targets = {e["target"] for e in graph["Field Engineer"]["edges"]}
-    assert engineer_targets == {"SiteGateway"}  # no shortcut to SiteRouter or CellSwitch
-    cell_targets = {e["target"] for e in graph["ControlCell"]["edges"]}
-    assert "CellSwitch" in cell_targets and "PLC" not in cell_targets
+    assert engineer_targets == {"SiteRouter"}
+    router_targets = {e["target"] for e in graph["SiteRouter"]["edges"]}
+    assert "CellSwitch" in router_targets and "PLC" not in router_targets
+    assert graph["SiteGateway"]["edges"] == [] and graph["ControlCell"]["edges"] == []
 
 
 @pytest.fixture
