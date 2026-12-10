@@ -84,6 +84,17 @@ DEMOS = [
                  "the passenger and the technician follow you down.",
     },
     {
+        "slug": "control-tower-multilevel",
+        "title": "Control tower and remote tower, three levels",
+        "project": "threatModel_Template/projects/control_tower",
+        "model": "threatModel_Template/projects/control_tower/main.md",
+        "diagram": "main_diagram.html",
+        "report": "global_threat_report.html",
+        "blurb": "An aerodrome with a conventional tower and a SESAR remote tower that share the radio "
+                 "site and the runway lighting. Go down into the tower's equipment room or the remote "
+                 "tower's cameras; attack paths cross from one tower to the other.",
+    },
+    {
         "slug": "px4-drone",
         "title": "PX4 Drone",
         "model": "threatModel_Template/PX4_Drone/model.md",
