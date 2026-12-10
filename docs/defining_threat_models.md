@@ -772,6 +772,14 @@ topologies.
 **What must match:** the server name used in the parent's `## Dataflows` must equal the `submodel=`
 server name after `.lower().strip()`. The child model declares nothing else about its parent.
 
+### Files of a sub-model
+
+Each sub-model is analysed with the files next to its own `model.md`, exactly like a single
+model: `BOM/`, `VEX/`, `context/` (LLM prompt context) and accepted risks. GDAF reads the BOM of
+the model that declares each component, then the main model's. In reports, STIX, Navigator and
+GDAF, a sub-model is named by its folder from the project root (`aircraft`, `aircraft/core_network`);
+its output files keep the names `model_diagram.html`, `model_threat_report.html`, etc.
+
 ### Actors inherited by sub-models
 
 Each sub-model file is parsed on its own, but its threats are computed with the parent's

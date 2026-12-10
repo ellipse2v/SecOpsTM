@@ -1031,13 +1031,15 @@ class ReportGenerator(ScoringMixin, AIAnalysisMixin, ProjectReportMixin):
 
         return result
 
-    def generate_diagram_html(self, threat_model: ThreatModel, output_dir: Path, breadcrumb: List[tuple[str, str]], project_protocols: set, project_protocol_styles: dict, external_connections: Optional[List[Dict]] = None):
+    def generate_diagram_html(self, threat_model: ThreatModel, output_dir: Path, breadcrumb: List[tuple[str, str]], project_protocols: set, project_protocol_styles: dict, external_connections: Optional[List[Dict]] = None, file_stem: Optional[str] = None):
         """
         Generates an HTML file containing just the diagram for navigation.
         external_connections: stubs from parent model (incoming/outgoing) rendered as ghost nodes.
+        file_stem: base name of the files written (defaults to the model name); project
+        mode passes the model file's stem, which the breadcrumb links point to.
         """
         diagram_generator = DiagramGenerator()
-        model_name = threat_model.tm.name
+        model_name = file_stem or threat_model.tm.name
 
         dot_code = diagram_generator.generate_dot_file_from_model(threat_model, str(output_dir / f"{model_name}.dot"), project_protocol_styles, external_connections=external_connections)
         if not dot_code:
@@ -1089,7 +1091,7 @@ class ReportGenerator(ScoringMixin, AIAnalysisMixin, ProjectReportMixin):
         # Report file lives in the same output_dir; use a relative link
         report_url = f"{model_name}_threat_report.html"
         html = template.render(
-            title=f"Diagram - {model_name}",
+            title=f"Diagram - {threat_model.tm.name}",
             svg_content=svg_content,
             breadcrumb=processed_breadcrumb,
             parent_link=parent_link,
