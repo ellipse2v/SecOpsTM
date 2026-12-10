@@ -144,6 +144,10 @@ FIXTURE_DSL = """# System Model: Rule Coverage
 - **Compass Feed**: from="Sensor", to="Historian", protocol="NMEA 0183"
 - **Alert Display**: from="Alert Unit", to="Operator", protocol=local
 - **Graph Queries**: from="Web Front", to="Billing App", protocol=GraphQL, is_encrypted=True
+- **VPN To SCADA**: from="Staff VPN", to="Control Server", protocol=RDP, is_encrypted=True
+- **VPN To Engineering**: from="Staff VPN", to="Engineering PC", protocol=RDP, is_encrypted=True
+- **VPN To Historian**: from="Staff VPN", to="Historian", protocol=HTTPS, is_encrypted=True
+- **VPN To OT Jump**: from="Staff VPN", to="OT Jump Host", protocol=RDP, is_encrypted=True
 - **Firmware Push**: from="Build Server", to="Pump PLC", protocol=HTTPS, data="Firmware Image", is_encrypted=True
 """
 
@@ -510,3 +514,28 @@ def test_graphql_flows_and_password_databases_get_their_own_threats():
     assert not any("introspection" in d for d in _threats_on(tm, "Rest"))
     assert any("unsalted hash" in d for d in _threats_on(tm, "Users"))
     assert not any("unsalted hash" in d for d in _threats_on(tm, "Logs"))
+
+
+def test_intrusion_on_hosts_and_management_servers_names_its_techniques():
+    tm = _parse("""## Servers
+- **Office**: type=workstation
+- **SCADA**: type=scada
+- **VPN**: type=vpn-gateway, internet_facing=True
+- **NMS**: type=management-server
+- **Modem**: type=iot-gateway
+
+## Dataflows
+- **Remote**: from="VPN", to="SCADA", protocol=RDP, is_encrypted=True
+- **Manage**: from="NMS", to="Modem", protocol=SSH, is_encrypted=True
+""")
+
+    descriptions = {name: _threats_on(tm, name) for name in ("Office", "SCADA", "VPN", "NMS", "Modem", "Remote", "Manage")}
+    assert any("hides and persists" in d for d in descriptions["Office"])
+    assert any("lists the other hosts" in d for d in descriptions["SCADA"])
+    assert any("copies tools" in d for d in descriptions["SCADA"])
+    assert any("access broker" in d for d in descriptions["VPN"])
+    assert any("reads its inventory" in d for d in descriptions["NMS"])
+    assert any("cannot log in" in d for d in descriptions["NMS"])
+    assert any("backdoor or malicious firmware" in d for d in descriptions["Modem"])
+    assert any("wipe its storage" in d for d in descriptions["Manage"])
+    assert any("Remote access through VPN reaches control host SCADA" in d for d in descriptions["Remote"])

@@ -92,8 +92,14 @@ _CLUSTER = [
                     "Run sensitive workloads on separate, patched nodes"]),
 ]
 _VPN = [
+    _t("Access to remote access gateway {name} is bought from an access broker, or obtained with a "
+       "public exploit for a known flaw of the gateway", "Spoofing", ["T1650", "T1588.005", "T1078"],
+       impact=5, likelihood=3,
+       mitigations=["Watch threat intelligence for the organisation's accounts and gateways offered for sale",
+                    "Patch the gateway as soon as an exploit is public and rotate credentials after each flaw"]),
     _t("Stolen credentials or an exploited flaw on remote access gateway {name} give a foothold in "
-       "the internal network", "Elevation of Privilege", ["T1133", "T1190"], impact=5,
+       "the internal network, kept with a web shell left on the gateway", "Elevation of Privilege",
+       ["T1133", "T1190", "T1505.003"], impact=5,
        mitigations=["Require phishing-resistant multi-factor authentication and a managed device",
                     "Patch the gateway within days of a published flaw and limit what it can reach"]),
 ]

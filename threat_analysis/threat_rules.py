@@ -1129,7 +1129,7 @@ _OT_SERVER_RULES = [
                              "Require a confirmation at the console for critical commands"]),
             _ot("Loss of view or control of the process: {name} is wiped, crashed or blocked from "
                 "sending commands and receiving status", "Denial of Service",
-                ["T0813", "T0815", "T0803", "T0804"],
+                ["T0813", "T0815", "T0803", "T0804", "T0828", "T1485"],
                 mitigations=["Keep offline images of the station and rehearse its restoration",
                              "Keep a backup console and a manual operating procedure"]),
         ],
@@ -1435,6 +1435,18 @@ _ADMIN_SERVER_RULES = [
         ],
     },
     {
+        "conditions": {"type": "management-server"},
+        "threats": [
+            _ot("An intruder on {name} reads its inventory: every managed device, its version, its "
+                "configuration and its connections, which tells them what to hit and how",
+                "Information Disclosure", ["T1082", "T1049", "T1018"], impact=3,
+                mitigations=["Restrict who can read the inventory and alert on bulk exports"]),
+            _ot("An intruder on {name} changes or deletes the administrator accounts so that defenders "
+                "cannot log in to stop the attack", "Denial of Service", ["T1531"], impact=4,
+                mitigations=["Keep a break-glass account outside the managed directory, tested regularly"]),
+        ],
+    },
+    {
         "conditions": {"type": "management-server", "logs_collected": False},
         "threats": [
             _ot("An intruder on {name} erases the trace of the commands sent to the systems it manages: "
@@ -1450,8 +1462,9 @@ _ADMIN_FLOW_RULES = [
         "conditions": {"source.type": "management-server", "sink.type": sink},
         "threats": [
             _ot("An attacker on {source.name} uses its legitimate management channel to overwrite the "
-                "firmware or memory of {sink.name} and put it out of service", "Denial of Service",
-                ["T1495"],
+                "firmware or memory of {sink.name}, wipe its storage, stop its services and reboot it out "
+                "of service", "Denial of Service",
+                ["T1495", "T1561.001", "T1485", "T1489", "T1529"],
                 mitigations=["Require a second person's approval for mass firmware or configuration changes, and roll out in stages",
                              "Accept only signed firmware and keep a local recovery method"]),
         ],
@@ -1480,15 +1493,17 @@ _DEVICE_SERVER_RULES = [
                 mitigations=["Detect a saturated or frozen sensor and switch to a degraded mode that does without it"]),
         ],
     },
+] + [
     {
-        "conditions": {"type": "radar"},
+        "conditions": {"type": t},
         "threats": [
             _ot("{name} is delivered with a backdoor or malicious firmware planted by a supplier, an integrator "
-                "or during transport", "Tampering", ["T1195.002", "T1195.003"],
+                "or during transport", "Tampering", ["T1195.002", "T1195.003", "T1542.001"],
                 mitigations=["Buy from vetted suppliers, check firmware signatures and hashes on receipt and at each update",
                              "Inspect and test equipment before it joins the network, and keep it isolated from what it does not need"]),
         ],
-    },
+    }
+    for t in ("radar", "iot-gateway", "iot-device")
 ] + [
     {
         "conditions": {"type": t},
@@ -1539,6 +1554,69 @@ _DEVICE_FLOW_RULES = [
 THREAT_RULES["servers"].extend(_DEVICE_SERVER_RULES)
 THREAT_RULES["dataflows"].extend(_DEVICE_FLOW_RULES)
 THREAT_RULES["dataflows"].extend(GRAPHQL_FLOW_RULES)
+
+# -----------------------------------------------------------------------------
+# What an intruder does once on a Windows host or a control server: hide, persist, call home,
+# look around and spread. Enterprise ids, plus their ATT&CK for ICS twins on control hosts.
+# -----------------------------------------------------------------------------
+
+_HOST_MALWARE_IDS = ["T1055", "T1218.011", "T1543.003", "T1112", "T1036", "T1027", "T1554",
+                     "T1056.001", "T1071.001", "T1105"]
+_OT_HOSTS = ("scada", "engineering-workstation", "data-historian", "ot-jump-host")
+
+_INTRUSION_SERVER_RULES = [
+    {
+        "conditions": {"type": "workstation"},
+        "threats": [
+            _ot("Malware on {name} hides and persists (injected into legitimate processes, run through "
+                "system binaries such as rundll32, installed as a service, disguised file names), records "
+                "keystrokes and downloads more tools from its operator over web protocols",
+                "Tampering", _HOST_MALWARE_IDS, impact=4, likelihood=4,
+                mitigations=["Deploy an EDR that blocks process injection and proxy execution, and alert on new services",
+                             "Filter outbound web traffic through an authenticated proxy"]),
+        ],
+    },
+] + [
+    {
+        "conditions": {"type": t},
+        "threats": [
+            _ot("Malware on control host {name} hides and persists (disguised as a legitimate service or "
+                "binary, started at boot, run through system binaries) and reaches its operator through "
+                "common ports, tunnels or internal proxies", "Tampering",
+                _HOST_MALWARE_IDS + ["T1095", "T1572", "T0849", "T0894", "T0895", "T0884", "T0885"],
+                impact=5,
+                mitigations=["Allow only approved programs on control hosts (application allowlisting) and alert on new services",
+                             "Block every outbound connection from the control network except to declared destinations"]),
+            _ot("From {name}, the intruder lists the other hosts and field devices of the control network "
+                "(scans, directory and configuration queries) to choose the next targets",
+                "Information Disclosure", ["T1018", "T0846"], impact=3,
+                mitigations=["Alert on scans and unusual directory queries from control hosts"]),
+            _ot("From {name}, the intruder copies tools to other control hosts and runs them through remote "
+                "services, admin shares or WMI", "Elevation of Privilege",
+                ["T1570", "T1047", "T1021", "T0867", "T0886"], impact=5,
+                mitigations=["Filter remote services between control hosts to what operations need",
+                             "Alert on new executables copied between hosts"]),
+        ],
+    }
+    for t in _OT_HOSTS
+]
+
+_REMOTE_ACCESS_FLOW_RULES = [
+    {
+        "conditions": {"source.type": "vpn-gateway", "sink.type": t},
+        "threats": [
+            _ot("Remote access through {source.name} reaches control host {sink.name} with valid accounts: "
+                "whoever holds stolen credentials operates the control network from outside",
+                "Spoofing", ["T1133", "T0822", "T0859", "T0886"], impact=5, likelihood=4,
+                mitigations=["End remote access in a DMZ jump host with multi-factor authentication, never directly on control hosts",
+                             "Open remote access on request for a limited time and record the sessions"]),
+        ],
+    }
+    for t in _OT_HOSTS
+]
+
+THREAT_RULES["servers"].extend(_INTRUSION_SERVER_RULES)
+THREAT_RULES["dataflows"].extend(_REMOTE_ACCESS_FLOW_RULES)
 
 # A database that holds passwords or keys: how they are stored decides what a dump gives away.
 THREAT_RULES["servers"].append({
