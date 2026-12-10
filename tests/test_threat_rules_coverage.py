@@ -97,11 +97,18 @@ FIXTURE_DSL = """# System Model: Rule Coverage
 - **App Cluster**: boundary="Internal", type="kubernetes_cluster"
 - **Staff VPN**: boundary="DMZ", type="vpn_gateway"
 - **Backup Vault**: boundary="Internal", type=backup
+- **Gyro**: boundary="Internal", type=sensor
+- **Surveillance Radar**: boundary="Internal", type=radar
+- **Field Phone**: boundary="DMZ", type=mobile
+- **Flight Bag**: boundary="Internal", type=tablet
+- **Crew Phone**: boundary="DMZ", type=smartphone
+- **Alert Unit**: boundary="Internal", type=avionics
 
 ## Data
 - **DB Password**: type=credentials, classification=SECRET
 - **Signing Key**: type=secret, classification=TOP_SECRET
 - **Work Order**: classification=RESTRICTED
+- **Firmware Image**: classification=RESTRICTED
 
 ## Dataflows
 - **Manage Site Gateway**: from="Admin Console", to="Site Gateway", protocol=SSH
@@ -131,6 +138,8 @@ FIXTURE_DSL = """# System Model: Rule Coverage
 - **Clock Signal**: from="Resolver", to="Metrics", protocol=GNSS
 - **Radar Feed**: from="Sensor", to="Control Server", protocol=ASTERIX
 - **Compass Feed**: from="Sensor", to="Historian", protocol="NMEA 0183"
+- **Alert Display**: from="Alert Unit", to="Operator", protocol=local
+- **Firmware Push**: from="Build Server", to="Pump PLC", protocol=HTTPS, data="Firmware Image", is_encrypted=True
 """
 
 _SECTIONS = {"servers": "servers", "dataflows": "dataflows", "actors": "actors"}
@@ -415,14 +424,18 @@ def test_radio_and_gnss_links_get_their_own_threats():
 - **Screen**: from="Pilot", to="Station", protocol=local, is_encrypted=False
 """)
     up, down = _threats_on(tm, "Up"), _threats_on(tm, "Down")
-    assert len(up) == 3 and any("jammed" in d for d in up) and any("Anyone in radio range" in d for d in up)
-    # The other direction can be forged too, but the link is jammed and read only once.
+    assert len(up) == 4 and any("jammed" in d for d in up) and any("Anyone in radio range" in d for d in up)
+    assert any("altered over the air" in d for d in up)
+    # The other direction can be forged too, but the link is jammed, altered and read only once.
     assert len(down) == 1 and "forged or replayed" in down[0]
     # Inside one zone MAVLink runs on a wire.
     assert not any("radio" in d for d in _threats_on(tm, "Bus"))
-    assert not any("Anyone in radio range" in d for d in _threats_on(tm, "Open Beacon"))
+    beacon = _threats_on(tm, "Open Beacon")
+    assert not any("Anyone in radio range" in d for d in beacon)
+    # Public content, but the emissions still give the equipment away.
+    assert any("detect, identify and follow" in d for d in beacon)
     assert len(_threats_on(tm, "Safe Wifi")) == 1 and "deauthentication" in _threats_on(tm, "Safe Wifi")[0]
-    assert len(_threats_on(tm, "Fix")) == 2
+    assert len(_threats_on(tm, "Fix")) == 3  # spoofed, drifted, jammed
     assert _threats_on(tm, "Screen") == []
 
 
@@ -437,8 +450,39 @@ def test_asterix_and_nmea_feeds_get_their_own_threats():
 - **Tunnel**: from="Radar", to="Display", protocol=ASTERIX, is_encrypted=True, is_authenticated=True
 """)
     video, heading = _threats_on(tm, "Video"), _threats_on(tm, "Heading")
-    assert len(video) == 3 and any("false targets" in d for d in video) and any("unusable" in d for d in video)
+    assert len(video) == 4 and any("false targets" in d for d in video) and any("delete or move real targets" in d for d in video) and any("unusable" in d for d in video)
     assert len(heading) == 2 and any("Forged NMEA" in d for d in heading)
     # Own rules replace the generic ones, and a protected feed gets none of them.
     assert not any("Man-in-the-Middle" in d or "Chained" in d for d in video + heading)
     assert _threats_on(tm, "Tunnel") == []
+
+
+def test_sensors_mobiles_avionics_displays_and_software_get_their_own_threats():
+    tm = _parse("""## Actors
+- **Crew**: isTrusted=True
+
+## Servers
+- **Gyro**: type=sensor
+- **Bag**: type=tablet
+- **Alerting**: type=avionics
+- **Loader**: type=workstation
+- **Unit**: type=avionics
+
+## Data
+- **Unit Software**: classification="RESTRICTED"
+- **Plans**: classification="RESTRICTED"
+
+## Dataflows
+- **Alerts**: from="Alerting", to="Crew", protocol=local
+- **Load**: from="Loader", to="Unit", protocol=Ethernet, data="Unit Software", is_encrypted=True
+- **Plans Load**: from="Loader", to="Unit", protocol=Ethernet, data="Plans", is_encrypted=True
+""")
+    gyro = _threats_on(tm, "Gyro")
+    assert any("physical signal" in d for d in gyro) and any("saturated by noise" in d for d in gyro)
+    bag = _threats_on(tm, "Bag")
+    assert any("wireless interfaces" in d for d in bag) and any("malicious or modified application" in d for d in bag)
+    assert any("lost or stolen" in d for d in bag)
+    assert any("false indications or alerts to Crew" in d for d in _threats_on(tm, "Alerts"))
+    assert any("reverse engineered" in d for d in _threats_on(tm, "Load"))
+    assert not any("reverse engineered" in d for d in _threats_on(tm, "Plans Load"))
+    assert any("Social engineering of Crew" in d for d in _threats_on(tm, "Crew"))

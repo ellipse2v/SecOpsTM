@@ -29,6 +29,7 @@ _RADIO = frozenset({
 # Carried by radio between two zones, by a wire inside one.
 _RADIO_BETWEEN_ZONES = frozenset({"mavlink", "ccsds"})
 _GNSS = frozenset({"gnss", "gps", "galileo", "glonass", "sbas"})
+_SOFTWARE = re.compile(r"firmware|software|update|package", re.IGNORECASE)
 _LOCAL = frozenset({"local", "console", "keyboard", "inperson"})
 _WEB_SOURCES = ("web-server", "app-server", "faas", "client-browser", "mobile-application")
 
@@ -226,6 +227,12 @@ class RuleBasedThreatGenerator:
         """The flow declares at least one data item that is not PUBLIC."""
         return any(self._normalize(c) != 'public' for c in self._get_property(flow, 'data.classification') or [])
 
+    def _carries_software(self, flow) -> bool:
+        """The flow carries a data item named as software (firmware, software, update, package)."""
+        names = self._get_property(flow, 'data.name') or []
+        names = names if isinstance(names, list) else [names]
+        return any(_SOFTWARE.search(str(n)) for n in names)
+
     def _is_excluded(self, component, unless) -> bool:
         options = unless if isinstance(unless, list) else [unless]
         return any(o and self._matches(component, o) for o in options)
@@ -293,6 +300,11 @@ class RuleBasedThreatGenerator:
 
             if key == 'first_of_link':
                 if self._is_first_of_link(component) != expected_value:
+                    return False
+                continue
+
+            if key == 'carries_software':
+                if self._carries_software(component) != expected_value:
                     return False
                 continue
 
