@@ -119,7 +119,7 @@ Its expected vulnerabilities are in tooling/eval/fixtures/web_apps (`python -m t
 - **Browse Bank**: from="Customer", to="Customer Browser", protocol=HTTPS, is_encrypted=True, is_authenticated=False, authentication=none
 - **Login and Banking Calls**: from="Customer Browser", to="VulnBank Web App", protocol=HTTP, is_encrypted=False, is_authenticated=True, authentication=token, data="Customer Credentials", description="Login, transfers, loans, cards, bill payments and password reset requests"
 - **Profile Picture Upload**: from="Customer Browser", to="VulnBank Web App", protocol=HTTP, is_encrypted=False, is_authenticated=True, authentication=token, data="Profile Pictures", description="File upload or URL to import"
-- **Analytics Queries**: from="Customer Browser", to="GraphQL Analytics API", protocol=HTTP, is_encrypted=False, is_authenticated=True, authentication=token, data="Account Data"
+- **Analytics Queries**: from="Customer Browser", to="GraphQL Analytics API", protocol=GraphQL, is_encrypted=False, is_authenticated=True, authentication=token, data="Account Data"
 - **Support Chat**: from="Customer Browser", to="AI Support Agent", protocol=HTTP, is_encrypted=False, is_authenticated=False, authentication=none, data="Support Chat"
 - **Merchant Charges**: from="Merchant", to="Merchant Payment API", protocol=HTTP, is_encrypted=False, is_authenticated=True, authentication=token, data="Card Data"
 - **Admin Panel**: from="Bank Admin", to="VulnBank Web App", protocol=HTTP, is_encrypted=False, is_authenticated=True, authentication=token, data="Account Data"
