@@ -264,6 +264,16 @@ class GDAFEngine:
 
         self.mapper = AssetTechniqueMapper()
         self._bom = BOMLoader(bom_directory)
+        # Project mode: each sub-model keeps its BOM next to its own file
+        # (sub/BOM/*.yaml). Load it so the CVEs and detection level of the inner
+        # components count, not only those of the main model.
+        self._bom_by_model: Dict[int, BOMLoader] = {}
+        for model in self._all_models[1:]:
+            sub_dir = self._model_bom_directory(model)
+            if sub_dir and sub_dir != bom_directory:
+                loader = BOMLoader(sub_dir)
+                if loader:
+                    self._bom_by_model[id(model)] = loader
         self._graph: Optional[Dict] = None  # built lazily
 
     # ------------------------------------------------------------------
@@ -376,6 +386,7 @@ class GDAFEngine:
                     b_info = self._boundary_info_for_model(model, boundary_obj)
                     boundary_trusted = b_info.get("isTrusted", True)
                 graph[name] = {
+                    "_model_id": id(model),
                     "kind": "actor",
                     "type": "actor",
                     "boundary_trusted": boundary_trusted,
@@ -403,6 +414,7 @@ class GDAFEngine:
                 internet_facing = bool(server_props.get("internet_facing", False))
                 credentials_stored = bool(server_props.get("credentials_stored", False))
                 graph[name] = {
+                    "_model_id": id(model),
                     "kind": "server",
                     "type": server_props.get("type", "default"),
                     "boundary_trusted": boundary_trusted,
@@ -494,10 +506,13 @@ class GDAFEngine:
                     }
                     graph[snk_name]["edges"].append(reverse_edge)
 
-        # Merge BOM data into each node
-        if self._bom:
+        # Merge BOM data into each node: the BOM of the model that declares the node
+        # first, then the main model's.
+        node_model = {name: node.pop("_model_id", None) for name, node in graph.items()}
+        if self._bom or self._bom_by_model:
             for node_name, node in graph.items():
-                bom = self._bom.get(node_name)
+                own = self._bom_by_model.get(node_model.get(node_name))
+                bom = (own.get(node_name) if own else {}) or self._bom.get(node_name)
                 if not bom:
                     continue
                 # credentials_stored: BOM overrides DSL value
@@ -597,6 +612,15 @@ class GDAFEngine:
         self._graph = graph
         logger.debug("GDAF: graph built with %d nodes from %d model(s)", len(graph), len(self._all_models))
         return graph
+
+    @staticmethod
+    def _model_bom_directory(model: Any) -> Optional[str]:
+        """BOM directory of one model (DSL bom_directory, else BOM/ next to its file)."""
+        from threat_analysis.utils import resolve_bom_directory
+        try:
+            return resolve_bom_directory(model)
+        except Exception:  # a missing BOM must never stop GDAF
+            return None
 
     def _boundary_info_for_model(self, model: Any, boundary_obj) -> Dict:
         """Look up boundary properties by matching the object within a specific model."""

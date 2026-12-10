@@ -44,6 +44,19 @@ def _model_label(model_path: Path) -> str:
     return model_path.stem
 
 
+def _project_model_label(model_path: Path, project_path: Path) -> str:
+    """Name of a sub-model in a project: its folder path from the project root
+    (``aircraft/cabin``), so that two sub-models never share the name ``model``."""
+    try:
+        rel = model_path.resolve().relative_to(project_path.resolve())
+    except ValueError:
+        return _model_label(model_path)
+    parts = list(rel.parent.parts)
+    if model_path.stem != "model":
+        parts.append(model_path.stem)
+    return "/".join(parts) or _model_label(model_path)
+
+
 class ProjectReportMixin:
     """Mixed into ReportGenerator. Requires self.cve_service and the sibling
     ReportGenerator methods (generate_html_report, generate_json_export,
@@ -425,7 +438,8 @@ class ProjectReportMixin:
                             model_name=model_name,
                             model_description=f"Threat model for {model_name}",
                             cve_service=self.cve_service,
-                            validate=True
+                            validate=True,
+                            model_file_path=str(model_path),
                         )
                     if not threat_model:
                         logging.error(f"Failed to create or use threat model for {model_path}")
@@ -445,7 +459,7 @@ class ProjectReportMixin:
             except Exception as e:
                 logging.warning(f"Could not generate remediation checklist for {model_name}: {e}")
             if progress_callback: progress_callback(f"Generating diagram: {model_name}...")
-            self.generate_diagram_html(threat_model, output_dir, breadcrumb, project_protocols, project_protocol_styles, external_connections=parent_connections)
+            self.generate_diagram_html(threat_model, output_dir, breadcrumb, project_protocols, project_protocol_styles, external_connections=parent_connections, file_stem=model_name)
 
             # Save markdown model and generate metadata for graphical editor
             md_output_path = output_dir / f"{model_name}.md"
@@ -531,10 +545,16 @@ class ProjectReportMixin:
                             with pytm_build_lock():
                                 sub_tm = create_threat_model(
                                     markdown_content=sub_md,
-                                    model_name=submodel_path.stem,
+                                    # Every sub-model file is called model.md: name it by
+                                    # its folder so reports, STIX, Navigator and GDAF tell
+                                    # them apart. Output files keep the file stem.
+                                    model_name=_project_model_label(submodel_path, project_path),
                                     model_description=f"Sub-model of {server_props['name']}",
                                     cve_service=self.cve_service,
                                     validate=True,
+                                    # Anchors BOM/, VEX/, context/ and accepted risks
+                                    # next to the sub-model file, as for a single model.
+                                    model_file_path=str(submodel_path),
                                 )
                                 if sub_tm:
                                     # Parent actors that reach this server are part of
