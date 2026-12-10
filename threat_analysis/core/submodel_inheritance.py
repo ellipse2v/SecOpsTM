@@ -383,3 +383,48 @@ def inherit_parent_actors(
             _name(sub_tm.tm), len(added), parent_label, ", ".join(added),
         )
     return added
+
+
+# Impact levels a submodel= box can pass to its components.
+_CIA_KEYS = ("confidentiality", "integrity", "availability")
+
+
+def inherit_box_attributes(
+    sub_tm: Any,
+    box_props: Dict[str, Any],
+    box_multiplier: Optional[float] = None,
+) -> List[str]:
+    """Give the components of a sub-model the impact levels its box declares.
+
+    A ``submodel=`` server such as ``DatabaseCluster: confidentiality=critical`` says
+    how much the whole sub-system matters. A component inside that declares none of
+    confidentiality / integrity / availability takes the box's values; one that
+    declares any of them keeps its own (the author chose them). The box's severity
+    multiplier applies the same way to components without their own multiplier.
+
+    Must run before ``sub_tm.process_threats()``. Returns the names of the
+    components that received something.
+    """
+    cia = {k: box_props[k] for k in _CIA_KEYS if box_props.get(k) not in (None, "")}
+    own_multipliers = {str(k).lower() for k in (getattr(sub_tm, "severity_multipliers", {}) or {})}
+    changed: List[str] = []
+    for server in getattr(sub_tm, "servers", []):
+        if not isinstance(server, dict) or not server.get("name"):
+            continue
+        name = server["name"]
+        got = []
+        if cia and not any(server.get(k) not in (None, "") for k in _CIA_KEYS):
+            server.update(cia)
+            server["inherited_impact_from"] = _name(box_props)
+            got.append("impact")
+        if box_multiplier and name.lower() not in own_multipliers:
+            sub_tm.add_severity_multiplier(name, float(box_multiplier))
+            got.append("multiplier")
+        if got:
+            changed.append(name)
+    if changed:
+        logger.info(
+            "Sub-model %s: %d component(s) take the impact levels of box '%s': %s",
+            _name(getattr(sub_tm, "tm", None)), len(changed), _name(box_props), ", ".join(changed),
+        )
+    return changed
