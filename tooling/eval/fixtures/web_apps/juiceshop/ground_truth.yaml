@@ -3,10 +3,12 @@
 #   categories, each with a name, a description and a mitigation link,
 #   https://github.com/juice-shop/juice-shop/blob/v20.5.0/data/static/challenges.yml
 # - Bjoern Kimminich, "Pwning OWASP Juice Shop" (companion guide), https://pwning.owasp-juice.shop
-# Held-out case. Unlike AzureGoat and VulnBank, no rule of SecOpsTM was written while looking at
-# this list, and the patterns below were written and frozen before the first measurement (they
-# reuse the vocabulary of vulnbank/ground_truth.yaml where the concept is the same). Changing a
-# pattern after looking at SecOpsTM's output would make this case a training case.
+# Held out until 2026-12-10: the patterns below were written and frozen before the first
+# measurement (78/106 rules only, no rule written for it), and were not changed after. Since
+# then, the rules of the families it showed missing (XXE, archives, sandboxed code, redirects,
+# metrics, exposed files, codes, 2FA, passkeys, OAuth, JWT, recovery, Web3, client secrets,
+# password storage, function-level authorization, components, cross-origin) were written while
+# looking at this list: it is now a training case like AzureGoat and VulnBank.
 # Scope: 106 of the 118 challenges are kept. Left out, because no architecture-level threat
 # model can find them (they are site features, puzzles or OSINT trivia, not weaknesses):
 # scoreBoardChallenge (find the hidden score board page), privacyPolicyChallenge,
@@ -20,9 +22,9 @@
 # (regular expressions, case-insensitive, element names removed first), or it carries one of
 # the `capec` ids.
 case: juiceshop
-title: OWASP Juice Shop (held-out)
+title: OWASP Juice Shop
 model: threatModel_Template/OWASP_Juice_Shop/model.md
-held_out: true
+held_out: false  # training case since 2026-12-10 (first held-out run: 78/106)
 published: {}
 
 x-components:

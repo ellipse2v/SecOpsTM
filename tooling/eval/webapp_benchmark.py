@@ -12,7 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""Web application benchmark: AzureGoat and VulnBank (Adamov et al.), plus OWASP Juice Shop held out.
+"""Web application benchmark: AzureGoat and VulnBank (Adamov et al.), and OWASP Juice Shop.
 
 The paper threat-modelled two deliberately vulnerable applications with Microsoft Threat
 Modeling Tool (MTMT) and with an LLM tool (ThreMoLIA), and measured recall against their
@@ -21,8 +21,9 @@ when a threat "semantically described the vulnerability or the condition enablin
 exploitation". This harness writes that judgment down in each ground truth entry
 (components + regular expressions + CAPEC ids), so the score is reproducible.
 
-OWASP Juice Shop is a held-out case: its 106 in-scope challenges were never used to write
-rules, so its score shows how SecOpsTM does on an application it was not tuned for.
+OWASP Juice Shop (106 in-scope challenges) was held out on its first run, 78/106 with no rule
+written for it; rules were then written for the families it showed missing. A case whose
+ground truth says ``held_out: true`` is flagged in the report.
 
 Models: threatModel_Template/AzureGoat, threatModel_Template/VulnBank and
 threatModel_Template/OWASP_Juice_Shop.

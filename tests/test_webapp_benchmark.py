@@ -54,7 +54,7 @@ def test_ground_truth_sizes_match_the_sources():
     assert len(bank["vulnerabilities"]) == 80  # README "Implemented Vulnerabilities"
     assert sum(v["category"] == "AI Customer Support" for v in bank["vulnerabilities"]) == 10
     juice = bench.load_ground_truth(bench.FIXTURES / "juiceshop")
-    assert juice["held_out"] is True
+    assert juice["held_out"] is False  # rules written for it on 2026-12-10
     assert len(juice["vulnerabilities"]) == 106  # 118 challenges of v20.5.0 minus 12 out of scope
     assert len({v["category"] for v in juice["vulnerabilities"]}) == 15
 
@@ -106,10 +106,12 @@ def test_score_counts_per_category():
 def test_owasp_rules_only_target_application_components():
     types = {r["conditions"]["type"] for r in WEB_APP_SERVER_RULES}
     assert types == {"web-server", "app-server", "faas", "client-browser", "file-server",
-                     "payment-gateway", "llm-app"}
+                     "payment-gateway", "llm-app", "api-gateway", "database"}
     for r in WEB_APP_SERVER_RULES:
-        if r["conditions"]["type"] in ("web-server", "app-server", "faas"):
+        if r["conditions"]["type"] in ("web-server", "app-server", "faas", "api-gateway"):
             assert r["conditions"]["exposed"] is True
+        if r["conditions"]["type"] in ("api-gateway", "database"):
+            assert "mentions" in r["conditions"]  # only when the model says the feature exists
     assert all(r in THREAT_RULES["servers"] for r in WEB_APP_SERVER_RULES)
 
 
@@ -130,10 +132,9 @@ def test_pytm_threat_library_produces_findings(monkeypatch):
     assert len(tm.threats_raw) > len(tm._apply_custom_threats())
 
 
-# Baseline without LLM (AzureGoat and VulnBank 2026-12-06, Juice Shop 2026-12-10). Raise as rules
-# land. Juice Shop is held out: raising its floor with rules written for its challenges would
-# turn it into a training case, so say so in the commit if it ever happens.
-FLOORS = {"azuregoat": 7, "juiceshop": 78, "vulnbank": 72}
+# Baseline without LLM (AzureGoat and VulnBank 2026-12-06, Juice Shop 2026-12-10: 78 held out,
+# 106 once rules were written for its missing families). Raise as rules land.
+FLOORS = {"azuregoat": 7, "juiceshop": 106, "vulnbank": 72}
 
 
 @pytest.mark.parametrize("case", CASES)
@@ -141,3 +142,43 @@ def test_regression_floor(case, monkeypatch):
     monkeypatch.setattr(sys, "argv", [sys.argv[0]])
     result = bench.run_case(bench.FIXTURES / case, use_ai=False)
     assert result.found >= FLOORS[case]
+
+
+def _threats_of(model_md: str):
+    tm = ThreatModel("mentions", "")
+    ModelParser(tm, tm.mitre_mapper).parse_markdown(model_md)
+    tm.process_threats()
+    return [threat.description for threat, _target in tm._apply_custom_threats()]
+
+
+def _web_model(description: str) -> str:
+    return ("## Boundaries\n- **Net**: isTrusted=False\n- **App Zone**: isTrusted=True\n"
+            "## Actors\n- **User**: boundary=\"Net\"\n"
+            f"## Servers\n- **Web**: boundary=\"App Zone\", type=web-server, internet_facing=True, description=\"{description}\"\n"
+            "## Dataflows\n- **Browse**: from=\"User\", to=\"Web\", protocol=HTTPS, is_encrypted=True\n")
+
+
+def test_feature_rules_fire_only_when_the_model_mentions_the_feature(monkeypatch):
+    monkeypatch.setattr(sys, "argv", [sys.argv[0]])
+    plain = " ".join(_threats_of(_web_model("Shop front end")))
+    assert "XML external entities" not in plain and "Open redirect" not in plain
+    assert "Broken function level authorization" in plain  # OWASP checklist items stay generic
+    rich = " ".join(_threats_of(_web_model("Parses XML uploads, has a redirect endpoint and TOTP 2FA")))
+    for title in ("XML external entities", "Open redirect", "Weak two-factor authentication"):
+        assert title in rich
+
+
+def test_reverse_proxy_gets_no_application_checklist(monkeypatch):
+    monkeypatch.setattr(sys, "argv", [sys.argv[0]])
+    text = " ".join(_threats_of(_web_model("Nginx reverse proxy in front of the app")))
+    assert "Broken function level authorization" not in text
+    assert "Permissive cross-origin policy" not in text
+
+
+def test_in_process_and_file_flows_are_not_intercepted(monkeypatch):
+    monkeypatch.setattr(sys, "argv", [sys.argv[0]])
+    model = ("## Boundaries\n- **Box**: isTrusted=True\n"
+             "## Servers\n- **App**: boundary=\"Box\", type=default\n- **Disk**: boundary=\"Box\", type=file-server\n"
+             "## Dataflows\n- **Write**: from=\"App\", to=\"Disk\", protocol=File, is_encrypted=False\n"
+             "- **Call**: from=\"App\", to=\"Disk\", protocol=In-process, is_encrypted=False\n")
+    assert not [d for d in _threats_of(model) if "Man-in-the-Middle" in d]

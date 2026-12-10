@@ -1,4 +1,4 @@
-OWASP Juice Shop, cas jamais vu : ce que SecOpsTM trouve sur une application pour laquelle aucune règle n'a été écrite
+OWASP Juice Shop : ce que SecOpsTM trouvait sur une application jamais vue, puis les familles ajoutées
 
 <!--
 Sources :
@@ -62,8 +62,34 @@ Sur 114 menaces, 28 sont des interceptions « homme du milieu » et leurs versio
 2. Les familles classiques OWASP (injection, XSS, contrôle d'accès, validation, anti-automatisation) se généralisent bien : ce sont des règles par type de composant, pas par application.
 3. Sur les 28 failles manquées, 26 relèvent des familles absentes ci-dessus ; les 2 autres (section admin, modification de produit) sont du contrôle d'accès au niveau fonction, que les règles devraient couvrir. L'écart avec VulnBank vient donc surtout des familles absentes, pas d'un surapprentissage des motifs.
 
+## Après mesure : les familles ajoutées (même jour)
+
+À la demande de Sylvain, les écarts ont ensuite été comblés. Juice Shop devient donc un cas d'entraînement, comme AzureGoat et VulnBank (`held_out: false`) ; les chiffres « jamais vu » ci-dessus restent la mesure de référence pour un modèle inconnu.
+
+**Règles ajoutées** (`threat_analysis/web_app_rules.py`). Chaque famille ne se déclenche que si la description du composant dit que la fonction existe (nouvelle condition `mentions`, une expression régulière sur le nom et la description) : pas de menace XXE sur un modèle sans XML.
+
+- Sur web-server, app-server, faas et api-gateway exposés, selon la description : XXE (XML), analyse d'archives et de YAML (bombes, zip slip), injection de code et évasion de bac à sable (eval, vm, moteurs de gabarits), redirection ouverte, points /metrics, fichiers exposés (listage de répertoires, sauvegardes, journaux, clés, IaC), inventaire d'API (versions et interfaces anciennes), codes falsifiables (coupons, hashids), TOTP, passkeys, OAuth, falsification de JWT (alg none, confusion RSA/HMAC), récupération de compte par question secrète, contrats intelligents et portefeuilles.
+- Sur toute application web exposée (liste OWASP, sauf les mandataires inverses et répartiteurs) : contrôle d'accès au niveau fonction (API5), composants vulnérables et chaîne d'approvisionnement (A06, A08), politique cross-origin permissive (CORS, JSONP, CSP).
+- Navigateur : secrets livrés dans le code client. Base de données dont la description cite des mots de passe : stockage en clair ou hash rapide. LLM : la fuite du prompt système cite aussi la sortie de débogage.
+
+**Bruit retiré** : les flux de protocole File, In-process, IPC ou loopback ne reçoivent plus de menace « homme du milieu » (13 menaces en moins sur Juice Shop).
+
+**Résultats** (sans LLM) :
+
+| | Jamais vu | Après les règles |
+|---|---|---|
+| Juice Shop, rappel automatique | 78/106 (74 %) | 106/106 (100 %) |
+| Juice Shop, relecture stricte | 60/106 (57 %) | 105/106 (99 %) |
+| Juice Shop, menaces utiles | 27/114 (24 %) | 45/114 (39 %) |
+| VulnBank | 72/80, 43 % utiles | 72/80, 46 % utiles (94 menaces) |
+| AzureGoat | 7/7, 16 % utiles | 7/7, 14 % utiles (63 menaces) |
+
+En relecture stricte, seule loginRapper reste mal couverte (mot de passe tiré d'une chanson publique : aucune menace ne parle de mots de passe trouvés en ligne).
+
+**Effet sur les autres modèles** : sur les 30 modèles à la racine de `threatModel_Template`, seuls changent les modèles qui ont une application web exposée : +3 menaces (les trois items OWASP génériques) et parfois +1 (secrets côté navigateur, JWT). Jeu de référence `tooling.eval.threat_quality` : rappel inchangé (Three_Tier 0,889, Advanced_Cloud 0,889, On-Prem 0,917), aucune menace « bogus ».
+
 ## Suites possibles
 
 - Mesure avec LLM sur le NAS : `python -m tooling.eval.webapp_benchmark --cases juiceshop --ai`.
 - Second cas jamais vu dans un autre domaine (TARA conduite autonome de Woo & Lee, VehicleSec 2026) pour vérifier que la conclusion vaut hors web.
-- Si on écrit des règles pour les familles absentes, Juice Shop devient un cas d'entraînement : il faudra alors un autre cas jamais vu (DVWA, crAPI).
+- Juice Shop n'étant plus jamais vu, il faut un nouveau cas web jamais vu pour mesurer ces règles (crAPI, DVWA), avec le même protocole : motifs figés avant la première mesure.

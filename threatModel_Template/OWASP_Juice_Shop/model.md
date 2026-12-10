@@ -5,9 +5,10 @@ Sources:
   routes/b2bOrder.ts, routes/nftMint.ts, routes/profileImageUrlUpload.ts)
 - Ground truth: tooling/eval/fixtures/web_apps/juiceshop/ground_truth.yaml
   (data/static/challenges.yml of the same version)
-This model is a held-out case: it describes the architecture, the features and the deployment
-as read from the routes, the dependencies and the Dockerfile. The challenge list was not used
-to write it, and no rule of SecOpsTM was written or changed for it.
+This model describes the architecture, the features and the deployment as read from the
+routes, the dependencies and the Dockerfile; the challenge list was not used to write it. It
+was a held-out case on its first run (2026-12-10); rules were then written for the families it
+showed missing, so it is now a training case.
 -->
 
 # System Model: OWASP Juice Shop

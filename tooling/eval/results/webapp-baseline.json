@@ -2,7 +2,7 @@
   {
     "case": "azuregoat",
     "title": "AzureGoat module 1 (serverless blog on Azure)",
-    "threats": 56,
+    "threats": 63,
     "found": 7,
     "expected": 7,
     "published": {
@@ -77,14 +77,14 @@
   },
   {
     "case": "juiceshop",
-    "title": "OWASP Juice Shop (held-out)",
+    "title": "OWASP Juice Shop",
     "threats": 114,
-    "found": 78,
+    "found": 106,
     "expected": 106,
     "published": {},
     "per_category": {
       "Broken Access Control": [
-        10,
+        12,
         12
       ],
       "Broken Anti Automation": [
@@ -92,11 +92,11 @@
         4
       ],
       "Broken Authentication": [
-        7,
+        10,
         10
       ],
       "Cryptographic Issues": [
-        0,
+        4,
         4
       ],
       "Improper Input Validation": [
@@ -104,7 +104,7 @@
         11
       ],
       "Security Misconfiguration": [
-        4,
+        5,
         5
       ],
       "Injection": [
@@ -112,27 +112,27 @@
         14
       ],
       "Insecure Deserialization": [
-        0,
+        3,
         3
       ],
       "Miscellaneous": [
-        1,
+        2,
         2
       ],
       "Observability Failures": [
-        3,
+        4,
         4
       ],
       "Sensitive Data Exposure": [
-        12,
+        16,
         16
       ],
       "Unvalidated Redirects": [
-        0,
+        2,
         2
       ],
       "Vulnerable Components": [
-        4,
+        9,
         9
       ],
       "XSS": [
@@ -140,7 +140,7 @@
         8
       ],
       "XXE": [
-        0,
+        2,
         2
       ]
     },
@@ -149,15 +149,15 @@
         "id": "adminSectionChallenge",
         "title": "Admin Section",
         "category": "Broken Access Control",
-        "covered": false,
-        "by": null
+        "covered": true,
+        "by": "Juice Shop Server: Broken function level authorization: administration and staff functions of Juice Shop Server (admin section, product, pr"
       },
       {
         "id": "web3SandboxChallenge",
         "title": "Web3 Sandbox (accidentally deployed code sandbox)",
         "category": "Broken Access Control",
         "covered": true,
-        "by": "Juice Shop Server: Security misconfiguration of Juice Shop Server: debug mode, verbose error messages and stack traces, default credentials"
+        "by": "Juice Shop Server: Broken function level authorization: administration and staff functions of Juice Shop Server (admin section, product, pr"
       },
       {
         "id": "feedbackChallenge",
@@ -191,8 +191,8 @@
         "id": "changeProductChallenge",
         "title": "Product Tampering (change a product link)",
         "category": "Broken Access Control",
-        "covered": false,
-        "by": null
+        "covered": true,
+        "by": "Juice Shop Server: Broken function level authorization: administration and staff functions of Juice Shop Server (admin section, product, pr"
       },
       {
         "id": "ssrfChallenge",
@@ -241,7 +241,7 @@
         "title": "Extra Language (brute-force a language file)",
         "category": "Broken Anti Automation",
         "covered": true,
-        "by": "Juice Shop Server: Brute force and enumeration of login, password reset codes, PINs and one-time codes on Juice Shop Server because it has "
+        "by": "Juice Shop Server: Broken function level authorization: administration and staff functions of Juice Shop Server (admin section, product, pr"
       },
       {
         "id": "timingAttackChallenge",
@@ -282,8 +282,8 @@
         "id": "oauthUserPasswordChallenge",
         "title": "Login Bjoern (OAuth user password derived from the email)",
         "category": "Broken Authentication",
-        "covered": false,
-        "by": null
+        "covered": true,
+        "by": "Juice Shop Server: Forgeable codes on Juice Shop Server: coupons, vouchers or progress codes use a reversible encoding (base64, z85, hashid"
       },
       {
         "id": "weakPasswordChallenge",
@@ -317,43 +317,43 @@
         "id": "twoFactorAuthUnsafeSecretStorageChallenge",
         "title": "Two Factor Authentication (TOTP secret stored unsafely)",
         "category": "Broken Authentication",
-        "covered": false,
-        "by": null
+        "covered": true,
+        "by": "Juice Shop Server: Weak two-factor authentication on Juice Shop Server: TOTP secrets stored unencrypted next to the password hashes, codes "
       },
       {
         "id": "passkeySignatureChallenge",
         "title": "Passkey Bypass (log in without the passkey)",
         "category": "Broken Authentication",
-        "covered": false,
-        "by": null
+        "covered": true,
+        "by": "Juice Shop Server: Passkey (WebAuthn) flaws in Juice Shop Server: the server does not verify the challenge, origin or signature of an asser"
       },
       {
         "id": "forgedCouponChallenge",
         "title": "Forged Coupon (coupon encoding is not a signature)",
         "category": "Cryptographic Issues",
-        "covered": false,
-        "by": null
+        "covered": true,
+        "by": "Juice Shop Server: Forgeable codes on Juice Shop Server: coupons, vouchers or progress codes use a reversible encoding (base64, z85, hashid"
       },
       {
         "id": "continueCodeChallenge",
         "title": "Imaginary Challenge (forge a continue code)",
         "category": "Cryptographic Issues",
-        "covered": false,
-        "by": null
+        "covered": true,
+        "by": "Juice Shop Server: Forgeable codes on Juice Shop Server: coupons, vouchers or progress codes use a reversible encoding (base64, z85, hashid"
       },
       {
         "id": "premiumPaywallChallenge",
         "title": "Premium Paywall (encrypted URL with the key in the client)",
         "category": "Cryptographic Issues",
-        "covered": false,
-        "by": null
+        "covered": true,
+        "by": "Customer Browser: Secrets shipped to the browser by Customer Browser: hardcoded credentials of test accounts, API keys and encryption keys"
       },
       {
         "id": "weirdCryptoChallenge",
         "title": "Weird Crypto (algorithm or library misused)",
         "category": "Cryptographic Issues",
-        "covered": false,
-        "by": null
+        "covered": true,
+        "by": "SQLite Database: Password storage in SQLite Database: passwords are kept in plaintext or with a fast, unsalted hash (MD5, SHA-1), so a da"
       },
       {
         "id": "nftMintChallenge",
@@ -430,14 +430,14 @@
         "title": "Poison Null Byte (bypass the file extension filter)",
         "category": "Improper Input Validation",
         "covered": true,
-        "by": "Public File Directory: Path traversal: a file name or path supplied by a user escapes the intended directory of Public File Directory to read o"
+        "by": "Juice Shop Server: Unsafe parsing of uploaded archives and documents by Juice Shop Server: YAML aliases or deserialized objects, decompress"
       },
       {
         "id": "svgInjectionChallenge",
         "title": "Cross-Site Imaging (cross-domain image injection)",
         "category": "Security Misconfiguration",
-        "covered": false,
-        "by": null
+        "covered": true,
+        "by": "Juice Shop Server: Permissive cross-origin policy on Juice Shop Server: CORS that accepts any origin, JSONP callbacks or a missing Content "
       },
       {
         "id": "christmasSpecialChallenge",
@@ -514,7 +514,7 @@
         "title": "SSTi (code execution through a template)",
         "category": "Injection",
         "covered": true,
-        "by": "Juice Shop Server: Credentials, keys and connection strings kept in the environment, application settings or configuration files of Juice S"
+        "by": "Juice Shop Server: Code injection and sandbox escape in Juice Shop Server: user input reaches eval, a JavaScript vm context, an expression "
       },
       {
         "id": "chatbotPromptInjectionChallenge",
@@ -541,22 +541,22 @@
         "id": "rceChallenge",
         "title": "Blocked RCE DoS (B2B order evaluation)",
         "category": "Insecure Deserialization",
-        "covered": false,
-        "by": null
+        "covered": true,
+        "by": "B2B Order API: Code injection and sandbox escape in B2B Order API: user input reaches eval, a JavaScript vm context, an expression lang"
       },
       {
         "id": "rceOccupyChallenge",
         "title": "Successful RCE DoS (B2B order evaluation)",
         "category": "Insecure Deserialization",
-        "covered": false,
-        "by": null
+        "covered": true,
+        "by": "B2B Order API: Code injection and sandbox escape in B2B Order API: user input reaches eval, a JavaScript vm context, an expression lang"
       },
       {
         "id": "yamlBombChallenge",
         "title": "Memory Bomb (YAML upload)",
         "category": "Insecure Deserialization",
-        "covered": false,
-        "by": null
+        "covered": true,
+        "by": "Juice Shop Server: Code injection and sandbox escape in Juice Shop Server: user input reaches eval, a JavaScript vm context, an expression "
       },
       {
         "id": "web3WalletChallenge",
@@ -569,15 +569,15 @@
         "id": "csafChallenge",
         "title": "Security Advisory (known vulnerable library with a CSAF advisory)",
         "category": "Miscellaneous",
-        "covered": false,
-        "by": null
+        "covered": true,
+        "by": "Juice Shop Server: Vulnerable and outdated components and supply chain: Juice Shop Server runs known-vulnerable or outdated third-party lib"
       },
       {
         "id": "accessLogDisclosureChallenge",
         "title": "Access Log (server log files reachable)",
         "category": "Observability Failures",
         "covered": true,
-        "by": "Juice Shop Server: Security misconfiguration of Juice Shop Server: debug mode, verbose error messages and stack traces, default credentials"
+        "by": "Juice Shop Server: Broken function level authorization: administration and staff functions of Juice Shop Server (admin section, product, pr"
       },
       {
         "id": "dlpPasswordSprayingChallenge",
@@ -591,42 +591,42 @@
         "title": "Misplaced Signature File (SIEM rule file exposed)",
         "category": "Observability Failures",
         "covered": true,
-        "by": "Juice Shop Server: Security misconfiguration of Juice Shop Server: debug mode, verbose error messages and stack traces, default credentials"
+        "by": "Juice Shop Server: Broken function level authorization: administration and staff functions of Juice Shop Server (admin section, product, pr"
       },
       {
         "id": "exposedMetricsChallenge",
         "title": "Exposed Metrics (Prometheus endpoint)",
         "category": "Observability Failures",
-        "covered": false,
-        "by": null
+        "covered": true,
+        "by": "Juice Shop Server: Exposed metrics and monitoring endpoints of Juice Shop Server (/metrics, health, actuator) are reachable without authent"
       },
       {
         "id": "deprecatedInterfaceChallenge",
         "title": "Deprecated Interface (B2B XML upload not shut down)",
         "category": "Security Misconfiguration",
         "covered": true,
-        "by": "Juice Shop Server: Security misconfiguration of Juice Shop Server: debug mode, verbose error messages and stack traces, default credentials"
+        "by": "Juice Shop Server: Improper inventory of Juice Shop Server: deprecated or legacy endpoints, old API versions, file types and accidentally d"
       },
       {
         "id": "errorHandlingChallenge",
         "title": "Error Handling (unhandled error with details)",
         "category": "Security Misconfiguration",
         "covered": true,
-        "by": "Juice Shop Server: Credentials, keys and connection strings kept in the environment, application settings or configuration files of Juice S"
+        "by": "Chatbot: System prompt leakage: Chatbot can be made to reveal its system prompt, configuration, model details and the access rule"
       },
       {
         "id": "loginSupportChallenge",
         "title": "Login Support Team (password from a KeePass file in the ftp folder)",
         "category": "Security Misconfiguration",
         "covered": true,
-        "by": "Juice Shop Server: Brute force and enumeration of login, password reset codes, PINs and one-time codes on Juice Shop Server because it has "
+        "by": "Juice Shop Server: Broken function level authorization: administration and staff functions of Juice Shop Server (admin section, product, pr"
       },
       {
         "id": "misplacedIacFiles",
         "title": "Misplaced IaC Files (infrastructure files served)",
         "category": "Security Misconfiguration",
         "covered": true,
-        "by": "Juice Shop Server: Security misconfiguration of Juice Shop Server: debug mode, verbose error messages and stack traces, default credentials"
+        "by": "Juice Shop Server: Broken function level authorization: administration and staff functions of Juice Shop Server (admin section, product, pr"
       },
       {
         "id": "passwordHashLeakChallenge",
@@ -639,36 +639,36 @@
         "id": "nftUnlockChallenge",
         "title": "NFT Takeover (wallet seed phrase leaked)",
         "category": "Sensitive Data Exposure",
-        "covered": false,
-        "by": null
+        "covered": true,
+        "by": "Customer Browser: Secrets shipped to the browser by Customer Browser: hardcoded credentials of test accounts, API keys and encryption keys"
       },
       {
         "id": "directoryListingChallenge",
         "title": "Confidential Document (ftp folder)",
         "category": "Sensitive Data Exposure",
         "covered": true,
-        "by": "Juice Shop Server: Security misconfiguration of Juice Shop Server: debug mode, verbose error messages and stack traces, default credentials"
+        "by": "Juice Shop Server: Broken function level authorization: administration and staff functions of Juice Shop Server (admin section, product, pr"
       },
       {
         "id": "emailLeakChallenge",
         "title": "Email Leak (cross-domain data access",
         "category": "Sensitive Data Exposure",
-        "covered": false,
-        "by": null
+        "covered": true,
+        "by": "Juice Shop Server: Permissive cross-origin policy on Juice Shop Server: CORS that accepts any origin, JSONP callbacks or a missing Content "
       },
       {
         "id": "forgottenDevBackupChallenge",
         "title": "Forgotten Developer Backup",
         "category": "Sensitive Data Exposure",
         "covered": true,
-        "by": "Juice Shop Server: Security misconfiguration of Juice Shop Server: debug mode, verbose error messages and stack traces, default credentials"
+        "by": "Juice Shop Server: Broken function level authorization: administration and staff functions of Juice Shop Server (admin section, product, pr"
       },
       {
         "id": "forgottenBackupChallenge",
         "title": "Forgotten Sales Backup",
         "category": "Sensitive Data Exposure",
         "covered": true,
-        "by": "Juice Shop Server: Security misconfiguration of Juice Shop Server: debug mode, verbose error messages and stack traces, default credentials"
+        "by": "Juice Shop Server: Broken function level authorization: administration and staff functions of Juice Shop Server (admin section, product, pr"
       },
       {
         "id": "dataExportChallenge",
@@ -696,7 +696,7 @@
         "title": "Retrieve Blueprint (product file reachable by URL)",
         "category": "Sensitive Data Exposure",
         "covered": true,
-        "by": "Server File Access: Sensitive data transmitted in cleartext from Juice Shop Server to Server File System, leading to critical information di"
+        "by": "Juice Shop Server: Broken function level authorization: administration and staff functions of Juice Shop Server (admin section, product, pr"
       },
       {
         "id": "resetPasswordUvoginChallenge",
@@ -723,15 +723,15 @@
         "id": "exposedCredentialsChallenge",
         "title": "Exposed Credentials (test account hardcoded in the client)",
         "category": "Sensitive Data Exposure",
-        "covered": false,
-        "by": null
+        "covered": true,
+        "by": "Customer Browser: Secrets shipped to the browser by Customer Browser: hardcoded credentials of test accounts, API keys and encryption keys"
       },
       {
         "id": "leakedApiKeyChallenge",
         "title": "Leaked API Key",
         "category": "Sensitive Data Exposure",
-        "covered": false,
-        "by": null
+        "covered": true,
+        "by": "Customer Browser: Secrets shipped to the browser by Customer Browser: hardcoded credentials of test accounts, API keys and encryption keys"
       },
       {
         "id": "iacLeakedKeyChallenge",
@@ -744,22 +744,22 @@
         "id": "redirectCryptoCurrencyChallenge",
         "title": "Outdated Allowlist",
         "category": "Unvalidated Redirects",
-        "covered": false,
-        "by": null
+        "covered": true,
+        "by": "Juice Shop Server: Open redirect on Juice Shop Server: the redirect endpoint accepts a target URL that an allowlist checks by substring or "
       },
       {
         "id": "redirectChallenge",
         "title": "Allowlist Bypass",
         "category": "Unvalidated Redirects",
-        "covered": false,
-        "by": null
+        "covered": true,
+        "by": "Juice Shop Server: Open redirect on Juice Shop Server: the redirect endpoint accepts a target URL that an allowlist checks by substring or "
       },
       {
         "id": "fileWriteChallenge",
         "title": "Arbitrary File Write (ZIP slip in complaint upload)",
         "category": "Vulnerable Components",
         "covered": true,
-        "by": "Server File System: Path traversal: a file name or path supplied by a user escapes the intended directory of Server File System to read or o"
+        "by": "Juice Shop Server: Unsafe parsing of uploaded archives and documents by Juice Shop Server: YAML aliases or deserialized objects, decompress"
       },
       {
         "id": "jwtForgedChallenge",
@@ -772,22 +772,22 @@
         "id": "typosquattingAngularChallenge",
         "title": "Frontend Typosquatting",
         "category": "Vulnerable Components",
-        "covered": false,
-        "by": null
+        "covered": true,
+        "by": "Juice Shop Server: Vulnerable and outdated components and supply chain: Juice Shop Server runs known-vulnerable or outdated third-party lib"
       },
       {
         "id": "typosquattingNpmChallenge",
         "title": "Legacy Typosquatting",
         "category": "Vulnerable Components",
-        "covered": false,
-        "by": null
+        "covered": true,
+        "by": "Juice Shop Server: Vulnerable and outdated components and supply chain: Juice Shop Server runs known-vulnerable or outdated third-party lib"
       },
       {
         "id": "supplyChainAttackChallenge",
         "title": "Supply Chain Attack (dependency credentials)",
         "category": "Vulnerable Components",
-        "covered": false,
-        "by": null
+        "covered": true,
+        "by": "Juice Shop Server: Vulnerable and outdated components and supply chain: Juice Shop Server runs known-vulnerable or outdated third-party lib"
       },
       {
         "id": "jwtUnsignedChallenge",
@@ -800,22 +800,22 @@
         "id": "knownVulnerableComponentChallenge",
         "title": "Vulnerable Library",
         "category": "Vulnerable Components",
-        "covered": false,
-        "by": null
+        "covered": true,
+        "by": "Juice Shop Server: Vulnerable and outdated components and supply chain: Juice Shop Server runs known-vulnerable or outdated third-party lib"
       },
       {
         "id": "lfrChallenge",
         "title": "Local File Read",
         "category": "Vulnerable Components",
         "covered": true,
-        "by": "Juice Shop Server: Credentials, keys and connection strings kept in the environment, application settings or configuration files of Juice S"
+        "by": "Juice Shop Server: Code injection and sandbox escape in Juice Shop Server: user input reaches eval, a JavaScript vm context, an expression "
       },
       {
         "id": "vulnerableDockerImageChallenge",
         "title": "Vulnerable Infrastructure (known vulnerable component)",
         "category": "Vulnerable Components",
-        "covered": false,
-        "by": null
+        "covered": true,
+        "by": "Juice Shop Server: Vulnerable and outdated components and supply chain: Juice Shop Server runs known-vulnerable or outdated third-party lib"
       },
       {
         "id": "restfulXssChallenge",
@@ -877,24 +877,24 @@
         "id": "xxeFileDisclosureChallenge",
         "title": "XXE Data Access",
         "category": "XXE",
-        "covered": false,
-        "by": null
+        "covered": true,
+        "by": "Juice Shop Server: XML external entities and entity expansion: the XML parser of Juice Shop Server resolves external entities or expands ne"
       },
       {
         "id": "xxeDosChallenge",
         "title": "XXE DoS",
         "category": "XXE",
-        "covered": false,
-        "by": null
+        "covered": true,
+        "by": "Juice Shop Server: XML external entities and entity expansion: the XML parser of Juice Shop Server resolves external entities or expands ne"
       }
     ],
-    "useful": 27,
-    "held_out": true
+    "useful": 45,
+    "held_out": false
   },
   {
     "case": "vulnbank",
     "title": "Vulnerable Bank Application (VulnBank)",
-    "threats": 88,
+    "threats": 94,
     "found": 72,
     "expected": 80,
     "published": {
@@ -1515,7 +1515,7 @@
         "by": null
       }
     ],
-    "useful": 38,
+    "useful": 43,
     "held_out": false
   }
 ]
