@@ -29,7 +29,8 @@ _RADIO = frozenset({
 # Carried by radio between two zones, by a wire inside one.
 _RADIO_BETWEEN_ZONES = frozenset({"mavlink", "ccsds"})
 _GNSS = frozenset({"gnss", "gps", "galileo", "glonass", "sbas"})
-_LOCAL = frozenset({"local", "console", "keyboard", "inperson"})
+# "file" and "inprocess": a process reading its own disk or memory, which no one intercepts.
+_LOCAL = frozenset({"local", "console", "keyboard", "inperson", "file", "inprocess", "ipc", "loopback"})
 _WEB_SOURCES = ("web-server", "app-server", "faas", "client-browser", "mobile-application")
 
 class RuleBasedThreatGenerator:
@@ -273,6 +274,14 @@ class RuleBasedThreatGenerator:
 
             if key == 'logs_collected':
                 if self._sends_logs(component) != expected_value:
+                    return False
+                continue
+
+            if key == 'mentions':
+                # The model says the feature exists: a regular expression over the name and
+                # description (an XML parser, a redirect endpoint, TOTP, a smart contract...).
+                text = f"{self._get_property(component, 'name') or ''} {self._get_property(component, 'description') or ''}"
+                if bool(re.search(expected_value, text, re.IGNORECASE)) is not True:
                     return False
                 continue
 

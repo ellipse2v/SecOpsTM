@@ -39,8 +39,8 @@ FIXTURE_DSL = """# System Model: Rule Coverage
 
 ## Servers
 - **Public Portal**: boundary="DMZ", type="web_server", internet_facing=True, credentials_stored=True
-- **Public App**: boundary="DMZ", type="app_server", internet_facing=True, credentials_stored=True
-- **Public Function**: boundary="DMZ", type=faas, internet_facing=True, credentials_stored=True
+- **Public App**: boundary="DMZ", type="app_server", internet_facing=True, credentials_stored=True, description="Parses XML and YAML uploads and ZIP archives, evaluates orders with eval in a vm sandbox, redirect endpoint, Prometheus metrics, directory listing of /ftp, legacy API v1, coupon codes, TOTP 2FA, passkeys, OAuth login, JWT sessions, security questions, Ethereum wallet"
+- **Public Function**: boundary="DMZ", type=faas, internet_facing=True, credentials_stored=True, description="Parses XML and YAML uploads and ZIP archives, evaluates orders with eval in a vm sandbox, redirect endpoint, Prometheus metrics, directory listing of /ftp, legacy API v1, coupon codes, TOTP 2FA, passkeys, OAuth login, JWT sessions, security questions, Ethereum wallet"
 - **User Browser**: boundary="DMZ", type="client_browser"
 - **Upload Share**: boundary="Internal", type="file_server"
 - **Card Gateway**: boundary="DMZ", type="payment_gateway"
@@ -97,6 +97,9 @@ FIXTURE_DSL = """# System Model: Rule Coverage
 - **App Cluster**: boundary="Internal", type="kubernetes_cluster"
 - **Staff VPN**: boundary="DMZ", type="vpn_gateway"
 - **Backup Vault**: boundary="Internal", type=backup
+- **Feature Shop**: boundary="DMZ", type="web_server", internet_facing=True, description="Parses XML and YAML uploads and ZIP archives, evaluates orders with eval in a vm sandbox, redirect endpoint, Prometheus metrics, directory listing of /ftp, legacy API v1, coupon codes, TOTP 2FA, passkeys, OAuth login, JWT sessions, security questions, Ethereum wallet"
+- **Feature API**: boundary="DMZ", type="api_gateway", internet_facing=True, description="Parses XML and YAML uploads and ZIP archives, evaluates orders with eval in a vm sandbox, redirect endpoint, Prometheus metrics, directory listing of /ftp, legacy API v1, coupon codes, TOTP 2FA, passkeys, OAuth login, JWT sessions, security questions, Ethereum wallet"
+- **Accounts DB**: boundary="Internal", type=database, description="Users with password hashes"
 
 ## Data
 - **DB Password**: type=credentials, classification=SECRET
