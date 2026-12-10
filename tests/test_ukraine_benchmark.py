@@ -100,7 +100,7 @@ def test_it_assets_get_no_ics_techniques():
 # 2026-12-07: Enterprise floors lowered from 8 and 5. The lost hits (T1070, T1562, T1098...) came
 # from generic rules that fired on every server and actor, not from the OT model.
 # 2026-12-08: raised with the domain controller rules.
-FLOORS = {"ukraine_2015": (9, 12), "ukraine_2016": (7, 5), "ukraine_2022": (3, 3)}
+FLOORS = {"ukraine_2015": (17, 20), "ukraine_2016": (15, 6), "ukraine_2022": (10, 5)}  # 2026-12-10: all found
 
 
 @pytest.mark.parametrize("case", CASES)

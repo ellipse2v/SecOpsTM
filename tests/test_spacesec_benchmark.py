@@ -64,4 +64,4 @@ def test_viasat_regression_floor(monkeypatch):
     monkeypatch.setattr(sys, "argv", [sys.argv[0]])
     result = bench.run_case(bench.FIXTURES / "viasat_kasat", use_ai=False)
     assert result.attack_paths > 0
-    assert len(result.attack.found) >= 13
+    assert len(result.attack.found) >= 27
