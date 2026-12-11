@@ -187,8 +187,16 @@ def download_data(args=None, package_dir=None):
                 print(f"Aborting: unsafe entry in tarball: {exc}")
                 sys.exit(1)
 
-        extracted_dir = tmp_dir / "external_data"
-        if not extracted_dir.exists():
+        # The release archive holds external_data/ at its root. Archives built
+        # before the workflow used `tar -C threat_analysis` nest it one level
+        # deeper, under threat_analysis/external_data/: accept both.
+        extracted_dir = next(
+            (d for d in (tmp_dir / "external_data",
+                         tmp_dir / "threat_analysis" / "external_data")
+             if d.is_dir()),
+            None,
+        )
+        if extracted_dir is None:
             print("Error: tarball did not contain an external_data/ directory.")
             sys.exit(1)
 
