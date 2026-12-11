@@ -55,8 +55,8 @@ def test_match_needs_component_and_stride():
 
 
 def test_rules_only_floor():
-    """Rules-only scores on 2026-12-10 (main c0cc44a); a drop means a rule regressed."""
-    floor = {"air_traffic": 37, "px4_drone": 22, "radar_network": 4, "ship_radar": 6}
+    """Every expected threat is found by the rules alone; a drop means a rule regressed."""
+    floor = {"air_traffic": 49, "px4_drone": 28, "radar_network": 6, "ship_radar": 7}
     for case, minimum in floor.items():
         result = bench.run_case(bench.FIXTURES / case, use_ai=False, with_project=False)[0]
         assert result.found >= minimum, f"{case}: {result.found} < {minimum}"

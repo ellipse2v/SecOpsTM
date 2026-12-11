@@ -49,7 +49,7 @@
 # -----------------------------------------------------------------------------
 
 from threat_analysis.cloud_service_rules import CLOUD_SERVICE_RULES
-from threat_analysis.web_app_rules import WEB_APP_SERVER_RULES
+from threat_analysis.web_app_rules import GRAPHQL_FLOW_RULES, WEB_APP_SERVER_RULES
 
 # Flows the generic "in the middle" rules skip: radio links and ASTERIX/NMEA feeds have their own
 # rules (_RADIO_FLOW_RULES, _FEED_RULES), and a user at a screen has no link to intercept.
@@ -1046,6 +1046,18 @@ THREAT_RULES = {
                     ]
                 },
                 {
+                    "description": "Social engineering of {name} (fake support call, recruiter, conference contact) "
+                                   "to learn how the system is built and run, before an attack",
+                    "stride_category": "Information Disclosure",
+                    "attack_ids": ["T1598", "T1589"],
+                    "impact": 2,
+                    "likelihood": 3,
+                    "mitigations": [
+                        "Tell staff which information about the system is not public, and how to check who is asking",
+                        "Limit what is published about the architecture, suppliers and staff"
+                    ]
+                },
+                {
                     "description": "Privilege abuse by actor {name} to gain unauthorized access or perform unauthorized actions",
                     "stride_category": "Elevation of Privilege",
                     "attack_ids": ["T1078"],
@@ -1117,7 +1129,7 @@ _OT_SERVER_RULES = [
                              "Require a confirmation at the console for critical commands"]),
             _ot("Loss of view or control of the process: {name} is wiped, crashed or blocked from "
                 "sending commands and receiving status", "Denial of Service",
-                ["T0813", "T0815", "T0803", "T0804"],
+                ["T0813", "T0815", "T0803", "T0804", "T0828", "T1485"],
                 mitigations=["Keep offline images of the station and rehearse its restoration",
                              "Keep a backup console and a manual operating procedure"]),
         ],
@@ -1295,6 +1307,27 @@ _RADIO_FLOW_RULES = [
             ],
         },
         {
+            "conditions": {"medium": medium, "is_authenticated": False, "is_encrypted": False, "first_of_link": True},
+            "threats": [
+                _ot("Messages between {source.name} and {sink.name} are altered over the air (a stronger signal "
+                    "overshadows a frame, or flips some of its bits): {sink.name} acts on modified content",
+                    "Tampering", ["T0830"], impact=4,
+                    mitigations=["Authenticate messages at protocol level where a standard allows it, or else check them against an independent source",
+                                 "Reject implausible changes (position jumps, impossible values) and alert the operator"]),
+            ],
+        },
+        {
+            # The emissions themselves give away who is there, even when they carry nothing private.
+            "conditions": {"medium": medium, "is_encrypted": False, "first_of_link": True},
+            "unless": {"private_data": True},
+            "threats": [
+                _ot("The emissions between {source.name} and {sink.name} are received by anyone in range, who uses "
+                    "them to detect, identify and follow the equipment that sends them",
+                    "Information Disclosure", ["T0887"], impact=2, likelihood=4,
+                    mitigations=["Limit emissions to what operations need, and assume that what is sent in clear is public"]),
+            ],
+        },
+        {
             # Sensitive data in cleartext has its own rule above.
             "conditions": {"medium": medium, "is_encrypted": False, "first_of_link": True, "private_data": True},
             "unless": {"contains_sensitive_data": True},
@@ -1313,6 +1346,11 @@ _RADIO_FLOW_RULES = [
                 "Spoofing", ["T0856"], impact=4, capec_ids=["CAPEC-628"],
                 mitigations=["Cross-check position and time with independent sources (inertial, radio navigation aids, local clock) and alert on differences",
                              "Use a multi-constellation receiver with spoofing detection and, where available, Galileo OSNMA"]),
+            _ot("Interference or a slowly drifting counterfeit signal degrades the position or time of {sink.name} "
+                "without an alarm: the systems that use it display or act on wrong values",
+                "Tampering", ["T0832"], impact=4, capec_ids=["CAPEC-628"],
+                mitigations=["Monitor the integrity of position and time (RAIM, comparison with inertial or a local clock) and alert on drift",
+                             "Show the crew or operator which source the position comes from and its estimated quality"]),
             _ot("Satellite navigation signals received by {sink.name} are jammed: position or time is lost",
                 "Denial of Service", ["T0814"], impact=4, capec_ids=["CAPEC-601"],
                 mitigations=["Keep an alternative means of navigation and a holdover clock, with a tested procedure",
@@ -1333,9 +1371,13 @@ _FEED_RULES = [
         "conditions": {"open_feed": "asterix"},
         "threats": [
             _ot("Any host of the network injects forged ASTERIX messages in the name of {source.name}: {sink.name} "
-                "shows false targets or no longer shows real ones", "Spoofing", ["T0856"], likelihood=4,
+                "shows false targets", "Spoofing", ["T0856"], likelihood=4,
                 mitigations=["Carry the feed on a dedicated network or an authenticated tunnel, and accept only declared sources",
                              "Correlate tracks from several sensors and flag those seen by only one"]),
+            _ot("Crafted ASTERIX messages sent in the name of {source.name} delete or move real targets in the "
+                "picture of {sink.name}", "Tampering", ["T0832"], impact=4,
+                mitigations=["Carry the feed on a dedicated network or an authenticated tunnel, and accept only declared sources",
+                             "Compare the picture with a second sensor and alert when a track disappears from one only"]),
             _ot("{sink.name} is made unusable by ASTERIX messages that flood it or fill its picture with false "
                 "echoes", "Denial of Service", ["T0814", "T0815"], impact=4,
                 mitigations=["Limit the rate per source and filter unexpected senders before the display system",
@@ -1393,6 +1435,18 @@ _ADMIN_SERVER_RULES = [
         ],
     },
     {
+        "conditions": {"type": "management-server"},
+        "threats": [
+            _ot("An intruder on {name} reads its inventory: every managed device, its version, its "
+                "configuration and its connections, which tells them what to hit and how",
+                "Information Disclosure", ["T1082", "T1049", "T1018"], impact=3,
+                mitigations=["Restrict who can read the inventory and alert on bulk exports"]),
+            _ot("An intruder on {name} changes or deletes the administrator accounts so that defenders "
+                "cannot log in to stop the attack", "Denial of Service", ["T1531"], impact=4,
+                mitigations=["Keep a break-glass account outside the managed directory, tested regularly"]),
+        ],
+    },
+    {
         "conditions": {"type": "management-server", "logs_collected": False},
         "threats": [
             _ot("An intruder on {name} erases the trace of the commands sent to the systems it manages: "
@@ -1408,8 +1462,9 @@ _ADMIN_FLOW_RULES = [
         "conditions": {"source.type": "management-server", "sink.type": sink},
         "threats": [
             _ot("An attacker on {source.name} uses its legitimate management channel to overwrite the "
-                "firmware or memory of {sink.name} and put it out of service", "Denial of Service",
-                ["T1495"],
+                "firmware or memory of {sink.name}, wipe its storage, stop its services and reboot it out "
+                "of service", "Denial of Service",
+                ["T1495", "T1561.001", "T1485", "T1489", "T1529"],
                 mitigations=["Require a second person's approval for mass firmware or configuration changes, and roll out in stages",
                              "Accept only signed firmware and keep a local recovery method"]),
         ],
@@ -1419,3 +1474,159 @@ _ADMIN_FLOW_RULES = [
 
 THREAT_RULES["servers"].extend(_ADMIN_SERVER_RULES)
 THREAT_RULES["dataflows"].extend(_ADMIN_FLOW_RULES)
+
+# -----------------------------------------------------------------------------
+# Sensors, mobile devices, avionics displays, radars and the software they receive
+# -----------------------------------------------------------------------------
+
+_DEVICE_SERVER_RULES = [
+    {
+        # Transduction attacks: the sensor measures what an attacker makes it measure.
+        "conditions": {"type": "sensor"},
+        "threats": [
+            _ot("A physical signal (sound, light, electromagnetic or radio) aimed at {name} makes it measure "
+                "false values that the systems relying on it accept", "Spoofing", ["T0856"], impact=4,
+                mitigations=["Cross-check the measurement with another sensor of a different kind and reject outliers",
+                             "Shield and filter the sensor (acoustic damping, optical filters, input filtering)"]),
+            _ot("{name} is saturated by noise (acoustic resonance, jamming, glare) and stops giving usable "
+                "measurements", "Denial of Service", ["T0814"], impact=4,
+                mitigations=["Detect a saturated or frozen sensor and switch to a degraded mode that does without it"]),
+        ],
+    },
+] + [
+    {
+        "conditions": {"type": t},
+        "threats": [
+            _ot("{name} is delivered with a backdoor or malicious firmware planted by a supplier, an integrator "
+                "or during transport", "Tampering", ["T1195.002", "T1195.003", "T1542.001"],
+                mitigations=["Buy from vetted suppliers, check firmware signatures and hashes on receipt and at each update",
+                             "Inspect and test equipment before it joins the network, and keep it isolated from what it does not need"]),
+        ],
+    }
+    for t in ("radar", "iot-gateway", "iot-device")
+] + [
+    {
+        "conditions": {"type": t},
+        "threats": [
+            _ot("{name} is taken over through one of its wireless interfaces (Wi-Fi, Bluetooth, cellular) and "
+                "controlled remotely", "Tampering", ["T1210"],
+                mitigations=["Turn off the wireless interfaces that operations do not need, and keep the device patched",
+                             "Manage the device (MDM) and alert when it joins an unknown network or pairs with an unknown device"]),
+            _ot("A malicious or modified application is installed on {name} (side-loading, removable media, fake "
+                "update or a user who is tricked)", "Tampering", ["T1204.002", "T1091"],
+                mitigations=["Allow only signed applications from a managed store, and block removable media",
+                             "Check the integrity of the critical applications at start-up"]),
+            _ot("A flaw in an application or the system of {name} is exploited to gain its rights and change "
+                "the data its applications use (plans, settings, calculations)", "Elevation of Privilege",
+                ["T1068"],
+                mitigations=["Keep the system and applications up to date, and retire devices that no longer get updates"]),
+            _ot("Documents and data stored on {name} are read by a malicious application, or after the device "
+                "is lost or stolen", "Information Disclosure", ["T1005"],
+                mitigations=["Encrypt the device, lock it automatically and be able to wipe it remotely",
+                             "Separate the professional applications and data from the rest (work profile)"]),
+        ],
+    }
+    for t in ("mobile", "tablet", "smartphone")
+]
+
+_DEVICE_FLOW_RULES = [
+    {
+        # An avionics unit that shows its result to the crew: false inputs become false alerts.
+        "conditions": {"source.type": "avionics", "medium": "local"},
+        "threats": [
+            _ot("Forged data reaching {source.name} makes it show false indications or alerts to {sink.name}, "
+                "who may act on them", "Spoofing", ["T0856"], impact=4,
+                mitigations=["Check incoming data for plausibility and against a second source before alerting",
+                             "Train crews on procedures that confirm an alert with independent indications"]),
+        ],
+    },
+    {
+        "conditions": {"carries_software": True},
+        "threats": [
+            _ot("The software sent by {source.name} is copied and reverse engineered to find keys, passwords and "
+                "flaws to exploit", "Information Disclosure", ["T1592.002"], impact=3,
+                mitigations=["Keep no secrets (keys, passwords) in the software, and encrypt firmware images",
+                             "Give access to downloads only to identified customers and devices"]),
+        ],
+    },
+]
+
+THREAT_RULES["servers"].extend(_DEVICE_SERVER_RULES)
+THREAT_RULES["dataflows"].extend(_DEVICE_FLOW_RULES)
+THREAT_RULES["dataflows"].extend(GRAPHQL_FLOW_RULES)
+
+# -----------------------------------------------------------------------------
+# What an intruder does once on a Windows host or a control server: hide, persist, call home,
+# look around and spread. Enterprise ids, plus their ATT&CK for ICS twins on control hosts.
+# -----------------------------------------------------------------------------
+
+_HOST_MALWARE_IDS = ["T1055", "T1218.011", "T1543.003", "T1112", "T1036", "T1027", "T1554",
+                     "T1056.001", "T1071.001", "T1105"]
+_OT_HOSTS = ("scada", "engineering-workstation", "data-historian", "ot-jump-host")
+
+_INTRUSION_SERVER_RULES = [
+    {
+        "conditions": {"type": "workstation"},
+        "threats": [
+            _ot("Malware on {name} hides and persists (injected into legitimate processes, run through "
+                "system binaries such as rundll32, installed as a service, disguised file names), records "
+                "keystrokes and downloads more tools from its operator over web protocols",
+                "Tampering", _HOST_MALWARE_IDS, impact=4, likelihood=4,
+                mitigations=["Deploy an EDR that blocks process injection and proxy execution, and alert on new services",
+                             "Filter outbound web traffic through an authenticated proxy"]),
+        ],
+    },
+] + [
+    {
+        "conditions": {"type": t},
+        "threats": [
+            _ot("Malware on control host {name} hides and persists (disguised as a legitimate service or "
+                "binary, started at boot, run through system binaries) and reaches its operator through "
+                "common ports, tunnels or internal proxies", "Tampering",
+                _HOST_MALWARE_IDS + ["T1095", "T1572", "T0849", "T0894", "T0895", "T0884", "T0885"],
+                impact=5,
+                mitigations=["Allow only approved programs on control hosts (application allowlisting) and alert on new services",
+                             "Block every outbound connection from the control network except to declared destinations"]),
+            _ot("From {name}, the intruder lists the other hosts and field devices of the control network "
+                "(scans, directory and configuration queries) to choose the next targets",
+                "Information Disclosure", ["T1018", "T0846"], impact=3,
+                mitigations=["Alert on scans and unusual directory queries from control hosts"]),
+            _ot("From {name}, the intruder copies tools to other control hosts and runs them through remote "
+                "services, admin shares or WMI", "Elevation of Privilege",
+                ["T1570", "T1047", "T1021", "T0867", "T0886"], impact=5,
+                mitigations=["Filter remote services between control hosts to what operations need",
+                             "Alert on new executables copied between hosts"]),
+        ],
+    }
+    for t in _OT_HOSTS
+]
+
+_REMOTE_ACCESS_FLOW_RULES = [
+    {
+        "conditions": {"source.type": "vpn-gateway", "sink.type": t},
+        "threats": [
+            _ot("Remote access through {source.name} reaches control host {sink.name} with valid accounts: "
+                "whoever holds stolen credentials operates the control network from outside",
+                "Spoofing", ["T1133", "T0822", "T0859", "T0886"], impact=5, likelihood=4,
+                mitigations=["End remote access in a DMZ jump host with multi-factor authentication, never directly on control hosts",
+                             "Open remote access on request for a limited time and record the sessions"]),
+        ],
+    }
+    for t in _OT_HOSTS
+]
+
+THREAT_RULES["servers"].extend(_INTRUSION_SERVER_RULES)
+THREAT_RULES["dataflows"].extend(_REMOTE_ACCESS_FLOW_RULES)
+
+# A database that holds passwords or keys: how they are stored decides what a dump gives away.
+THREAT_RULES["servers"].append({
+    "conditions": {"type": "database", "credentials_stored": True},
+    "threats": [
+        _ot("Passwords, PINs and card or key data kept in {name} are stored in plaintext or with a fast "
+            "unsalted hash, and the database is not encrypted at rest: any dump (SQL injection, backup, "
+            "stolen disk) gives them away", "Information Disclosure", ["T1552.001", "T1213"], impact=5,
+            capec_ids=["CAPEC-37"],
+            mitigations=["Hash passwords and PINs with a slow salted algorithm (Argon2id, bcrypt) and tokenize card numbers",
+                         "Encrypt the database and its backups at rest, with keys kept outside the database host"]),
+    ],
+})

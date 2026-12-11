@@ -134,7 +134,7 @@ def test_pytm_threat_library_produces_findings(monkeypatch):
 
 # Baseline without LLM (AzureGoat and VulnBank 2026-12-06, Juice Shop 2026-12-10: 78 held out,
 # 106 once rules were written for its missing families). Raise as rules land.
-FLOORS = {"azuregoat": 7, "juiceshop": 106, "vulnbank": 72}
+FLOORS = {"azuregoat": 7, "juiceshop": 106, "vulnbank": 80}
 
 
 @pytest.mark.parametrize("case", CASES)

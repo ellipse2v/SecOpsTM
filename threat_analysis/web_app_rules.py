@@ -76,7 +76,8 @@ _WEB_APP_THREATS = [
                     "Require IMDSv2 or disable the cloud metadata service"]),
     _t("Weak session and token handling in {name}: long-lived or non-expiring session tokens or "
        "JWTs, no server-side invalidation on logout, weak or default signing secret, tokens "
-       "accepted after password change (OWASP A07)",
+       "accepted after password change, tokens or keys sent in URLs where logs, history and the "
+       "Referer header keep them (OWASP A07)",
        "Spoofing", ["T1550.001", "T1528"], ["CAPEC-196"],
        mitigations=["Issue short-lived tokens and revoke them on the server at logout and password change",
                     "Sign tokens with a strong, rotated key and reject unexpected algorithms"]),
@@ -92,7 +93,8 @@ _WEB_APP_THREATS = [
        mitigations=["Disable debug mode and return generic error messages in production",
                     "Check the deployed configuration against a hardened baseline at each release"]),
     _t("Business logic abuse of {name}: amounts, quantities, limits and recipients are trusted "
-       "from the client (negative or oversized values, skipped steps), and concurrent requests "
+       "from the client (negative or oversized values, skipped steps), sensitive transactions "
+       "are not confirmed by a second factor (no step-up verification), and concurrent requests "
        "race on balance or stock updates (OWASP A04)",
        "Tampering", ["T1565.001"], ["CAPEC-26", "CAPEC-29"], likelihood=3,
        mitigations=["Recompute amounts, limits and workflow state on the server",
@@ -133,6 +135,11 @@ _FILE_STORE_THREATS = [
 ]
 
 _PAYMENT_THREATS = [
+    _t("Detailed decline reasons and debug data returned by {name} tell an attacker which part of a "
+       "stolen card is wrong (card testing) and reveal internals (OWASP A05)",
+       "Information Disclosure", ["T1592.002"], ["CAPEC-54"], likelihood=4,
+       mitigations=["Return one generic decline message and keep the detailed reason in server logs",
+                    "Detect and block series of small failed charges from the same client"]),
     _t("Missing idempotency and replay protection on {name}: a replayed or retried charge request "
        "is processed twice, and concurrent requests race on balances (OWASP API6)",
        "Tampering", ["T1565.001"], ["CAPEC-60", "CAPEC-29"],
@@ -332,6 +339,29 @@ _DB_PASSWORDS = [
        "Information Disclosure", ["T1110.002"], ["CAPEC-55"], impact=5, likelihood=3,
        mitigations=["Hash passwords with Argon2id, scrypt or bcrypt and a unique salt"]),
 ]
+
+# GraphQL endpoints: one URL serves the whole schema, so its rules sit on the flow.
+_GRAPHQL_THREATS = [
+    _t("Schema introspection is left on: anyone who reaches {sink.name} lists every type, query, "
+       "mutation and field it serves, including the ones meant for administrators (OWASP API9)",
+       "Information Disclosure", ["T1592.002"], ["CAPEC-54"], likelihood=4,
+       mitigations=["Turn introspection off in production and publish the schema only to authorized clients"]),
+    _t("Raw GraphQL error messages from {sink.name} disclose field names, resolver code and stack "
+       "traces (OWASP A05)",
+       "Information Disclosure", ["T1592.002"], ["CAPEC-54"],
+       mitigations=["Mask errors in production and log the details on the server only"]),
+    _t("Missing authorization on each field and resolver (it is checked only at the endpoint): a "
+       "query sent to {sink.name} reaches admin-scoped fields or other users' records (OWASP API1, API5)",
+       "Elevation of Privilege", ["T1078"], impact=5,
+       mitigations=["Check the caller's rights in every resolver, not only at the endpoint",
+                    "Test admin-scoped fields and other users' identifiers with a customer token"]),
+    _t("Deeply nested, aliased or batched queries make {sink.name} run thousands of resolvers for one "
+       "request (OWASP API4)",
+       "Denial of Service", ["T1499.003"],
+       mitigations=["Limit query depth, complexity and the number of aliases and batched operations"]),
+]
+
+GRAPHQL_FLOW_RULES = [{"conditions": {"protocol": "GraphQL"}, "threats": _GRAPHQL_THREATS}]
 
 
 def _per_type(types, threats, **extra):
