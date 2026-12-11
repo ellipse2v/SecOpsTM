@@ -37,7 +37,7 @@ def _threat(title="Forged score", component="scores", **extra):
 
 
 def _review(proposals, verdicts, wider=({"threats": []},)):
-    """One round; when it keeps nothing, the wider round answers ``wider``."""
+    """The first round, then the wider round, which answers ``wider``."""
     provider = MagicMock()
     provider.generate_json = AsyncMock(
         side_effect=[{"threats": proposals}, {"verdicts": verdicts}, *wider, {"verdicts": []}])
@@ -48,7 +48,7 @@ def _review(proposals, verdicts, wider=({"threats": []},)):
 def test_useful_threat_is_kept_with_a_candidate_technique_only():
     provider, kept = _review([_threat()], [{**OK, "n": 0, "useful": 3, "attack_ids": ["T1565", "T1190"]}])
     assert [(t["component"], t["attack_ids"], t["confidence"]) for t in kept] == [("Scores", ["T1565"], 0.9)]
-    propose, judge = provider.generate_json.await_args_list
+    propose, judge = provider.generate_json.await_args_list[:2]
     assert "Scores | Denial of Service | flood" in propose.args[0]
     assert judge.kwargs["review"] is True
 
@@ -74,7 +74,7 @@ def test_code_drops_unknown_component_category_and_invented_identifiers():
          _threat(evidence="CVE-2024-XXXX")], [],
     )
     assert kept == []
-    # Nothing left to judge, then one wider proposal round that brings nothing either.
+    # Nothing left to judge, then the wider proposal round, which brings nothing either.
     assert provider.generate_json.await_count == 2
 
 
@@ -85,17 +85,33 @@ def test_unreadable_answer_is_asked_again_once():
     assert provider.generate_json.await_count == 2
 
 
-def test_a_round_that_keeps_nothing_is_followed_by_a_wider_one():
-    provider, kept = _review(
-        [_threat("Replayed score")], [{**OK, "n": 0, "useful": 1}],
-        wider=({"threats": [_threat("Score server room left open", category="Denial of Service")]},
-               {"verdicts": [{**OK, "n": 0, "useful": 2}]}),
-    )
-    assert [t["title"] for t in kept] == ["Score server room left open"]
+def test_a_wider_round_follows_with_places_of_its_own():
+    wider = ({"threats": [_threat(f"Physical {n}", category="Denial of Service") for n in range(4)]},
+             {"verdicts": [{**OK, "n": n, "useful": 2} for n in range(4)]})
+    provider, kept = _review([_threat("Replayed score")], [{**OK, "n": 0, "useful": 2}], wider=wider)
+    # The first round kept one: the wider round gets WIDER_PLACES (2) places.
+    assert [t["title"] for t in kept] == ["Replayed score", "Physical 0", "Physical 1"]
     wider_prompt = provider.generate_json.await_args_list[2].args[0]
     assert "Replayed score" in wider_prompt and "physical and environmental" in wider_prompt
     first_prompt = provider.generate_json.await_args_list[0].args[0]
-    assert "<<widen>>" not in first_prompt and "Look wider" not in first_prompt
+    assert "<<widen>>" not in first_prompt and "physical and environmental" not in first_prompt
+
+
+def test_the_wider_round_gets_every_place_when_the_first_kept_nothing():
+    wider = ({"threats": [_threat(f"Physical {n}") for n in range(6)]},
+             {"verdicts": [{**OK, "n": n, "useful": 2} for n in range(6)]})
+    _, kept = _review([_threat("Weak")], [{**OK, "n": 0, "useful": 1}], wider=wider)
+    assert len(kept) == 5
+
+
+def test_a_threat_that_starts_from_a_compromised_component_is_dropped():
+    _, kept = _review(
+        [_threat("Fake clearances", description="Commands sent from the compromised VCS. Then more."),
+         _threat("Compromised vendor update", description="The supplier ships a tampered build."),
+         _threat("Forged score", description="A player sends a forged score.")],
+        [{**OK, "n": 0, "useful": 2}, {**OK, "n": 1, "useful": 2}],
+    )
+    assert [t["title"] for t in kept] == ["Compromised vendor update", "Forged score"]
 
 
 def test_architecture_lists_each_flow_once():

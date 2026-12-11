@@ -31,6 +31,7 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 from typing import Any, Dict, List, Sequence
 
 from threat_analysis.ai_engine.prompt_loader import get as _get_prompt
@@ -49,15 +50,34 @@ PROPOSALS = 8
 _NO_FLAW = {"none", "no", "false", "null", ""}
 
 
+def _names_a_third_party(threat: Dict[str, Any]) -> bool:
+    text = f"{threat.get('title', '')} {threat.get('description', '')}".lower()
+    return any(word in text for word in ("supplier", "vendor", "third-party", "third party", "contractor"))
+
+
+def _first_sentence(text: Any) -> str:
+    return str(text or "").split(". ")[0]
+
+
 def _proposals(limit: int) -> int:
     return max(PROPOSALS, limit + 3)
-# Added to the second proposal round, when the reviewer kept nothing from the first.
+# A second round, always asked, with places of its own: the first round fills every place
+# with network attacks, and the control tower runs never got a physical or supplier threat.
 WIDEN = (
-    "- A first pass proposed the threats below and the reviewer kept none of them, as covered "
-    "or not useful. Do not propose them again. Look wider: the components and STRIDE "
-    "categories they leave out, physical and environmental access to the sites, suppliers and "
-    "other third parties, people and procedures, and safety consequences.\n<<titles>>"
+    "- This round is only about what a network-centred review leaves out: physical and "
+    "environmental access to the sites and equipment (intrusion, theft, sabotage, laser, "
+    "drones, jamming, interference, power, fire), suppliers and other third parties (failing "
+    "or acting against the system), people and procedures (absence, error, insiders), and the "
+    "safety consequences. Do not propose these again:\n<<titles>>"
 )
+# Places of the wider round when the first one kept threats; all places when it kept none.
+WIDER_PLACES = 2
+# The propose rules forbid starting from a compromised component; the reviewer misses it.
+# A compromised supplier is a valid start (a third party); a compromised component is not.
+_COMPROMISED_START = re.compile(
+    r"\b(?:from|on|via|through|using|controls?|controlling) (?:an? |the )?(?:already )?compromised\b"
+    r"|\balready[- ]compromised\b|\bhaving compromised\b|\bafter compromising\b",
+    re.IGNORECASE)
 
 
 def describe_architecture(name: str, context: Dict[str, Any], components: Sequence[Dict[str, Any]]) -> str:
@@ -106,6 +126,9 @@ def check_proposals(raw: Any, components: Dict[str, Dict[str, Any]], limit: int)
         if details is None or threat.get("category") not in STRIDE_CATEGORIES or not threat.get("title"):
             logger.info("AI review: dropped '%s' — unknown component or category (component=%r, category=%r)",
                         threat.get("title"), threat.get("component"), threat.get("category"))
+        elif _COMPROMISED_START.search(f"{threat.get('title', '')}. {_first_sentence(threat.get('description'))}") \
+                and not _names_a_third_party(threat):
+            logger.info("AI review: dropped '%s' — it starts from a compromised component", threat.get("title"))
         elif contains_placeholder(threat) or cites_cve(threat):
             logger.info("AI review: dropped '%s' — it cites an invented identifier", threat.get("title"))
         else:
@@ -186,16 +209,17 @@ async def review_system(
 ) -> List[Dict[str, Any]]:
     """Threats the rules miss, proposed by one LLM call and filtered by a second one.
 
-    When the reviewer keeps none of an answered round, a second round asks the LLM to look
-    wider than what it proposed first.
+    A second, wider round follows (physical, environmental, suppliers, people), with
+    WIDER_PLACES places of its own, or every place when the first round kept nothing.
     """
     by_name = {str(c["name"]).lower(): c for c in components}
     architecture, known = describe_architecture(name, context, components), describe_known(rule_threats)
     kept, proposals = await _review_round(provider, architecture, known, references, by_name, limit)
-    if kept or proposals is None:
+    if proposals is None:
         return kept
-    titles = "\n".join(f"  - {t['title']}" for t in proposals) or "  - none usable"
-    logger.info("AI review: nothing kept, asking again wider")
-    kept, _ = await _review_round(provider, architecture, known, references, by_name, limit,
-                                  widen=WIDEN.replace("<<titles>>", titles))
-    return kept
+    titles = "\n".join(f"  - {t['title']}" for t in proposals) or "  - none"
+    places = WIDER_PLACES if kept else limit
+    logger.info("AI review: wider round, %d place(s)", places)
+    wider, _ = await _review_round(provider, architecture, known + "\n" + titles, references, by_name,
+                                   places, widen=WIDEN.replace("<<titles>>", titles))
+    return kept + wider

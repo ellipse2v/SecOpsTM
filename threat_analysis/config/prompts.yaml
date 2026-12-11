@@ -798,10 +798,13 @@ system_review:
       same component.
     - "useful": 0 to 3, what a design review would gain from it (0 nothing, 1 reminder,
       2 worth a discussion, 3 changes the design).
-    - "flaw": "compromised_start" when the attack starts from a component that is already
-      compromised, "invented_fact" when it needs a fact the architecture does not state (a
-      protocol a component does not speak, a write access, an automatic update), "duplicate"
-      when another proposal makes the same attack on another component, otherwise "none".
+    - "flaw": "compromised_start" when the attacker first needs control of a component of the
+      model ("from the compromised VCS", "an attacker on the A-SMGCS server", "a malicious
+      update already installed"); "invented_fact" when the attack contradicts the
+      architecture (a component sending a protocol none of its flows carries, a link the model
+      does not have), but not for what any implementation of a listed protocol allows (replay
+      of an unauthenticated RTP stream is not invented); "duplicate" when another proposal
+      makes the same attack on another component; otherwise "none".
     - "attack_ids": 0 to 2 ATT&CK IDs copied from that threat's "candidates", only if they
       name what the attacker does in it. [] if none does.
     Then rank them. A panel of security experts will write the threat model of this system
