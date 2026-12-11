@@ -40,8 +40,24 @@ from threat_analysis.core.attack_candidates import filter_attack_ids
 logger = logging.getLogger(__name__)
 
 MIN_USEFUL = 2
-# Asked of the LLM, so that the reviewer has something to choose from.
-PROPOSALS = 5
+# Asked of the LLM, so that the reviewer has something to choose from: at least this many,
+# and always more than the threats a model may keep.
+PROPOSALS = 8
+
+
+# What the reviewer may write when a proposal has no flaw.
+_NO_FLAW = {"none", "no", "false", "null", ""}
+
+
+def _proposals(limit: int) -> int:
+    return max(PROPOSALS, limit + 3)
+# Added to the second proposal round, when the reviewer kept nothing from the first.
+WIDEN = (
+    "- A first pass proposed the threats below and the reviewer kept none of them, as covered "
+    "or not useful. Do not propose them again. Look wider: the components and STRIDE "
+    "categories they leave out, physical and environmental access to the sites, suppliers and "
+    "other third parties, people and procedures, and safety consequences.\n<<titles>>"
+)
 
 
 def describe_architecture(name: str, context: Dict[str, Any], components: Sequence[Dict[str, Any]]) -> str:
@@ -88,7 +104,8 @@ def check_proposals(raw: Any, components: Dict[str, Dict[str, Any]], limit: int)
     for threat in _items(raw):
         details = components.get(str(threat.get("component", "")).strip().lower())
         if details is None or threat.get("category") not in STRIDE_CATEGORIES or not threat.get("title"):
-            logger.info("AI review: dropped '%s' — unknown component or category", threat.get("title"))
+            logger.info("AI review: dropped '%s' — unknown component or category (component=%r, category=%r)",
+                        threat.get("title"), threat.get("component"), threat.get("category"))
         elif contains_placeholder(threat) or cites_cve(threat):
             logger.info("AI review: dropped '%s' — it cites an invented identifier", threat.get("title"))
         else:
@@ -110,7 +127,8 @@ def apply_verdicts(
             useful = int(verdict.get("useful", 0))
         except (TypeError, ValueError):
             useful = 0
-        if useful < MIN_USEFUL or verdict.get("covered") is not False or len(kept) >= limit:
+        flawed = str(verdict.get("flaw") or "none").strip().lower() not in _NO_FLAW
+        if useful < MIN_USEFUL or verdict.get("covered") is not False or flawed or len(kept) >= limit:
             logger.info("AI review: '%s' not kept by the reviewer %s", threat["title"], verdict)
             continue
         allowed = components[threat["component"].lower()].get("attack_candidate_ids", [])
@@ -129,22 +147,22 @@ async def _ask(provider: Any, prompt: str, system_prompt: str, temperature: Any 
     return {}
 
 
-async def review_system(
-    provider: Any, name: str, context: Dict[str, Any], components: Sequence[Dict[str, Any]],
-    rule_threats: Sequence[Dict[str, Any]], limit: int = 3, references: str = "- none",
-) -> List[Dict[str, Any]]:
-    """Threats the rules miss, proposed by one LLM call and filtered by a second one."""
-    by_name = {str(c["name"]).lower(): c for c in components}
-    architecture, known = describe_architecture(name, context, components), describe_known(rule_threats)
+async def _review_round(
+    provider: Any, architecture: str, known: str, references: str, by_name: Dict[str, Dict[str, Any]],
+    limit: int, widen: str = "",
+) -> tuple:
+    """One proposal call and one judgement: (threats kept, proposals judged)."""
     raw = await _ask(
         provider, _get_prompt("system_review", "propose", architecture=architecture, known=known,
-                              references=references, limit=str(PROPOSALS)),
+                              references=references, limit=str(_proposals(limit)), widen=widen),
         _get_prompt("system_review", "propose_system"),
     )
-    proposals = check_proposals(raw, by_name, PROPOSALS)
+    if not raw:
+        return [], None
+    proposals = check_proposals(raw, by_name, _proposals(limit))
     if not proposals:
         logger.warning("AI review: no usable threat in the LLM answer")
-        return []
+        return [], []
     listing = "\n".join(
         json.dumps({"n": n, **{k: t.get(k) for k in ("component", "category", "title", "description")},
                     "candidates": by_name[t["component"].lower()].get("attack_candidates", "")},
@@ -159,4 +177,25 @@ async def review_system(
         logger.warning("AI review: the reviewer did not answer, %d threat(s) left out", len(proposals))
     kept = apply_verdicts(raw, proposals, by_name, limit)
     logger.info("AI review: %d threat(s) proposed, %d kept", len(proposals), len(kept))
+    return kept, proposals
+
+
+async def review_system(
+    provider: Any, name: str, context: Dict[str, Any], components: Sequence[Dict[str, Any]],
+    rule_threats: Sequence[Dict[str, Any]], limit: int = 5, references: str = "- none",
+) -> List[Dict[str, Any]]:
+    """Threats the rules miss, proposed by one LLM call and filtered by a second one.
+
+    When the reviewer keeps none of an answered round, a second round asks the LLM to look
+    wider than what it proposed first.
+    """
+    by_name = {str(c["name"]).lower(): c for c in components}
+    architecture, known = describe_architecture(name, context, components), describe_known(rule_threats)
+    kept, proposals = await _review_round(provider, architecture, known, references, by_name, limit)
+    if kept or proposals is None:
+        return kept
+    titles = "\n".join(f"  - {t['title']}" for t in proposals) or "  - none usable"
+    logger.info("AI review: nothing kept, asking again wider")
+    kept, _ = await _review_round(provider, architecture, known, references, by_name, limit,
+                                  widen=WIDEN.replace("<<titles>>", titles))
     return kept

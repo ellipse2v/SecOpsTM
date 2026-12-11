@@ -36,9 +36,11 @@ def _threat(title="Forged score", component="scores", **extra):
     return {"component": component, "category": "Tampering", "title": title, "description": "d", **extra}
 
 
-def _review(proposals, verdicts):
+def _review(proposals, verdicts, wider=({"threats": []},)):
+    """One round; when it keeps nothing, the wider round answers ``wider``."""
     provider = MagicMock()
-    provider.generate_json = AsyncMock(side_effect=[{"threats": proposals}, {"verdicts": verdicts}])
+    provider.generate_json = AsyncMock(
+        side_effect=[{"threats": proposals}, {"verdicts": verdicts}, *wider, {"verdicts": []}])
     rules = [{"component": "Scores", "stride_category": "Denial of Service", "description": "flood"}]
     return provider, asyncio.run(review_system(provider, "Game", {}, COMPONENTS, rules))
 
@@ -60,10 +62,10 @@ def test_reviewer_rejects_covered_useless_and_unjudged_threats():
     assert [t["title"] for t in kept] == ["d"]
 
 
-def test_only_the_three_best_ranked_are_kept_in_order():
-    order = [4, 2, 0, 1, 3, 2]  # a repeated entry is ignored
-    _, kept = _review([_threat(str(n)) for n in range(5)], [{**OK, "n": n, "useful": 2} for n in order])
-    assert [t["title"] for t in kept] == ["4", "2", "0"]
+def test_only_the_five_best_ranked_are_kept_in_order():
+    order = [6, 4, 2, 0, 1, 3, 5, 2]  # a repeated entry is ignored
+    _, kept = _review([_threat(str(n)) for n in range(7)], [{**OK, "n": n, "useful": 2} for n in order])
+    assert [t["title"] for t in kept] == ["6", "4", "2", "0", "1"]
 
 
 def test_code_drops_unknown_component_category_and_invented_identifiers():
@@ -72,7 +74,8 @@ def test_code_drops_unknown_component_category_and_invented_identifiers():
          _threat(evidence="CVE-2024-XXXX")], [],
     )
     assert kept == []
-    assert provider.generate_json.await_count == 1  # nothing left to judge
+    # Nothing left to judge, then one wider proposal round that brings nothing either.
+    assert provider.generate_json.await_count == 2
 
 
 def test_unreadable_answer_is_asked_again_once():
@@ -80,6 +83,19 @@ def test_unreadable_answer_is_asked_again_once():
     provider.generate_json = AsyncMock(return_value={})
     assert asyncio.run(review_system(provider, "Game", {}, COMPONENTS, [])) == []
     assert provider.generate_json.await_count == 2
+
+
+def test_a_round_that_keeps_nothing_is_followed_by_a_wider_one():
+    provider, kept = _review(
+        [_threat("Replayed score")], [{**OK, "n": 0, "useful": 1}],
+        wider=({"threats": [_threat("Score server room left open", category="Denial of Service")]},
+               {"verdicts": [{**OK, "n": 0, "useful": 2}]}),
+    )
+    assert [t["title"] for t in kept] == ["Score server room left open"]
+    wider_prompt = provider.generate_json.await_args_list[2].args[0]
+    assert "Replayed score" in wider_prompt and "physical and environmental" in wider_prompt
+    first_prompt = provider.generate_json.await_args_list[0].args[0]
+    assert "<<widen>>" not in first_prompt and "Look wider" not in first_prompt
 
 
 def test_architecture_lists_each_flow_once():
@@ -103,3 +119,44 @@ def test_reference_cards_are_optional():
     assert reference_section("Shop", [], {"embedding": {"provider": "google"}}) == "- none"
     with patch("threat_analysis.ai_engine.embedding_factory.get_embeddings", side_effect=ImportError("no model")):
         assert reference_section("Shop", [], {}) == "- none"
+
+
+def test_reviewer_flaws_reject_a_proposal():
+    _, kept = _review(
+        [_threat("from a hacked box"), _threat("invented write access"), _threat("same on another box"),
+         _threat("sound")],
+        [{**OK, "n": 0, "useful": 3, "flaw": "compromised_start"},
+         {**OK, "n": 1, "useful": 3, "flaw": "invented_fact"},
+         {**OK, "n": 2, "useful": 3, "flaw": "duplicate"}, {**OK, "n": 3, "useful": 2, "flaw": "None"}],
+    )
+    assert [t["title"] for t in kept] == ["sound"]
+
+
+def test_more_proposals_are_asked_than_threats_kept():
+    provider = MagicMock()
+    provider.generate_json = AsyncMock(return_value={})
+    asyncio.run(review_system(provider, "Game", {}, COMPONENTS, [], limit=7))
+    assert "At most 10," in " ".join(provider.generate_json.await_args_list[0].args[0].split())
+
+
+def test_a_dropped_proposal_logs_what_the_llm_named(caplog):
+    caplog.set_level("INFO", logger="threat_analysis.core.system_review")
+    _review([_threat(component="Billing")], [])
+    assert "component='Billing'" in caplog.text
+
+
+def test_cached_review_is_stale_when_the_limit_changes(tmp_path):
+    from threat_analysis.core.ai_cache import AIThreatCache
+    from threat_analysis.server.ai_service import AIService
+
+    service = AIService.__new__(AIService)
+    service.ai_config, service.provider, service.profile = {}, MagicMock(), "quality"
+    service._ai_semaphore = asyncio.Semaphore(1)
+    model = MagicMock()
+    model.tm.name = "Game"
+    keys = []
+    cache = MagicMock(spec=AIThreatCache)
+    cache.get.side_effect = lambda key: keys.append(key) or []
+    for limit in (3, 5):
+        asyncio.run(service._review_system(model, {}, [], [], cache, limit))
+    assert keys[0] != keys[1]

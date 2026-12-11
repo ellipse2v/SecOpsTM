@@ -771,6 +771,7 @@ system_review:
     - Leave out anything the list above already covers, even with other words, and anything
       that would be true of any system with the same component types.
     - Do not cite CVEs.
+    <<widen>>
     Answer with JSON only:
     {"threats": [{"component": "exact name", "category": "one STRIDE category, in full",
     "title": "...", "description": "2 sentences: what the attacker does, what it gives them",
@@ -797,6 +798,10 @@ system_review:
       same component.
     - "useful": 0 to 3, what a design review would gain from it (0 nothing, 1 reminder,
       2 worth a discussion, 3 changes the design).
+    - "flaw": "compromised_start" when the attack starts from a component that is already
+      compromised, "invented_fact" when it needs a fact the architecture does not state (a
+      protocol a component does not speak, a write access, an automatic update), "duplicate"
+      when another proposal makes the same attack on another component, otherwise "none".
     - "attack_ids": 0 to 2 ATT&CK IDs copied from that threat's "candidates", only if they
       name what the attacker does in it. [] if none does.
     Then rank them. A panel of security experts will write the threat model of this system
@@ -805,4 +810,4 @@ system_review:
     the attack is realistic and when the impact is serious. It ranks low when it is
     far-fetched, minor, vague, or a variant of one ranked above it.
     JSON only, one entry per threat, best first:
-    {"verdicts": [{"n": 0, "covered": false, "useful": 0, "attack_ids": []}]}
+    {"verdicts": [{"n": 0, "covered": false, "useful": 0, "flaw": "none", "attack_ids": []}]}
