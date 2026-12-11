@@ -164,7 +164,10 @@ class ReportGenerator(ScoringMixin, AIAnalysisMixin, ProjectReportMixin):
             # threat_model in place (element.threats, tm.global_threats_llm), and that
             # method's own collectors are what turn those mutations into AI/LLM entries
             # in all_detailed_threats below.
-            if self.ai_provider:
+            # A caller that passes all_detailed_threats (the global project report) hands
+            # over threats its models already enriched. Its model has no components, so a
+            # review of it can only drop every proposal and waste the LLM calls.
+            if self.ai_provider and all_detailed_threats is None:
                 asyncio.run(self._run_ai_enrichment(threat_model, progress_callback=progress_callback))
 
             if all_detailed_threats is None:
