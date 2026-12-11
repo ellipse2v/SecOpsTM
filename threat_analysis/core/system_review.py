@@ -102,6 +102,10 @@ def describe_architecture(name: str, context: Dict[str, Any], components: Sequen
     return "\n".join(lines)
 
 
+# The judge counts the same event reported at another level as covered, whatever the component.
+ELSEWHERE_HEADER = "Already reported at other levels of the same project (model | component | category | title):"
+
+
 def describe_known(rule_threats: Sequence[Dict[str, Any]]) -> str:
     lines = sorted({
         f"- {t['component']} | {t['stride_category']} | {str(t['description'])[:150]}" for t in rule_threats
@@ -203,14 +207,19 @@ async def _review_round(
 async def review_system(
     provider: Any, name: str, context: Dict[str, Any], components: Sequence[Dict[str, Any]],
     rule_threats: Sequence[Dict[str, Any]], limit: int = 5, references: str = "- none",
+    elsewhere: Sequence[str] = (),
 ) -> List[Dict[str, Any]]:
     """Threats the rules miss, proposed by one LLM call and filtered by a second one.
 
     A second, wider round follows (physical, environmental, suppliers, people), with
     WIDER_PLACES places of its own, or every place when the first round kept nothing.
+    ``elsewhere`` lists what the review already reported at other levels of the same
+    project ("- model | component | category | title"): the same event is not reported twice.
     """
     by_name = {str(c["name"]).lower(): c for c in components}
     architecture, known = describe_architecture(name, context, components), describe_known(rule_threats)
+    if elsewhere:
+        known += f"\n\n{ELSEWHERE_HEADER}\n" + "\n".join(elsewhere)
     kept, proposals = await _review_round(provider, architecture, known, references, by_name, limit)
     if proposals is None:
         return kept

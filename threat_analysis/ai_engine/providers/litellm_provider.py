@@ -185,6 +185,8 @@ class LiteLLMProvider(BaseLLMProvider):
             ):
                 if isinstance(chunk, dict):
                     return scrub_placeholders(chunk)
+            # generate_content logged why; say which step lost its answer.
+            logging.warning("CISO triage: no usable answer from the LLM, triage left out")
             return {}
         except Exception as exc:
             logging.error("CISO triage generation failed: %s", exc)
