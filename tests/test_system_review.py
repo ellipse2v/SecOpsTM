@@ -92,9 +92,9 @@ def test_a_wider_round_follows_with_places_of_its_own():
     # The first round kept one: the wider round gets WIDER_PLACES (2) places.
     assert [t["title"] for t in kept] == ["Replayed score", "Physical 0", "Physical 1"]
     wider_prompt = provider.generate_json.await_args_list[2].args[0]
-    assert "Replayed score" in wider_prompt and "physical and environmental" in wider_prompt
+    assert "Replayed score" in wider_prompt and "physical access to the sites" in wider_prompt
     first_prompt = provider.generate_json.await_args_list[0].args[0]
-    assert "<<widen>>" not in first_prompt and "physical and environmental" not in first_prompt
+    assert "<<widen>>" not in first_prompt and "physical access to the sites" not in first_prompt
 
 
 def test_the_wider_round_gets_every_place_when_the_first_kept_nothing():

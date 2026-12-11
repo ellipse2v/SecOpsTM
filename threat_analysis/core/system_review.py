@@ -61,15 +61,8 @@ def _first_sentence(text: Any) -> str:
 
 def _proposals(limit: int) -> int:
     return max(PROPOSALS, limit + 3)
-# A second round, always asked, with places of its own: the first round fills every place
-# with network attacks, and the control tower runs never got a physical or supplier threat.
-WIDEN = (
-    "- This round is only about what a network-centred review leaves out: physical and "
-    "environmental access to the sites and equipment (intrusion, theft, sabotage, laser, "
-    "drones, jamming, interference, power, fire), suppliers and other third parties (failing "
-    "or acting against the system), people and procedures (absence, error, insiders), and the "
-    "safety consequences. Do not propose these again:\n<<titles>>"
-)
+# A second round, always asked, with its own prompt (system_review.propose_wider) and places
+# of its own: the first round fills every place with network attacks.
 # Places of the wider round when the first one kept threats; all places when it kept none.
 WIDER_PLACES = 2
 # The propose rules forbid starting from a compromised component; the reviewer misses it.
@@ -172,12 +165,12 @@ async def _ask(provider: Any, prompt: str, system_prompt: str, temperature: Any 
 
 async def _review_round(
     provider: Any, architecture: str, known: str, references: str, by_name: Dict[str, Dict[str, Any]],
-    limit: int, widen: str = "",
+    limit: int, prompt: str = "propose",
 ) -> tuple:
     """One proposal call and one judgement: (threats kept, proposals judged)."""
     raw = await _ask(
-        provider, _get_prompt("system_review", "propose", architecture=architecture, known=known,
-                              references=references, limit=str(_proposals(limit)), widen=widen),
+        provider, _get_prompt("system_review", prompt, architecture=architecture, known=known,
+                              references=references, limit=str(_proposals(limit))),
         _get_prompt("system_review", "propose_system"),
     )
     if not raw:
@@ -217,9 +210,10 @@ async def review_system(
     kept, proposals = await _review_round(provider, architecture, known, references, by_name, limit)
     if proposals is None:
         return kept
-    titles = "\n".join(f"  - {t['title']}" for t in proposals) or "  - none"
+    # What the first round proposed counts as known: the wider round must not repeat it.
+    first = "\n".join(f"- {t['component']} | {t['category']} | {t['title']}" for t in proposals)
     places = WIDER_PLACES if kept else limit
     logger.info("AI review: wider round, %d place(s)", places)
-    wider, _ = await _review_round(provider, architecture, known + "\n" + titles, references, by_name,
-                                   places, widen=WIDEN.replace("<<titles>>", titles))
+    wider, _ = await _review_round(provider, architecture, "\n".join(filter(None, (known, first))),
+                                   references, by_name, places, prompt="propose_wider")
     return kept + wider

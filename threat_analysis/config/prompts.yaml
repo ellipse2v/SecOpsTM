@@ -771,11 +771,40 @@ system_review:
     - Leave out anything the list above already covers, even with other words, and anything
       that would be true of any system with the same component types.
     - Do not cite CVEs.
-    <<widen>>
     Answer with JSON only:
     {"threats": [{"component": "exact name", "category": "one STRIDE category, in full",
     "title": "...", "description": "2 sentences: what the attacker does, what it gives them",
     "attack_scenario": "3 short steps", "evidence": "the flow or data that allows it",
+    "business_impact": {"severity": "Critical|High|Medium|Low"},
+    "likelihood": "Low|Medium|High", "mitigations": ["1 to 3 concrete design changes"]}]}
+
+  propose_wider: |
+    # Architecture (complete: nothing else is known about the system)
+    <<architecture>>
+
+    # Threats already reported, by the rule engine and by a first review
+    <<known>>
+
+    # Task
+    A first review looked at what attackers can do through the components and flows above.
+    Your review covers what it leaves out: events that do not travel through a dataflow.
+    List at most <<limit>> threats, most important first, from these families:
+    - physical access to the sites, rooms and equipment the boundaries describe;
+    - the environment and natural or accidental hazards around them;
+    - failures of suppliers, operators and services the system depends on (a failure,
+      not only an attack);
+    - people and organisation: absence, error, insiders, procedures.
+    Rules:
+    - Each threat must hit a named component of the architecture, and say what the system
+      loses (a STRIDE category) and the consequence for what the system is for.
+    - The cause may come from outside the model (a person on site, the weather, a supplier),
+      but it must be plausible for this kind of system and its locations.
+    - Leave out anything the list above already covers, and network attacks.
+    - Do not cite CVEs.
+    Answer with JSON only:
+    {"threats": [{"component": "exact name", "category": "one STRIDE category, in full",
+    "title": "...", "description": "2 sentences: what happens, what the system loses",
+    "attack_scenario": "3 short steps", "evidence": "the component, site or dependency concerned",
     "business_impact": {"severity": "Critical|High|Medium|Low"},
     "likelihood": "Low|Medium|High", "mitigations": ["1 to 3 concrete design changes"]}]}
 
