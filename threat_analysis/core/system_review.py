@@ -55,6 +55,10 @@ def _names_a_third_party(threat: Dict[str, Any]) -> bool:
     return any(word in text for word in ("supplier", "vendor", "third-party", "third party", "contractor"))
 
 
+def _no_adversary(threat: Dict[str, Any]) -> bool:
+    return str(threat.get("adversary", "")).strip().lower() in ("false", "no", "none")
+
+
 def _first_sentence(text: Any) -> str:
     return str(text or "").split(". ")[0]
 
@@ -64,7 +68,7 @@ def _proposals(limit: int) -> int:
 # A second round, always asked, with its own prompt (system_review.propose_wider) and places
 # of its own: the first round fills every place with network attacks.
 # Places of the wider round when the first one kept threats; all places when it kept none.
-WIDER_PLACES = 2
+WIDER_PLACES = 4
 # The propose rules forbid starting from a compromised component; the reviewer misses it.
 # A compromised supplier is a valid start (a third party); a compromised component is not.
 _COMPROMISED_START = re.compile(
@@ -216,4 +220,6 @@ async def review_system(
     logger.info("AI review: wider round, %d place(s)", places)
     wider, _ = await _review_round(provider, architecture, "\n".join(filter(None, (known, first))),
                                    references, by_name, places, prompt="propose_wider")
+    # A failure or an accident has no attacker, so no ATT&CK technique (a cut fibre is not T1498).
+    wider = [{**t, "attack_ids": []} if _no_adversary(t) else t for t in wider]
     return kept + wider

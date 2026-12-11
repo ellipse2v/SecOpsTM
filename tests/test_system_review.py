@@ -86,11 +86,11 @@ def test_unreadable_answer_is_asked_again_once():
 
 
 def test_a_wider_round_follows_with_places_of_its_own():
-    wider = ({"threats": [_threat(f"Physical {n}", category="Denial of Service") for n in range(4)]},
-             {"verdicts": [{**OK, "n": n, "useful": 2} for n in range(4)]})
+    wider = ({"threats": [_threat(f"Physical {n}", category="Denial of Service") for n in range(6)]},
+             {"verdicts": [{**OK, "n": n, "useful": 2} for n in range(6)]})
     provider, kept = _review([_threat("Replayed score")], [{**OK, "n": 0, "useful": 2}], wider=wider)
-    # The first round kept one: the wider round gets WIDER_PLACES (2) places.
-    assert [t["title"] for t in kept] == ["Replayed score", "Physical 0", "Physical 1"]
+    # The first round kept one: the wider round gets WIDER_PLACES (4) places.
+    assert [t["title"] for t in kept] == ["Replayed score", "Physical 0", "Physical 1", "Physical 2", "Physical 3"]
     wider_prompt = provider.generate_json.await_args_list[2].args[0]
     assert "Replayed score" in wider_prompt and "physical access to the sites" in wider_prompt
     first_prompt = provider.generate_json.await_args_list[0].args[0]
@@ -176,3 +176,10 @@ def test_cached_review_is_stale_when_the_limit_changes(tmp_path):
     for limit in (3, 5):
         asyncio.run(service._review_system(model, {}, [], [], cache, limit))
     assert keys[0] != keys[1]
+
+
+def test_a_failure_of_the_wider_round_gets_no_technique():
+    wider = ({"threats": [_threat("Cut fibre", adversary="false"), _threat("Cable cut on purpose", adversary=True)]},
+             {"verdicts": [{**OK, "n": n, "useful": 2, "attack_ids": ["T1565"]} for n in range(2)]})
+    _, kept = _review([_threat("Weak")], [{**OK, "n": 0, "useful": 1}], wider=wider)
+    assert [(t["title"], t["attack_ids"]) for t in kept] == [("Cut fibre", []), ("Cable cut on purpose", ["T1565"])]
