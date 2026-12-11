@@ -31,6 +31,7 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 from typing import Any, Dict, List, Sequence
 
 from threat_analysis.ai_engine.prompt_loader import get as _get_prompt
@@ -40,8 +41,40 @@ from threat_analysis.core.attack_candidates import filter_attack_ids
 logger = logging.getLogger(__name__)
 
 MIN_USEFUL = 2
-# Asked of the LLM, so that the reviewer has something to choose from.
-PROPOSALS = 5
+# Asked of the LLM, so that the reviewer has something to choose from: at least this many,
+# and always more than the threats a model may keep.
+PROPOSALS = 8
+
+
+# What the reviewer may write when a proposal has no flaw.
+_NO_FLAW = {"none", "no", "false", "null", ""}
+
+
+def _names_a_third_party(threat: Dict[str, Any]) -> bool:
+    text = f"{threat.get('title', '')} {threat.get('description', '')}".lower()
+    return any(word in text for word in ("supplier", "vendor", "third-party", "third party", "contractor"))
+
+
+def _no_adversary(threat: Dict[str, Any]) -> bool:
+    return str(threat.get("adversary", "")).strip().lower() in ("false", "no", "none")
+
+
+def _first_sentence(text: Any) -> str:
+    return str(text or "").split(". ")[0]
+
+
+def _proposals(limit: int) -> int:
+    return max(PROPOSALS, limit + 3)
+# A second round, always asked, with its own prompt (system_review.propose_wider) and places
+# of its own: the first round fills every place with network attacks.
+# Places of the wider round when the first one kept threats; all places when it kept none.
+WIDER_PLACES = 4
+# The propose rules forbid starting from a compromised component; the reviewer misses it.
+# A compromised supplier is a valid start (a third party); a compromised component is not.
+_COMPROMISED_START = re.compile(
+    r"\b(?:from|on|via|through|using|controls?|controlling) (?:an? |the )?(?:already )?compromised\b"
+    r"|\balready[- ]compromised\b|\bhaving compromised\b|\bafter compromising\b",
+    re.IGNORECASE)
 
 
 def describe_architecture(name: str, context: Dict[str, Any], components: Sequence[Dict[str, Any]]) -> str:
@@ -88,7 +121,11 @@ def check_proposals(raw: Any, components: Dict[str, Dict[str, Any]], limit: int)
     for threat in _items(raw):
         details = components.get(str(threat.get("component", "")).strip().lower())
         if details is None or threat.get("category") not in STRIDE_CATEGORIES or not threat.get("title"):
-            logger.info("AI review: dropped '%s' — unknown component or category", threat.get("title"))
+            logger.info("AI review: dropped '%s' — unknown component or category (component=%r, category=%r)",
+                        threat.get("title"), threat.get("component"), threat.get("category"))
+        elif _COMPROMISED_START.search(f"{threat.get('title', '')}. {_first_sentence(threat.get('description'))}") \
+                and not _names_a_third_party(threat):
+            logger.info("AI review: dropped '%s' — it starts from a compromised component", threat.get("title"))
         elif contains_placeholder(threat) or cites_cve(threat):
             logger.info("AI review: dropped '%s' — it cites an invented identifier", threat.get("title"))
         else:
@@ -110,7 +147,8 @@ def apply_verdicts(
             useful = int(verdict.get("useful", 0))
         except (TypeError, ValueError):
             useful = 0
-        if useful < MIN_USEFUL or verdict.get("covered") is not False or len(kept) >= limit:
+        flawed = str(verdict.get("flaw") or "none").strip().lower() not in _NO_FLAW
+        if useful < MIN_USEFUL or verdict.get("covered") is not False or flawed or len(kept) >= limit:
             logger.info("AI review: '%s' not kept by the reviewer %s", threat["title"], verdict)
             continue
         allowed = components[threat["component"].lower()].get("attack_candidate_ids", [])
@@ -129,22 +167,22 @@ async def _ask(provider: Any, prompt: str, system_prompt: str, temperature: Any 
     return {}
 
 
-async def review_system(
-    provider: Any, name: str, context: Dict[str, Any], components: Sequence[Dict[str, Any]],
-    rule_threats: Sequence[Dict[str, Any]], limit: int = 3, references: str = "- none",
-) -> List[Dict[str, Any]]:
-    """Threats the rules miss, proposed by one LLM call and filtered by a second one."""
-    by_name = {str(c["name"]).lower(): c for c in components}
-    architecture, known = describe_architecture(name, context, components), describe_known(rule_threats)
+async def _review_round(
+    provider: Any, architecture: str, known: str, references: str, by_name: Dict[str, Dict[str, Any]],
+    limit: int, prompt: str = "propose",
+) -> tuple:
+    """One proposal call and one judgement: (threats kept, proposals judged)."""
     raw = await _ask(
-        provider, _get_prompt("system_review", "propose", architecture=architecture, known=known,
-                              references=references, limit=str(PROPOSALS)),
+        provider, _get_prompt("system_review", prompt, architecture=architecture, known=known,
+                              references=references, limit=str(_proposals(limit))),
         _get_prompt("system_review", "propose_system"),
     )
-    proposals = check_proposals(raw, by_name, PROPOSALS)
+    if not raw:
+        return [], None
+    proposals = check_proposals(raw, by_name, _proposals(limit))
     if not proposals:
         logger.warning("AI review: no usable threat in the LLM answer")
-        return []
+        return [], []
     listing = "\n".join(
         json.dumps({"n": n, **{k: t.get(k) for k in ("component", "category", "title", "description")},
                     "candidates": by_name[t["component"].lower()].get("attack_candidates", "")},
@@ -159,4 +197,29 @@ async def review_system(
         logger.warning("AI review: the reviewer did not answer, %d threat(s) left out", len(proposals))
     kept = apply_verdicts(raw, proposals, by_name, limit)
     logger.info("AI review: %d threat(s) proposed, %d kept", len(proposals), len(kept))
-    return kept
+    return kept, proposals
+
+
+async def review_system(
+    provider: Any, name: str, context: Dict[str, Any], components: Sequence[Dict[str, Any]],
+    rule_threats: Sequence[Dict[str, Any]], limit: int = 5, references: str = "- none",
+) -> List[Dict[str, Any]]:
+    """Threats the rules miss, proposed by one LLM call and filtered by a second one.
+
+    A second, wider round follows (physical, environmental, suppliers, people), with
+    WIDER_PLACES places of its own, or every place when the first round kept nothing.
+    """
+    by_name = {str(c["name"]).lower(): c for c in components}
+    architecture, known = describe_architecture(name, context, components), describe_known(rule_threats)
+    kept, proposals = await _review_round(provider, architecture, known, references, by_name, limit)
+    if proposals is None:
+        return kept
+    # What the first round proposed counts as known: the wider round must not repeat it.
+    first = "\n".join(f"- {t['component']} | {t['category']} | {t['title']}" for t in proposals)
+    places = WIDER_PLACES if kept else limit
+    logger.info("AI review: wider round, %d place(s)", places)
+    wider, _ = await _review_round(provider, architecture, "\n".join(filter(None, (known, first))),
+                                   references, by_name, places, prompt="propose_wider")
+    # A failure or an accident has no attacker, so no ATT&CK technique (a cut fibre is not T1498).
+    wider = [{**t, "attack_ids": []} if _no_adversary(t) else t for t in wider]
+    return kept + wider
