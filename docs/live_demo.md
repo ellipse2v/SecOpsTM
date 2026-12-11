@@ -10,6 +10,8 @@ demo files.
 | `advanced-cloud-webapp` | `threatModel_Template/Advanced_Cloud_WebApp/model.md` |
 | `on-prem-enterprise-network` | `threatModel_Template/On-Prem_Enterprise_Network/model.md` |
 | `air-traffic-control` | `threatModel_Template/Air_Traffic_Control/model.md` |
+| `air-traffic-control-multilevel` | `threatModel_Template/projects/air_traffic_control/` (project) |
+| `control-tower-multilevel` | `threatModel_Template/projects/control_tower/` (project) |
 | `px4-drone` | `threatModel_Template/PX4_Drone/model.md` |
 | `radar-network` | `threatModel_Template/Radar_Network/model.md` |
 | `ship-radar` | `threatModel_Template/Ship_Radar/model.md` |
@@ -37,7 +39,10 @@ python tooling/build_demo_site.py --out site   # then open site/index.html
 ```
 
 `--import` copies the report and diagram under stable names, rewrites the
-diagram's "Open in the full report" links, and keeps the run's `model.md`. The
+diagram's "Open in the full report" links, and keeps the run's `model.md`. For a
+project demo, generate with `secopstm --project <folder>` and import the
+`output/<timestamp>` folder: `--import` copies the diagram and report of every
+level (without `gdaf/`, `afb/` and `debug/`) and replaces the previous pinned tree. The
 demo's card on the index page then reads "pinned report" instead of "rule engine
 only".
 
