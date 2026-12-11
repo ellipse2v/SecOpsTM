@@ -32,6 +32,7 @@ techniques, and a few anchors so every STRIDE category has a valid choice.
 
 from __future__ import annotations
 
+import re
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Set, Tuple
 
 from threat_analysis.core.asset_technique_mapper import AssetTechniqueMapper
@@ -148,6 +149,11 @@ def format_candidates(candidates: Sequence[Tuple[str, str]]) -> str:
     return "\n".join(lines) or "- none"
 
 
+# The candidates are shown to the LLM as "T1565 Data Manipulation [impact]", and it may
+# answer with the same line: the ID is its first word.
+_LEADING_ID = re.compile(r"^(T\d{4}(?:\.\d{3})?)\b")
+
+
 def _family(tech_id: str) -> str:
     return tech_id.split(".", 1)[0]
 
@@ -165,6 +171,9 @@ def filter_attack_ids(ids: Any, allowed: Iterable[str]) -> Tuple[List[str], List
     dropped: List[str] = []
     for raw in ids if isinstance(ids, list) else []:
         tech_id = str(raw).strip().upper()
+        leading = _LEADING_ID.match(tech_id)
+        if leading:
+            tech_id = leading.group(1)
         if tech_id in kept:
             continue
         if tech_id in names and (tech_id in allowed_set or _family(tech_id) in families):

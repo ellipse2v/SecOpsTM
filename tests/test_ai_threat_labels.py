@@ -92,6 +92,17 @@ def test_filter_keeps_listed_ids_and_their_family():
     assert ac.filter_attack_ids(None, ["T1190"]) == ([], [])
 
 
+def test_filter_reads_the_id_of_a_candidate_line_copied_with_its_name():
+    # The candidates are shown as "T1565 Data Manipulation [impact]"; the reviewer of the
+    # control tower project answered with "T1565 Data Manipulation", and lost every ID.
+    kept, dropped = ac.filter_attack_ids(
+        ["T1565 Data Manipulation", "T1021.001 Remote Desktop Protocol", "Valid Accounts"],
+        ["T1565", "T1021"],
+    )
+    assert kept == ["T1565", "T1021.001"]
+    assert dropped == ["VALID ACCOUNTS"]
+
+
 # --- reference examples -----------------------------------------------------
 
 def _examples():
