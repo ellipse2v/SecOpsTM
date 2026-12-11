@@ -103,6 +103,12 @@ def test_filter_reads_the_id_of_a_candidate_line_copied_with_its_name():
     assert dropped == ["VALID ACCOUNTS"]
 
 
+def test_filter_reads_a_dot_000_suffix_as_the_technique_itself():
+    # Second control tower run: the reviewer wrote "T1557.000" and the threat lost its technique.
+    assert ac.filter_attack_ids(["T1557.000", "T1565.000 Data Manipulation"], ["T1557", "T1565"]) == (
+        ["T1557", "T1565"], [])
+
+
 # --- reference examples -----------------------------------------------------
 
 def _examples():

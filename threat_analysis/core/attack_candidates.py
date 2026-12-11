@@ -174,6 +174,9 @@ def filter_attack_ids(ids: Any, allowed: Iterable[str]) -> Tuple[List[str], List
         leading = _LEADING_ID.match(tech_id)
         if leading:
             tech_id = leading.group(1)
+        # "T1557.000" is not a sub-technique: the reviewer means the technique itself.
+        if tech_id.endswith(".000"):
+            tech_id = tech_id[:-4]
         if tech_id in kept:
             continue
         if tech_id in names and (tech_id in allowed_set or _family(tech_id) in families):
