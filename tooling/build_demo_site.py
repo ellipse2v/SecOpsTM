@@ -29,11 +29,13 @@ linked to each other, entered through ``main_diagram.html``.
 A demo can instead be pinned to reports you generated yourself (for
 example with the AI enrichment on, which CI cannot do without an API key):
 put them in ``docs/demo/<slug>/`` and the build copies them as they are
-instead of regenerating. ``--import`` does that copy from an output folder.
+instead of regenerating. ``--import`` does that copy from an output folder; for a
+project it copies the pages of every level.
 
 Usage:
     python tooling/build_demo_site.py --out site
     python tooling/build_demo_site.py --import advanced-cloud-webapp output/2026-11-02_21-18-05
+    python tooling/build_demo_site.py --import control-tower-multilevel output/2026-12-11_19-23-22
     python tooling/build_demo_site.py --unpin advanced-cloud-webapp
 """
 
@@ -141,11 +143,14 @@ def _copy_pair(report: Path, diagram: Path, dest: Path) -> None:
 
 
 def pinned_dir(demo: dict) -> Path | None:
-    """docs/demo/<slug>/ when it holds a pinned report.html + diagram.html."""
-    if "project" in demo:
-        return None  # project demos are always regenerated
+    """docs/demo/<slug>/ when it holds a pinned report and diagram.
+
+    A project demo is pinned when the folder holds its entry pages (``diagram`` and
+    ``report``), with the pages of every level below them.
+    """
     folder = PINNED_DIR / demo["slug"]
-    if (folder / "report.html").is_file() and (folder / "diagram.html").is_file():
+    pages = (demo["diagram"], demo["report"]) if "project" in demo else ("report.html", "diagram.html")
+    if all((folder / page).is_file() for page in pages):
         return folder
     return None
 
@@ -155,9 +160,25 @@ _PROJECT_SKIPPED_DIRS = {"gdaf", "afb", "debug"}
 _PROJECT_KEPT_SUFFIXES = {".html", ".md", ".css", ".js", ".svg", ".png", ".woff", ".woff2"}
 
 
+def _copy_project_tree(tree: Path, dest: Path) -> None:
+    """Copy the pages of a project output folder, and what they load, to dest."""
+    for path in sorted(tree.rglob("*")):
+        rel = path.relative_to(tree)
+        if not path.is_file() or _PROJECT_SKIPPED_DIRS & set(rel.parts[:-1]) or path.suffix not in _PROJECT_KEPT_SUFFIXES:
+            continue
+        target = dest / rel
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(path, target)
+
+
 def build_project_demo(demo: dict, out: Path) -> None:
     """Multi-model project (main.md + submodel=): every level's diagram and report."""
     dest = out / demo["slug"]
+    pinned = pinned_dir(demo)
+    if pinned is not None:
+        print(f"= {demo['slug']}: using pinned reports from {pinned.relative_to(REPO_ROOT)}", flush=True)
+        shutil.copytree(pinned, dest)
+        return
     project = REPO_ROOT / demo["project"]
     before = _run_dirs()
     cmd = [sys.executable, "-m", "threat_analysis", "--project", demo["project"], "--no-rag"]
@@ -169,13 +190,7 @@ def build_project_demo(demo: dict, out: Path) -> None:
     if len(trees) != 1:
         raise RuntimeError(f"could not find the output folder of {demo['project']}: {new_dirs}")
     tree = trees[0]
-    for path in sorted(tree.rglob("*")):
-        rel = path.relative_to(tree)
-        if not path.is_file() or _PROJECT_SKIPPED_DIRS & set(rel.parts[:-1]) or path.suffix not in _PROJECT_KEPT_SUFFIXES:
-            continue
-        target = dest / rel
-        target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(path, target)
+    _copy_project_tree(tree, dest)
     for page in (demo["diagram"], demo["report"]):
         if not (dest / page).is_file():
             raise RuntimeError(f"{demo['slug']}: {page} was not generated")
@@ -222,10 +237,11 @@ def _demo(slug: str) -> dict:
 def import_run(slug: str, run_dir: Path) -> None:
     """Pin the report + diagram of one secopstm output folder to a demo."""
     demo = _demo(slug)
-    if "project" in demo:
-        raise SystemExit(f"{slug} is a multi-model project: it is always regenerated, not pinned.")
     run_dir = run_dir.resolve()
     dest = PINNED_DIR / slug
+    if "project" in demo:
+        _import_project(demo, run_dir, dest)
+        return
     _copy_pair(_single(run_dir, "stride_mitre_report_*.html"),
                _single(run_dir, "tm_diagram_*.html"), dest)
     # Keep the model the reports were generated from, if the run saved it.
@@ -233,6 +249,21 @@ def import_run(slug: str, run_dir: Path) -> None:
     if model.is_file():
         shutil.copyfile(model, dest / "model.md")
     print(f"Pinned {run_dir} to {dest.relative_to(REPO_ROOT)}. Commit that folder to publish it.")
+
+
+def _import_project(demo: dict, run_dir: Path, dest: Path) -> None:
+    """Pin every level of a project run: output/<timestamp> or its project folder."""
+    tree = run_dir / Path(demo["project"]).name
+    if not tree.is_dir():
+        tree = run_dir
+    missing = [page for page in (demo["diagram"], demo["report"]) if not (tree / page).is_file()]
+    if missing:
+        raise SystemExit(f"{tree} is not an output of {demo['project']}: no {', '.join(missing)}")
+    # A pinned tree replaces the previous one whole: a level that no longer exists must go.
+    if dest.exists():
+        shutil.rmtree(dest)
+    _copy_project_tree(tree, dest)
+    print(f"Pinned {tree} to {dest.relative_to(REPO_ROOT)}. Commit that folder to publish it.")
 
 
 def unpin(slug: str) -> None:
