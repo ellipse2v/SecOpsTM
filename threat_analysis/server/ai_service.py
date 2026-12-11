@@ -41,6 +41,7 @@ from threat_analysis.ai_engine.ai_runtime import (
     select_provider,
 )
 from threat_analysis.ai_engine.rag_service import RAGThreatGenerator
+from threat_analysis.ai_engine.prompt_loader import section as _get_prompt_section
 from threat_analysis.core.system_review import review_system
 from threat_analysis.core.threat_knowledge import reference_section
 from threat_analysis.ai_engine.providers.base_provider import BaseLLMProvider
@@ -978,7 +979,7 @@ class AIService:
         if system_scope:
             await self._review_system(
                 threat_model, context, [(e, _build_component_details(e)) for e in all_elements],
-                rule_threats, cache, int(gen_cfg.get("max_system_threats", 3)),
+                rule_threats, cache, int(gen_cfg.get("max_system_threats", 5)),
             )
             for element in all_elements:
                 await _update_progress(str(element.name))
@@ -1161,8 +1162,10 @@ class AIService:
         details = [d for _, d in elements]
         name = str(threat_model.tm.name)
         use_cards = bool((self.ai_config.get("threat_generation") or {}).get("reference_cards", False))
+        # The limit and the prompts change the answer: a cached review made with others is stale.
         key = AIThreatCache.compute_hash({"system": name, "context": str(context), "components": details,
-                                          "reference_cards": use_cards})
+                                          "reference_cards": use_cards, "limit": limit,
+                                          "prompts": _get_prompt_section("system_review")})
         threats = cache.get(key)
         if threats is None:
             try:

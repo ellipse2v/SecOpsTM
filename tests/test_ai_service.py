@@ -922,7 +922,7 @@ def test_ai_threats_that_repeat_a_rule_or_each_other_are_dropped(ai_service):
 
 
 def test_system_scope_attaches_reviewed_threats(ai_service):
-    """ai_scope: system — two calls for the whole model, no per-component generation."""
+    """ai_scope: system — a few calls for the whole model, no per-component generation."""
     from threat_analysis.core.models_module import ThreatModel
 
     model = ThreatModel("Game", "A game")
@@ -936,6 +936,7 @@ def test_system_scope_attaches_reviewed_threats(ai_service):
     ai_service.provider.generate_json = AsyncMock(side_effect=[
         {"threats": [{"component": "Scores", "category": "Tampering", "title": "Forged score", "description": "d"}]},
         {"verdicts": [{"n": 0, "covered": False, "useful": 3, "attack_ids": []}]},
+        {"threats": []},  # the wider round finds nothing more
     ])
 
     asyncio.run(ai_service._enrich_with_ai_threats(model))
