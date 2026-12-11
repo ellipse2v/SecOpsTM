@@ -67,3 +67,29 @@ on the aerodrome network, and drones over the camera mast (report section 6.3).
 Rule-engine weaknesses seen on this model: "unpatched software" on a telephone landline and on the
 GNSS satellites, stolen-account spoofing of the pilot, and no camera-specific threats (blinding,
 replayed video) beyond man in the middle. The LLM run is expected to cover part of these.
+
+## With the LLM (NVIDIA NIM, Nemotron)
+
+Seven runs on the same model, on 2026-12-11, each with the system review improved. The 379 rule
+threats never change. SESAR scores are found / partly / missed, out of 22. Claude judged them from
+the threat texts, and no expert has reviewed them yet.
+
+| Run | Change | Time | LLM calls | AI threats | SESAR |
+|---|---|---|---|---|---|
+| Rules only | - | 10 s | 0 | 0 | 10 / 4 / 8 |
+| 1 | Baseline: 3 threats per model | 12 min 23 | 60 | 15 | 10 / 4 / 8 |
+| 2 | No review of the empty global model, ATT&CK IDs given with a name | 9 min 32 | 59 | 15 | 10 / 4 / 8 |
+| 3 | `.000` IDs; 5 threats per model | 12 min 11 | 59 | 20 | 10 / 4 / 8 |
+| 4 | 8 proposals, flaws given by the reviewer | 13 min 24 | 61 | 19 | 10 / 4 / 8 |
+| 5 | Wider question always asked | 21 min 45 | 69 | 26 | 11 / 3 / 8 |
+| 6 | Wider question in its own prompt | 21 min 58 | 69 (1 failed) | 29 | 11 / 6 / 5 |
+| 7 | 4 places for the wider question, no technique for a failure | 19 min 33 | 74 | 39 | 14 / 6 / 2 |
+
+Run 7 adds telecom failure (a fibre cut between the aerodrome and the remote tower centre),
+supplier failure (the sole vendor of the data concentrator stops), theft (voice recording tapes
+lost in transport) and hardware tampering (lighting regulators rewired in their field vaults).
+Blockade of facilities and personnel availability are still missed, and so are laser and drones.
+
+There is one run per row, so part of each difference is chance. The wider question was designed
+after reading the SESAR threats the rules miss, so the last scores do not validate it on their own.
+It needs a test on another model.
