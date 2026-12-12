@@ -52,7 +52,9 @@ def test_every_case_has_a_model_and_a_sourced_ground_truth():
         truth = bench.load_ground_truth(case)
         model = bench.REPO_ROOT / truth["model"]
         assert model.exists() and model.parent.parent.name == "threatModel_Template"
-        assert "spacesec26-67.pdf" in truth["source"]
+        if not truth.get("held_out"):
+            assert "spacesec26-67.pdf" in truth["source"]
+        assert "http" in truth["source"]  # every case cites where its ground truth comes from
         assert truth.get("attack") or truth.get("sparta")
     viasat = bench.load_ground_truth(bench.FIXTURES / "viasat_kasat")
     assert len(viasat["attack"]) == 27  # Table IV of the paper
@@ -77,3 +79,17 @@ def test_sparta_regression_floors(monkeypatch):
     defcon = bench.run_case(bench.FIXTURES / "defcon30_memory", use_ai=False).sparta
     assert len(defcon.found) >= 11
     assert defcon.precision >= 0.35
+
+
+def test_held_out_space_cases_are_frozen_and_scored(monkeypatch):
+    """Held-out cases (2026-12-12), first run without LLM, before any rule written for them:
+    ROSAT 1998 ATT&CK 7/9 (precision 13%), SPARTA 2/4 (only the two deprecated impacts);
+    OPS-SAT CYSAT 2023 SPARTA 1/6 (LM-0002). Floors only: never tune rules on these cases."""
+    monkeypatch.setattr(sys, "argv", [sys.argv[0]])
+    for name in ("rosat_1998", "opssat_cysat2023"):
+        assert bench.load_ground_truth(bench.FIXTURES / name)["held_out"] is True
+    rosat = bench.run_case(bench.FIXTURES / "rosat_1998", use_ai=False)
+    assert len(rosat.attack.found) >= 7
+    assert len(rosat.sparta.found) >= 2
+    opssat = bench.run_case(bench.FIXTURES / "opssat_cysat2023", use_ai=False)
+    assert len(opssat.sparta.found) >= 1

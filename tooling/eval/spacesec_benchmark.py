@@ -23,6 +23,12 @@ tooling/eval/fixtures/spacesec26/<case>/ground_truth.yaml whose ``model`` key po
 bundled template (threatModel_Template/Satellite_Broadband_Network for Viasat,
 threatModel_Template/Spacecraft_Flight_Software for DEF CON 30):
 
+Two more cases are held out (``held_out: true``): ROSAT 1998 (Ear et al., arXiv 2512.02414,
+ATT&CK + SPARTA) and the OPS-SAT CYSAT 2023 hack (Aerospace Corporation SPARTA analysis).
+Their models (threatModel_Template/ROSAT_Ground_Intrusion, OPS_SAT_Hosted_Payload) were
+written from the architecture only and their ground truth frozen before the first run; no
+rule may be written while looking at them. They measure whether the rules generalize.
+
 - ATT&CK: techniques of the STRIDE threats (what ``--stdout`` prints) plus the techniques
   of the GDAF attack paths. Sub-techniques count for their parent (T1542.003 -> T1542).
 - SPARTA: SPARTA techniques of the GDAF attack paths, against the paper's Tables I and II.
