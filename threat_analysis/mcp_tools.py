@@ -89,12 +89,16 @@ def run_analysis(model_file: Path, use_ai: bool = False) -> Dict[str, Any]:
     cmd = [sys.executable, "-m", "threat_analysis", "--model-file", str(model_file), "--stdout"]
     if not use_ai:
         cmd.append("--no-ai")
+    # The child runs from a temporary directory: make this very package importable
+    # there even when it is a source checkout on sys.path rather than installed.
+    env = dict(os.environ)
+    env["PYTHONPATH"] = os.pathsep.join(p for p in (str(PACKAGE_DIR.parent), env.get("PYTHONPATH", "")) if p)
     with tempfile.TemporaryDirectory(prefix="secopstm_mcp_run_") as workdir:
         # Reports land in <cwd>/output/<timestamp>/: keep them out of the user's tree.
         try:
             proc = subprocess.run(
                 cmd, cwd=workdir, capture_output=True, text=True, encoding="utf-8",
-                errors="replace", timeout=ANALYSIS_TIMEOUT_S, stdin=subprocess.DEVNULL,
+                errors="replace", timeout=ANALYSIS_TIMEOUT_S, stdin=subprocess.DEVNULL, env=env,
             )
         except subprocess.TimeoutExpired as exc:
             raise ToolError(f"Analysis timed out after {ANALYSIS_TIMEOUT_S}s") from exc

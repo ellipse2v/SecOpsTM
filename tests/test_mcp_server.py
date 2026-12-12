@@ -18,6 +18,7 @@ wiring to the MCP SDK in mcp_server.py, down to a real stdio session."""
 
 import asyncio
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -126,6 +127,8 @@ class TestRunAnalysis:
             assert mcp_tools.run_analysis(tmp_path / "m.md")["statistics"]["total"] == 2
         cmd = run.call_args.args[0]
         assert cmd[:3] == [sys.executable, "-m", "threat_analysis"] and "--no-ai" in cmd and "--stdout" in cmd
+        # Importable from the temporary working directory even when not pip-installed.
+        assert str(ROOT) in run.call_args.kwargs["env"]["PYTHONPATH"].split(os.pathsep)
 
     def test_use_ai_drops_no_ai(self, tmp_path):
         with patch.object(mcp_tools.subprocess, "run", return_value=self._proc(0, json.dumps(FAKE_REPORT))) as run:
