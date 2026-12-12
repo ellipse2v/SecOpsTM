@@ -170,7 +170,7 @@ secopstm --server
 
 ### In CI: the GitHub Action
 
-Threat-model every pull request: the action analyses your model, posts a summary comment on the PR, uploads the reports as an artifact and fails the job when threats at or above `gate` are found.
+Threat-model every pull request: the action analyses your model, posts a comment on the PR, uploads the reports as an artifact and fails the job when threats at or above `gate` are found. The comment opens with what the PR changes in the threat model, computed against the PR's base commit: "This change brings 3 new threats (1 CRITICAL) and 1 new attack path toward 'Customer data exfiltration'", then the new and resolved threats, the attack paths opened or closed and the components added or removed. It is one comment, updated on each push.
 
 ```yaml
 # .github/workflows/threat-model.yml
@@ -192,7 +192,19 @@ jobs:
           # sarif: 'true'                  # Security > Code scanning (needs security-events: write)
 ```
 
-Other inputs: `terraform-path` / `ansible-path` (analyse IaC instead of a model), `navigator`, `attack-flow`, `accepted-risks`, `ai-config-file`. Outputs: `output-dir`, `report-json`, `report-html`, `total-threats`, `critical-threats`... See [`action.yml`](action.yml) for the full list. Without `ai-config-file` the action uses the rule engine only: no API key, nothing leaves the runner.
+Other inputs: `terraform-path` / `ansible-path` (analyse IaC instead of a model), `pr-diff` (`'false'` to skip the analysis of the PR base), `navigator`, `attack-flow`, `accepted-risks`, `ai-config-file`. Outputs: `output-dir`, `report-json`, `report-html`, `threat-diff`, `total-threats`, `critical-threats`... See [`action.yml`](action.yml) for the full list. Without `ai-config-file` the action uses the rule engine only: no API key, nothing leaves the runner.
+
+### In your AI coding agent: the MCP server
+
+`secopstm mcp` is a local MCP server (stdio, nothing hosted) for Claude Code, Cursor, Copilot and other MCP clients. The agent can read the DSL reference, write and validate a `model.md`, analyse it, diff it against `main` and explain any ATT&CK, SPARTA or CAPEC technique.
+
+```bash
+claude mcp add secopstm -- secopstm mcp
+# or, in any client's JSON config:
+# {"mcpServers": {"secopstm": {"command": "secopstm", "args": ["mcp"]}}}
+```
+
+See [docs/mcp.md](docs/mcp.md) for the tools, Docker and example prompts.
 
 ---
 

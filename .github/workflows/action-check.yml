@@ -55,6 +55,16 @@ jobs:
           ls "$OUT_DIR"/attack_navigator_layer_*.json
           test "$TOTAL" -gt 0
 
+      - name: Check the threat model diff against the PR base
+        if: github.event_name == 'pull_request'
+        env:
+          THREAT_DIFF: ${{ steps.secopstm.outputs.threat-diff }}
+        run: |
+          set -euo pipefail
+          test -s "$THREAT_DIFF"
+          cat "$THREAT_DIFF"
+          head -1 "$THREAT_DIFF" | grep -E '^\*\*(This change brings|No change to the threat model)'
+
       - name: The gate fails on CRITICAL threats
         env:
           REPORT_JSON: ${{ steps.secopstm.outputs.report-json }}
