@@ -368,6 +368,11 @@ class GDAFEngine:
 
         cap_risk_levels_by_rank(scenarios)
 
+        # Space systems: SPARTA techniques for the ground hops and the space-specific
+        # steps, added after scoring so path choice and scores stay the same.
+        from threat_analysis.core.sparta_crosswalk import annotate_scenarios
+        annotate_scenarios(scenarios, graph, self.mapper, self._HOP_TECHNIQUES)
+
         logger.info("GDAF: produced %d attack scenarios", len(scenarios))
         return scenarios
 
