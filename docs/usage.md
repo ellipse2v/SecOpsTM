@@ -205,6 +205,7 @@ You can also still use `python -m threat_analysis` with all the same flags — t
     -   `stix_report_*.json` — STIX 2.1 bundle
     -   `remediation_checklist.csv` — actionable mitigations per threat-technique pair
     -   Optimized Attack Flow `.afb` files (if `--attack-flow`)
+    -   `compliance/ebios_rm.{html,xlsx,json}` and `compliance/sparta_report.{html,json}` (if `--ebios-rm` / `--sparta`, see [Compliance deliverables](compliance_deliverables.md))
 
 ### Specifying Custom File Paths
 

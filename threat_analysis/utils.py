@@ -395,6 +395,8 @@ def run_gdaf_engine(threat_model, export_path=None, progress_callback=None):
         
         _gdaf = GDAFEngine(threat_model, _context_path, extra_models=_extra, bom_directory=_bom_dir)
         _scenarios = _gdaf.run()
+        # Kept for the compliance deliverables (EBIOS RM feared events, risk origins).
+        threat_model.gdaf_context = _gdaf.context
         
         if _scenarios:
             threat_model.gdaf_scenarios = _scenarios

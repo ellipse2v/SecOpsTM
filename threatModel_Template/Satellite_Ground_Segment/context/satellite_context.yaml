@@ -74,9 +74,71 @@ user_base: >
   observers within line-of-sight of the satellite pass.
 
 # ── Attack Objectives ─────────────────────────────────────────────────────────
+# ── EBIOS RM (secopstm --ebios-rm) ─────────────────────────────────────────────
+# Feared events: what the operator dreads, rated with the EBIOS RM severity scale
+# (G1 minor, G2 significant, G3 serious, G4 critical). Each attack objective below
+# names the feared event it leads to (feared_event:). business_value repeats a line
+# of business_goals_to_protect.
+feared_events:
+  - id: "FE-01"
+    name: "Permanent loss of the payload mission"
+    business_value: "Satellite mission continuity (payload uptime, instrument data integrity)"
+    impacts: ["Mission revenue lost for the remaining lifetime", "Contractual penalties with data customers"]
+    severity: G4
+  - id: "FE-02"
+    name: "Loss of the spacecraft (tumbling, uncontrolled deorbit, collision)"
+    business_value: "Orbit control integrity (ADCS commands, propellant budget)"
+    impacts: ["Asset loss", "Space debris liability", "Regulatory investigation"]
+    severity: G4
+  - id: "FE-03"
+    name: "Operator loses command authority over the spacecraft"
+    business_value: "Operator command authority (no unauthorized telecommand execution)"
+    impacts: ["Spacecraft controlled by a third party", "Mission must be declared lost or recovered in orbit"]
+    severity: G4
+  - id: "FE-04"
+    name: "TT&C service interrupted during passes"
+    business_value: "Satellite mission continuity (payload uptime, instrument data integrity)"
+    impacts: ["Missed passes and data downlinks", "Delayed commanding"]
+    severity: G2
+  - id: "FE-05"
+    name: "Telemetry and mission data disclosed"
+    business_value: "Telemetry confidentiality (mission data, bus state, orbit ephemeris)"
+    impacts: ["Mission data exposed", "Spacecraft state known to attackers, easing later attacks"]
+    severity: G2
+  - id: "FE-06"
+    name: "Mission network compromised from the internet-facing ground station"
+    business_value: "Ground segment integrity (no pivot from internet to mission network)"
+    impacts: ["Ground segment rebuilt", "Operations suspended during the investigation"]
+    severity: G3
+  - id: "FE-07"
+    name: "Malicious firmware on board before launch"
+    business_value: "AIT supply chain integrity (firmware authenticity before launch)"
+    impacts: ["Undetectable backdoor for the whole mission lifetime"]
+    severity: G4
+
+# Ecosystem stakeholders (EBIOS RM workshop 3). Ratings from 1 to 4; threat level =
+# dependency x penetration / (maturity x trust). Illustrative values for this template:
+# rate them with the operator for a real study.
+stakeholders:
+  - name: "Ground station service provider"
+    category: "supplier"
+    elements: ["Ground-Station", "TTC-Frontend", "TLM-Receiver"]
+    dependency: 4
+    penetration: 3
+    maturity: 2
+    trust: 2
+  - name: "AIT integrator"
+    category: "supplier"
+    elements: ["EGSE"]
+    dependency: 3
+    penetration: 4
+    maturity: 3
+    trust: 3
+
 attack_objectives:
   - id: "obj-payload-disruption"
     name: "Payload Disruption"
+    feared_event: "FE-01"
     description: >
       Attacker injects malicious CCSDS telecommands through the unauthenticated uplink
       to disable or corrupt mission payload instruments, permanently denying the
@@ -89,6 +151,7 @@ attack_objectives:
 
   - id: "obj-adcs-spoofing"
     name: "ADCS Spoofing / Orbit Manipulation"
+    feared_event: "FE-02"
     description: >
       Modify ADCS parameters via OBC pivot: desaturate reaction wheels or alter thruster
       firing sequences to cause uncontrolled tumbling, deorbit, or collision risk.
@@ -100,6 +163,7 @@ attack_objectives:
 
   - id: "obj-ttc-jamming"
     name: "TT&C Denial of Service"
+    feared_event: "FE-04"
     description: >
       RF jamming or replay attack on the publicly documented uplink frequency denies
       legitimate operator command access, rendering the satellite uncontrollable during
@@ -111,6 +175,7 @@ attack_objectives:
 
   - id: "obj-telemetry-exfiltration"
     name: "Telemetry Exfiltration"
+    feared_event: "FE-05"
     description: >
       Intercept unencrypted CCSDS downlink telemetry frames to extract operational
       parameters, bus encryption keys (if any), payload data, and orbit ephemeris
@@ -122,6 +187,7 @@ attack_objectives:
 
   - id: "obj-obc-persistence"
     name: "OBC Firmware Persistence"
+    feared_event: "FE-03"
     description: >
       Upload malicious firmware image to OBC non-volatile memory via CCSDS uplink.
       Firmware update requires no secure boot enforcement — persistence survives power
@@ -133,6 +199,7 @@ attack_objectives:
 
   - id: "obj-ground-pivot"
     name: "Ground Station Network Pivot"
+    feared_event: "FE-06"
     description: >
       Compromise internet-facing ground station software (Apache HTTPD CVE-2021-41773,
       Spring4Shell CVE-2022-22963) to gain operator-level access, then pivot to Mission
@@ -144,6 +211,7 @@ attack_objectives:
 
   - id: "obj-downlink-eavesdrop"
     name: "Passive Downlink Telemetry Interception"
+    feared_event: "FE-05"
     description: >
       Attacker deploys a rogue TLM receiver (SDR + directional dish) aimed at the
       satellite during a pass window. Unencrypted CCSDS TM frames are decoded without
@@ -157,6 +225,7 @@ attack_objectives:
 
   - id: "obj-gnss-spoofing"
     name: "GNSS Spoofing — False Orbit Injection"
+    feared_event: "FE-02"
     description: >
       Attacker transmits a stronger-than-authentic GPS L1 C/A signal providing false
       position and velocity data to the on-board GPS receiver. The ADCS orbit
@@ -171,6 +240,7 @@ attack_objectives:
 
   - id: "obj-supply-chain-firmware"
     name: "Supply Chain Firmware Implant via EGSE"
+    feared_event: "FE-07"
     description: >
       Attacker with physical access to the AIT clean room compromises the EGSE
       engineering laptop (via CVE-2022-30190 / Follina on a malicious email or
