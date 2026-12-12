@@ -65,3 +65,15 @@ def test_viasat_regression_floor(monkeypatch):
     result = bench.run_case(bench.FIXTURES / "viasat_kasat", use_ai=False)
     assert result.attack_paths > 0
     assert len(result.attack.found) >= 27
+
+
+def test_sparta_regression_floors(monkeypatch):
+    """Without LLM, SPARTA view of the GDAF paths (2026-12-12): Viasat 8/8 (main was 1/8,
+    precision 17%), DEF CON 30 11/11 (main 2/11, 20%). Precision must not fall back."""
+    monkeypatch.setattr(sys, "argv", [sys.argv[0]])
+    viasat = bench.run_case(bench.FIXTURES / "viasat_kasat", use_ai=False).sparta
+    assert len(viasat.found) >= 8
+    assert viasat.precision >= 0.5
+    defcon = bench.run_case(bench.FIXTURES / "defcon30_memory", use_ai=False).sparta
+    assert len(defcon.found) >= 11
+    assert defcon.precision >= 0.35
