@@ -425,6 +425,36 @@ The export is a one-way view for exploration; a MAL (Meta Attack Language) expor
 
 ---
 
+## SPARTA view of space attack paths
+
+[SPARTA](https://sparta.aerospace.org) is the ATT&CK-like matrix of space attacks. GDAF
+ranks SPARTA techniques directly only on space elements (satellite, on-board computer, TT&C
+link). The ground and user hops of a space attack path would then carry ATT&CK only, and the
+steps that exist because the target is a spacecraft would appear nowhere.
+
+A model is a **space system** when it holds an element whose asset type has
+`category: space` and `segment: space` (see
+[CONTRIBUTING_ASSET_TYPES.md](../CONTRIBUTING_ASSET_TYPES.md)). After the paths are built and
+scored, `threat_analysis/core/sparta_crosswalk.py` then adds SPARTA techniques to the hops of
+every path that reaches the space segment, or a ground element that sends dataflows to it.
+Path choice and scores are unchanged; each added technique says why in its rationale
+(`SPARTA view: ...`) and appears with the hop's other techniques in the report, the JSON and
+the `.afb` files.
+
+Three sources, all in `threat_analysis/config/sparta_crosswalk.yaml`:
+
+| Section | What it adds |
+|---|---|
+| `attack_to_sparta` | The SPARTA equivalent of the ATT&CK techniques shown on a hop (e.g. T1078 valid accounts → PER-0005, DE-0011, LM-0007). Chosen by hand, because the SPARTA STIX bundle has no ATT&CK references; a sub-technique entry wins over its family |
+| `execution_to_impact` | On the last space hop of a path whose objective ends in impact, the SPARTA v4 impact effect (IMP-0007 to IMP-0014) of the execution technique used there |
+| `context_rules` | Steps that follow from the architecture: a compromised ground element commanding the spacecraft (RD-0002.01, the mission's own TT&C access), an unauthenticated space link (REC-0005.04, IA-0008.01), an encrypted one (EX-0006), a spacecraft computer (EX-0012.03), an entry element that serves outside users (IA-0009.03), a space target (REC-0003.02, plus REC-0001.09 for impact) |
+
+The rules read architecture properties only, never a benchmark case. Measured on the SpaceSec
+2026 cases in [evaluations/2026-12-12-spacesec26-benchmark.md](evaluations/2026-12-12-spacesec26-benchmark.md).
+Non-space models are not touched.
+
+---
+
 ## Integration with Project Mode (Sub-model Bridging)
 
 In project mode (multiple markdown files), `GDAFEngine` accepts an `extra_models` parameter. The attack graph is unified across all models: actors and servers from each sub-model are added as nodes, and their dataflows become edges. An actor repeated in a sub-model is the same node (inherited copies). A **server** name declared by two models is two hosts: the second one gets a qualified node name, e.g. `LoadBalancer (api_gateway)`, so a path never jumps from one to the other's peers. Each node takes the BOM of the model that declares it, then the main model's. Objectives and threat actors from a sub-model's own `context/` file are added to the main context (main wins on the same id); if only a sub-model has a context, it is used.
@@ -700,6 +730,7 @@ The `data_value` adds `data_value × 0.3` to the hop's `hop_weight`. A dataflow 
 | `threat_analysis/generation/attack_flow_builder.py` | `AttackFlowBuilder` — serializes `AttackScenario` objects to `.afb` Attack Flow files |
 | `threat_analysis/generation/opengraph_export.py` | BloodHound OpenGraph export of the GDAF graph and paths |
 | `threat_analysis/core/choke_points.py` | Choke points: greedy fixes and minimum node cut over the scenarios |
+| `threat_analysis/core/sparta_crosswalk.py`, `threat_analysis/config/sparta_crosswalk.yaml` | SPARTA view of the paths of a space system |
 | `config/context.yaml` | Default context file (edit to define your objectives and actors) |
 | `threatModel_Template/On-Prem_Enterprise_Network/context/enterprise_onprem_context.yaml` | Example context for on-premises enterprise networks |
 | `threat_analysis/external_data/enterprise-attack.json` | MITRE ATT&CK Enterprise dataset (loaded once, class-level cache) |
