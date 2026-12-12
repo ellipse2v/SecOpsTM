@@ -1,0 +1,31 @@
+# Sources:
+# - B. Bailey and B. Roeher (The Aerospace Corporation), "Hacking an On-Orbit Satellite: An
+#   Analysis of the CYSAT 2023 Demo", Aerospace TechBlog,
+#   https://medium.com/the-aerospace-corporation/hacking-an-on-orbit-satellite-an-analysis-of-the-cysat-2023-demo-ae241e5b8ee5
+#   (SPARTA analysis of the Thales red-team attack on ESA OPS-SAT, CYSAT'23, April 2023).
+# - SPARTA v4.0.1 names -> ids: threat_analysis/external_data/sparta-attack.json.
+# Held out: written and frozen before the first SecOpsTM run on the model, and no rule was
+# written for it. The model (threatModel_Template/OPS_SAT_Hosted_Payload) was built from the
+# architecture only.
+# The article names its SPARTA techniques without ids (its tables are images). The four
+# techniques it names explicitly are resolved by exact name. The two initial-access
+# techniques are described in prose ("initial access via the hosted payload", "simulated
+# software supply chain injection") and resolved by name too; they are flagged so both the
+# strict (4) and full (6) scores can be quoted. No ATT&CK ground truth is published.
+case: opssat_cysat2023
+model: threatModel_Template/OPS_SAT_Hosted_Payload/model.md
+title: OPS-SAT CYSAT 2023 hosted payload hack (held out)
+held_out: true
+source: >
+  Bailey and Roeher, "Hacking an On-Orbit Satellite: An Analysis of the CYSAT 2023 Demo",
+  The Aerospace Corporation TechBlog (SPARTA analysis of the Thales attack on OPS-SAT),
+  https://medium.com/the-aerospace-corporation/hacking-an-on-orbit-satellite-an-analysis-of-the-cysat-2023-demo-ae241e5b8ee5
+paper_scores: {}
+attack: []
+sparta:
+  - EX-0009.02   # Exploit Code Flaws: Operating System (named)
+  - LM-0002      # Exploit Lack of Bus Segregation (named)
+  - PER-0002.02  # Backdoor: Software Backdoor (named)
+  - EX-0012.06   # Modify On-Board Values: Science/Payload Data (named)
+  - IA-0006      # Compromise Hosted Payload (prose)
+  - IA-0001.02   # Compromise Supply Chain: Software Supply Chain (prose)
