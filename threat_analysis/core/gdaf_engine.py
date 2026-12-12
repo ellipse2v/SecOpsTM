@@ -113,7 +113,8 @@ class AttackHop:
     hop_position: str  # "entry" | "intermediate" | "target"
     # Attacker state (core/technique_states.py): techniques run first to obtain the
     # lead technique's preconditions, what the hop gives the attacker, and any
-    # precondition no enabler could provide.
+    # precondition no enabler could provide ("blocked:<control>" when every
+    # candidate technique is taken away by a control on the hop, e.g. MFA).
     enablers: List[str] = field(default_factory=list)
     grants: List[str] = field(default_factory=list)
     unmet: List[str] = field(default_factory=list)
@@ -146,6 +147,11 @@ class AttackScenario:
     path_probability: float = 0.0
     path_score_pre_debate: Optional[float] = None  # set by RedBlueDebateEngine; None if never debated
     debate_factor: float = 1.0  # multiplier applied to path_score by RedBlueDebateEngine
+
+    @property
+    def feasible(self) -> bool:
+        """True when every hop's lead technique has its preconditions on that hop."""
+        return all(not h.unmet for h in self.hops)
 
 
 def _component_path(flow: Any, end: str) -> str:
@@ -286,8 +292,12 @@ class GDAFEngine:
     # Public API
     # ------------------------------------------------------------------
 
-    def run(self) -> List[AttackScenario]:
-        """Run the engine and return all discovered attack scenarios."""
+    def run(self, graph: Optional[Dict] = None) -> List[AttackScenario]:
+        """Run the engine and return all discovered attack scenarios.
+
+        ``graph`` replaces the graph built from the model (the remediation plan
+        re-runs the search on a copy with controls added, core/remediation.py).
+        """
         objectives = self.context.get("attack_objectives", [])
         actors = self.context.get("threat_actors", [])
         risk_criteria = self.context.get("risk_criteria", {})
@@ -296,7 +306,9 @@ class GDAFEngine:
             logger.info("GDAF: no attack_objectives or threat_actors in context — skipping")
             return []
 
-        graph = self._build_graph()
+        if graph is None:
+            graph = self._build_graph()
+        self.infeasible_paths = 0
         # risk_criteria comes from the context YAML (model-controlled): bound it so a
         # crafted `max_hops: 100000` cannot turn the path search into an exhaustive one.
         max_hops = max(1, min(int(risk_criteria.get("max_hops", self._gdaf_defaults["max_hops"])), _MAX_HOPS_LIMIT))
@@ -346,6 +358,11 @@ class GDAFEngine:
                             scenario = self._build_scenario(
                                 path, objective, actor, graph, acceptable_risk
                             )
+                            # A route on which some hop cannot get its lead
+                            # technique's preconditions is not an attack path.
+                            if scenario and not scenario.feasible:
+                                self.infeasible_paths += 1
+                                continue
                             if scenario:
                                 actor_scenarios.append(scenario)
                             if len(actor_scenarios) >= max_paths * len(entry_nodes):
@@ -373,6 +390,8 @@ class GDAFEngine:
         from threat_analysis.core.sparta_crosswalk import annotate_scenarios
         annotate_scenarios(scenarios, graph, self.mapper, self._HOP_TECHNIQUES)
 
+        if self.infeasible_paths:
+            logger.info("GDAF: %d route(s) dropped: a precondition could not be met", self.infeasible_paths)
         logger.info("GDAF: produced %d attack scenarios", len(scenarios))
         return scenarios
 
@@ -894,6 +913,7 @@ class GDAFEngine:
             techniques, enablers, unmet = self._pick_lead(
                 techniques, node_name, state, used_leads, is_entry=(hop_pos == "entry"),
                 path_techniques=path_techniques,
+                controls=self.hop_controls(edge, node),
             )
             path_techniques += enablers + ([techniques[0].id] if techniques else [])
             hop_grants: List[str] = []
@@ -1031,6 +1051,7 @@ class GDAFEngine:
         used_leads: set,
         is_entry: bool,
         path_techniques: Optional[List[str]] = None,
+        controls: Optional[Dict[str, bool]] = None,
     ) -> Tuple[List[ScoredTechnique], List[str], List[str]]:
         """Choose the hop's lead technique given what the attacker already holds.
 
@@ -1039,9 +1060,20 @@ class GDAFEngine:
         intrusions combine it with the techniques already on the path. The lead goes first, followed by the
         next best techniques (OR branches in the .afb). Returns (techniques,
         enablers for the lead, preconditions still unmet).
+
+        ``controls`` (see hop_controls) takes away the techniques a control on
+        this hop blocks, as leads and as enablers. When all are blocked, the best
+        one is kept with ``blocked:<control>`` in the unmet list.
         """
         if not techniques:
             return [], [], []
+        if controls:
+            allowed = [t for t in techniques if not technique_states.blocked_by(t.id, controls)]
+            if not allowed:
+                lead = techniques[0]
+                blocked = ["blocked:" + c for c in technique_states.blocked_by(lead.id, controls)]
+                return techniques[: self._HOP_TECHNIQUES], [], blocked
+            techniques = allowed
         pool_ids = [t.id for t in techniques]
         used_families = {u.split(".")[0] for u in used_leads}
         # Model-wide lead usage: a family that already leads many hops in other
@@ -1052,7 +1084,7 @@ class GDAFEngine:
         best = None
         for t in techniques:
             enablers, unmet = technique_states.plan_enablers(
-                t.id, node_name, state, is_entry, preferred=pool_ids,
+                t.id, node_name, state, is_entry, preferred=pool_ids, controls=controls,
             )
             eff = (t.score - self._ENABLER_COST * len(enablers)
                    - (self._REPEAT_COST if t.id.split(".")[0] in used_families else 0.0)
@@ -1069,6 +1101,14 @@ class GDAFEngine:
         # come before sub-techniques of the lead (T1078 → T1133, not T1078.001).
         rest.sort(key=lambda t: t.id.split(".")[0] == fam)
         return [lead] + rest[: self._HOP_TECHNIQUES - 1], enablers, unmet
+
+    @staticmethod
+    def hop_controls(edge: Dict, node: Dict) -> Dict[str, bool]:
+        """Controls present on a hop, as config ``control_gates`` names them."""
+        return {
+            "encryption": bool(edge.get("is_encrypted", False)),
+            "mfa": bool(node.get("mfa_enabled", True)),
+        }
 
     def _threat_techniques(self) -> Dict[str, set]:
         """ATT&CK IDs of the threats already found per element name (all models).

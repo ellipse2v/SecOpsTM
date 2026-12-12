@@ -342,6 +342,12 @@ class ReportGenerator(ScoringMixin, AIAnalysisMixin, ProjectReportMixin):
                     logging.warning("Choke point analysis failed: %s", exc)
             threat_model._choke_points = choke_points
 
+            # The corrections that cut the most paths, measured by the stateful
+            # engine (core/remediation.py, computed in run_gdaf_engine).
+            gdaf_remediation = getattr(threat_model, 'gdaf_remediation', None)
+            if not (isinstance(gdaf_remediation, dict) and gdaf_remediation.get('fixes')):
+                gdaf_remediation = None
+
             # Build a serialised summary of debate results for the HTML template.
             debate_data = []
             for result in debate_results:
@@ -447,6 +453,7 @@ class ReportGenerator(ScoringMixin, AIAnalysisMixin, ProjectReportMixin):
                 attack_chains=attack_chains,
                 gdaf_scenarios=gdaf_data,
                 choke_points=choke_points,
+                gdaf_remediation=gdaf_remediation,
                 gdaf_d3fend=gdaf_d3fend,
                 debate_results=debate_data,
                 discovered_attack_paths=discovered_attack_paths,
@@ -494,6 +501,10 @@ class ReportGenerator(ScoringMixin, AIAnalysisMixin, ProjectReportMixin):
                 cached_choke = _choke_analyze(_scenarios)
             if isinstance(cached_choke, dict) and cached_choke.get("scenarios"):
                 export_data["gdaf_choke_points"] = cached_choke
+
+            remediation = getattr(threat_model, "gdaf_remediation", None)
+            if isinstance(remediation, dict) and remediation.get("fixes"):
+                export_data["gdaf_remediation"] = remediation
 
             cached_d3fend = getattr(threat_model, "_gdaf_d3fend", None)
             if isinstance(cached_d3fend, list) and cached_d3fend:

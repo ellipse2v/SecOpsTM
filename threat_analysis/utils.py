@@ -398,7 +398,15 @@ def run_gdaf_engine(threat_model, export_path=None, progress_callback=None):
         
         if _scenarios:
             threat_model.gdaf_scenarios = _scenarios
-            
+            # The 3 corrections that cut the most paths, verified by a second
+            # search with them applied (core/remediation.py).
+            try:
+                from threat_analysis.core.remediation import plan as _remediation_plan
+                threat_model.gdaf_remediation = _remediation_plan(_gdaf, _scenarios)
+            except Exception as exc:  # the plan must never break the run
+                logging.warning("GDAF: remediation plan failed: %s", exc)
+                threat_model.gdaf_remediation = None
+
             # Generate Attack Flow files if export_path provided
             if export_path:
                 _builder = AttackFlowBuilder(_scenarios, model_name=str(threat_model.tm.name))

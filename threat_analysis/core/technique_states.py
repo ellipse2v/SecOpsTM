@@ -64,6 +64,28 @@ def _table() -> Tuple[Dict[str, Dict[str, List[str]]], Dict[str, List[str]], fro
     return techniques, enablers, frozenset(raw.get("node_scoped") or [])
 
 
+@lru_cache(maxsize=1)
+def _gates() -> Dict[str, Tuple[str, ...]]:
+    with open(_CONFIG, encoding="utf-8") as fh:
+        raw = yaml.safe_load(fh) or {}
+    return {str(k): tuple(str(c) for c in v or []) for k, v in (raw.get("control_gates") or {}).items()}
+
+
+def gated_by(tech_id: str) -> Tuple[str, ...]:
+    """Controls whose presence takes ``tech_id`` away (exact ID, then its family)."""
+    gates = _gates()
+    if tech_id in gates:
+        return gates[tech_id]
+    return gates.get(tech_id.split(".")[0], ())
+
+
+def blocked_by(tech_id: str, controls: Optional[Dict[str, bool]]) -> List[str]:
+    """Controls present on the hop (``controls[name]`` true) that block ``tech_id``."""
+    if not controls:
+        return []
+    return [c for c in gated_by(tech_id) if controls.get(c)]
+
+
 def effects(tech_id: str) -> Tuple[List[str], List[str]]:
     """(requires, grants) of a technique; a sub-technique falls back to its family."""
     techniques, _, _ = _table()
@@ -121,12 +143,15 @@ def plan_enablers(
     is_entry: bool,
     preferred: Iterable[str] = (),
     depth: int = 2,
+    controls: Optional[Dict[str, bool]] = None,
 ) -> Tuple[List[str], List[str]]:
     """Techniques to run first so ``tech_id`` has its preconditions on ``node``.
 
     Returns (enablers in order, states still unmet). Does not change ``state``.
     ``preferred`` (e.g. the hop's own candidate techniques) are tried before the
     generic enabler list, so a hop that already scores T1110 uses it.
+    ``controls`` (``{"encryption": True, "mfa": False}``) removes the enablers
+    those controls block (config ``control_gates``): no AiTM on an encrypted flow.
     """
     _, enabler_table, _ = _table()
     trial = AttackerState(set(state.held), {k: set(v) for k, v in state.nodes.items()})
@@ -141,7 +166,8 @@ def plan_enablers(
             return False
         options = [t for t in preferred if needed in grants(t)]
         options += [t for t in enabler_table.get(needed, []) if t not in options]
-        options = [t for t in options if t != tech_id and (is_entry or t not in _ENTRY_ONLY)]
+        options = [t for t in options if t != tech_id and (is_entry or t not in _ENTRY_ONLY)
+                   and not blocked_by(t, controls)]
         # Cheapest first: an option whose own preconditions already hold.
         options.sort(key=lambda t: len(trial.missing(t, node)))
         for opt in options:
