@@ -47,6 +47,23 @@ inputs:
     required: false
     default: ''
 
+  drift-terraform:
+    description: >
+      Terraform to compare model-file with (drift detection): the JSON of a plan
+      or state (`terraform show -json`), a terraform.tfstate, a .tf file or a
+      Terraform directory. SecOpsTM regenerates the model from it and reports
+      components, internet exposure, credentials and connections that the
+      committed model does not declare. Leave empty to skip.
+    required: false
+    default: ''
+
+  drift-fail-on:
+    description: >
+      Fail the pipeline when a drift finding reaches this level:
+      error | warning | note | none
+    required: false
+    default: 'warning'
+
   output-format:
     description: 'Output format: all | html | json | stix'
     required: false
@@ -156,6 +173,9 @@ outputs:
   low-threats:
     description: 'Number of LOW severity threats.'
     value: ${{ steps.analyse.outputs.low-threats }}
+  drift-findings:
+    description: 'Number of drift findings between model-file and drift-terraform (empty when not checked).'
+    value: ${{ steps.drift-check.outputs.findings }}
 
 # ─── Steps ───────────────────────────────────────────────────────────────────
 
@@ -319,6 +339,46 @@ runs:
           echo "| **Total**   | **$TOTAL** |"
         } >> "$GITHUB_STEP_SUMMARY"
 
+    # ── 4b. Drift between the committed model and the Terraform ─────────────
+    # Runs in the user's CI only: the model is regenerated from their Terraform
+    # and compared with model-file. The verdict is applied by the last step, so
+    # that reports, comments and SARIF still publish when drift is found.
+    - name: Check model drift against Terraform
+      id: drift-check
+      if: inputs.drift-terraform != ''
+      shell: bash
+      env:
+        IN_MODEL_FILE: ${{ inputs.model-file }}
+        IN_DRIFT_TERRAFORM: ${{ inputs.drift-terraform }}
+        IN_DRIFT_FAIL_ON: ${{ inputs.drift-fail-on }}
+        IN_SARIF: ${{ inputs.sarif }}
+        OUT_DIR: ${{ steps.analyse.outputs.output-dir }}
+      run: |
+        set -uo pipefail
+        DRIFT_TXT="$OUT_DIR/drift.txt"
+        DRIFT_JSON="$OUT_DIR/drift.json"
+        DRIFT_ARGS=(drift --model "$IN_MODEL_FILE" --terraform "$IN_DRIFT_TERRAFORM"
+                    --json "$DRIFT_JSON" --fail-on "$IN_DRIFT_FAIL_ON")
+        DRIFT_SARIF=""
+        if [ "$IN_SARIF" = "true" ]; then
+          DRIFT_SARIF="$OUT_DIR/drift.sarif.json"
+          DRIFT_ARGS+=(--sarif "$DRIFT_SARIF")
+        fi
+        secopstm "${DRIFT_ARGS[@]}" > "$DRIFT_TXT" 2>&1
+        STATUS=$?
+        cat "$DRIFT_TXT"
+        FINDINGS=$(jq 'length' "$DRIFT_JSON" 2>/dev/null || echo "")
+        echo "status=$STATUS"           >> "$GITHUB_OUTPUT"
+        echo "findings=$FINDINGS"       >> "$GITHUB_OUTPUT"
+        echo "drift-file=$DRIFT_TXT"    >> "$GITHUB_OUTPUT"
+        echo "drift-sarif=$DRIFT_SARIF" >> "$GITHUB_OUTPUT"
+        {
+          echo "## 🧭 Model drift vs. Terraform"
+          echo '```'
+          cat "$DRIFT_TXT"
+          echo '```'
+        } >> "$GITHUB_STEP_SUMMARY"
+
     # ── 5. Diff against baseline (new/resolved/changed-severity threats) ──
     - name: Diff against baseline
       id: diff
@@ -359,6 +419,8 @@ runs:
         MED: ${{ steps.analyse.outputs.medium-threats }}
         LOW: ${{ steps.analyse.outputs.low-threats }}
         DIFF_FILE: ${{ steps.diff.outputs.diff-file }}
+        DRIFT_FILE: ${{ steps.drift-check.outputs.drift-file }}
+        DRIFT_FINDINGS: ${{ steps.drift-check.outputs.findings }}
         PR_NUMBER: ${{ github.event.pull_request.number }}
         REPO: ${{ github.repository }}
       run: |
@@ -406,6 +468,15 @@ runs:
           } >> "$BODY_FILE"
         fi
 
+        if [ -n "$DRIFT_FILE" ] && [ -f "$DRIFT_FILE" ]; then
+          {
+            printf '\n<details><summary>Model drift vs. Terraform (%s finding(s))</summary>\n\n' "${DRIFT_FINDINGS:-?}"
+            printf '```\n'
+            cat "$DRIFT_FILE"
+            printf '\n```\n</details>\n'
+          } >> "$BODY_FILE"
+        fi
+
         if [ -n "$DIFF_FILE" ] && [ -f "$DIFF_FILE" ]; then
           {
             printf '\n<details><summary>Diff vs. baseline (new/resolved/changed-severity)</summary>\n\n'
@@ -442,6 +513,13 @@ runs:
       with:
         sarif_file: ${{ steps.analyse.outputs.report-sarif }}
 
+    - name: Upload drift SARIF
+      if: steps.drift-check.outputs.drift-sarif != ''
+      uses: github/codeql-action/upload-sarif@3ea06614dafe36dec890db3446326e0d40ce53d4  # v3
+      with:
+        sarif_file: ${{ steps.drift-check.outputs.drift-sarif }}
+        category: secopstm-drift
+
     # ── 9. Security gate (last — so artifacts and comments always publish) ────
     # Delegates to `secopstm --gate` (threat_analysis/__main__.py:run_gate_check)
     # instead of re-deriving pass/fail from the raw severity counts — that
@@ -465,3 +543,17 @@ runs:
           GATE_ARGS+=(--accepted-risks "$IN_ACCEPTED_RISKS")
         fi
         secopstm "${GATE_ARGS[@]}"
+
+    # ── 10. Drift verdict (after the gate, so both verdicts are printed) ──────
+    - name: Apply drift verdict
+      if: always() && steps.drift-check.outputs.status != '' && steps.drift-check.outputs.status != '0'
+      shell: bash
+      env:
+        STATUS: ${{ steps.drift-check.outputs.status }}
+      run: |
+        if [ "$STATUS" = "1" ]; then
+          echo "::error::The committed model has drifted from the Terraform (see 'Model drift vs. Terraform' in the summary)."
+        else
+          echo "::error::Drift check could not run (exit $STATUS): check the drift-terraform input."
+        fi
+        exit 1

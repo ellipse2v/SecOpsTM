@@ -192,7 +192,19 @@ jobs:
           # sarif: 'true'                  # Security > Code scanning (needs security-events: write)
 ```
 
-Other inputs: `terraform-path` / `ansible-path` (analyse IaC instead of a model), `navigator`, `attack-flow`, `accepted-risks`, `ai-config-file`. Outputs: `output-dir`, `report-json`, `report-html`, `total-threats`, `critical-threats`... See [`action.yml`](action.yml) for the full list. Without `ai-config-file` the action uses the rule engine only: no API key, nothing leaves the runner.
+Other inputs: `terraform-path` / `ansible-path` (analyse IaC instead of a model), `drift-terraform` (fail when the committed model no longer matches your Terraform, see below), `navigator`, `attack-flow`, `accepted-risks`, `ai-config-file`. Outputs: `output-dir`, `report-json`, `report-html`, `total-threats`, `critical-threats`... See [`action.yml`](action.yml) for the full list. Without `ai-config-file` the action uses the rule engine only: no API key, nothing leaves the runner.
+
+### Start from Terraform, and keep the model honest
+
+Generate a first `model.md` from your Terraform instead of writing it by hand, then let CI tell you when the infrastructure and the model drift apart:
+
+```bash
+terraform plan -out tfplan && terraform show -json tfplan > plan.json
+secopstm import terraform plan.json -o threat_model.md   # model.md + BOM/, passes `secopstm validate`
+secopstm drift --model threat_model.md --terraform plan.json
+```
+
+`drift` reports, among others, a database that Terraform makes publicly accessible while the model says it is not exposed (`DRIFT003`, error), a resource missing from the model (`DRIFT001`), a model server whose `iac="..."` resource was removed (`DRIFT002`), and credentials or connections the model does not declare. In the action, set `drift-terraform: plan.json` (and optionally `drift-fail-on: error`): the findings go to the job summary, the PR comment and, with `sarif: 'true'`, the Security tab. Everything runs in your runner.
 
 ---
 
