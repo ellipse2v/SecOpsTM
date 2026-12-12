@@ -1,0 +1,36 @@
+# Sources: see ../model.md (OPS-SAT on Wikipedia; Bailey and Roeher, Aerospace TechBlog).
+system_description: >
+  Experimental CubeSat running externally written apps on a Linux processor, uploaded
+  through an experimenter portal and a mission control system; images downlinked to ground.
+sector: "Space Systems"
+internet_facing: true
+compliance_requirements: []
+
+attack_objectives:
+  - id: "obj-falsify-images"
+    name: "Falsify the downlinked images"
+    description: "Alter or mask the payload images before they reach the ground."
+    target_asset_names: ["Camera-Payload", "Experimental-Processor"]
+    target_types: ["leo-satellite", "onboard-computer"]
+    business_impact: "Untrustworthy mission data"
+    mitre_final_tactic: "impact"
+  - id: "obj-take-platform"
+    name: "Take control of the spacecraft platform"
+    description: "Reach the platform on-board computer from the experiment side."
+    target_asset_names: ["Platform-OBC"]
+    target_types: ["onboard-computer"]
+    business_impact: "Loss of the mission"
+    mitre_final_tactic: "impact"
+
+threat_actors:
+  - id: "malicious-experimenter"
+    name: "Malicious experimenter"
+    sophistication: "advanced"
+    objectives: ["obj-falsify-images", "obj-take-platform"]
+    entry_preference: "internet-facing"
+    description: "Red team or rogue experimenter with a legitimate experimenter account."
+
+risk_criteria:
+  acceptable_risk_score: 5.0
+  max_hops: 7
+  max_paths_per_objective: 3

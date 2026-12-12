@@ -1,0 +1,30 @@
+# Sources: see ../model.md (ROSAT on Wikipedia; Ear et al., arXiv 2512.02414, attack #79).
+system_description: >
+  Late-1990s X-ray observatory satellite: partner science centre on an Internet-connected
+  campus network sends pointing requests to the mission control centre, which commands the
+  spacecraft through a ground station.
+sector: "Space Systems"
+internet_facing: true
+compliance_requirements: []
+
+attack_objectives:
+  - id: "obj-point-at-sun"
+    name: "Point the telescope at the sun"
+    description: "Make the attitude control slew the X-ray telescope towards the sun and destroy the detector."
+    target_asset_names: ["Attitude-Control-Computer", "X-ray-Telescope-Payload"]
+    target_types: ["onboard-computer", "leo-satellite"]
+    business_impact: "Permanent loss of a science instrument"
+    mitre_final_tactic: "impact"
+
+threat_actors:
+  - id: "remote-intruder"
+    name: "Remote intruder"
+    sophistication: "intermediate"
+    objectives: ["obj-point-at-sun"]
+    entry_preference: "internet-facing"
+    description: "Intruder who breaks into research networks over the Internet with guessed or stolen passwords."
+
+risk_criteria:
+  acceptable_risk_score: 5.0
+  max_hops: 7
+  max_paths_per_objective: 3
