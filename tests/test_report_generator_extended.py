@@ -110,7 +110,7 @@ def test_run_ai_enrichment_delegates_to_ai_service(report_generator):
     with patch.object(report_generator, "_get_ai_service", new=_StdAsyncMock(return_value=mock_service)):
         asyncio.run(report_generator._run_ai_enrichment(threat_model))
 
-    mock_service._enrich_with_ai_threats.assert_awaited_once_with(threat_model)
+    mock_service._enrich_with_ai_threats.assert_awaited_once_with(threat_model, project_threats=None)
 
 
 def test_get_ai_service_caches_across_calls(report_generator):

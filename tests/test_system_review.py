@@ -114,6 +114,20 @@ def test_a_threat_that_starts_from_a_compromised_component_is_dropped():
     assert [t["title"] for t in kept] == ["Compromised vendor update", "Forged score"]
 
 
+
+def test_a_threat_that_names_the_component_it_first_compromises_is_dropped():
+    from threat_analysis.core.system_review import check_proposals
+    components = {"scores": {"name": "Scores"}, "client": {"name": "Client"}}
+    raw = {"threats": [
+        _threat("Forged lighting", description="An attacker who compromises the Scores (which feeds X) injects data."),
+        _threat("Kerberos abuse", description="Scores talks to Client; if Scores is compromised, it pivots."),
+        _threat("Stolen phone", description="An attacker who compromises a player's phone sends scores."),
+        _threat("Bad update", description="An attacker who compromises the vendor pipeline ships Scores code."),
+    ]}
+    kept = check_proposals(raw, components, 10)
+    assert [t["title"] for t in kept] == ["Stolen phone", "Bad update"]
+
+
 def test_architecture_lists_each_flow_once():
     text = describe_architecture("Game", {"system_description": "A game"}, COMPONENTS)
     assert text.count("Client → Scores") == 1
@@ -183,3 +197,49 @@ def test_a_failure_of_the_wider_round_gets_no_technique():
              {"verdicts": [{**OK, "n": n, "useful": 2, "attack_ids": ["T1565"]} for n in range(2)]})
     _, kept = _review([_threat("Weak")], [{**OK, "n": 0, "useful": 1}], wider=wider)
     assert [(t["title"], t["attack_ids"]) for t in kept] == [("Cut fibre", []), ("Cable cut on purpose", ["T1565"])]
+
+
+def test_threats_of_other_levels_are_known_to_both_rounds_and_the_judge():
+    provider = MagicMock()
+    provider.generate_json = AsyncMock(side_effect=[{"threats": []}] * 4)
+    elsewhere = ["- main | Fibre | Denial of Service | Cut fibre to the remote tower"]
+    asyncio.run(review_system(provider, "Game", {}, COMPONENTS, [], elsewhere=elsewhere))
+    prompts = [c.args[0] for c in provider.generate_json.await_args_list]
+    assert prompts and all("Cut fibre to the remote tower" in p and "other levels of the same project" in p
+                           for p in prompts)
+
+
+def test_cached_review_is_stale_when_other_levels_reported_more(tmp_path):
+    from threat_analysis.core.ai_cache import AIThreatCache
+    from threat_analysis.server.ai_service import AIService
+
+    service = AIService.__new__(AIService)
+    service.ai_config, service.provider, service.profile = {}, MagicMock(), "quality"
+    service._ai_semaphore = asyncio.Semaphore(1)
+    model = MagicMock()
+    model.tm.name = "Game"
+    keys = []
+    cache = MagicMock(spec=AIThreatCache)
+    cache.get.side_effect = lambda key: keys.append(key) or []
+    for project in ([], ["- main | Fibre | Denial of Service | Cut fibre"]):
+        asyncio.run(service._review_system(model, {}, [], [], cache, 5, list(project)))
+    assert keys[0] != keys[1]
+
+
+def test_a_level_adds_its_threats_to_the_project_list():
+    from threat_analysis.core.ai_cache import AIThreatCache
+    from threat_analysis.server.ai_service import AIService
+
+    service = AIService.__new__(AIService)
+    service.ai_config, service.provider, service.profile = {}, MagicMock(), "quality"
+    model = MagicMock()
+    model.tm.name = "Tower"
+    element = MagicMock()
+    element.threats = []
+    cache = MagicMock(spec=AIThreatCache)
+    cache.get.return_value = [{**_threat("Cut fibre", component="Scores", category="Denial of Service"),
+                               "attack_ids": [], "confidence": 0.9}]
+    project = ["- main | X | Tampering | Old one"]
+    asyncio.run(service._review_system(model, {}, [(element, {"name": "Scores"})], [], cache, 5, project))
+    assert project == ["- main | X | Tampering | Old one", "- Tower | Scores | Denial of Service | Cut fibre"]
+    assert len(element.threats) == 1

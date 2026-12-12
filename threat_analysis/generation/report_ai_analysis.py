@@ -354,6 +354,8 @@ class AIAnalysisMixin:
         if progress_callback:
             progress_callback("Starting AI enrichment...")
         try:
-            await service._enrich_with_ai_threats(threat_model)
+            # In a project, generate_project_reports() sets the list the levels share.
+            await service._enrich_with_ai_threats(
+                threat_model, project_threats=getattr(self, "_project_ai_threats", None))
         except Exception as exc:
             logging.warning("AI enrichment failed (non-fatal): %s", exc)

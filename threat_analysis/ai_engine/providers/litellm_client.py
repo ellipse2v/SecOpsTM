@@ -301,6 +301,14 @@ class LiteLLMClient:
                       completion_params.get("stream"),
                       completion_params.get("max_tokens"))
         run_stats.add("calls")
+        model_used = completion_params.get("model") or self.model_name
+
+        def _failed(message: str) -> str:
+            # Every failed call says why in the log: the "AI run:" line only counts them.
+            run_stats.add("failed_calls")
+            logging.warning("LLM call failed — model=%s: %s", model_used, message[:500])
+            return f"Error: {message}"
+
         try:
             llm_call_start_time = time.time()
             response = await self._acompletion(completion_params)
@@ -330,15 +338,14 @@ class LiteLLMClient:
                 )
 
             if not full_response_content:
-                run_stats.add("failed_calls")
                 hint = (
                     "the token budget was consumed by reasoning: raise max_tokens or turn "
                     "reasoning off (enable_thinking: false, or the perf profile)"
                     if finish_reason in ("length", "max_tokens")
                     else "the provider returned nothing"
                 )
-                yield (
-                    f"Error: LLM returned no content (finish_reason={finish_reason}, "
+                yield _failed(
+                    f"LLM returned no content (finish_reason={finish_reason}, "
                     f"max_tokens={completion_params.get('max_tokens')}): {hint}."
                 )
                 return
@@ -349,13 +356,11 @@ class LiteLLMClient:
                     try:
                         yield json.loads(cleaned_content)
                     except json.JSONDecodeError as e:
-                        run_stats.add("failed_calls")
-                        logging.error(f"Failed to decode JSON from AI response: {e}")
-                        yield f"Error: Failed to decode JSON from AI response. Raw output: {full_response_content}"
+                        yield _failed(f"Failed to decode JSON from AI response ({e}). "
+                                      f"Raw output: {full_response_content}")
                 else:
-                    run_stats.add("failed_calls")
-                    yield (
-                        f"Error: No valid JSON found in AI response "
+                    yield _failed(
+                        f"No valid JSON found in AI response "
                         f"(finish_reason={finish_reason}). Raw output: {full_response_content}"
                     )
             else:
@@ -366,8 +371,9 @@ class LiteLLMClient:
 
         except Exception as e:
             run_stats.add("failed_calls")
-            logging.error("LLM generation failed — model=%s url=%s",
-                          self.model_name,
-                          completion_params.get("api_base") or "(provider default)")
-            self._log_ssl_error(e, f"generate_content({self.model_name})")
-            yield f"Error: An error occurred during generation: {e}"
+            logging.error("LLM generation failed — model=%s url=%s: %s: %s",
+                          model_used,
+                          completion_params.get("api_base") or "(provider default)",
+                          type(e).__name__, str(e)[:500])
+            self._log_ssl_error(e, f"generate_content({model_used})")
+            yield f"Error: An error occurred during generation: {type(e).__name__}: {e}"

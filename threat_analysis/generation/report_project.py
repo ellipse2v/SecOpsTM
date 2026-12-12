@@ -127,6 +127,15 @@ class ProjectReportMixin:
         Generates all reports for a project, ensuring a consistent legend across all diagrams.
         Returns the main threat model of the project.
         """
+        # What the AI system review reports at each level, shown to the next levels so the
+        # same event (a cut fibre, a lost site) is not reported at every level.
+        self._project_ai_threats = []
+        try:
+            return self._generate_project_reports(project_path, output_dir, progress_callback, ai_service)
+        finally:
+            self._project_ai_threats = None
+
+    def _generate_project_reports(self, project_path: Path, output_dir: Path, progress_callback, ai_service) -> Optional[ThreatModel]:
         output_dir.mkdir(parents=True, exist_ok=True)
 
         static_src_dir = Path(__file__).parent.parent / 'server' / 'static'

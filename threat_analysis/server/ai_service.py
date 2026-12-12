@@ -547,8 +547,12 @@ class AIService:
         logging.debug(f"Generated {len(pytm_rag_threats)} system-level RAG threats.")
         return pytm_rag_threats
 
-    async def _enrich_with_ai_threats(self, threat_model, ai_status_event_queue: Optional[queue.Queue] = None):
+    async def _enrich_with_ai_threats(self, threat_model, ai_status_event_queue: Optional[queue.Queue] = None,
+                                      project_threats: Optional[List[str]] = None):
         """Enriches model components with AI-generated threats.
+
+        ``project_threats``: in a project, what the system review reported at the levels
+        already done ("- model | component | category | title"); this level's are appended.
 
         Pipeline:
           1. RAG system-level threats (unchanged)
@@ -979,7 +983,7 @@ class AIService:
         if system_scope:
             await self._review_system(
                 threat_model, context, [(e, _build_component_details(e)) for e in all_elements],
-                rule_threats, cache, int(gen_cfg.get("max_system_threats", 5)),
+                rule_threats, cache, int(gen_cfg.get("max_system_threats", 5)), project_threats,
             )
             for element in all_elements:
                 await _update_progress(str(element.name))
@@ -1156,15 +1160,21 @@ class AIService:
 
     async def _review_system(
         self, threat_model, context: Dict[str, Any], elements: List, rule_threats: List[Dict],
-        cache: AIThreatCache, limit: int,
+        cache: AIThreatCache, limit: int, project_threats: Optional[List[str]] = None,
     ) -> None:
-        """Attach the threats the rules miss to their components (core/system_review.py)."""
+        """Attach the threats the rules miss to their components (core/system_review.py).
+
+        ``project_threats`` (other levels of the project) is shown to the review, which
+        leaves out the same events, and receives this level's threats.
+        """
         details = [d for _, d in elements]
         name = str(threat_model.tm.name)
+        elsewhere = list(project_threats or [])
         use_cards = bool((self.ai_config.get("threat_generation") or {}).get("reference_cards", False))
         # The limit and the prompts change the answer: a cached review made with others is stale.
         key = AIThreatCache.compute_hash({"system": name, "context": str(context), "components": details,
                                           "reference_cards": use_cards, "limit": limit,
+                                          "elsewhere": elsewhere,
                                           "prompts": _get_prompt_section("system_review")})
         threats = cache.get(key)
         if threats is None:
@@ -1173,12 +1183,14 @@ class AIService:
                     reference_section, name, details, self.ai_config) if use_cards else "- none"
                 async with self._ai_semaphore:
                     threats = await review_system(
-                        self.provider, name, context, details, rule_threats, limit, references)
+                        self.provider, name, context, details, rule_threats, limit, references, elsewhere)
             except Exception as exc:
                 logging.warning("AI system review failed (non-fatal): %s", exc)
                 return
             cache.put(key, name, type(self.provider).__name__, threats)
             cache.save()
+        if project_threats is not None:
+            project_threats.extend(f"- {name} | {t['component']} | {t['category']} | {t['title']}" for t in threats)
         by_name = {str(d["name"]): e for e, d in elements}
         levels = {"critical": 5, "high": 4, "medium": 3, "low": 2}
         for t in threats:

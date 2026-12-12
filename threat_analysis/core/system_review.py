@@ -75,6 +75,30 @@ _COMPROMISED_START = re.compile(
     r"\b(?:from|on|via|through|using|controls?|controlling) (?:an? |the )?(?:already )?compromised\b"
     r"|\balready[- ]compromised\b|\bhaving compromised\b|\bafter compromising\b",
     re.IGNORECASE)
+# "an attacker who compromises the A-SMGCS-Server", "if Technical-Supervision is compromised":
+# a compromised start only when what is compromised is a component of the model.
+_COMPROMISES_NAMED = re.compile(
+    r"\bwho (?:has |had |first )?compromi(?:ses|sed) (?P<a>[^,;.()]{1,60})"
+    r"|\b(?:if|once|when|after) (?P<b>[^,;.()]{1,60}?) (?:is|was|has been|gets|becomes) compromised\b",
+    re.IGNORECASE)
+
+
+def _starts_from_compromised(threat: Dict[str, Any], components: Dict[str, Dict[str, Any]]) -> bool:
+    if _names_a_third_party(threat):
+        return False
+    text = f"{threat.get('title', '')}. {_first_sentence(threat.get('description'))}"
+    if _COMPROMISED_START.search(text):
+        return True
+    for match in _COMPROMISES_NAMED.finditer(text):
+        # The component must be what is compromised: right after the verb, or right before "is".
+        target = re.sub(r"^(?:the|an?|its) ", "", (match.group("a") or match.group("b")).lower().strip())
+        if match.group("a") is not None:
+            hit = any(re.match(rf"{re.escape(name)}(?![\w-])", target) for name in components)
+        else:
+            hit = target in components
+        if hit:
+            return True
+    return False
 
 
 def describe_architecture(name: str, context: Dict[str, Any], components: Sequence[Dict[str, Any]]) -> str:
@@ -102,6 +126,10 @@ def describe_architecture(name: str, context: Dict[str, Any], components: Sequen
     return "\n".join(lines)
 
 
+# The judge counts the same event reported at another level as covered, whatever the component.
+ELSEWHERE_HEADER = "Already reported at other levels of the same project (model | component | category | title):"
+
+
 def describe_known(rule_threats: Sequence[Dict[str, Any]]) -> str:
     lines = sorted({
         f"- {t['component']} | {t['stride_category']} | {str(t['description'])[:150]}" for t in rule_threats
@@ -123,8 +151,7 @@ def check_proposals(raw: Any, components: Dict[str, Dict[str, Any]], limit: int)
         if details is None or threat.get("category") not in STRIDE_CATEGORIES or not threat.get("title"):
             logger.info("AI review: dropped '%s' — unknown component or category (component=%r, category=%r)",
                         threat.get("title"), threat.get("component"), threat.get("category"))
-        elif _COMPROMISED_START.search(f"{threat.get('title', '')}. {_first_sentence(threat.get('description'))}") \
-                and not _names_a_third_party(threat):
+        elif _starts_from_compromised(threat, components):
             logger.info("AI review: dropped '%s' — it starts from a compromised component", threat.get("title"))
         elif contains_placeholder(threat) or cites_cve(threat):
             logger.info("AI review: dropped '%s' — it cites an invented identifier", threat.get("title"))
@@ -203,14 +230,19 @@ async def _review_round(
 async def review_system(
     provider: Any, name: str, context: Dict[str, Any], components: Sequence[Dict[str, Any]],
     rule_threats: Sequence[Dict[str, Any]], limit: int = 5, references: str = "- none",
+    elsewhere: Sequence[str] = (),
 ) -> List[Dict[str, Any]]:
     """Threats the rules miss, proposed by one LLM call and filtered by a second one.
 
     A second, wider round follows (physical, environmental, suppliers, people), with
     WIDER_PLACES places of its own, or every place when the first round kept nothing.
+    ``elsewhere`` lists what the review already reported at other levels of the same
+    project ("- model | component | category | title"): the same event is not reported twice.
     """
     by_name = {str(c["name"]).lower(): c for c in components}
     architecture, known = describe_architecture(name, context, components), describe_known(rule_threats)
+    if elsewhere:
+        known += f"\n\n{ELSEWHERE_HEADER}\n" + "\n".join(elsewhere)
     kept, proposals = await _review_round(provider, architecture, known, references, by_name, limit)
     if proposals is None:
         return kept
