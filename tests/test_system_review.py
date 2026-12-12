@@ -114,6 +114,20 @@ def test_a_threat_that_starts_from_a_compromised_component_is_dropped():
     assert [t["title"] for t in kept] == ["Compromised vendor update", "Forged score"]
 
 
+
+def test_a_threat_that_names_the_component_it_first_compromises_is_dropped():
+    from threat_analysis.core.system_review import check_proposals
+    components = {"scores": {"name": "Scores"}, "client": {"name": "Client"}}
+    raw = {"threats": [
+        _threat("Forged lighting", description="An attacker who compromises the Scores (which feeds X) injects data."),
+        _threat("Kerberos abuse", description="Scores talks to Client; if Scores is compromised, it pivots."),
+        _threat("Stolen phone", description="An attacker who compromises a player's phone sends scores."),
+        _threat("Bad update", description="An attacker who compromises the vendor pipeline ships Scores code."),
+    ]}
+    kept = check_proposals(raw, components, 10)
+    assert [t["title"] for t in kept] == ["Stolen phone", "Bad update"]
+
+
 def test_architecture_lists_each_flow_once():
     text = describe_architecture("Game", {"system_description": "A game"}, COMPONENTS)
     assert text.count("Client → Scores") == 1
