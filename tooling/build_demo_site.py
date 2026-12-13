@@ -43,14 +43,21 @@ from __future__ import annotations
 
 import argparse
 import html
+import json
+import re
 import shutil
 import subprocess
 import sys
 from pathlib import Path
+from urllib.parse import quote
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 OUTPUT_DIR = REPO_ROOT / "output"
 PINNED_DIR = REPO_ROOT / "docs" / "demo"
+SITE_URL = "https://ellipse2v.github.io/SecOpsTM"
+# The official CTID Attack Flow Builder opens a flow given by URL in ?src=. GitHub Pages serves
+# files with Access-Control-Allow-Origin: *, so the Builder can fetch a published .afb.
+ATTACK_FLOW_BUILDER = "https://center-for-threat-informed-defense.github.io/attack-flow/ui/"
 
 DEMOS = [
     {
@@ -116,6 +123,16 @@ DEMOS = [
         "blurb": "Navigation network of a ship: radar, chart display, AIS and sensors on one "
                  "Ethernet network.",
     },
+    {
+        "slug": "satellite-ground-segment",
+        "title": "Satellite and ground segment",
+        "model": "threatModel_Template/Satellite_Ground_Segment/model.md",
+        "blurb": "Mission control, TT&C ground station, RF link, on-board computer and payload. "
+                 "Also published: the EBIOS RM and SPARTA deliverables and the attack paths as "
+                 "Attack Flow files.",
+        # Extra deliverables: published next to the report, linked from the card.
+        "flags": ["--ebios-rm", "--sparta", "--attack-flow"],
+    },
 ]
 
 
@@ -140,6 +157,115 @@ def _copy_pair(report: Path, diagram: Path, dest: Path) -> None:
     # report name; point them at the stable one instead.
     diagram_html = diagram.read_text(encoding="utf-8").replace(report.name, "report.html")
     (dest / "diagram.html").write_text(diagram_html, encoding="utf-8")
+
+
+# Deliverables of a demo run with "flags": source in the output folder -> published name.
+_COMPLIANCE_FILES = {
+    "compliance/ebios_rm.html": "compliance/ebios_rm.html",
+    "compliance/ebios_rm.xlsx": "compliance/ebios_rm.xlsx",
+    "compliance/sparta_report.html": "compliance/sparta_report.html",
+}
+_EXTRA_DIRS = ("compliance", "attack-flow")
+
+
+def _best_gdaf_flows(run_dir: Path) -> list[tuple[dict, Path]]:
+    """The highest-scoring GDAF scenario of each objective, with its .afb file."""
+    summary_file = run_dir / "gdaf" / "gdaf_summary.json"
+    if not summary_file.is_file():
+        return []
+    scenarios = json.loads(summary_file.read_text(encoding="utf-8")).get("scenarios", [])
+    best: dict[str, dict] = {}
+    for scenario in scenarios:
+        current = best.get(scenario["objective"])
+        if current is None or scenario.get("path_score", 0) > current.get("path_score", 0):
+            best[scenario["objective"]] = scenario
+    flows = []
+    for objective in sorted(best):
+        scenario = best[objective]
+        matches = sorted((run_dir / "gdaf").rglob(f"*_{scenario['scenario_id']}.afb"))
+        if matches:
+            flows.append((scenario, matches[0]))
+    return flows
+
+
+def _slugify(text: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
+
+
+def _render_attack_flow_index(demo: dict, flows: list[dict], stix_name: str | None, dest: Path) -> None:
+    rows = []
+    for flow in flows:
+        url = f"{SITE_URL}/{demo['slug']}/attack-flow/{flow['file']}"
+        builder = f"{ATTACK_FLOW_BUILDER}?src={quote(url, safe='')}"
+        steps = " → ".join(html.escape(f"{t['tech_id']} {t['tech_name']}") for t in flow["techniques"])
+        rows.append(f"""
+      <tr>
+        <td>{html.escape(flow['objective'])}</td>
+        <td>{html.escape(flow['actor'])}<br><small>from {html.escape(flow['entry_point'])} to {html.escape(flow['target'])}</small></td>
+        <td>{html.escape(flow['risk_level'])} ({flow['path_score']})</td>
+        <td><small>{steps}</small></td>
+        <td><a href="{html.escape(builder)}">Open in Attack Flow Builder</a><br><a href="{html.escape(flow['file'])}" download>Download .afb</a></td>
+      </tr>""")
+    stix = (f'<p>The whole model as one STIX 2.1 bundle with the Attack Flow extension: '
+            f'<a href="{html.escape(stix_name)}" download>{html.escape(stix_name)}</a>.</p>' if stix_name else "")
+    page = f"""<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{html.escape(demo['title'])}: attack flows</title>
+  <style>
+    body {{ font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif; margin:0 auto;
+           max-width:1100px; padding:32px 16px; color:#1f2328; }}
+    table {{ border-collapse:collapse; width:100%; }}
+    th, td {{ border:1px solid #d1d9e0; padding:8px; text-align:left; vertical-align:top; }}
+    th {{ background:#f6f8fa; }}
+    a {{ color:#1f6feb; }}
+  </style>
+</head>
+<body>
+  <p><a href="../../index.html">← All demos</a></p>
+  <h1>{html.escape(demo['title'])}: attack flows</h1>
+  <p>The highest-scoring attack path of each objective, found by GDAF and exported in the
+     <a href="https://center-for-threat-informed-defense.github.io/attack-flow/">MITRE CTID Attack Flow</a>
+     format. "Open in Attack Flow Builder" loads the file in the official Builder.</p>
+  <table>
+    <tr><th>Objective</th><th>Attacker</th><th>Risk (score)</th><th>Steps</th><th>Flow</th></tr>{''.join(rows)}
+  </table>
+  {stix}
+</body>
+</html>
+"""
+    (dest / "index.html").write_text(page, encoding="utf-8")
+
+
+def _copy_extras(demo: dict, run_dir: Path, dest: Path) -> None:
+    """Publish the deliverables that the demo's flags produced next to its report."""
+    for source, name in _COMPLIANCE_FILES.items():
+        if (run_dir / source).is_file():
+            (dest / name).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(run_dir / source, dest / name)
+    flows_dir = dest / "attack-flow"
+    flows = []
+    for scenario, afb in _best_gdaf_flows(run_dir):
+        flows_dir.mkdir(parents=True, exist_ok=True)
+        name = f"{_slugify(scenario['objective'])}.afb"
+        shutil.copyfile(afb, flows_dir / name)
+        flows.append({**scenario, "file": name})
+    stix = sorted(run_dir.glob("*_stix_attack_flow.json"))
+    stix_name = None
+    if stix:
+        flows_dir.mkdir(parents=True, exist_ok=True)
+        stix_name = "attack_flow_stix.json"
+        shutil.copyfile(stix[0], flows_dir / stix_name)
+    if flows or stix_name:
+        _render_attack_flow_index(demo, flows, stix_name, flows_dir)
+
+
+def _copy_pinned_extras(pinned: Path, dest: Path) -> None:
+    for name in _EXTRA_DIRS:
+        if (pinned / name).is_dir():
+            shutil.copytree(pinned / name, dest / name, dirs_exist_ok=True)
 
 
 def pinned_dir(demo: dict) -> Path | None:
@@ -211,10 +337,12 @@ def build_demo(demo: dict, out: Path) -> None:
         shutil.copyfile(pinned / "diagram.html", dest / "diagram.html")
         model = pinned / "model.md" if (pinned / "model.md").is_file() else REPO_ROOT / demo["model"]
         shutil.copyfile(model, dest / "model.md")
+        _copy_pinned_extras(pinned, dest)
         return
 
     before = _run_dirs()
-    cmd = [sys.executable, "-m", "threat_analysis", "--model-file", demo["model"], "--no-rag"]
+    cmd = [sys.executable, "-m", "threat_analysis", "--model-file", demo["model"], "--no-rag",
+           *demo.get("flags", [])]
     print("+", " ".join(cmd), flush=True)
     subprocess.run(cmd, cwd=REPO_ROOT, check=True)
     new_dirs = _run_dirs() - before
@@ -225,6 +353,7 @@ def build_demo(demo: dict, out: Path) -> None:
     _copy_pair(_single(run_dir, "stride_mitre_report_*.html"),
                _single(run_dir, "tm_diagram_*.html"), dest)
     shutil.copyfile(REPO_ROOT / demo["model"], dest / "model.md")
+    _copy_extras(demo, run_dir, dest)
     shutil.rmtree(run_dir, ignore_errors=True)
 
 
@@ -257,6 +386,10 @@ def import_run(slug: str, run_dir: Path) -> None:
     model = run_dir / "model.md"
     if model.is_file():
         shutil.copyfile(model, dest / "model.md")
+    for name in _EXTRA_DIRS:
+        if (dest / name).exists():
+            shutil.rmtree(dest / name)
+    _copy_extras(demo, run_dir, dest)
     print(f"Pinned {run_dir} to {dest.relative_to(REPO_ROOT)}. Commit that folder to publish it.")
 
 
@@ -268,6 +401,22 @@ def unpin(slug: str) -> None:
         print(f"Removed {folder.relative_to(REPO_ROOT)}: the demo is regenerated by CI again.")
     else:
         print(f"{slug} is not pinned.")
+
+
+# Links a card gets for the deliverables its demo publishes (see _copy_extras).
+_EXTRA_LINKS = (
+    ("--ebios-rm", "compliance/ebios_rm.html", "EBIOS RM (HTML)"),
+    ("--ebios-rm", "compliance/ebios_rm.xlsx", "EBIOS RM (Excel)"),
+    ("--sparta", "compliance/sparta_report.html", "SPARTA report"),
+    ("--attack-flow", "attack-flow/index.html", "Attack Flow"),
+)
+
+
+def _extra_links(demo: dict) -> str:
+    flags = set(demo.get("flags", []))
+    slug = html.escape(demo["slug"])
+    return "".join(f'\n          <a href="{slug}/{href}">{html.escape(label)}</a>'
+                   for flag, href, label in _EXTRA_LINKS if flag in flags)
 
 
 def render_index(out: Path) -> None:
@@ -285,7 +434,7 @@ def render_index(out: Path) -> None:
         <div class="links">
           <a class="primary" href="{slug}/{html.escape(demo.get('diagram', 'diagram.html'))}">Interactive diagram</a>
           <a href="{slug}/{html.escape(demo.get('report', 'report.html'))}">Full threat report</a>
-          <a href="{html.escape(model_url)}">Model source (Markdown)</a>
+          <a href="{html.escape(model_url)}">Model source (Markdown)</a>{_extra_links(demo)}
         </div>
       </article>""")
 
