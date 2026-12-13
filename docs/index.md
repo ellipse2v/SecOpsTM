@@ -29,6 +29,7 @@ cross-functional review.
 ## Documentation
 
 - [Getting Started](getting_started.md) — Installation, first run, web editor
+- [**MCP server**](mcp.md) — `secopstm mcp`: validate, analyse, diff and explain threat models from Claude Code, Cursor or Copilot
 - [**Claude Code Skill**](claude-code-skill.md) — AI-assisted system model generation: describe your system, Claude writes the DSL
 - [**Workflow: Conception to Run**](workflow.md) — End-to-end guide: conception, modeling, enrichment, CI/CD
 - [Usage](usage.md) — CLI flags, project mode, export formats
