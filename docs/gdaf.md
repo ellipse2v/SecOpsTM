@@ -46,6 +46,12 @@ For every node along a discovered path, `AssetTechniqueMapper.get_techniques()` 
 - Actor's known TTPs (boosted score)
 - Vulnerability signals on the dataflow or asset (no authentication, no encryption, no MFA, legacy tags)
 
+### Step 5b — Attacker state and controls
+
+The attacker carries a state along the path (`core/technique_states.py`, table in `config/technique_states.yaml`): an account, an interception position, collected data, and a foothold or admin rights per node. A hop's lead technique is chosen with that state in mind; a missing precondition is first obtained by an *enabler* technique (shown before the hop in the `.afb`).
+
+Controls declared in the model take techniques away (`control_gates` in the same YAML): no Adversary-in-the-Middle or sniffing on an encrypted dataflow, no brute force on a server that enforces MFA (servers default to `mfa_enabled=True`). When every candidate technique of a hop is blocked, or a precondition cannot be obtained, the route is **not an attack path** and is dropped (`GDAFEngine.infeasible_paths` counts them).
+
 ### Step 6 — Score and classify scenarios
 
 Each hop gets a `hop_score` based on the average technique score multiplied by a vulnerability weight. The path score is the average of all hop scores plus a target asset CIA bonus (0–0.5). Paths are classified as:
@@ -61,6 +67,18 @@ These thresholds alone saturated (IoT gave 28 CRITICAL scenarios out of 28), so 
 capped by rank among the model's scenarios: only the top 10 % can stay CRITICAL, the top 35 % HIGH,
 the top 75 % MEDIUM, the rest is LOW. A level is never raised. Several actors walking the same route
 to the same objective give one scenario, the most severe.
+
+### Step 6b — The corrections that cut the most paths
+
+`core/remediation.py` turns the scenarios into a remediation plan, shown first in the HTML report's Executive Summary and exported as `gdaf_remediation` in the JSON report:
+
+1. **Candidates**: the controls missing on the scenarios' routes: enforce MFA on a server, authenticate or encrypt a dataflow (never the adversary actor's own flow), patch the known CVEs of a server's BOM, raise a server's detection to high.
+2. **Paths that matter**: scenarios above `acceptable_risk_score`; if there is none, those at HIGH or above; if there is none, all of them.
+3. **Effect of each correction**: each candidate is applied to a copy of the graph and the scenarios it touches are rebuilt by the stateful engine. A path is **cut** when a hop can no longer get its lead technique's preconditions, or when its score falls under the threshold of step 2.
+4. **Choice**: three corrections, picked greedily (most new paths cut, then most risk removed on the remaining paths).
+5. **Verification**: the whole path search runs again with the three corrections applied. A hardened route can push the attacker to another one: the report gives the verified share, the routes the attacker switches to, and the objectives no longer reached.
+
+The choke points (nodes or dataflows most paths go through, `core/choke_points.py`) stay in the GDAF section: they say where to look, the plan says what to change.
 
 ### Step 7 — Output
 
@@ -174,6 +192,10 @@ attack_objectives: []    # list of AttackObjective dicts
 threat_actors: []        # list of ThreatActor dicts
 risk_criteria: {}        # engine tuning parameters
 ```
+
+Optional keys read only by `--ebios-rm` (see [compliance_deliverables.md](compliance_deliverables.md)):
+`feared_events` (id, name, business value, impacts, severity G1 to G4), `feared_event` on each
+attack objective, `stakeholders` and `ebios_rm.risk_thresholds`.
 
 ### `attack_objectives`
 

@@ -60,6 +60,8 @@ GDAF is a top-down attack scenario generator that works from attacker objectives
 - **SPARTA view of space attack paths**: in a model holding a space-segment element, every path that reaches the space segment, or a ground element commanding it, also carries SPARTA techniques: the ATT&CK techniques of ground hops translated through a hand-reviewed crosswalk, the impact effect of the last space hop, and steps that follow from the architecture (TT&C access gained on a commanding ground element, unauthenticated or encrypted space link, spacecraft computer, user-segment entry). Path choice and scores do not change. See [gdaf.md § SPARTA view](gdaf.md#sparta-view-of-space-attack-paths).
 - **Fully offline**: Only reads `enterprise-attack.json` from disk — no network calls.
 - **Red/Blue adversarial debate** (opt-in, `debate.enabled` in `ai_config.yaml`, on by default): the top GDAF scenarios are stress-tested by two LLM personas — Red attempts to advance the attack, Blue counters with SIEM/EDR/IDS controls and detection gaps, grounded only in facts already in the model. The outcome adjusts each scenario's score/risk_level (never invents new threats), and the `.afb` files are re-written to match.
+- **Stateful paths**: the attacker carries a state along the path (account, interception position, collected data, foothold or admin rights per node). A missing precondition is first obtained by an enabler technique, and controls declared in the model take techniques away (no sniffing on an encrypted dataflow, no brute force on a server with MFA). A route where a hop has no technique left is not an attack path and is dropped.
+- **Remediation plan**: the three corrections (enforce MFA, authenticate or encrypt a dataflow, patch a BOM's known CVEs, raise detection) that cut the most paths above the acceptable risk, chosen greedily and then verified by a second full path search that reports the routes the attacker switches to. Shown first in the HTML report's Executive Summary and exported as `gdaf_remediation` in the JSON report. See [gdaf.md](gdaf.md#step-6b--the-corrections-that-cut-the-most-paths).
 
 See [docs/gdaf.md](gdaf.md) for the complete reference including the context YAML schema, scoring algorithm, debate mechanics, and asset type table.
 
@@ -81,6 +83,7 @@ See [docs/gdaf.md](gdaf.md) for the complete reference including the context YAM
 - **STIX 2.1** bundle and **ATT&CK Navigator** layer (JSON).
 - **Attack Flow** `.afb` files for key STRIDE objectives and GDAF scenarios.
 - **Remediation Checklist**: CSV export of all actionable mitigations, one row per threat-technique pair.
+- **Compliance deliverables** (`--ebios-rm`, `--sparta`, written to `<output>/compliance/`): an EBIOS Risk Manager study (ANSSI method, five workshops, HTML + XLSX + JSON, `--compliance-lang fr|en`) and a SPARTA analysis of a space system (HTML + JSON), both built on the GDAF attack paths. Feared events and stakeholders go in the GDAF context YAML. See [compliance_deliverables.md](compliance_deliverables.md).
 - **Visual Diagrams**: DOT, SVG, and interactive HTML with threat highlights.
   - **Self-contained HTML**: svg-pan-zoom is inlined in every diagram HTML, so a diagram file shared on its own still zooms and pans offline (no CDN, no `static/` folder).
   - **Trust Boundary Colors**: Trusted zones rendered green solid (`#2e7d32`), untrusted zones red dashed (`#c62828`) — baked into the DOT template and exported SVG.
@@ -114,7 +117,9 @@ See `examples/threat-model.yml` for the example workflow to copy into your repo.
   ```
 - **`--output-format {all,html,json,stix}`**: Control which artifacts are generated.
 - **`--stdout`**: Print the JSON report to stdout — pipe directly to `jq`, upload to a SIEM, or fail a CI gate on critical threat count.
-- **`--diff old.json new.json`**: Compare two JSON exports on the command line. Prints new threats `[+]`, resolved threats `[-]`, and severity changes `[~]`.
+- **`--diff old.json new.json`**: Compare two JSON exports on the command line: a one-line headline, then new threats `[+]`, resolved threats `[-]`, severity changes `[~]`, GDAF attack paths opened or closed, newly reachable objectives and added or removed components. `--diff-format markdown` or `json` changes the output.
+- **Threat model diff on pull requests**: on a pull request the GitHub Action also analyses the model on the PR's base commit (`pr-diff`, on by default) and posts that diff as a single comment, updated on each push. See [usage.md § GitHub Action](usage.md#4-github-action-cicd).
+- **MCP server** (`secopstm mcp`): a local stdio [Model Context Protocol](https://modelcontextprotocol.io/) server for Claude Code, Cursor, Copilot and other MCP clients. Tools: `get_dsl_reference`, `validate_model`, `analyze_model`, `diff_models` (against a git ref), `explain_technique` (ATT&CK, ATT&CK for ICS, SPARTA, CAPEC). Rule engine only by default, nothing leaves the machine. See [mcp.md](mcp.md).
 
 ## Interactive Web Editor
 
@@ -165,6 +170,6 @@ The templates used as benchmarks and their scores are listed in [docs/evaluation
 
 - **PyTM Compatibility**: Supports PyTM's model structure and can be extended with PyTM's features.
 - **IaC Plugins**: Ansible (inventory + playbook parsing). Plugin architecture supports adding new IaC sources.
-  - **Terraform** (`TerraformPlugin`): `threat_analysis/iac_plugins/terraform_plugin.py`. Parses `.tf` files and `terraform.tfstate`; covers 50+ AWS, Azure, and GCP resource types. Currently usable via the Python API; CLI integration in progress.
+  - **Terraform** (`TerraformPlugin`): `threat_analysis/iac_plugins/terraform_plugin.py`. Parses `.tf` files, `terraform.tfstate` and the JSON of a plan or state (`terraform show -json`); covers 50+ AWS, Azure, and GCP resource types. `secopstm import terraform plan.json -o model.md` writes a model and its BOM files; `secopstm drift --model model.md --terraform plan.json` (or the action's `drift-terraform` input) reports where the committed model and the Terraform disagree.
 - **Custom MITRE Mappings**: Override or extend the built-in CAPEC→ATT&CK mapping.
 - **All mappings and calculations are modular** and easy to override.
