@@ -45,6 +45,7 @@ cross-functional review.
 - [AI roles](ai_roles.md) — what each LLM pass does and where it shows up in the report
 - [Customizing LLM Prompts](customizing_prompts.md) — `threat_analysis/config/prompts.yaml` reference
 - [Technical Documentation](technical_documentation/index.md) — Architecture deep-dive
+- [Evaluations](evaluations/) — benchmarks against published incidents and papers (web, ICS, aviation, space), with recall and precision
 - [Roadmap](Roadmap.md)
 
 > **Note:** The graphical editor feature is currently under active development and may not be fully stable.
