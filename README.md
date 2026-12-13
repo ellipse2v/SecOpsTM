@@ -240,7 +240,11 @@ rule engine, and AI-generated threats are labelled as such so you can review the
 - Context-aware severity: base scores, target multipliers, protocol, network exposure,
   CVE / CWE signals and implemented D3FEND mitigations. [Customizable](docs/customizing_scoring.md).
 - Attack chains: multi-step paths that chain threats across dataflows, plus
-  [Goal-Driven Attack Flows](docs/gdaf.md) towards the assets you care about.
+  [Goal-Driven Attack Flows](docs/gdaf.md) towards the assets you care about. The attacker
+  carries a state along each path, and declared controls (encryption, MFA) block the
+  techniques they defeat.
+- Remediation plan: the three corrections that cut the most attack paths, verified by
+  running the path search again, first in the report's executive summary.
 - VEX support: fixed CVEs lower the severity without manual edits.
 
 **AI (optional)**
