@@ -638,6 +638,8 @@ class CustomArgumentParser:
                 "  secopstm --server                        # launch web editor\n"
                 "  secopstm --diff old.json new.json        # compare two reports\n"
                 "  secopstm validate --model-dir .          # validate DSL syntax and references\n"
+                "  secopstm import terraform plan.json -o model.md  # model from Terraform\n"
+                "  secopstm drift --model model.md --terraform plan.json  # model vs Terraform\n"
             ),
             formatter_class=argparse.RawTextHelpFormatter,
         )
@@ -1311,6 +1313,12 @@ def _main():
     if len(sys.argv) > 1 and sys.argv[1] == "validate":
         from threat_analysis.validate import main as _validate_main
         sys.exit(_validate_main(sys.argv[2:]))
+    if len(sys.argv) > 1 and sys.argv[1] == "import":
+        from threat_analysis.iac_import import main as _import_main
+        sys.exit(_import_main(sys.argv[2:]))
+    if len(sys.argv) > 1 and sys.argv[1] == "drift":
+        from threat_analysis.iac_drift import main as _drift_main
+        sys.exit(_drift_main(sys.argv[2:]))
     if len(sys.argv) > 1 and sys.argv[1] == "demo":
         from threat_analysis.demo import main as _demo_main
         sys.exit(_demo_main(sys.argv[2:]))

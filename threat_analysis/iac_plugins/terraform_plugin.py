@@ -51,11 +51,11 @@ _SERVER_RESOURCES: Dict[str, Dict[str, str]] = {
     "azurerm_linux_virtual_machine":       {"type": "server"},
     "azurerm_windows_virtual_machine":     {"type": "server"},
     # Serverless
-    "aws_lambda_function":                 {"type": "serverless"},
-    "google_cloudfunctions_function":      {"type": "serverless"},
-    "google_cloudfunctions2_function":     {"type": "serverless"},
-    "azurerm_function_app":                {"type": "serverless"},
-    "azurerm_linux_function_app":          {"type": "serverless"},
+    "aws_lambda_function":                 {"type": "faas", "machine": "serverless"},
+    "google_cloudfunctions_function":      {"type": "faas", "machine": "serverless"},
+    "google_cloudfunctions2_function":     {"type": "faas", "machine": "serverless"},
+    "azurerm_function_app":                {"type": "faas", "machine": "serverless"},
+    "azurerm_linux_function_app":          {"type": "faas", "machine": "serverless"},
     # Database
     "aws_db_instance":                     {"type": "database"},
     "aws_rds_instance":                    {"type": "database"},
@@ -70,35 +70,35 @@ _SERVER_RESOURCES: Dict[str, Dict[str, str]] = {
     "azurerm_postgresql_server":           {"type": "database"},
     "azurerm_mysql_server":                {"type": "database"},
     # Storage
-    "aws_s3_bucket":                       {"type": "storage"},
-    "google_storage_bucket":               {"type": "storage"},
-    "azurerm_storage_account":             {"type": "storage"},
+    "aws_s3_bucket":                       {"type": "object-storage"},
+    "google_storage_bucket":               {"type": "object-storage"},
+    "azurerm_storage_account":             {"type": "object-storage"},
     # Load balancers
-    "aws_lb":                              {"type": "loadbalancer"},
-    "aws_alb":                             {"type": "loadbalancer"},
-    "aws_elb":                             {"type": "loadbalancer"},
-    "google_compute_forwarding_rule":      {"type": "loadbalancer"},
-    "google_compute_global_forwarding_rule": {"type": "loadbalancer"},
-    "azurerm_lb":                          {"type": "loadbalancer"},
-    "azurerm_application_gateway":         {"type": "loadbalancer"},
+    "aws_lb":                              {"type": "load-balancer"},
+    "aws_alb":                             {"type": "load-balancer"},
+    "aws_elb":                             {"type": "load-balancer"},
+    "google_compute_forwarding_rule":      {"type": "load-balancer"},
+    "google_compute_global_forwarding_rule": {"type": "load-balancer"},
+    "azurerm_lb":                          {"type": "load-balancer"},
+    "azurerm_application_gateway":         {"type": "load-balancer"},
     # API Gateway
     "aws_api_gateway_rest_api":            {"type": "api_gateway"},
     "aws_apigatewayv2_api":                {"type": "api_gateway"},
     "google_api_gateway_api":              {"type": "api_gateway"},
     "azurerm_api_management":              {"type": "api_gateway"},
     # Kubernetes / container
-    "aws_eks_cluster":                     {"type": "server"},
-    "google_container_cluster":            {"type": "server"},
-    "azurerm_kubernetes_cluster":          {"type": "server"},
+    "aws_eks_cluster":                     {"type": "kubernetes-cluster"},
+    "google_container_cluster":            {"type": "kubernetes-cluster"},
+    "azurerm_kubernetes_cluster":          {"type": "kubernetes-cluster"},
     # Message queues / event buses
-    "aws_sqs_queue":                       {"type": "server"},
-    "aws_sns_topic":                       {"type": "server"},
-    "google_pubsub_topic":                 {"type": "server"},
-    "azurerm_servicebus_namespace":        {"type": "server"},
+    "aws_sqs_queue":                       {"type": "message-broker"},
+    "aws_sns_topic":                       {"type": "message-broker"},
+    "google_pubsub_topic":                 {"type": "message-broker"},
+    "azurerm_servicebus_namespace":        {"type": "message-broker"},
     # Caches
-    "aws_elasticache_replication_group":   {"type": "server"},
-    "google_memcache_instance":            {"type": "server"},
-    "azurerm_redis_cache":                 {"type": "server"},
+    "aws_elasticache_replication_group":   {"type": "cache"},
+    "google_memcache_instance":            {"type": "cache"},
+    "azurerm_redis_cache":                 {"type": "cache"},
 }
 
 _BOUNDARY_RESOURCES: Dict[str, Dict[str, str]] = {
@@ -227,11 +227,15 @@ def _infer_credentials_stored(attrs: Dict[str, Any]) -> bool:
         else:
             env_obj = env_raw
         if isinstance(env_obj, list):
-            env_dict: Dict[str, str] = {
-                e.get("name", ""): e.get("value", "")
-                for e in env_obj
-                if isinstance(e, dict)
-            }
+            env_dict: Dict[str, str] = {}
+            for e in env_obj:
+                if not isinstance(e, dict):
+                    continue
+                if isinstance(e.get("variables"), dict):
+                    # aws_lambda_function: environment = [{variables = {...}}]
+                    env_dict.update({str(k): str(v) for k, v in e["variables"].items()})
+                else:
+                    env_dict[e.get("name", "")] = e.get("value", "")
         elif isinstance(env_obj, dict):
             env_dict = {str(k): str(v) for k, v in env_obj.items()}
         else:
@@ -320,6 +324,24 @@ def _infer_traversal_difficulty(attrs: Dict[str, Any]) -> str:
 def _sanitize_name(raw: str) -> str:
     """Convert a raw Terraform resource name to a human-readable DSL name."""
     return raw.replace("_", " ").replace("-", " ").title()
+
+
+def _unique_name(name: str, resource_type: str, used: Set[str]) -> str:
+    """Return *name*, or *name* plus its resource kind when already taken.
+
+    ``aws_vpc.main`` and ``aws_subnet.main`` would both become "Main", and the
+    model rejects two elements with one name.
+    """
+    candidate = name
+    if candidate.lower() in used:
+        kind = _sanitize_name(resource_type.split("_", 1)[-1])
+        candidate = f"{name} {kind}"
+        n = 2
+        while candidate.lower() in used:
+            candidate = f"{name} {kind} {n}"
+            n += 1
+    used.add(candidate.lower())
+    return candidate
 
 
 def _provider_of(resource_type: str) -> str:
@@ -414,6 +436,30 @@ def _parse_tf_text(hcl_text: str) -> List[Dict[str, Any]]:
 # tfstate parser
 # ---------------------------------------------------------------------------
 
+def flatten_attributes(attrs: Dict[str, Any]) -> Dict[str, Any]:
+    """Flatten JSON resource attributes (tfstate, plan) to the parser's shape.
+
+    Scalars become strings, booleans "true"/"false" (the HCL spelling the
+    inference helpers compare with: ``str(True)`` is "True" and missed every
+    public IP), lists of scalars stay lists, and lists of dicts (security-group
+    ``ingress`` rules) are kept as a JSON string. Nested maps are dropped.
+    """
+    flat_attrs: Dict[str, Any] = {}
+    for k, v in (attrs or {}).items():
+        if isinstance(v, bool):
+            flat_attrs[k] = "true" if v else "false"
+        elif isinstance(v, (str, int, float)):
+            flat_attrs[k] = str(v)
+        elif isinstance(v, list):
+            if v and all(isinstance(i, dict) for i in v):
+                flat_attrs[k] = json.dumps(v)
+            else:
+                flat_attrs[k] = [str(i) for i in v if not isinstance(i, dict)]
+        elif isinstance(v, dict) and k in ("environment", "environment_variables"):
+            flat_attrs[k] = json.dumps(v)
+    return flat_attrs
+
+
 def _parse_tfstate(state_path: Path) -> List[Dict[str, Any]]:
     """Extract resources from a ``terraform.tfstate`` JSON file (format v4).
 
@@ -445,22 +491,11 @@ def _parse_tfstate(state_path: Path) -> List[Dict[str, Any]]:
             continue
         attrs = instances[0].get("attributes", {})
 
-        flat_attrs: Dict[str, Any] = {}
-        for k, v in attrs.items():
-            if isinstance(v, (str, int, float, bool)):
-                flat_attrs[k] = str(v)
-            elif isinstance(v, list):
-                if v and all(isinstance(i, dict) for i in v):
-                    # Preserve list-of-dicts as JSON string (e.g. ingress rules)
-                    flat_attrs[k] = json.dumps(v)
-                else:
-                    flat_attrs[k] = [str(i) for i in v if not isinstance(i, dict)]
-
         resources.append(
             {
                 "resource_type": resource_type,
                 "name": res.get("name", "unknown"),
-                "attributes": flat_attrs,
+                "attributes": flatten_attributes(attrs),
             }
         )
     logger.debug("Loaded %d managed resources from tfstate", len(resources))
@@ -530,20 +565,32 @@ class TerraformPlugin(IaCPlugin):
         logger.info("Terraform parse complete: %d resources discovered", len(resources))
         return {"resources": resources}
 
-    def generate_threat_model_components(self, iac_data: Dict[str, Any]) -> str:
-        """Generate a SecOpsTM Markdown DSL string from parsed Terraform data."""
+    def generate_threat_model_components(
+        self, iac_data: Dict[str, Any], include_iac_address: bool = False,
+    ) -> str:
+        """Generate a SecOpsTM Markdown DSL string from parsed Terraform data.
+
+        With *include_iac_address*, each server carries ``iac="<address>"``,
+        the Terraform address it came from, so that ``secopstm drift`` can
+        match it even after the analyst renames it.
+        """
         resources: List[Dict[str, Any]] = iac_data.get("resources", [])
 
         boundaries: List[Dict[str, Any]] = []
         servers: List[Dict[str, Any]] = []
         actors: List[Dict[str, Any]] = []
         name_registry: Dict[str, str] = {}
+        used_names: Set[str] = set()
 
         for res in resources:
             rtype = res["resource_type"]
             rname = res["name"]
             attrs = res.get("attributes", {})
-            dsl_name = _sanitize_name(rname)
+            if not (rtype in _SERVER_RESOURCES or rtype in _BOUNDARY_RESOURCES
+                    or rtype in _ACTOR_RESOURCES):
+                logger.debug("Resource type %s not mapped, skipping", rtype)
+                continue
+            dsl_name = _unique_name(_sanitize_name(rname), rtype, used_names)
             tf_key = f"{rtype}.{rname}"
             name_registry[tf_key] = dsl_name
 
@@ -553,6 +600,8 @@ class TerraformPlugin(IaCPlugin):
                     {
                         "name": dsl_name,
                         "type": extra.get("type", "server"),
+                        "machine": extra.get("machine"),
+                        "iac": res.get("address", tf_key) if include_iac_address else None,
                         "description": (
                             f"{_provider_of(rtype)} {rtype.replace('_', ' ')}"
                         ),
@@ -597,8 +646,6 @@ class TerraformPlugin(IaCPlugin):
                         "_attrs": attrs,
                     }
                 )
-            else:
-                logger.debug("Resource type %s not mapped, skipping", rtype)
 
         # ── Assign servers to boundaries ──────────────────────────────────────
         # Build a map from tf_key to boundary DSL name for quick lookup.
@@ -630,16 +677,19 @@ class TerraformPlugin(IaCPlugin):
         # ── Ensure at least one external actor so the model is valid ──────────
         # Only add a synthetic actor when there are actual infrastructure components
         # to model; an empty resource list produces an empty DSL output.
-        if not actors and (servers or boundaries):
+        exposed = [s for s in servers if s.get("internet_facing")]
+        external_user: Optional[str] = None
+        if (not actors and (servers or boundaries)) or exposed:
             # Detect provider from first server resource type, fall back to "Cloud".
             provider = _provider_of(servers[0]["_resource_type"]) if servers else "Cloud"
             external_boundary = next(
                 (b["name"] for b in boundaries if b.get("isTrusted") == "false"),
                 default_boundary,
             )
+            external_user = _unique_name("External User", "external_user", used_names)
             actors.append(
                 {
-                    "name": "External User",
+                    "name": external_user,
                     "description": f"External end-user accessing {provider} services",
                     "boundary": external_boundary,
                     "_tf_key": None,
@@ -658,6 +708,19 @@ class TerraformPlugin(IaCPlugin):
         boundaries = [b for b in boundaries if b["name"] in used_boundaries]
 
         dataflows = self._derive_dataflows(servers, boundaries, actors, name_registry)
+        # An internet-facing server is reached from outside: say so with a
+        # flow, or the analysis sees no entry point at all.
+        if external_user:
+            for srv in exposed:
+                dataflows.append(
+                    {
+                        "name": f"{external_user} To {srv['name']}",
+                        "source": external_user,
+                        "destination": srv["name"],
+                        "protocol": "HTTPS",
+                        "data": "ApplicationData",
+                    }
+                )
         return self._render_markdown(boundaries, actors, servers, dataflows)
 
     def generate_bom_files(self, iac_data: Dict[str, Any], output_dir: str) -> List[str]:
@@ -671,12 +734,18 @@ class TerraformPlugin(IaCPlugin):
         bom_dir.mkdir(parents=True, exist_ok=True)
 
         written: List[str] = []
+        used_names: Set[str] = set()
         for res in resources:
             rtype = res["resource_type"]
+            if not (rtype in _SERVER_RESOURCES or rtype in _BOUNDARY_RESOURCES
+                    or rtype in _ACTOR_RESOURCES):
+                continue
+            # Same naming as generate_threat_model_components, so that each
+            # BOM file matches its server even after a name collision.
+            dsl_name = _unique_name(_sanitize_name(res["name"]), rtype, used_names)
             if rtype not in _SERVER_RESOURCES:
                 continue
             attrs = res.get("attributes", {})
-            dsl_name = _sanitize_name(res["name"])
             bom_key = re.sub(r"\s+", "_", dsl_name.lower())
 
             bom: Dict[str, Any] = {
@@ -878,6 +947,10 @@ class TerraformPlugin(IaCPlugin):
                 if s.get("boundary"):
                     props.append(f"boundary=\"{s['boundary']}\"")
                 props.append(f"description=\"{s['description']}\"")
+                if s.get("machine"):
+                    props.append(f"machine={s['machine']}")
+                if s.get("iac"):
+                    props.append(f"iac=\"{s['iac']}\"")
                 if s.get("internet_facing"):
                     props.append("internet_facing=true")
                 if s.get("credentials_stored"):
@@ -886,6 +959,15 @@ class TerraformPlugin(IaCPlugin):
             lines.append("")
 
         if dataflows:
+            # Every data= value a flow names must be declared, or the model
+            # parser rejects the whole model.
+            lines.append("## Data")
+            for data_name in sorted({df["data"] for df in dataflows}):
+                lines.append(
+                    f"- **{data_name}**: description=\"Application traffic inferred from "
+                    f"Terraform; refine its classification\", classification=\"INTERNAL\""
+                )
+            lines.append("")
             lines.append("## Dataflows")
             for df in dataflows:
                 props = [

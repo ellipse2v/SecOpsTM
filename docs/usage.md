@@ -275,7 +275,43 @@ entry sets `internet_facing=true`; credential-looking `environment:` keys or any
     your vulnerability scanner to feed CVE-based scoring (see section 4).
 3.  **View the results** in the generated `output/` folder, same as the Ansible/Terraform flows.
 
-### 3c. Multi-User Workspaces (Optional)
+### 3c. Generate the model from Terraform, then detect drift
+
+`secopstm import` writes a `model.md` you keep and edit, instead of a temporary model used for one analysis.
+
+1.  **Produce the plan JSON** (the state works too: `terraform show -json > state.json`; so do a
+    `terraform.tfstate`, a `.tf` file or a Terraform directory):
+    ```bash
+    terraform plan -out tfplan && terraform show -json tfplan > plan.json
+    ```
+    Values only known after apply, such as a subnet id, are taken from the references written in
+    the configuration, so a server lands in its subnet even before the first apply.
+2.  **Generate the model:**
+    ```bash
+    secopstm import terraform plan.json -o infra/model.md --title "Shop"
+    secopstm validate --model-dir infra
+    ```
+    A `BOM/` folder with one YAML per server is written next to it (`--no-bom` to skip). Each
+    server carries `iac="<terraform address>"`: keep it when you rename the server, it is how
+    drift detection finds it again. Then add what Terraform cannot know: data classification,
+    authentication on dataflows, actors, the context file.
+3.  **Detect drift** at each change:
+    ```bash
+    secopstm drift --model infra/model.md --terraform plan.json --sarif drift.sarif
+    ```
+    | Rule | Level | Meaning |
+    |---|---|---|
+    | DRIFT001 | warning | Terraform deploys a component the model does not declare |
+    | DRIFT002 | warning | A server's `iac=` resource no longer exists in Terraform |
+    | DRIFT003 | error | Terraform exposes a component to the internet, the model does not (neither `internet_facing=true` nor an untrusted boundary) |
+    | DRIFT004 | warning | Terraform stores credentials on a component (IAM profile, secret env vars), the model does not |
+    | DRIFT005 | note | Terraform connects two declared components, the model has no dataflow between them |
+
+    Servers without `iac=` are matched by name; model servers Terraform does not manage (SaaS, on-prem)
+    are left alone. The exit code is 1 when a finding reaches `--fail-on` (default `warning`).
+4.  **In CI**, the GitHub Action does the same with `drift-terraform: plan.json` and `drift-fail-on`.
+
+### 3d. Multi-User Workspaces (Optional)
 
 By default SecOpsTM is single-user: one model/project per server invocation. For a small team
 sharing one server instance, set `SECOPSTM_WORKSPACES_DIR` to a directory containing one
@@ -374,7 +410,7 @@ When running `secopstm --server`, you can configure the following optional envir
 |---|---|
 | `SECOPSTM_REQUIRE_AUTH` | Optional. When set to `true`, requires bearer token authentication (via `SECOPSTM_API_TOKEN`) for all routes. Off by default — single-user deployments remain frictionless. |
 | `SECOPSTM_API_TOKEN` | Required if `SECOPSTM_REQUIRE_AUTH=true`. Bearer token for authentication (env var or `?token=` query param). Example: `SECOPSTM_REQUIRE_AUTH=true SECOPSTM_API_TOKEN=my_secret secopstm --server` |
-| `SECOPSTM_WORKSPACES_DIR` | Optional. Directory containing one subdirectory per project. When set, a workspace picker appears in the `/simple` editor. See [Multi-User Workspaces](#3c-multi-user-workspaces-optional). |
+| `SECOPSTM_WORKSPACES_DIR` | Optional. Directory containing one subdirectory per project. When set, a workspace picker appears in the `/simple` editor. See [Multi-User Workspaces](#3d-multi-user-workspaces-optional). |
 
 ### Working with Projects and Sub-models (Simple Mode)
 
