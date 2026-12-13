@@ -273,7 +273,8 @@ rule engine, and AI-generated threats are labelled as such so you can review the
 
 **AI (optional)**
 - Hybrid mode: the rule engine, then one LLM review of the whole system that keeps at most
-  3 threats the rules missed. The former per-component LLM and RAG passes are available
+  5 threats the rules missed (`max_system_threats`), plus up to 4 physical, supplier or
+  people threats from a wider round. The former per-component LLM and RAG passes are available
   with `ai_scope: "component"`.
 - Any LiteLLM provider: NVIDIA NIM, Gemini, OpenAI, Mistral, Groq, xAI, or Ollama fully
   offline. Configured in `config/ai_config.yaml`.

@@ -228,6 +228,81 @@ python -m threat_analysis --model-file threatModel_Template/threat_model.md \
       --cve-definitions-file tests/cve_definitions.yml
 ```
 
+### CLI reference
+
+`secopstm --help` prints the same list. Analysis flags:
+
+| Flag | Effect |
+|---|---|
+| `--model-file FILE` | Model to analyse (Markdown DSL) |
+| `--project DIR` | Analyse a project folder holding `main.md` and its sub-models |
+| `--ansible-path`, `--terraform-path`, `--docker-compose-path` | Analyse an IaC source instead of a model (see [IaC integration](#3-infrastructure-as-code-iac-integration-ansible-example)) |
+| `--output-format {all,html,json,stix}` | Files to write (default `all`) |
+| `--output-file FILE` | Path of the primary output (default: a timestamped folder under `output/`) |
+| `--stdout` | Print the JSON report on stdout (implies `--output-format json`) |
+| `--navigator` | Also write an ATT&CK Navigator layer |
+| `--sarif` | Also write a SARIF 2.1.0 file for GitHub Security > Code scanning |
+| `--attack-flow` | Also write the GDAF Attack Flow `.afb` files |
+| `--ebios-rm`, `--sparta` | Also write the EBIOS RM study or the SPARTA analysis to `<output>/compliance/` (see [Compliance deliverables](compliance_deliverables.md)) |
+| `--compliance-lang {fr,en}` | Language of the EBIOS RM study (default `fr`) |
+| `--implemented-mitigations-file`, `--cve-definitions-file` | See [Specifying Custom File Paths](#specifying-custom-file-paths) |
+| `--no-ai` | Rule engine only: no LLM and no RAG call, whatever `ai_config.yaml` says |
+| `--no-rag` | Skip the RAG vector store for this run |
+| `--ai-profile {quality,perf}` | AI trade-off for this run (overrides `threat_generation.profile`) |
+| `--ai-config-file FILE` | AI configuration to use (default `config/ai_config.yaml`, else the copy in the package) |
+| `--fail-on-ai-error` | Exit with code 3 when the AI step failed |
+| `--log-level {DEBUG,INFO,WARNING,ERROR,CRITICAL}` | Logging verbosity (default `INFO`) |
+
+Report checks, without running an analysis:
+
+| Flag | Effect |
+|---|---|
+| `--diff OLD.json NEW.json` | Print the threats added, resolved and re-rated between two reports (see [Comparing Reports](#3-comparing-reports-diff)) |
+| `--diff-format {text,markdown,json}` | Output of `--diff` (default `text`; `markdown` is what the GitHub Action posts on pull requests) |
+| `--gate REPORT.json` | Exit 1 if the report holds an unaccepted threat at or above `--fail-on` |
+| `--fail-on {CRITICAL,HIGH,MEDIUM,LOW}` | Severity threshold of `--gate` (default `CRITICAL`) |
+| `--baseline OLD.json` | With `--gate`: only threats absent from this report fail |
+| `--accepted-risks FILE` | With `--gate`: YAML of accepted or false-positive threats (default: `accepted_risks.yaml` next to the report) |
+
+```bash
+secopstm --model-file model.md --output-format json --output-file report.json
+secopstm --gate report.json --fail-on HIGH --baseline main-report.json
+```
+
+An entry of `accepted_risks.yaml` matches a threat by its `threat_key` (shown in the HTML report)
+or by pattern; `decision` is `accepted`, `false_positive` or `mitigated`, and `expires` is optional:
+
+```yaml
+- threat_key: TK-A3F2C891
+  decision: accepted
+  rationale: "Mitigated by WAF rule 942100, verified 2026-01-15"
+  reviewer: alice@corp
+  expires: 2026-09-01
+- stride_category: Information Disclosure
+  target: WebApp
+  description_contains: "SQL injection"
+  decision: false_positive
+  rationale: "Inputs are parameterised"
+```
+
+Server: `--server` starts the web editor, `--port N` sets its port (default 5000),
+`--graphical-editor` adds the experimental drag-and-drop editor. `--version` prints the version.
+
+Subcommands:
+
+| Command | Effect |
+|---|---|
+| `secopstm demo [cloud\|on-prem] [--list] [--no-browser] [--ai]` | Analyse a bundled example and open its diagram |
+| `secopstm validate --model-dir DIR [-v]` | Check a model folder (enum values, server types, references, BOM, YAML files, sub-model paths, unique names); exit 1 on failure |
+| `secopstm import terraform PLAN.json [-o model.md] [--title T] [--no-bom] [--force]` | Write a model and its BOM files from Terraform (see [3c](#3c-generate-the-model-from-terraform-then-detect-drift)) |
+| `secopstm drift --model model.md --terraform PLAN.json [--sarif F] [--json F] [--fail-on {error,warning,note,none}]` | Report where the model and Terraform disagree; exit 1 at or above `--fail-on` (default `warning`) |
+| `secopstm mcp` | Start the local MCP server for AI coding agents (see [mcp.md](mcp.md)) |
+| `secopstm download-data [--force]` | Download the security knowledge base (`external_data/`) |
+| `secopstm --init-rag [--force]` | Download the pre-built RAG vector store |
+
+Exit codes: `0` success, `1` gate, validation or drift check failed, `2` unreadable report for
+`--gate`, `3` AI step failed with `--fail-on-ai-error`.
+
 ### 2. Project Mode: Hierarchical System Models
 
 The framework handles projects with multiple, nested system models. You can run project-based analysis from the CLI, but the recommended workflow is the **Web-based User Interface (Server Mode)**, which is more interactive.
@@ -506,10 +581,10 @@ jobs:
         with:
           model-file: threatModel_Template/threat_model.md
           output-format: json
-          fail-on: HIGH          # fail the job if any HIGH or CRITICAL threat is found
+          gate: HIGH             # fail the job if any unaccepted HIGH or CRITICAL threat is found
 ```
 
-Available inputs: `model-file`, `output-format` (`all`/`html`/`json`/`stix`), `output-file`, `fail-on` (`CRITICAL`/`HIGH`/`MEDIUM`/`LOW`), `accepted-risks`, `baseline`, `gate`, `ai-enabled`.
+Available inputs: `model-file`, `terraform-path` / `ansible-path`, `drift-terraform` / `drift-fail-on`, `output-format` (`all`/`html`/`json`/`stix`), `navigator`, `attack-flow`, `sarif`, `gate` (`CRITICAL`/`HIGH`/`MEDIUM`/`LOW`/`none`, default `CRITICAL`), `baseline`, `pr-diff`, `accepted-risks`, `ai-config-file` (without it: rule engine only), `trust-ai-cache`, `comment-on-pr`, `upload-artifacts`, `artifact-name`, `python-version`.
 
 The Action installs SecOpsTM, runs the analysis, uploads artifacts, and can block merges when the threat severity threshold is exceeded. No server required.
 
