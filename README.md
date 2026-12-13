@@ -282,6 +282,9 @@ rule engine, and AI-generated threats are labelled as such so you can review the
   heat map, protocol filter, sub-model drill-down.
 - HTML and versioned JSON reports, SARIF, STIX 2.1, ATT&CK Navigator layers, Attack Flow
   diagrams, report diff.
+- Compliance deliverables built on the attack paths: an EBIOS RM study in five workshops
+  (`--ebios-rm`, HTML + Excel, French or English) and a SPARTA analysis of space systems
+  (`--sparta`). See [docs/compliance_deliverables.md](docs/compliance_deliverables.md).
 
 **Workflow**
 - `secopstm` CLI and a [GitHub Action](action.yml) for CI.

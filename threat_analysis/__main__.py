@@ -799,6 +799,26 @@ class CustomArgumentParser:
             help="Also generate a SARIF 2.1.0 file for GitHub Security > Code scanning.",
         )
         adv.add_argument(
+            "--ebios-rm",
+            action="store_true",
+            dest="ebios_rm",
+            help="Also write the EBIOS RM deliverable (five workshops, HTML + XLSX + JSON)\n"
+                 "to <output>/compliance/. Needs a GDAF context YAML.",
+        )
+        adv.add_argument(
+            "--sparta",
+            action="store_true",
+            help="Also write the SPARTA deliverable of a space system (matrix, per-element\n"
+                 "techniques, path chains, countermeasures) to <output>/compliance/.",
+        )
+        adv.add_argument(
+            "--compliance-lang",
+            choices=["fr", "en"],
+            default="fr",
+            dest="compliance_lang",
+            help="Language of the EBIOS RM deliverable (default: fr).",
+        )
+        adv.add_argument(
             "--log-level",
             type=str,
             default=None,
@@ -1154,6 +1174,13 @@ def run_single_analysis(args: argparse.Namespace, loaded_iac_plugins: Dict[str, 
 
     if args.sarif:
         framework.generate_sarif_report()
+
+    _frameworks = [name for name, wanted in (("ebios-rm", getattr(args, "ebios_rm", False)),
+                                             ("sparta", getattr(args, "sparta", False))) if wanted]
+    if _frameworks:
+        from threat_analysis.generation.compliance_report import write_compliance  # noqa: PLC0415
+        write_compliance(framework.threat_model, Path(framework.output_base_dir), _frameworks,
+                         lang=getattr(args, "compliance_lang", "fr"))
 
     if args.attack_flow:
         generate_and_save_attack_flow(
