@@ -243,6 +243,8 @@ python -m threat_analysis --model-file threatModel_Template/threat_model.md \
 | `--navigator` | Also write an ATT&CK Navigator layer |
 | `--sarif` | Also write a SARIF 2.1.0 file for GitHub Security > Code scanning |
 | `--attack-flow` | Also write the GDAF Attack Flow `.afb` files |
+| `--ebios-rm`, `--sparta` | Also write the EBIOS RM study or the SPARTA analysis to `<output>/compliance/` (see [Compliance deliverables](compliance_deliverables.md)) |
+| `--compliance-lang {fr,en}` | Language of the EBIOS RM study (default `fr`) |
 | `--implemented-mitigations-file`, `--cve-definitions-file` | See [Specifying Custom File Paths](#specifying-custom-file-paths) |
 | `--no-ai` | Rule engine only: no LLM and no RAG call, whatever `ai_config.yaml` says |
 | `--no-rag` | Skip the RAG vector store for this run |
@@ -256,6 +258,7 @@ Report checks, without running an analysis:
 | Flag | Effect |
 |---|---|
 | `--diff OLD.json NEW.json` | Print the threats added, resolved and re-rated between two reports (see [Comparing Reports](#3-comparing-reports-diff)) |
+| `--diff-format {text,markdown,json}` | Output of `--diff` (default `text`; `markdown` is what the GitHub Action posts on pull requests) |
 | `--gate REPORT.json` | Exit 1 if the report holds an unaccepted threat at or above `--fail-on` |
 | `--fail-on {CRITICAL,HIGH,MEDIUM,LOW}` | Severity threshold of `--gate` (default `CRITICAL`) |
 | `--baseline OLD.json` | With `--gate`: only threats absent from this report fail |
@@ -291,10 +294,13 @@ Subcommands:
 |---|---|
 | `secopstm demo [cloud\|on-prem] [--list] [--no-browser] [--ai]` | Analyse a bundled example and open its diagram |
 | `secopstm validate --model-dir DIR [-v]` | Check a model folder (enum values, server types, references, BOM, YAML files, sub-model paths, unique names); exit 1 on failure |
+| `secopstm import terraform PLAN.json [-o model.md] [--title T] [--no-bom] [--force]` | Write a model and its BOM files from Terraform (see [3c](#3c-generate-the-model-from-terraform-then-detect-drift)) |
+| `secopstm drift --model model.md --terraform PLAN.json [--sarif F] [--json F] [--fail-on {error,warning,note,none}]` | Report where the model and Terraform disagree; exit 1 at or above `--fail-on` (default `warning`) |
+| `secopstm mcp` | Start the local MCP server for AI coding agents (see [mcp.md](mcp.md)) |
 | `secopstm download-data [--force]` | Download the security knowledge base (`external_data/`) |
 | `secopstm --init-rag [--force]` | Download the pre-built RAG vector store |
 
-Exit codes: `0` success, `1` gate failed or validation failed, `2` unreadable report for
+Exit codes: `0` success, `1` gate, validation or drift check failed, `2` unreadable report for
 `--gate`, `3` AI step failed with `--fail-on-ai-error`.
 
 ### 2. Project Mode: Hierarchical System Models
@@ -578,7 +584,7 @@ jobs:
           gate: HIGH             # fail the job if any unaccepted HIGH or CRITICAL threat is found
 ```
 
-Available inputs: `model-file`, `terraform-path` / `ansible-path`, `output-format` (`all`/`html`/`json`/`stix`), `navigator`, `attack-flow`, `sarif`, `gate` (`CRITICAL`/`HIGH`/`MEDIUM`/`LOW`/`none`, default `CRITICAL`), `baseline`, `accepted-risks`, `ai-config-file` (without it: rule engine only), `trust-ai-cache`, `comment-on-pr`, `upload-artifacts`, `artifact-name`, `python-version`.
+Available inputs: `model-file`, `terraform-path` / `ansible-path`, `drift-terraform` / `drift-fail-on`, `output-format` (`all`/`html`/`json`/`stix`), `navigator`, `attack-flow`, `sarif`, `gate` (`CRITICAL`/`HIGH`/`MEDIUM`/`LOW`/`none`, default `CRITICAL`), `baseline`, `pr-diff`, `accepted-risks`, `ai-config-file` (without it: rule engine only), `trust-ai-cache`, `comment-on-pr`, `upload-artifacts`, `artifact-name`, `python-version`.
 
 The Action installs SecOpsTM, runs the analysis, uploads artifacts, and can block merges when the threat severity threshold is exceeded. No server required.
 
