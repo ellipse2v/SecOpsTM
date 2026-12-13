@@ -106,6 +106,21 @@ techniques:
   T1499: {requires: [], grants: []}                    # Endpoint Denial of Service
   T1498: {requires: [], grants: []}                    # Network Denial of Service
 
+# Controls that take a technique away from the attacker. A technique listed here can
+# only be used (as a hop's lead or as an enabler) when every control it names is
+# missing on that hop:
+#   encryption  the dataflow into the hop is encrypted (TLS, SSH, ...)
+#   mfa         the hop's node enforces MFA (servers default to mfa_enabled=True)
+# Exact ID first, then the family; a technique not listed is never gated. Without
+# these gates a hop could always "obtain credentials" by brute force or AiTM, so no
+# control could ever close a path and the remediation plan (core/remediation.py)
+# had nothing to measure.
+control_gates:
+  T1557: [encryption]      # Adversary-in-the-Middle reads clear traffic only
+  T1040: [encryption]      # Network Sniffing
+  T1565.002: [encryption]  # Transmitted Data Manipulation
+  T1110: [mfa]             # Brute Force: a guessed password does not pass MFA
+
 # Techniques tried to obtain a missing state before a hop's technique: those whose own
 # preconditions already hold come first, then this order.
 enablers:

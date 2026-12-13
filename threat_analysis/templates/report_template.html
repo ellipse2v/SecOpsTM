@@ -1032,6 +1032,36 @@
                     <div class="kpi-label">Total Threats</div>
                 </div>
             </div>
+            {# REMEDIATION_BOX #}
+            {% if gdaf_remediation %}
+            {% set rem = gdaf_remediation %}
+            {% set ver = rem.verified or {} %}
+            {% set share = ver.cut_share if ver.cut_share is defined else rem.estimated_cut_share %}
+            <div class="gdaf-remediation" id="gdaf-remediation" style="margin:14px 0;padding:12px 16px;border:2px solid #16a34a;border-radius:10px;background:rgba(22,163,74,0.06);">
+                <h3 style="margin:0 0 6px 0;">🛡️ The {{ rem.fixes | length }} correction{{ 's' if rem.fixes | length > 1 }} that cut the most attack paths</h3>
+                <p style="margin:0 0 8px 0;font-size:0.95rem;">
+                {% if share and share > 0 %}
+                    Together they cut <strong>{{ (share * 100) | round | int }}%</strong> of the {{ rem.paths }} attack path{{ 's' if rem.paths != 1 }}
+                    {% if rem.basis == 'unacceptable' %}above your acceptable risk ({{ rem.acceptable_risk_score }})
+                    {% elif rem.basis == 'high' %}at HIGH risk or above{% endif %}
+                    towards your objectives.
+                {% else %}
+                    No single correction closes one of the {{ rem.paths }} attack path{{ 's' if rem.paths != 1 }} outright: these lower their risk the most.
+                {% endif %}
+                </p>
+                <ol style="margin:0 0 6px 18px;padding:0;font-size:0.88rem;">
+                    {% for f in rem.fixes %}
+                    <li><strong>{{ f.label }}</strong>{% if f.new %}: cuts {{ f.paths_cut }} path{{ 's' if f.paths_cut != 1 }} on its own{% if f.new != f.paths_cut %}, {{ f.new }} not already cut above{% endif %}{% elif f.paths_cut %}: its paths are already cut above; it lowers the risk of the others{% else %}: lowers the risk of the paths through it{% endif %}.</li>
+                    {% endfor %}
+                </ol>
+                <div style="font-size:0.78rem;color:var(--text-secondary);">
+                    A path is cut when a hop can no longer get its technique's preconditions (an account, a foothold, clear traffic) or its risk falls under the threshold.
+                    {% if ver %}Checked by re-running the attack path search with the corrections applied: {{ ver.paths_after }} of {{ ver.paths_before }} path{{ 's' if ver.paths_before != 1 }} left{% if ver.new_paths %}, including {{ ver.new_paths }} route{{ 's' if ver.new_paths != 1 }} the attacker switches to{% endif %}.
+                    {% if ver.objectives_closed %}No longer reached: {{ ver.objectives_closed | join(', ') }}.{% endif %}{% endif %}
+                </div>
+            </div>
+            {% endif %}
+            {# /REMEDIATION_BOX #}
             <h3>🔥 Top 5 Threats by Severity</h3>
             <table class="top-threats-table">
                 <thead>
@@ -1619,6 +1649,9 @@
               Each scenario models a complete adversary journey from entry point to high-value target,
               with MITRE ATT&amp;CK techniques assigned per hop. Sorted by path score (highest risk first).
             </p>
+            {% if gdaf_remediation %}
+            <p style="margin:0 0 10px 0;font-size:0.85rem;">🛡️ The corrections that cut the most of these paths are listed in the <a href="#gdaf-remediation">Executive Summary</a>.</p>
+            {% endif %}
             {% if choke_points and choke_points.fixes %}
             <div class="gdaf-choke" style="margin:0 0 14px 0;padding:10px 14px;border:1px solid var(--border-color);border-radius:8px;">
               <div style="font-weight:600;margin-bottom:6px;">Choke points: fixes that cut the most attack paths</div>
