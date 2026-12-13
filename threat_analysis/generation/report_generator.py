@@ -260,6 +260,8 @@ class ReportGenerator(ScoringMixin, AIAnalysisMixin, ProjectReportMixin):
                     logging.warning("CISO triage failed: %s", exc)
             # Cache on the model so generate_json_export can include it without re-running.
             threat_model._ciso_triage = ciso_triage if ciso_triage else None
+            ai_sections_missing = self._missing_ai_sections(threat_model, all_detailed_threats,
+                                                            ciso_triage, debate_results)
 
             # Build a serialised summary of GDAF scenarios for the HTML template.
             # Uses getattr for safety — works even if gdaf_scenarios was never populated.
@@ -458,6 +460,7 @@ class ReportGenerator(ScoringMixin, AIAnalysisMixin, ProjectReportMixin):
                 debate_results=debate_data,
                 discovered_attack_paths=discovered_attack_paths,
                 ciso_triage=ciso_triage,
+                ai_sections_missing=ai_sections_missing,
                 ai_run_problems=run_stats.problems(since=ai_run_mark) if self.ai_provider else [],
                 completeness=completeness,
                 attack_id_validation=attack_id_validation,
@@ -471,6 +474,35 @@ class ReportGenerator(ScoringMixin, AIAnalysisMixin, ProjectReportMixin):
             self.threat_model_ref = original_threat_model_ref # Reset
         
         return output_file
+
+    def _missing_ai_sections(self, threat_model, threats, ciso_triage, debate_results) -> List[Dict[str, str]]:
+        """Why the CISO briefing or the adversarial review is not in this report.
+
+        Both need an LLM, and the review also needs GDAF attack paths: say which is
+        missing instead of leaving the reader to wonder where the sections went.
+        """
+        no_llm = "no LLM for this run (--no-ai, or no provider in ai_config.yaml)"
+        missing = []
+        if not (ciso_triage and ciso_triage.get("posture_score") is not None):
+            if not self.ai_provider:
+                reason = no_llm
+            elif not threats:
+                reason = "no threats to brief on"
+            else:
+                reason = "the LLM returned no briefing (offline or failed call, see the log)"
+            missing.append({"section": "CISO Risk Briefing", "reason": reason})
+        if not debate_results:
+            if not self._debate_config.get("enabled"):
+                reason = "disabled (debate.enabled: false in ai_config.yaml)"
+            elif not self.ai_provider:
+                reason = no_llm
+            elif not getattr(threat_model, "gdaf_scenarios", None):
+                reason = ("no GDAF attack paths to review (add a context YAML with attack_objectives "
+                          "and threat_actors next to the model)")
+            else:
+                reason = "the LLM returned no review (offline or failed calls, see the log)"
+            missing.append({"section": "Adversarial Review (Red/Blue debate)", "reason": reason})
+        return missing
 
     def generate_json_export(self, threat_model, grouped_threats: Dict[str, List],
                              output_file: Path = Path("mitre_analysis.json")) -> Path:

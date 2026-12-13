@@ -25,32 +25,46 @@ template declares everything below and serves as an example.
 
 | Workshop | Filled from |
 |----------|-------------|
-| 1. Scope and security baseline | `system_description`, `business_goals_to_protect`, the model's servers and data (supporting assets), `feared_events`, `compliance_requirements` |
+| 1. Scope and security baseline | `system_description`, `business_values` (information or process), the model's servers and data (supporting assets), `feared_events` with their DICT criteria and severity, `compliance_requirements` |
 | 2. Risk origins / target objectives | `threat_actors` and their `objectives`. Pertinence comes from `sophistication` (or `pertinence: high/medium/low`); a pair is retained when GDAF finds a path |
-| 3. Strategic scenarios | one per (risk origin, objective) with paths: entry points, targeted assets, business value, feared event, severity. Stakeholders from `stakeholders:` |
-| 4. Operational scenarios | each GDAF path; its ATT&CK, ATT&CK for ICS and SPARTA techniques sorted into the EBIOS attack sequence (know, get in, find, exploit); likelihood from the GDAF risk level |
-| 5. Risk treatment | severity x likelihood map, the elements whose treatment cuts the most paths (choke points) with D3FEND countermeasures, residual risk and residual map |
+| 3. Strategic scenarios | one per (risk origin, objective) with paths, each with a short account of who attacks what and how; stakeholders with the threat level calculation; a graphical view of the scenarios |
+| 4. Operational scenarios | each GDAF path; its ATT&CK, ATT&CK for ICS and SPARTA techniques sorted into the EBIOS attack sequence (know, get in, find, exploit); a step-by-step write-up; likelihood from the GDAF risk level |
+| 5. Risk treatment | severity x likelihood map, a treatment plan (elements whose treatment cuts the most paths, D3FEND measures with their implementation effort and quick wins), residual risk and residual map |
 
-### Feared events (context YAML, never model.md)
+An appendix defines every scale used (severity, likelihood, risk level, DICT criteria,
+pertinence, implementation effort). The deliverable lists every value it estimated rather than
+read from the context, so it gets confirmed in a workshop.
+
+### Business values and feared events (context YAML, never model.md)
 
 ```yaml
+business_values:
+  - id: "BV-01"
+    name: "Satellite mission continuity"
+    nature: process                # information or process
+    description: "Collecting payload data on every pass and delivering it to customers."
+
 feared_events:
   - id: "FE-01"
     name: "Permanent loss of the payload mission"
-    business_value: "Satellite mission continuity"   # repeat a line of business_goals_to_protect
+    business_value: "BV-01"        # id or name of a business value
     impacts: ["Mission revenue lost", "Contractual penalties"]
-    severity: G4                                      # G1 minor, G2 significant, G3 serious, G4 critical
+    criteria: [D, I]               # D availability, I integrity, C confidentiality, T traceability
+    severity: G4                   # G1 minor, G2 significant, G3 serious, G4 critical
 
 attack_objectives:
   - id: "obj-payload-disruption"
     name: "Payload Disruption"
-    feared_event: "FE-01"                             # the feared event this objective leads to
+    feared_event: "FE-01"          # the feared event this objective leads to
     ...
 ```
 
-An objective without `feared_event` becomes its own feared event, with a severity estimated
-from `min_severity_score` (9+ G4, 7+ G3, 5+ G2, else G1; G3 when absent). The deliverable flags
-every estimated severity so it gets confirmed in a workshop.
+- Without `business_values`, the lines of `business_goals_to_protect` are used, with a nature
+  guessed from their name (flagged).
+- An objective without `feared_event` becomes its own feared event, with a severity estimated
+  from `min_severity_score` (9+ G4, 7+ G3, 5+ G2, else G1; G3 when absent).
+- Without `criteria`, the DICT criteria come from the objectives' final tactic (impact: D, I;
+  exfiltration or collection: C; defense evasion: T; otherwise I).
 
 ### Stakeholders (optional)
 
@@ -65,22 +79,24 @@ stakeholders:
     trust: 2
 ```
 
-Threat level = dependency x penetration / (maturity x trust), as in the EBIOS RM guide. Without
-`stakeholders:`, workshop 3 lists the path entry points outside the trusted boundaries instead.
+Threat level = exposure / cyber reliability = (dependency x penetration) / (maturity x trust), as
+in the EBIOS RM guide; the report shows each term. Zones: danger from 3, control from 1.5, watch
+below (`ebios_rm: stakeholder_zones: {danger: 3, control: 1.5}`). Without `stakeholders:`, the
+path entry points outside the trusted boundaries are rated from the model (dependency = dataflows
+with trusted elements, penetration = 1 + unencrypted or unauthenticated ones, maturity and trust
+= 2) and flagged.
 
 ### Scales and thresholds
 
 - Likelihood: GDAF risk level CRITICAL = V4, HIGH = V3, MEDIUM = V2, LOW = V1.
 - Risk level on severity x likelihood (1 to 16): unacceptable from 9, to be treated from 4,
-  acceptable below. Change it with:
-
-  ```yaml
-  ebios_rm:
-    risk_thresholds: {high: 8, medium: 3}
-  ```
-
+  acceptable below (`ebios_rm: risk_thresholds: {high: 8, medium: 3}`).
+- Implementation effort of a D3FEND measure: built-in table, then its D3FEND tactic, one level
+  higher on the space segment (no patch path). Override per measure with
+  `ebios_rm: measure_effort: {D3-MFA: low}`. Quick win = low effort and at least 25% of the paths cut.
 - Residual risk is an estimate: the paths through a treated element are cut, and the residual
   likelihood is that of the most likely remaining path (V1 when all are cut, never zero).
+- The graphical view needs Graphviz (`dot`), like the diagrams; without it the button is not shown.
 
 ## SPARTA
 

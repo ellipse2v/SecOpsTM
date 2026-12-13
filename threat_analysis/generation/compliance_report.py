@@ -23,6 +23,9 @@ from __future__ import annotations
 
 import json
 import logging
+import shutil
+import subprocess
+import textwrap
 from pathlib import Path
 from typing import Any, Dict, List
 
@@ -51,6 +54,84 @@ def gdaf_inputs(threat_model: Any) -> tuple[List[Any], Dict[str, Any]]:
     return list(scenarios or []), dict(context or {})
 
 
+def _dot_id(text: str) -> str:
+    escaped = str(text).replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n")
+    return '"' + escaped + '"'
+
+
+def _render_svg(dot: str) -> str:
+    """SVG from DOT with Graphviz; empty string when dot is missing or fails."""
+    exe = shutil.which("dot")
+    if not exe:
+        return ""
+    try:
+        proc = subprocess.run([exe, "-Tsvg"], input=dot.encode("utf-8"), capture_output=True,
+                              timeout=30, check=True)
+    except (subprocess.SubprocessError, OSError) as exc:
+        logger.warning("EBIOS RM: scenario graph not drawn: %s", exc)
+        return ""
+    svg = proc.stdout.decode("utf-8", "replace")
+    return svg[svg.find("<svg"):] if "<svg" in svg else ""
+
+
+_GRAPH_HEAD = ('digraph G { rankdir=LR; bgcolor="transparent"; '
+               'node [fontname="Helvetica", fontsize=10, style="filled,rounded", shape=box, fillcolor="#eef1f5"]; '
+               'edge [fontname="Helvetica", fontsize=8, color="#5b6675"]; ')
+
+
+def scenario_graphs(data: Dict[str, Any]) -> Dict[str, str]:
+    """One SVG per strategic scenario (its operational routes) and one overview ("all")."""
+    w3, w4 = data["workshop3"], data["workshop4"]
+    fe_names = {fe["id"]: fe["name"] for fe in data["workshop1"]["feared_events"]}
+    stakeholder_elems = {e for st in w3["stakeholders"] for e in st["elements"]}
+    ops_by_ss: Dict[str, List[Dict[str, Any]]] = {}
+    for so in w4["operational_scenarios"]:
+        ops_by_ss.setdefault(so["strategic"], []).append(so)
+
+    def node(key: str, label: str, kind: str) -> str:
+        style = {"ro": 'fillcolor="#f8d7da", shape=box',
+                 "fe": 'fillcolor="#1f3a5f", fontcolor="white", shape=octagon',
+                 "stake": 'fillcolor="#ffe0b2"', "asset": 'fillcolor="#eef1f5"'}[kind]
+        return f"{_dot_id(key)} [label={_dot_id(label)}, {style}]; "
+
+    def edges_text(edges: Dict[tuple, List[str]]) -> str:
+        return "".join(f"{_dot_id(a)} -> {_dot_id(b)} [label={_dot_id(', '.join(lbl))}]; "
+                       for (a, b), lbl in edges.items())
+
+    graphs: Dict[str, str] = {}
+    overview_nodes: Dict[str, str] = {}
+    overview_edges: Dict[tuple, List[str]] = {}
+    for ss in w3["strategic_scenarios"]:
+        nodes: Dict[str, str] = {}
+        edges: Dict[tuple, List[str]] = {}
+        ro, fe = "ro:" + ss["risk_origin"], "fe:" + ss["feared_event"]
+        nodes[ro] = node(ro, ss["risk_origin"], "ro")
+        fe_label = textwrap.fill(fe_names.get(ss["feared_event"], ""), 32)
+        nodes[fe] = node(fe, f"{ss['feared_event']}\n{fe_label}", "fe")
+        for so in ops_by_ss.get(ss["id"], []):
+            chain = [ro] + ["a:" + a for a in so["route"]] + [fe]
+            for name in so["route"]:
+                nodes["a:" + name] = node("a:" + name, name, "stake" if name in stakeholder_elems else "asset")
+            for a, b in zip(chain, chain[1:]):
+                edges.setdefault((a, b), []).append(so["id"])
+        for (a, b), lbl in edges.items():  # keep labels short
+            if len(lbl) > 3:
+                edges[(a, b)] = lbl[:2] + [f"+{len(lbl) - 2}"]
+        graphs[ss["id"]] = _render_svg(_GRAPH_HEAD + "".join(nodes.values()) + edges_text(edges) + "}")
+        # overview: risk origin -> strategic scenario -> feared event, readable at any size
+        sid = "ss:" + ss["id"]
+        overview_nodes.update({ro: nodes[ro], fe: nodes[fe]})
+        overview_nodes[sid] = (f"{_dot_id(sid)} [label={_dot_id(ss['id'] + chr(10) + ss['target_objective'])}, "
+                               f"fillcolor=\"#eef1f5\"]; ")
+        overview_edges.setdefault((ro, sid), []).append(f"V{ss['likelihood']}")
+        overview_edges.setdefault((sid, fe), []).append(f"G{ss['severity']}")
+    for key, lbl in overview_edges.items():
+        overview_edges[key] = sorted(set(lbl))
+    if w3["strategic_scenarios"]:
+        graphs["all"] = _render_svg(_GRAPH_HEAD + "".join(overview_nodes.values()) + edges_text(overview_edges) + "}")
+    return {k: v for k, v in graphs.items() if v}
+
+
 def _write_json(path: Path, data: Dict[str, Any]) -> None:
     path.write_text(json.dumps(data, indent=2, ensure_ascii=False, default=str), encoding="utf-8")
 
@@ -63,14 +144,16 @@ def write_ebios_rm_xlsx(data: Dict[str, Any], path: Path) -> Path:
     fr = data.get("lang") == "fr"
     t = (lambda f, e: f if fr else e)
     w1, w2, w3, w4, w5 = (data[f"workshop{i}"] for i in range(1, 6))
-    phase_names = data["labels"]["phase"]
+    labels = data["labels"]
+    phase_names = labels["phase"]
 
     sheets = [
         (t("A1 Valeurs métier", "W1 Business values"),
-         [t("Id", "Id"), t("Valeur métier", "Business value"), t("Événements redoutés", "Feared events"),
-          t("Biens supports", "Supporting assets")],
-         [[v["id"], v["name"], ", ".join(v["feared_events"]), ", ".join(v["supporting_assets"])]
-          for v in w1["business_values"]]),
+         [t("Id", "Id"), t("Valeur métier", "Business value"), t("Nature", "Nature"),
+          t("Description", "Description"), t("Biens supports", "Supporting assets")],
+         [[v["id"], v["name"], labels["nature"][v["nature"]] + ("" if v["nature_source"] == "declared"
+                                                                else f" ({labels['source']['estimated']})"),
+           v["description"], ", ".join(v["supporting_assets"])] for v in w1["business_values"]]),
         (t("A1 Biens supports", "W1 Supporting assets"),
          [t("Bien support", "Supporting asset"), t("Nature", "Kind"), t("Type", "Type"),
           t("Périmètre", "Boundary"), t("De confiance", "Trusted")],
@@ -78,9 +161,12 @@ def write_ebios_rm_xlsx(data: Dict[str, Any], path: Path) -> Path:
           for a in w1["supporting_assets"]]),
         (t("A1 Événements redoutés", "W1 Feared events"),
          [t("Id", "Id"), t("Événement redouté", "Feared event"), t("Valeur métier", "Business value"),
-          t("Impacts", "Impacts"), t("Gravité", "Severity"), t("Source", "Source"), t("Objectifs GDAF", "GDAF objectives")],
-         [[e["id"], e["name"], e["business_value"], "; ".join(e["impacts"]), e["severity_label"],
-           data["labels"]["source"][e["source"]], ", ".join(e["objectives"])] for e in w1["feared_events"]]),
+          t("Impacts", "Impacts"), t("Critères DICT", "DICT criteria"), t("Gravité", "Severity"),
+          t("Source gravité", "Severity source"), t("Objectifs GDAF", "GDAF objectives")],
+         [[e["id"], e["name"], e["business_value"], "; ".join(e["impacts"]),
+           e["criteria_label"] + ("" if e["criteria_source"] == "declared" else f" ({labels['source']['estimated']})"),
+           e["severity_label"], labels["source"][e["source"]], ", ".join(e["objectives"])]
+          for e in w1["feared_events"]]),
         (t("A1 Socle de sécurité", "W1 Security baseline"),
          [t("Référentiel", "Reference"), t("État", "Status")],
          [[b["reference"], b["status"]] for b in w1["security_baseline"]]),
@@ -93,25 +179,33 @@ def write_ebios_rm_xlsx(data: Dict[str, Any], path: Path) -> Path:
           for ro in w2["risk_origins"] for p in ro["target_objectives"]]),
         (t("A3 Parties prenantes", "W3 Stakeholders"),
          [t("Partie prenante", "Stakeholder"), t("Catégorie", "Category"), t("Éléments", "Elements"),
-          t("Niveau de menace", "Threat level"), t("Chemins", "Paths"), t("Source", "Source")],
-         [[s["name"], s["category"], ", ".join(s["elements"]),
-           "" if s["threat_level"] is None else s["threat_level"], s["scenarios"],
-           data["labels"]["source"][s["source"]]] for s in w3["stakeholders"]]),
+          t("Dépendance", "Dependency"), t("Pénétration", "Penetration"), t("Exposition", "Exposure"),
+          t("Maturité", "Maturity"), t("Confiance", "Trust"), t("Fiabilité cyber", "Cyber reliability"),
+          t("Niveau de menace", "Threat level"), t("Zone", "Zone"), t("Chemins", "Paths"), t("Source", "Source")],
+         [[s["name"], s["category"], ", ".join(s["elements"])]
+          + ([s["calc"][k] for k in ("dependency", "penetration", "exposure", "maturity", "trust", "reliability",
+                                     "threat_level")] if s["calc"] else [""] * 7)
+          + [labels["zone"].get(s["zone"], ""), s["scenarios"], labels["source"][s["source"]]]
+          for s in w3["stakeholders"]]),
         (t("A3 Scénarios stratégiques", "W3 Strategic scenarios"),
          [t("Id", "Id"), t("Source de risque", "Risk origin"), t("Objectif visé", "Target objective"),
           t("Points d'entrée", "Entry points"), t("Parties prenantes", "Stakeholders"),
           t("Biens visés", "Targeted assets"), t("Événement redouté", "Feared event"),
-          t("Gravité", "Severity"), t("Vraisemblance", "Likelihood"), t("Scénarios opérationnels", "Operational scenarios")],
+          t("Gravité", "Severity"), t("Vraisemblance", "Likelihood"), t("Scénarios opérationnels", "Operational scenarios"),
+          t("Description", "Description")],
          [[s["id"], s["risk_origin"], s["target_objective"], ", ".join(s["entry_points"]),
            ", ".join(s["stakeholders"]), ", ".join(s["targets"]), s["feared_event"], f"G{s['severity']}",
-           s["likelihood_label"], ", ".join(s["operational"])] for s in w3["strategic_scenarios"]]),
+           s["likelihood_label"], ", ".join(s["operational"]), s["narrative"]] for s in w3["strategic_scenarios"]]),
         (t("A4 Scénarios opérationnels", "W4 Operational scenarios"),
          [t("Id", "Id"), t("Scénario stratégique", "Strategic scenario"), t("Chemin", "Route")]
          + [phase_names[p] for p in PHASES]
-         + [t("Vraisemblance", "Likelihood"), t("Niveau GDAF", "GDAF level"), t("Id GDAF", "GDAF id")],
+         + [t("Vraisemblance", "Likelihood"), t("Niveau GDAF", "GDAF level"), t("Id GDAF", "GDAF id"),
+            t("Déroulé", "Write-up")],
          [[o["id"], o["strategic"], " → ".join(o["route"])]
           + ["; ".join(f"{x['id']} {x['name']} ({x['asset']})" for x in o["phases"][p]) for p in PHASES]
-          + [o["likelihood_label"], o["gdaf_risk_level"], o["gdaf_id"]] for o in w4["operational_scenarios"]]),
+          + [o["likelihood_label"], o["gdaf_risk_level"], o["gdaf_id"],
+             "\n".join(f"{i}. {line}" for i, line in enumerate(o["writeup"], 1))]
+          for o in w4["operational_scenarios"]]),
         (t("A5 Risques", "W5 Risks"),
          [t("Id", "Id"), t("Risque", "Risk"), t("Gravité", "Severity"), t("Vraisemblance", "Likelihood"),
           t("Niveau", "Level"), t("Chemins coupés", "Paths cut"), t("Vraisemblance résiduelle", "Residual likelihood"),
@@ -119,11 +213,20 @@ def write_ebios_rm_xlsx(data: Dict[str, Any], path: Path) -> Path:
          [[r["id"], r["label"], f"G{r['severity']}", f"V{r['likelihood']}", r["level_label"],
            f"{r['paths_cut']}/{r['paths']}", f"V{r['residual_likelihood']}", r["residual_level_label"],
            ", ".join(f"{c['id']} {c['name']}" for c in r["countermeasures"])] for r in w5["risks"]]),
-        (t("A5 Mesures", "W5 Measures"),
-         [t("Élément", "Element"), t("Nature", "Kind"), t("Chemins coupés", "Paths cut"),
-          t("Part cumulée", "Cumulative share"), t("Contre-mesures D3FEND", "D3FEND countermeasures")],
-         [[m["name"], m["kind"], m["scenarios_cut"], f"{round(m['cumulative_share'] * 100)} %",
-           ", ".join(f"{c['id']} {c['name']}" for c in m["countermeasures"])] for m in w5["measures"]]),
+        (t("A5 Plan de traitement", "W5 Treatment plan"),
+         [t("Priorité", "Priority"), t("Mesure D3FEND", "D3FEND measure"), t("Catégorie D3FEND", "D3FEND tactic"),
+          t("Sur l'élément", "On element"), t("Difficulté", "Effort"), t("Chemins coupés", "Paths cut"),
+          t("Part des chemins", "Share of paths")],
+         [[a["priority_label"], f"{a['id']} {a['name']}", a["tactic"], a["element"], a["effort_label"],
+           a["scenarios_cut"], f"{round(a['gain_share'] * 100)} %"] for a in w5["action_plan"]]),
+        (t("Échelles", "Scales"),
+         [t("Échelle", "Scale"), t("Niveau", "Level"), t("Définition", "Definition")],
+         [[t("Gravité", "Severity"), f"G{g} {labels['severity'][str(g)]}", labels["severity_def"][str(g)]]
+          for g in range(4, 0, -1)]
+         + [[t("Vraisemblance", "Likelihood"), f"V{v} {labels['likelihood'][str(v)]}", labels["likelihood_def"][str(v)]]
+            for v in range(4, 0, -1)]
+         + [[t("Difficulté", "Effort"), labels["effort"][e], labels["effort_def"][e]] for e in ("low", "medium", "high")]
+         + [[t("Critère DICT", "DICT criterion"), c, labels["criteria"][c]] for c in "DICT"]),
     ]
 
     wb = Workbook()
@@ -158,7 +261,9 @@ def write_ebios_rm(threat_model: Any, output_dir: Path, lang: str = "fr") -> Dic
     out.mkdir(parents=True, exist_ok=True)
     paths = {"json": out / "ebios_rm.json", "html": out / "ebios_rm.html", "xlsx": out / "ebios_rm.xlsx"}
     _write_json(paths["json"], data)
-    paths["html"].write_text(_env().get_template("ebios_rm_report.html").render(d=data, phases=PHASES),
+    graphs = scenario_graphs(data)
+    paths["html"].write_text(_env().get_template("ebios_rm_report.html").render(d=data, phases=PHASES,
+                                                                               graphs=graphs),
                              encoding="utf-8")
     write_ebios_rm_xlsx(data, paths["xlsx"])
     logger.info("EBIOS RM deliverable written to %s", out)
