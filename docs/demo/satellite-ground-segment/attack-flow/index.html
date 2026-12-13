@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Satellite and ground segment: attack flows</title>
+  <style>
+    body { font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif; margin:0 auto;
+           max-width:1100px; padding:32px 16px; color:#1f2328; }
+    table { border-collapse:collapse; width:100%; }
+    th, td { border:1px solid #d1d9e0; padding:8px; text-align:left; vertical-align:top; }
+    th { background:#f6f8fa; }
+    a { color:#1f6feb; }
+  </style>
+</head>
+<body>
+  <p><a href="../../index.html">← All demos</a></p>
+  <h1>Satellite and ground segment: attack flows</h1>
+  <p>The highest-scoring attack path of each objective, found by GDAF and exported in the
+     <a href="https://center-for-threat-informed-defense.github.io/attack-flow/">MITRE CTID Attack Flow</a>
+     format. "Open in Attack Flow Builder" loads the file in the official Builder.</p>
+  <table>
+    <tr><th>Objective</th><th>Attacker</th><th>Risk (score)</th><th>Steps</th><th>Flow</th></tr>
+      <tr>
+        <td>ADCS Spoofing / Orbit Manipulation</td>
+        <td>RF Attacker<br><small>from RF Attacker to OBC</small></td>
+        <td>MEDIUM (4.09)</td>
+        <td><small>IA-0008.01 Rogue Ground Station → EX-0012.10 Command &amp; Data Handling Subsystem</small></td>
+        <td><a href="https://center-for-threat-informed-defense.github.io/attack-flow/ui/?src=https%3A%2F%2Fellipse2v.github.io%2FSecOpsTM%2Fsatellite-ground-segment%2Fattack-flow%2Fadcs-spoofing-orbit-manipulation.afb">Open in Attack Flow Builder</a><br><a href="adcs-spoofing-orbit-manipulation.afb" download>Download .afb</a></td>
+      </tr>
+      <tr>
+        <td>GNSS Spoofing — False Orbit Injection</td>
+        <td>RF Attacker<br><small>from RF Attacker to OBC</small></td>
+        <td>MEDIUM (4.09)</td>
+        <td><small>IA-0008.01 Rogue Ground Station → EX-0004 Compromise Boot Memory</small></td>
+        <td><a href="https://center-for-threat-informed-defense.github.io/attack-flow/ui/?src=https%3A%2F%2Fellipse2v.github.io%2FSecOpsTM%2Fsatellite-ground-segment%2Fattack-flow%2Fgnss-spoofing-false-orbit-injection.afb">Open in Attack Flow Builder</a><br><a href="gnss-spoofing-false-orbit-injection.afb" download>Download .afb</a></td>
+      </tr>
+      <tr>
+        <td>Ground Station Network Pivot</td>
+        <td>Nation State Cyber Actor<br><small>from RF Attacker to Mission-Control-Server</small></td>
+        <td>HIGH (4.95)</td>
+        <td><small>IA-0008.01 Rogue Ground Station → EXF-0007 Compromised Ground System → T1190 Exploit Public-Facing Application</small></td>
+        <td><a href="https://center-for-threat-informed-defense.github.io/attack-flow/ui/?src=https%3A%2F%2Fellipse2v.github.io%2FSecOpsTM%2Fsatellite-ground-segment%2Fattack-flow%2Fground-station-network-pivot.afb">Open in Attack Flow Builder</a><br><a href="ground-station-network-pivot.afb" download>Download .afb</a></td>
+      </tr>
+      <tr>
+        <td>OBC Firmware Persistence</td>
+        <td>Nation State Cyber Actor<br><small>from RF Attacker to OBC</small></td>
+        <td>HIGH (4.23)</td>
+        <td><small>IA-0008.01 Rogue Ground Station → LM-0002 Exploit Lack of Bus Segregation</small></td>
+        <td><a href="https://center-for-threat-informed-defense.github.io/attack-flow/ui/?src=https%3A%2F%2Fellipse2v.github.io%2FSecOpsTM%2Fsatellite-ground-segment%2Fattack-flow%2Fobc-firmware-persistence.afb">Open in Attack Flow Builder</a><br><a href="obc-firmware-persistence.afb" download>Download .afb</a></td>
+      </tr>
+      <tr>
+        <td>Passive Downlink Telemetry Interception</td>
+        <td>RF Attacker<br><small>from RF Attacker to TLM-Receiver</small></td>
+        <td>CRITICAL (7.94)</td>
+        <td><small>IA-0008.01 Rogue Ground Station</small></td>
+        <td><a href="https://center-for-threat-informed-defense.github.io/attack-flow/ui/?src=https%3A%2F%2Fellipse2v.github.io%2FSecOpsTM%2Fsatellite-ground-segment%2Fattack-flow%2Fpassive-downlink-telemetry-interception.afb">Open in Attack Flow Builder</a><br><a href="passive-downlink-telemetry-interception.afb" download>Download .afb</a></td>
+      </tr>
+      <tr>
+        <td>Payload Disruption</td>
+        <td>Nation State Cyber Actor<br><small>from RF Attacker to Mission-Payload</small></td>
+        <td>MEDIUM (3.55)</td>
+        <td><small>IA-0008.01 Rogue Ground Station → LM-0002 Exploit Lack of Bus Segregation → EX-0010.02 Wiper Malware</small></td>
+        <td><a href="https://center-for-threat-informed-defense.github.io/attack-flow/ui/?src=https%3A%2F%2Fellipse2v.github.io%2FSecOpsTM%2Fsatellite-ground-segment%2Fattack-flow%2Fpayload-disruption.afb">Open in Attack Flow Builder</a><br><a href="payload-disruption.afb" download>Download .afb</a></td>
+      </tr>
+      <tr>
+        <td>Supply Chain Firmware Implant via EGSE</td>
+        <td>Supply Chain / Insider Attacker<br><small>from Supply Chain Attacker to OBC</small></td>
+        <td>MEDIUM (3.59)</td>
+        <td><small>T1078 Valid Accounts → EX-0008.01 Absolute Time Sequences</small></td>
+        <td><a href="https://center-for-threat-informed-defense.github.io/attack-flow/ui/?src=https%3A%2F%2Fellipse2v.github.io%2FSecOpsTM%2Fsatellite-ground-segment%2Fattack-flow%2Fsupply-chain-firmware-implant-via-egse.afb">Open in Attack Flow Builder</a><br><a href="supply-chain-firmware-implant-via-egse.afb" download>Download .afb</a></td>
+      </tr>
+      <tr>
+        <td>TT&amp;C Denial of Service</td>
+        <td>RF Attacker<br><small>from RF Attacker to TLM-Receiver</small></td>
+        <td>CRITICAL (7.94)</td>
+        <td><small>IA-0008.01 Rogue Ground Station</small></td>
+        <td><a href="https://center-for-threat-informed-defense.github.io/attack-flow/ui/?src=https%3A%2F%2Fellipse2v.github.io%2FSecOpsTM%2Fsatellite-ground-segment%2Fattack-flow%2Ftt-c-denial-of-service.afb">Open in Attack Flow Builder</a><br><a href="tt-c-denial-of-service.afb" download>Download .afb</a></td>
+      </tr>
+      <tr>
+        <td>Telemetry Exfiltration</td>
+        <td>RF Attacker<br><small>from RF Attacker to TLM-Receiver</small></td>
+        <td>CRITICAL (7.94)</td>
+        <td><small>IA-0008.01 Rogue Ground Station</small></td>
+        <td><a href="https://center-for-threat-informed-defense.github.io/attack-flow/ui/?src=https%3A%2F%2Fellipse2v.github.io%2FSecOpsTM%2Fsatellite-ground-segment%2Fattack-flow%2Ftelemetry-exfiltration.afb">Open in Attack Flow Builder</a><br><a href="telemetry-exfiltration.afb" download>Download .afb</a></td>
+      </tr>
+  </table>
+  <p>The whole model as one STIX 2.1 bundle with the Attack Flow extension: <a href="attack_flow_stix.json" download>attack_flow_stix.json</a>.</p>
+</body>
+</html>

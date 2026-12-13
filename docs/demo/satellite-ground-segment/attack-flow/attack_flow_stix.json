@@ -1,0 +1,3842 @@
+{
+    "type": "bundle",
+    "id": "bundle--98777e6a-b5a0-4fdb-ad54-6e9046ab56f2",
+    "spec_version": "2.1",
+    "objects": [
+        {
+            "type": "extension-definition",
+            "id": "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4",
+            "spec_version": "2.1",
+            "created": "2022-08-02T19:34:35.143Z",
+            "modified": "2022-08-02T19:34:35.143Z",
+            "name": "Attack Flow",
+            "description": "Extends STIX 2.1 with features to create Attack Flows.",
+            "created_by_ref": "identity--d673f8cb-c168-42da-8ed4-0cb26725f86c",
+            "schema": "https://center-for-threat-informed-defense.github.io/attack-flow/stix/attack-flow-schema-2.0.0.json",
+            "version": "2.0.0",
+            "extension_types": [
+                "new-sdo"
+            ],
+            "external_references": [
+                {
+                    "source_name": "Documentation",
+                    "description": "Documentation for Attack Flow",
+                    "url": "https://center-for-threat-informed-defense.github.io/attack-flow"
+                },
+                {
+                    "source_name": "GitHub",
+                    "description": "Source code repository for Attack Flow",
+                    "url": "https://github.com/center-for-threat-informed-defense/attack-flow"
+                }
+            ]
+        },
+        {
+            "type": "identity",
+            "spec_version": "2.1",
+            "id": "identity--d673f8cb-c168-42da-8ed4-0cb26725f86c",
+            "created_by_ref": "identity--d673f8cb-c168-42da-8ed4-0cb26725f86c",
+            "created": "2022-08-02T19:34:35.143Z",
+            "modified": "2022-08-02T19:34:35.143Z",
+            "name": "MITRE Center for Threat-Informed Defense",
+            "identity_class": "organization"
+        },
+        {
+            "type": "identity",
+            "id": "identity--4b3bfd17-caf8-463c-b0f1-b8e9a3ced1cb",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.113676Z",
+            "modified": "2026-12-13T21:52:20.113685Z",
+            "name": "SecOpsTM",
+            "identity_class": "system"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--d2e67d24-ec19-4d54-8afe-82d9d1d760e4",
+            "created": "2026-12-13T21:52:20.113696Z",
+            "modified": "2026-12-13T21:52:20.113699Z",
+            "name": "Unpatched software or weak configuration on exposed server Ground-Station exploited from outside to take control of it",
+            "description": "Unpatched software or weak configuration on exposed server Ground-Station exploited from outside to take control of it",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "technique_id": "T1190",
+            "tactic_id": "TA0001",
+            "asset_refs": [
+                "attack-asset--7c60dc84-b216-4ee5-9d8a-9f9f6a53add7"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--7c60dc84-b216-4ee5-9d8a-9f9f6a53add7",
+            "created": "2026-12-13T21:52:20.113721Z",
+            "modified": "2026-12-13T21:52:20.113724Z",
+            "name": "Ground-Station",
+            "description": "Asset targeted by threat: Unpatched software or weak configuration on exposed server Ground-Station exploited from outside to take control of it",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--62b3f5ba-8c7a-4b3a-8f77-60ea060e0ea5",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.113732Z",
+            "modified": "2026-12-13T21:52:20.113734Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--d2e67d24-ec19-4d54-8afe-82d9d1d760e4",
+            "target_ref": "attack-asset--7c60dc84-b216-4ee5-9d8a-9f9f6a53add7"
+        },
+        {
+            "type": "course-of-action",
+            "spec_version": "2.1",
+            "id": "course-of-action--bed44f67-d310-5355-8548-ef0a7fa12aa8",
+            "created_by_ref": "identity--4b3bfd17-caf8-463c-b0f1-b8e9a3ced1cb",
+            "created": "2026-12-13T21:52:20.113768Z",
+            "modified": "2026-12-13T21:52:20.113771Z",
+            "name": "D3-AH Application Hardening",
+            "external_references": [
+                {
+                    "source_name": "mitre-d3fend",
+                    "external_id": "D3-AH",
+                    "url": "https://d3fend.mitre.org/technique/d3f:ApplicationHardening/"
+                }
+            ],
+            "description": "Application Hardening makes an executable application more resilient to a class of exploits which either introduce new code or execute unwanted existing code. These techniques may be applied at compile-time or on an application binary."
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--4401d4b6-0241-40c4-a5d6-0e11bca2268a",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.113781Z",
+            "modified": "2026-12-13T21:52:20.113783Z",
+            "relationship_type": "mitigates",
+            "source_ref": "course-of-action--bed44f67-d310-5355-8548-ef0a7fa12aa8",
+            "target_ref": "attack-action--d2e67d24-ec19-4d54-8afe-82d9d1d760e4"
+        },
+        {
+            "type": "course-of-action",
+            "spec_version": "2.1",
+            "id": "course-of-action--8bffa65c-474a-572a-98bd-345255f1cf9a",
+            "created_by_ref": "identity--4b3bfd17-caf8-463c-b0f1-b8e9a3ced1cb",
+            "created": "2026-12-13T21:52:20.113796Z",
+            "modified": "2026-12-13T21:52:20.113799Z",
+            "name": "D3-ITF Inbound Traffic Filtering",
+            "external_references": [
+                {
+                    "source_name": "mitre-d3fend",
+                    "external_id": "D3-ITF",
+                    "url": "https://d3fend.mitre.org/technique/d3f:InboundTrafficFiltering/"
+                }
+            ],
+            "description": "Restricting network traffic originating from untrusted networks destined towards a private host or enclave."
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--08f0cee4-b190-4718-a9d7-8dd01d92b3e7",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.113807Z",
+            "modified": "2026-12-13T21:52:20.113810Z",
+            "relationship_type": "mitigates",
+            "source_ref": "course-of-action--8bffa65c-474a-572a-98bd-345255f1cf9a",
+            "target_ref": "attack-action--d2e67d24-ec19-4d54-8afe-82d9d1d760e4"
+        },
+        {
+            "type": "course-of-action",
+            "spec_version": "2.1",
+            "id": "course-of-action--cbe2162a-ec2f-53f6-9dac-8d3ec1e90e46",
+            "created_by_ref": "identity--4b3bfd17-caf8-463c-b0f1-b8e9a3ced1cb",
+            "created": "2026-12-13T21:52:20.113819Z",
+            "modified": "2026-12-13T21:52:20.113822Z",
+            "name": "D3-ISVA Inbound Session Volume Analysis",
+            "external_references": [
+                {
+                    "source_name": "mitre-d3fend",
+                    "external_id": "D3-ISVA",
+                    "url": "https://d3fend.mitre.org/technique/d3f:InboundSessionVolumeAnalysis/"
+                }
+            ],
+            "description": "Analyzing inbound network session or connection attempt volume."
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--77dff5ca-fc88-45c0-8f48-7cb36ee3dbbf",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.113829Z",
+            "modified": "2026-12-13T21:52:20.113831Z",
+            "relationship_type": "mitigates",
+            "source_ref": "course-of-action--cbe2162a-ec2f-53f6-9dac-8d3ec1e90e46",
+            "target_ref": "attack-action--d2e67d24-ec19-4d54-8afe-82d9d1d760e4"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--1acb519c-6b70-40de-ac0a-41f7b9091970",
+            "created": "2026-12-13T21:52:20.113838Z",
+            "modified": "2026-12-13T21:52:20.113841Z",
+            "name": "Unpatched software or weak configuration on exposed server TTC-Frontend exploited from outside to take control of it",
+            "description": "Unpatched software or weak configuration on exposed server TTC-Frontend exploited from outside to take control of it",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "technique_id": "T1190",
+            "tactic_id": "TA0001",
+            "asset_refs": [
+                "attack-asset--665975ef-bf47-4c69-a1f1-cb4fcc7ff8fe"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--665975ef-bf47-4c69-a1f1-cb4fcc7ff8fe",
+            "created": "2026-12-13T21:52:20.113855Z",
+            "modified": "2026-12-13T21:52:20.113857Z",
+            "name": "TTC-Frontend",
+            "description": "Asset targeted by threat: Unpatched software or weak configuration on exposed server TTC-Frontend exploited from outside to take control of it",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--b8dd702e-d4f7-4bce-9b9e-1ed6190e9665",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.113863Z",
+            "modified": "2026-12-13T21:52:20.113866Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--1acb519c-6b70-40de-ac0a-41f7b9091970",
+            "target_ref": "attack-asset--665975ef-bf47-4c69-a1f1-cb4fcc7ff8fe"
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--beb8d149-6f01-4ff5-ac5c-4351464a6555",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.113876Z",
+            "modified": "2026-12-13T21:52:20.113878Z",
+            "relationship_type": "mitigates",
+            "source_ref": "course-of-action--bed44f67-d310-5355-8548-ef0a7fa12aa8",
+            "target_ref": "attack-action--1acb519c-6b70-40de-ac0a-41f7b9091970"
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--b670ff65-12d4-428d-ad8f-77baf8ed0e0b",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.113883Z",
+            "modified": "2026-12-13T21:52:20.113886Z",
+            "relationship_type": "mitigates",
+            "source_ref": "course-of-action--8bffa65c-474a-572a-98bd-345255f1cf9a",
+            "target_ref": "attack-action--1acb519c-6b70-40de-ac0a-41f7b9091970"
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--a8823a8d-77ae-4914-b644-41fc3749e2d9",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.113891Z",
+            "modified": "2026-12-13T21:52:20.113893Z",
+            "relationship_type": "mitigates",
+            "source_ref": "course-of-action--cbe2162a-ec2f-53f6-9dac-8d3ec1e90e46",
+            "target_ref": "attack-action--1acb519c-6b70-40de-ac0a-41f7b9091970"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--26b5575e-b783-42e3-9c50-bb6b22e88315",
+            "created": "2026-12-13T21:52:20.113899Z",
+            "modified": "2026-12-13T21:52:20.113901Z",
+            "name": "Unpatched software or weak configuration on exposed server TLM-Receiver exploited from outside to take control of it",
+            "description": "Unpatched software or weak configuration on exposed server TLM-Receiver exploited from outside to take control of it",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "technique_id": "T1190",
+            "tactic_id": "TA0001",
+            "asset_refs": [
+                "attack-asset--1ad9290e-b94b-48cc-a043-2aaa21387ed6"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--1ad9290e-b94b-48cc-a043-2aaa21387ed6",
+            "created": "2026-12-13T21:52:20.113912Z",
+            "modified": "2026-12-13T21:52:20.113914Z",
+            "name": "TLM-Receiver",
+            "description": "Asset targeted by threat: Unpatched software or weak configuration on exposed server TLM-Receiver exploited from outside to take control of it",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--cdffddce-6baf-4df7-b374-31bd5693cf11",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.113920Z",
+            "modified": "2026-12-13T21:52:20.113922Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--26b5575e-b783-42e3-9c50-bb6b22e88315",
+            "target_ref": "attack-asset--1ad9290e-b94b-48cc-a043-2aaa21387ed6"
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--8a5462e2-4954-4b35-8130-140660fce870",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.113930Z",
+            "modified": "2026-12-13T21:52:20.113932Z",
+            "relationship_type": "mitigates",
+            "source_ref": "course-of-action--bed44f67-d310-5355-8548-ef0a7fa12aa8",
+            "target_ref": "attack-action--26b5575e-b783-42e3-9c50-bb6b22e88315"
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--457cfe75-1281-4e1d-bd04-23dfd94cb554",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.113937Z",
+            "modified": "2026-12-13T21:52:20.113939Z",
+            "relationship_type": "mitigates",
+            "source_ref": "course-of-action--8bffa65c-474a-572a-98bd-345255f1cf9a",
+            "target_ref": "attack-action--26b5575e-b783-42e3-9c50-bb6b22e88315"
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--0c2f6378-11bf-4f8e-b33b-a68e0ea57608",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.113945Z",
+            "modified": "2026-12-13T21:52:20.113947Z",
+            "relationship_type": "mitigates",
+            "source_ref": "course-of-action--cbe2162a-ec2f-53f6-9dac-8d3ec1e90e46",
+            "target_ref": "attack-action--26b5575e-b783-42e3-9c50-bb6b22e88315"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--996c9957-1841-4eae-a1fc-d6a58bc64b21",
+            "created": "2026-12-13T21:52:20.113952Z",
+            "modified": "2026-12-13T21:52:20.113955Z",
+            "name": "Unpatched software or weak configuration on OBC exploited to take control of it",
+            "description": "Unpatched software or weak configuration on OBC exploited to take control of it",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "technique_id": "T1210",
+            "tactic_id": "TA0008",
+            "asset_refs": [
+                "attack-asset--ac97bbea-b629-44f2-b714-afbbb50482f2"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--ac97bbea-b629-44f2-b714-afbbb50482f2",
+            "created": "2026-12-13T21:52:20.113965Z",
+            "modified": "2026-12-13T21:52:20.113967Z",
+            "name": "OBC",
+            "description": "Asset targeted by threat: Unpatched software or weak configuration on OBC exploited to take control of it",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--28aa7bcc-cd54-4edc-9f59-a979fc8c6eb3",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.113972Z",
+            "modified": "2026-12-13T21:52:20.113975Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--996c9957-1841-4eae-a1fc-d6a58bc64b21",
+            "target_ref": "attack-asset--ac97bbea-b629-44f2-b714-afbbb50482f2"
+        },
+        {
+            "type": "course-of-action",
+            "spec_version": "2.1",
+            "id": "course-of-action--134388bf-da27-51be-99ee-4b11014802d4",
+            "created_by_ref": "identity--4b3bfd17-caf8-463c-b0f1-b8e9a3ced1cb",
+            "created": "2026-12-13T21:52:20.113987Z",
+            "modified": "2026-12-13T21:52:20.113989Z",
+            "name": "D3-SFCV Stack Frame Canary Validation",
+            "external_references": [
+                {
+                    "source_name": "mitre-d3fend",
+                    "external_id": "D3-SFCV",
+                    "url": "https://d3fend.mitre.org/technique/d3f:StackFrameCanaryValidation/"
+                }
+            ],
+            "description": "Comparing a value stored in a stack frame with a known good value in order to prevent or detect a memory segment overwrite."
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--0465f3c7-e8eb-42a2-83d7-6ba797760629",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.113996Z",
+            "modified": "2026-12-13T21:52:20.113998Z",
+            "relationship_type": "mitigates",
+            "source_ref": "course-of-action--134388bf-da27-51be-99ee-4b11014802d4",
+            "target_ref": "attack-action--996c9957-1841-4eae-a1fc-d6a58bc64b21"
+        },
+        {
+            "type": "course-of-action",
+            "spec_version": "2.1",
+            "id": "course-of-action--72a88efd-cecf-507e-921f-e5ea82f0c1be",
+            "created_by_ref": "identity--4b3bfd17-caf8-463c-b0f1-b8e9a3ced1cb",
+            "created": "2026-12-13T21:52:20.114007Z",
+            "modified": "2026-12-13T21:52:20.114010Z",
+            "name": "D3-BDI Broadcast Domain Isolation",
+            "external_references": [
+                {
+                    "source_name": "mitre-d3fend",
+                    "external_id": "D3-BDI",
+                    "url": "https://d3fend.mitre.org/technique/d3f:BroadcastDomainIsolation/"
+                }
+            ],
+            "description": "Broadcast isolation restricts the number of computers a host can contact on their LAN."
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--7709f747-b5f9-451f-b837-1b3bed858efd",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.114016Z",
+            "modified": "2026-12-13T21:52:20.114019Z",
+            "relationship_type": "mitigates",
+            "source_ref": "course-of-action--72a88efd-cecf-507e-921f-e5ea82f0c1be",
+            "target_ref": "attack-action--996c9957-1841-4eae-a1fc-d6a58bc64b21"
+        },
+        {
+            "type": "course-of-action",
+            "spec_version": "2.1",
+            "id": "course-of-action--147cc60f-6d09-5633-b08b-6dd3fea3ac63",
+            "created_by_ref": "identity--4b3bfd17-caf8-463c-b0f1-b8e9a3ced1cb",
+            "created": "2026-12-13T21:52:20.114026Z",
+            "modified": "2026-12-13T21:52:20.114029Z",
+            "name": "D3-SSC Shadow Stack Comparisons",
+            "external_references": [
+                {
+                    "source_name": "mitre-d3fend",
+                    "external_id": "D3-SSC",
+                    "url": "https://d3fend.mitre.org/technique/d3f:ShadowStackComparisons/"
+                }
+            ],
+            "description": "Comparing a call stack in system memory with a shadow call stack maintained by the processor to determine unauthorized shellcode activity."
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--c2e7fcbc-a34b-41fb-9b2a-c18c023ceb8e",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.114035Z",
+            "modified": "2026-12-13T21:52:20.114037Z",
+            "relationship_type": "mitigates",
+            "source_ref": "course-of-action--147cc60f-6d09-5633-b08b-6dd3fea3ac63",
+            "target_ref": "attack-action--996c9957-1841-4eae-a1fc-d6a58bc64b21"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--bc3f94b1-d99f-41ae-b411-5d6c16ea4165",
+            "created": "2026-12-13T21:52:20.114043Z",
+            "modified": "2026-12-13T21:52:20.114045Z",
+            "name": "Unpatched software or weak configuration on exposed server GPS-Receiver exploited from outside to take control of it",
+            "description": "Unpatched software or weak configuration on exposed server GPS-Receiver exploited from outside to take control of it",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "technique_id": "T1190",
+            "tactic_id": "TA0001",
+            "asset_refs": [
+                "attack-asset--61465e62-35dc-463d-89a9-c5198344ad7c"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--61465e62-35dc-463d-89a9-c5198344ad7c",
+            "created": "2026-12-13T21:52:20.114055Z",
+            "modified": "2026-12-13T21:52:20.114057Z",
+            "name": "GPS-Receiver",
+            "description": "Asset targeted by threat: Unpatched software or weak configuration on exposed server GPS-Receiver exploited from outside to take control of it",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--24271f6f-c771-466c-9124-513aca399f70",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.114063Z",
+            "modified": "2026-12-13T21:52:20.114065Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--bc3f94b1-d99f-41ae-b411-5d6c16ea4165",
+            "target_ref": "attack-asset--61465e62-35dc-463d-89a9-c5198344ad7c"
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--2c206a7f-d697-40fb-991b-b331763515f8",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.114072Z",
+            "modified": "2026-12-13T21:52:20.114074Z",
+            "relationship_type": "mitigates",
+            "source_ref": "course-of-action--bed44f67-d310-5355-8548-ef0a7fa12aa8",
+            "target_ref": "attack-action--bc3f94b1-d99f-41ae-b411-5d6c16ea4165"
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--8488e8aa-c6ab-4531-831e-f702d3eedd7e",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.114079Z",
+            "modified": "2026-12-13T21:52:20.114081Z",
+            "relationship_type": "mitigates",
+            "source_ref": "course-of-action--8bffa65c-474a-572a-98bd-345255f1cf9a",
+            "target_ref": "attack-action--bc3f94b1-d99f-41ae-b411-5d6c16ea4165"
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--e3d7e7a6-a838-4fa4-82ed-6d61c3cf011e",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.114086Z",
+            "modified": "2026-12-13T21:52:20.114089Z",
+            "relationship_type": "mitigates",
+            "source_ref": "course-of-action--cbe2162a-ec2f-53f6-9dac-8d3ec1e90e46",
+            "target_ref": "attack-action--bc3f94b1-d99f-41ae-b411-5d6c16ea4165"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--4a67d232-f0d4-4352-9ab2-b063ea9112a6",
+            "created": "2026-12-13T21:52:20.114094Z",
+            "modified": "2026-12-13T21:52:20.114096Z",
+            "name": "Unpatched software or weak configuration on ADCS exploited to take control of it",
+            "description": "Unpatched software or weak configuration on ADCS exploited to take control of it",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "technique_id": "T1210",
+            "tactic_id": "TA0008",
+            "asset_refs": [
+                "attack-asset--7908bf94-ef64-4633-8095-87c64bdc46ea"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--7908bf94-ef64-4633-8095-87c64bdc46ea",
+            "created": "2026-12-13T21:52:20.114106Z",
+            "modified": "2026-12-13T21:52:20.114109Z",
+            "name": "ADCS",
+            "description": "Asset targeted by threat: Unpatched software or weak configuration on ADCS exploited to take control of it",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--f7fb7f70-c389-40d0-bf63-469e701ec82f",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.114114Z",
+            "modified": "2026-12-13T21:52:20.114116Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--4a67d232-f0d4-4352-9ab2-b063ea9112a6",
+            "target_ref": "attack-asset--7908bf94-ef64-4633-8095-87c64bdc46ea"
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--02de3b65-e005-47b9-bb67-9aec1f336574",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.114124Z",
+            "modified": "2026-12-13T21:52:20.114126Z",
+            "relationship_type": "mitigates",
+            "source_ref": "course-of-action--134388bf-da27-51be-99ee-4b11014802d4",
+            "target_ref": "attack-action--4a67d232-f0d4-4352-9ab2-b063ea9112a6"
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--a58be23f-ea1c-48a4-89ef-c63f7a04be68",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.114132Z",
+            "modified": "2026-12-13T21:52:20.114134Z",
+            "relationship_type": "mitigates",
+            "source_ref": "course-of-action--72a88efd-cecf-507e-921f-e5ea82f0c1be",
+            "target_ref": "attack-action--4a67d232-f0d4-4352-9ab2-b063ea9112a6"
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--5b755242-0f32-4d45-807a-953d7e085485",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.114139Z",
+            "modified": "2026-12-13T21:52:20.114142Z",
+            "relationship_type": "mitigates",
+            "source_ref": "course-of-action--147cc60f-6d09-5633-b08b-6dd3fea3ac63",
+            "target_ref": "attack-action--4a67d232-f0d4-4352-9ab2-b063ea9112a6"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--926b7eee-e0c6-494a-bdf9-660207cb99ae",
+            "created": "2026-12-13T21:52:20.114147Z",
+            "modified": "2026-12-13T21:52:20.114150Z",
+            "name": "Unpatched software or weak configuration on Mission-Payload exploited to take control of it",
+            "description": "Unpatched software or weak configuration on Mission-Payload exploited to take control of it",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "technique_id": "T1210",
+            "tactic_id": "TA0008",
+            "asset_refs": [
+                "attack-asset--0996441c-45db-4503-b68b-4aac583da296"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--0996441c-45db-4503-b68b-4aac583da296",
+            "created": "2026-12-13T21:52:20.114159Z",
+            "modified": "2026-12-13T21:52:20.114162Z",
+            "name": "Mission-Payload",
+            "description": "Asset targeted by threat: Unpatched software or weak configuration on Mission-Payload exploited to take control of it",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--69cae490-fa2e-48c6-9530-7296a8011294",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.114168Z",
+            "modified": "2026-12-13T21:52:20.114170Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--926b7eee-e0c6-494a-bdf9-660207cb99ae",
+            "target_ref": "attack-asset--0996441c-45db-4503-b68b-4aac583da296"
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--e9342da2-cb33-4a89-bfb8-d7b0a127a0be",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.114177Z",
+            "modified": "2026-12-13T21:52:20.114180Z",
+            "relationship_type": "mitigates",
+            "source_ref": "course-of-action--134388bf-da27-51be-99ee-4b11014802d4",
+            "target_ref": "attack-action--926b7eee-e0c6-494a-bdf9-660207cb99ae"
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--24cd3621-e3ac-4a5f-82ad-1790c3e38289",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.114185Z",
+            "modified": "2026-12-13T21:52:20.114187Z",
+            "relationship_type": "mitigates",
+            "source_ref": "course-of-action--72a88efd-cecf-507e-921f-e5ea82f0c1be",
+            "target_ref": "attack-action--926b7eee-e0c6-494a-bdf9-660207cb99ae"
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--a7f4529e-8a74-4853-b75d-7605923784a2",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.114192Z",
+            "modified": "2026-12-13T21:52:20.114194Z",
+            "relationship_type": "mitigates",
+            "source_ref": "course-of-action--147cc60f-6d09-5633-b08b-6dd3fea3ac63",
+            "target_ref": "attack-action--926b7eee-e0c6-494a-bdf9-660207cb99ae"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--c3199c84-5969-40de-bc10-e3faf1be314d",
+            "created": "2026-12-13T21:52:20.114200Z",
+            "modified": "2026-12-13T21:52:20.114202Z",
+            "name": "Data interception on an unencrypted channel from OBC to ADCS (Man-in-the-Middle attack)",
+            "description": "Data interception on an unencrypted channel from OBC to ADCS (Man-in-the-Middle attack)",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "technique_id": "T1040",
+            "tactic_id": "TA0006",
+            "asset_refs": [
+                "attack-asset--b799c18a-2cc6-4a29-8106-45c096de6429"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--b799c18a-2cc6-4a29-8106-45c096de6429",
+            "created": "2026-12-13T21:52:20.114211Z",
+            "modified": "2026-12-13T21:52:20.114214Z",
+            "name": "OBC-to-ADCS",
+            "description": "Asset targeted by threat: Data interception on an unencrypted channel from OBC to ADCS (Man-in-the-Middle attack)",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--e5441005-879a-433b-8c3f-ffd484832dae",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.114219Z",
+            "modified": "2026-12-13T21:52:20.114221Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--c3199c84-5969-40de-bc10-e3faf1be314d",
+            "target_ref": "attack-asset--b799c18a-2cc6-4a29-8106-45c096de6429"
+        },
+        {
+            "type": "course-of-action",
+            "spec_version": "2.1",
+            "id": "course-of-action--6c7dcca6-2295-5db8-923c-b6024d1dcabc",
+            "created_by_ref": "identity--4b3bfd17-caf8-463c-b0f1-b8e9a3ced1cb",
+            "created": "2026-12-13T21:52:20.114233Z",
+            "modified": "2026-12-13T21:52:20.114235Z",
+            "name": "D3-DENCR Disk Encryption",
+            "external_references": [
+                {
+                    "source_name": "mitre-d3fend",
+                    "external_id": "D3-DENCR",
+                    "url": "https://d3fend.mitre.org/technique/d3f:DiskEncryption/"
+                }
+            ],
+            "description": "Encrypting a hard disk partition to prevent cleartext access to a file system."
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--ef28002c-779d-4679-b0e2-0c8b8f04c95e",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.114242Z",
+            "modified": "2026-12-13T21:52:20.114244Z",
+            "relationship_type": "mitigates",
+            "source_ref": "course-of-action--6c7dcca6-2295-5db8-923c-b6024d1dcabc",
+            "target_ref": "attack-action--c3199c84-5969-40de-bc10-e3faf1be314d"
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--7edbb322-d4b1-4b67-b84e-70746e6537b5",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.114249Z",
+            "modified": "2026-12-13T21:52:20.114252Z",
+            "relationship_type": "mitigates",
+            "source_ref": "course-of-action--72a88efd-cecf-507e-921f-e5ea82f0c1be",
+            "target_ref": "attack-action--c3199c84-5969-40de-bc10-e3faf1be314d"
+        },
+        {
+            "type": "course-of-action",
+            "spec_version": "2.1",
+            "id": "course-of-action--532d029f-c577-599a-b9a5-e4bedae06615",
+            "created_by_ref": "identity--4b3bfd17-caf8-463c-b0f1-b8e9a3ced1cb",
+            "created": "2026-12-13T21:52:20.114260Z",
+            "modified": "2026-12-13T21:52:20.114262Z",
+            "name": "D3-DNSTA DNS Traffic Analysis",
+            "external_references": [
+                {
+                    "source_name": "mitre-d3fend",
+                    "external_id": "D3-DNSTA",
+                    "url": "https://d3fend.mitre.org/technique/d3f:DNSTrafficAnalysis/"
+                }
+            ],
+            "description": "Analysis of domain name metadata, including name and DNS records, to determine whether the domain is likely to resolve to an undesirable host."
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--0814515c-7ac5-4e2d-a76b-2c85ba483b35",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.114269Z",
+            "modified": "2026-12-13T21:52:20.114271Z",
+            "relationship_type": "mitigates",
+            "source_ref": "course-of-action--532d029f-c577-599a-b9a5-e4bedae06615",
+            "target_ref": "attack-action--c3199c84-5969-40de-bc10-e3faf1be314d"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--b41f22e0-4c6f-48ab-99ba-1c424a6efe71",
+            "created": "2026-12-13T21:52:20.114276Z",
+            "modified": "2026-12-13T21:52:20.114279Z",
+            "name": "Data interception on an unencrypted channel from OBC to Mission-Payload (Man-in-the-Middle attack)",
+            "description": "Data interception on an unencrypted channel from OBC to Mission-Payload (Man-in-the-Middle attack)",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "technique_id": "T1040",
+            "tactic_id": "TA0006",
+            "asset_refs": [
+                "attack-asset--9f606cb0-2c83-4a8f-8a44-f6a16f882a7d"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--9f606cb0-2c83-4a8f-8a44-f6a16f882a7d",
+            "created": "2026-12-13T21:52:20.114288Z",
+            "modified": "2026-12-13T21:52:20.114291Z",
+            "name": "OBC-to-Payload",
+            "description": "Asset targeted by threat: Data interception on an unencrypted channel from OBC to Mission-Payload (Man-in-the-Middle attack)",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--fd74e393-4541-4ab5-87a6-84c54ad02fbe",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.114296Z",
+            "modified": "2026-12-13T21:52:20.114299Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--b41f22e0-4c6f-48ab-99ba-1c424a6efe71",
+            "target_ref": "attack-asset--9f606cb0-2c83-4a8f-8a44-f6a16f882a7d"
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--fcaa99b8-cdc0-4740-a35d-5bdd9f885964",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.114306Z",
+            "modified": "2026-12-13T21:52:20.114308Z",
+            "relationship_type": "mitigates",
+            "source_ref": "course-of-action--6c7dcca6-2295-5db8-923c-b6024d1dcabc",
+            "target_ref": "attack-action--b41f22e0-4c6f-48ab-99ba-1c424a6efe71"
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--d5e20a69-cb3f-4cad-8e35-a984fa71b705",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.114313Z",
+            "modified": "2026-12-13T21:52:20.114315Z",
+            "relationship_type": "mitigates",
+            "source_ref": "course-of-action--72a88efd-cecf-507e-921f-e5ea82f0c1be",
+            "target_ref": "attack-action--b41f22e0-4c6f-48ab-99ba-1c424a6efe71"
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--3d573e65-7b65-447d-8d8e-6ce1af0eb1d3",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.114321Z",
+            "modified": "2026-12-13T21:52:20.114323Z",
+            "relationship_type": "mitigates",
+            "source_ref": "course-of-action--532d029f-c577-599a-b9a5-e4bedae06615",
+            "target_ref": "attack-action--b41f22e0-4c6f-48ab-99ba-1c424a6efe71"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--ec9b5c30-c843-4a8a-8cc6-aa6a533e79e1",
+            "created": "2026-12-13T21:52:20.114329Z",
+            "modified": "2026-12-13T21:52:20.114331Z",
+            "name": "Data interception on an unencrypted channel from Supply Chain Attacker to EGSE (Man-in-the-Middle attack)",
+            "description": "Data interception on an unencrypted channel from Supply Chain Attacker to EGSE (Man-in-the-Middle attack)",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "technique_id": "T1040",
+            "tactic_id": "TA0006",
+            "asset_refs": [
+                "attack-asset--863fac33-4811-432b-9723-89e5ed213073"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--863fac33-4811-432b-9723-89e5ed213073",
+            "created": "2026-12-13T21:52:20.114340Z",
+            "modified": "2026-12-13T21:52:20.114343Z",
+            "name": "Supply-Chain-EGSE",
+            "description": "Asset targeted by threat: Data interception on an unencrypted channel from Supply Chain Attacker to EGSE (Man-in-the-Middle attack)",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--4fbd9662-1384-4d29-8e69-f19ccff20212",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.114348Z",
+            "modified": "2026-12-13T21:52:20.114350Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--ec9b5c30-c843-4a8a-8cc6-aa6a533e79e1",
+            "target_ref": "attack-asset--863fac33-4811-432b-9723-89e5ed213073"
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--e96c5a9f-c998-4caa-92c2-d19c1c067b71",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.114357Z",
+            "modified": "2026-12-13T21:52:20.114360Z",
+            "relationship_type": "mitigates",
+            "source_ref": "course-of-action--6c7dcca6-2295-5db8-923c-b6024d1dcabc",
+            "target_ref": "attack-action--ec9b5c30-c843-4a8a-8cc6-aa6a533e79e1"
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--62429d84-0b5f-44a1-b762-3e3ceb705330",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.114365Z",
+            "modified": "2026-12-13T21:52:20.114367Z",
+            "relationship_type": "mitigates",
+            "source_ref": "course-of-action--72a88efd-cecf-507e-921f-e5ea82f0c1be",
+            "target_ref": "attack-action--ec9b5c30-c843-4a8a-8cc6-aa6a533e79e1"
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--15e0ac98-238a-42f6-a2fe-c593971d2ea9",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.114372Z",
+            "modified": "2026-12-13T21:52:20.114374Z",
+            "relationship_type": "mitigates",
+            "source_ref": "course-of-action--532d029f-c577-599a-b9a5-e4bedae06615",
+            "target_ref": "attack-action--ec9b5c30-c843-4a8a-8cc6-aa6a533e79e1"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--7e219b78-a281-4fc0-9faf-875f035d1985",
+            "created": "2026-12-13T21:52:20.114380Z",
+            "modified": "2026-12-13T21:52:20.114382Z",
+            "name": "Data interception on an unencrypted channel from EGSE to OBC (Man-in-the-Middle attack)",
+            "description": "Data interception on an unencrypted channel from EGSE to OBC (Man-in-the-Middle attack)",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "technique_id": "T1040",
+            "tactic_id": "TA0006",
+            "asset_refs": [
+                "attack-asset--209345bf-f44c-4f57-98b3-9424072a3c8e"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--209345bf-f44c-4f57-98b3-9424072a3c8e",
+            "created": "2026-12-13T21:52:20.114391Z",
+            "modified": "2026-12-13T21:52:20.114393Z",
+            "name": "EGSE-to-OBC",
+            "description": "Asset targeted by threat: Data interception on an unencrypted channel from EGSE to OBC (Man-in-the-Middle attack)",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--8d196333-e571-4604-997c-14a83727dc10",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.114398Z",
+            "modified": "2026-12-13T21:52:20.114401Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--7e219b78-a281-4fc0-9faf-875f035d1985",
+            "target_ref": "attack-asset--209345bf-f44c-4f57-98b3-9424072a3c8e"
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--9706f93e-5d68-4ac4-8cdb-bffec833edd1",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.114408Z",
+            "modified": "2026-12-13T21:52:20.114410Z",
+            "relationship_type": "mitigates",
+            "source_ref": "course-of-action--6c7dcca6-2295-5db8-923c-b6024d1dcabc",
+            "target_ref": "attack-action--7e219b78-a281-4fc0-9faf-875f035d1985"
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--52d2bfd5-42e9-461a-8ea0-11d358faafdc",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.114415Z",
+            "modified": "2026-12-13T21:52:20.114417Z",
+            "relationship_type": "mitigates",
+            "source_ref": "course-of-action--72a88efd-cecf-507e-921f-e5ea82f0c1be",
+            "target_ref": "attack-action--7e219b78-a281-4fc0-9faf-875f035d1985"
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--8e2f8099-514f-4f61-a441-9831d6edfcc6",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.114422Z",
+            "modified": "2026-12-13T21:52:20.114424Z",
+            "relationship_type": "mitigates",
+            "source_ref": "course-of-action--532d029f-c577-599a-b9a5-e4bedae06615",
+            "target_ref": "attack-action--7e219b78-a281-4fc0-9faf-875f035d1985"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--cf4487ce-db6c-4b83-b46e-587e8ae8e268",
+            "created": "2026-12-13T21:52:20.114430Z",
+            "modified": "2026-12-13T21:52:20.114433Z",
+            "name": "(Chained) An attacker in the middle of EGSE-to-OBC (Data interception on an unencrypted channel from EGSE to OBC (Man-in-the-Middle attack)) can also modify the data in transit.",
+            "description": "(Chained) An attacker in the middle of EGSE-to-OBC (Data interception on an unencrypted channel from EGSE to OBC (Man-in-the-Middle attack)) can also modify the data in transit.",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "technique_id": "T1565.002",
+            "tactic_id": "TA0040",
+            "asset_refs": [
+                "attack-asset--c015086c-15b6-4fc5-85de-6ed91ffad210"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--c015086c-15b6-4fc5-85de-6ed91ffad210",
+            "created": "2026-12-13T21:52:20.114441Z",
+            "modified": "2026-12-13T21:52:20.114444Z",
+            "name": "EGSE-to-OBC",
+            "description": "Asset targeted by threat: (Chained) An attacker in the middle of EGSE-to-OBC (Data interception on an unencrypted channel from EGSE to OBC (Man-in-the-Middle attack)) can also modify the data in transit.",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--001e4327-7f84-46d6-a973-c11a21b44ab1",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.114450Z",
+            "modified": "2026-12-13T21:52:20.114452Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--cf4487ce-db6c-4b83-b46e-587e8ae8e268",
+            "target_ref": "attack-asset--c015086c-15b6-4fc5-85de-6ed91ffad210"
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--81a7eb64-ed05-4804-8cbb-beb82263165e",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.114459Z",
+            "modified": "2026-12-13T21:52:20.114461Z",
+            "relationship_type": "mitigates",
+            "source_ref": "course-of-action--6c7dcca6-2295-5db8-923c-b6024d1dcabc",
+            "target_ref": "attack-action--cf4487ce-db6c-4b83-b46e-587e8ae8e268"
+        },
+        {
+            "type": "course-of-action",
+            "spec_version": "2.1",
+            "id": "course-of-action--0756ab3e-cb86-51e7-840d-60ee5969bcb4",
+            "created_by_ref": "identity--4b3bfd17-caf8-463c-b0f1-b8e9a3ced1cb",
+            "created": "2026-12-13T21:52:20.114471Z",
+            "modified": "2026-12-13T21:52:20.114473Z",
+            "name": "D3-ET Encrypted Tunnels",
+            "external_references": [
+                {
+                    "source_name": "mitre-d3fend",
+                    "external_id": "D3-ET",
+                    "url": "https://d3fend.mitre.org/technique/d3f:EncryptedTunnels/"
+                }
+            ],
+            "description": "Encrypted encapsulation of routable network traffic."
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--d554e531-88d3-45d5-8802-f6cf81113f59",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.114480Z",
+            "modified": "2026-12-13T21:52:20.114482Z",
+            "relationship_type": "mitigates",
+            "source_ref": "course-of-action--0756ab3e-cb86-51e7-840d-60ee5969bcb4",
+            "target_ref": "attack-action--cf4487ce-db6c-4b83-b46e-587e8ae8e268"
+        },
+        {
+            "type": "course-of-action",
+            "spec_version": "2.1",
+            "id": "course-of-action--f563d084-e92b-5658-9e91-ba730290d5b6",
+            "created_by_ref": "identity--4b3bfd17-caf8-463c-b0f1-b8e9a3ced1cb",
+            "created": "2026-12-13T21:52:20.114490Z",
+            "modified": "2026-12-13T21:52:20.114493Z",
+            "name": "D3-APCA Application Protocol Command Analysis",
+            "external_references": [
+                {
+                    "source_name": "mitre-d3fend",
+                    "external_id": "D3-APCA",
+                    "url": "https://d3fend.mitre.org/technique/d3f:ApplicationProtocolCommandAnalysis/"
+                }
+            ]
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--14442ccd-79d9-4479-ac07-b96bed16f9f9",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.114499Z",
+            "modified": "2026-12-13T21:52:20.114501Z",
+            "relationship_type": "mitigates",
+            "source_ref": "course-of-action--f563d084-e92b-5658-9e91-ba730290d5b6",
+            "target_ref": "attack-action--cf4487ce-db6c-4b83-b46e-587e8ae8e268"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--142568cd-e847-411f-ad31-1ea42dbf3738",
+            "created": "2026-12-13T21:52:20.114507Z",
+            "modified": "2026-12-13T21:52:20.114509Z",
+            "name": "(Chained) An attacker in the middle of OBC-to-ADCS (Data interception on an unencrypted channel from OBC to ADCS (Man-in-the-Middle attack)) can also modify the data in transit.",
+            "description": "(Chained) An attacker in the middle of OBC-to-ADCS (Data interception on an unencrypted channel from OBC to ADCS (Man-in-the-Middle attack)) can also modify the data in transit.",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "technique_id": "T1565.002",
+            "tactic_id": "TA0040",
+            "asset_refs": [
+                "attack-asset--2f146f9c-836d-45f8-8225-ba8f8f729679"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--2f146f9c-836d-45f8-8225-ba8f8f729679",
+            "created": "2026-12-13T21:52:20.114518Z",
+            "modified": "2026-12-13T21:52:20.114521Z",
+            "name": "OBC-to-ADCS",
+            "description": "Asset targeted by threat: (Chained) An attacker in the middle of OBC-to-ADCS (Data interception on an unencrypted channel from OBC to ADCS (Man-in-the-Middle attack)) can also modify the data in transit.",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--69de0a7e-f860-435b-bf0b-6caaf4a7c52c",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.114526Z",
+            "modified": "2026-12-13T21:52:20.114528Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--142568cd-e847-411f-ad31-1ea42dbf3738",
+            "target_ref": "attack-asset--2f146f9c-836d-45f8-8225-ba8f8f729679"
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--81c24b8e-dd4c-4d01-b3ad-d7db6951bcd0",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.114536Z",
+            "modified": "2026-12-13T21:52:20.114538Z",
+            "relationship_type": "mitigates",
+            "source_ref": "course-of-action--6c7dcca6-2295-5db8-923c-b6024d1dcabc",
+            "target_ref": "attack-action--142568cd-e847-411f-ad31-1ea42dbf3738"
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--1ae90b48-d010-4d18-951d-71845a16ee40",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.114543Z",
+            "modified": "2026-12-13T21:52:20.114545Z",
+            "relationship_type": "mitigates",
+            "source_ref": "course-of-action--0756ab3e-cb86-51e7-840d-60ee5969bcb4",
+            "target_ref": "attack-action--142568cd-e847-411f-ad31-1ea42dbf3738"
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--731f3424-b883-415a-ac38-1a952fcb1be9",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.114551Z",
+            "modified": "2026-12-13T21:52:20.114553Z",
+            "relationship_type": "mitigates",
+            "source_ref": "course-of-action--f563d084-e92b-5658-9e91-ba730290d5b6",
+            "target_ref": "attack-action--142568cd-e847-411f-ad31-1ea42dbf3738"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--68d0a88b-11c3-4b8d-b211-f93f1e796f5c",
+            "created": "2026-12-13T21:52:20.114558Z",
+            "modified": "2026-12-13T21:52:20.114560Z",
+            "name": "(Chained) An attacker in the middle of OBC-to-Payload (Data interception on an unencrypted channel from OBC to Mission-Payload (Man-in-the-Middle attack)) can also modify the data in transit.",
+            "description": "(Chained) An attacker in the middle of OBC-to-Payload (Data interception on an unencrypted channel from OBC to Mission-Payload (Man-in-the-Middle attack)) can also modify the data in transit.",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "technique_id": "T1565.002",
+            "tactic_id": "TA0040",
+            "asset_refs": [
+                "attack-asset--f68dc036-a12c-4f4f-80f6-a9189ebe0ab4"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--f68dc036-a12c-4f4f-80f6-a9189ebe0ab4",
+            "created": "2026-12-13T21:52:20.114569Z",
+            "modified": "2026-12-13T21:52:20.114571Z",
+            "name": "OBC-to-Payload",
+            "description": "Asset targeted by threat: (Chained) An attacker in the middle of OBC-to-Payload (Data interception on an unencrypted channel from OBC to Mission-Payload (Man-in-the-Middle attack)) can also modify the data in transit.",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--d3da2886-0e22-4aa6-9ba0-352f41885c92",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.114577Z",
+            "modified": "2026-12-13T21:52:20.114579Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--68d0a88b-11c3-4b8d-b211-f93f1e796f5c",
+            "target_ref": "attack-asset--f68dc036-a12c-4f4f-80f6-a9189ebe0ab4"
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--4037eb52-f0cf-4861-b23f-2d2be6077338",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.114587Z",
+            "modified": "2026-12-13T21:52:20.114589Z",
+            "relationship_type": "mitigates",
+            "source_ref": "course-of-action--6c7dcca6-2295-5db8-923c-b6024d1dcabc",
+            "target_ref": "attack-action--68d0a88b-11c3-4b8d-b211-f93f1e796f5c"
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--4de59986-7514-4544-842f-384dca269182",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.114594Z",
+            "modified": "2026-12-13T21:52:20.114596Z",
+            "relationship_type": "mitigates",
+            "source_ref": "course-of-action--0756ab3e-cb86-51e7-840d-60ee5969bcb4",
+            "target_ref": "attack-action--68d0a88b-11c3-4b8d-b211-f93f1e796f5c"
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--9a796e86-7a14-459c-9486-410ede745d11",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.114602Z",
+            "modified": "2026-12-13T21:52:20.114604Z",
+            "relationship_type": "mitigates",
+            "source_ref": "course-of-action--f563d084-e92b-5658-9e91-ba730290d5b6",
+            "target_ref": "attack-action--68d0a88b-11c3-4b8d-b211-f93f1e796f5c"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--8f25adb0-48a1-487e-b5c3-6bbc22cf60c5",
+            "created": "2026-12-13T21:52:20.114610Z",
+            "modified": "2026-12-13T21:52:20.114612Z",
+            "name": "(Chained) An attacker in the middle of Supply-Chain-EGSE (Data interception on an unencrypted channel from Supply Chain Attacker to EGSE (Man-in-the-Middle attack)) can also modify the data in transit.",
+            "description": "(Chained) An attacker in the middle of Supply-Chain-EGSE (Data interception on an unencrypted channel from Supply Chain Attacker to EGSE (Man-in-the-Middle attack)) can also modify the data in transit.",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "technique_id": "T1565.002",
+            "tactic_id": "TA0040",
+            "asset_refs": [
+                "attack-asset--12924cd8-ecb6-4337-a97b-7b00e3a020d3"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--12924cd8-ecb6-4337-a97b-7b00e3a020d3",
+            "created": "2026-12-13T21:52:20.114620Z",
+            "modified": "2026-12-13T21:52:20.114623Z",
+            "name": "Supply-Chain-EGSE",
+            "description": "Asset targeted by threat: (Chained) An attacker in the middle of Supply-Chain-EGSE (Data interception on an unencrypted channel from Supply Chain Attacker to EGSE (Man-in-the-Middle attack)) can also modify the data in transit.",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--c8eab3d3-b4b3-46bb-b86f-fd09d29d0cdb",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.114628Z",
+            "modified": "2026-12-13T21:52:20.114630Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--8f25adb0-48a1-487e-b5c3-6bbc22cf60c5",
+            "target_ref": "attack-asset--12924cd8-ecb6-4337-a97b-7b00e3a020d3"
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--62071f64-d4c3-4c7a-83ed-5c9e8ef54160",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.114637Z",
+            "modified": "2026-12-13T21:52:20.114640Z",
+            "relationship_type": "mitigates",
+            "source_ref": "course-of-action--6c7dcca6-2295-5db8-923c-b6024d1dcabc",
+            "target_ref": "attack-action--8f25adb0-48a1-487e-b5c3-6bbc22cf60c5"
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--481b7f51-7cc0-4ab2-b184-fd2cceb60fbd",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.114645Z",
+            "modified": "2026-12-13T21:52:20.114647Z",
+            "relationship_type": "mitigates",
+            "source_ref": "course-of-action--0756ab3e-cb86-51e7-840d-60ee5969bcb4",
+            "target_ref": "attack-action--8f25adb0-48a1-487e-b5c3-6bbc22cf60c5"
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--8d8587ae-b187-40c2-b3d5-92d66d47d3b4",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.114652Z",
+            "modified": "2026-12-13T21:52:20.114654Z",
+            "relationship_type": "mitigates",
+            "source_ref": "course-of-action--f563d084-e92b-5658-9e91-ba730290d5b6",
+            "target_ref": "attack-action--8f25adb0-48a1-487e-b5c3-6bbc22cf60c5"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--d2a34479-547f-475f-9d79-409a0cb33cda",
+            "created": "2026-12-13T21:52:20.114660Z",
+            "modified": "2026-12-13T21:52:20.114662Z",
+            "name": "(AI) Unauthenticated Telecommand Acceptance on RF Uplink: An RF Attacker transmits forged CCSDS telecommand frames that the OBC accepts as legitimate because the RF uplink lacks cryptographic authentication. This grants the attacker full command authority over the satellite bus and payload.",
+            "description": "(AI) Unauthenticated Telecommand Acceptance on RF Uplink: An RF Attacker transmits forged CCSDS telecommand frames that the OBC accepts as legitimate because the RF uplink lacks cryptographic authentication. This grants the attacker full command authority over the satellite bus and payload.",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "technique_id": "T1190",
+            "tactic_id": "TA0001",
+            "asset_refs": [
+                "attack-asset--4197376d-599f-48e3-9e1d-04c6ebe33575"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--4197376d-599f-48e3-9e1d-04c6ebe33575",
+            "created": "2026-12-13T21:52:20.114671Z",
+            "modified": "2026-12-13T21:52:20.114673Z",
+            "name": "OBC",
+            "description": "Asset targeted by threat: (AI) Unauthenticated Telecommand Acceptance on RF Uplink: An RF Attacker transmits forged CCSDS telecommand frames that the OBC accepts as legitimate because the RF uplink lacks cryptographic authentication. This grants the attacker full command authority over the satellite bus and payload.",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--3cb0d03b-d749-4472-95d6-b1ab18c6c149",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.114679Z",
+            "modified": "2026-12-13T21:52:20.114681Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--d2a34479-547f-475f-9d79-409a0cb33cda",
+            "target_ref": "attack-asset--4197376d-599f-48e3-9e1d-04c6ebe33575"
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--4825d034-23d5-42d9-a357-566b6d84aa06",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.114688Z",
+            "modified": "2026-12-13T21:52:20.114690Z",
+            "relationship_type": "mitigates",
+            "source_ref": "course-of-action--bed44f67-d310-5355-8548-ef0a7fa12aa8",
+            "target_ref": "attack-action--d2a34479-547f-475f-9d79-409a0cb33cda"
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--e0225736-62e9-4a80-8da6-534022c24934",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.114695Z",
+            "modified": "2026-12-13T21:52:20.114697Z",
+            "relationship_type": "mitigates",
+            "source_ref": "course-of-action--8bffa65c-474a-572a-98bd-345255f1cf9a",
+            "target_ref": "attack-action--d2a34479-547f-475f-9d79-409a0cb33cda"
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--93dcd577-a451-4a34-b595-3dd2ac8e3e24",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.114703Z",
+            "modified": "2026-12-13T21:52:20.114705Z",
+            "relationship_type": "mitigates",
+            "source_ref": "course-of-action--cbe2162a-ec2f-53f6-9dac-8d3ec1e90e46",
+            "target_ref": "attack-action--d2a34479-547f-475f-9d79-409a0cb33cda"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--2addd88c-2de6-458f-ad47-89af24595915",
+            "created": "2026-12-13T21:52:20.114711Z",
+            "modified": "2026-12-13T21:52:20.114713Z",
+            "name": "(AI) Malicious Firmware Upload via Unauthenticated Uplink: An RF Attacker exploits the unauthenticated command channel to upload modified OBC firmware, achieving persistent control surviving reboots and ground-station handovers. The architecture provides no patch path other than this uplink.",
+            "description": "(AI) Malicious Firmware Upload via Unauthenticated Uplink: An RF Attacker exploits the unauthenticated command channel to upload modified OBC firmware, achieving persistent control surviving reboots and ground-station handovers. The architecture provides no patch path other than this uplink.",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "technique_id": "T1542.003",
+            "tactic_id": "TA0003",
+            "asset_refs": [
+                "attack-asset--22fc57ae-a97e-43a4-83c7-c734da6bda81"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--22fc57ae-a97e-43a4-83c7-c734da6bda81",
+            "created": "2026-12-13T21:52:20.114722Z",
+            "modified": "2026-12-13T21:52:20.114724Z",
+            "name": "OBC",
+            "description": "Asset targeted by threat: (AI) Malicious Firmware Upload via Unauthenticated Uplink: An RF Attacker exploits the unauthenticated command channel to upload modified OBC firmware, achieving persistent control surviving reboots and ground-station handovers. The architecture provides no patch path other than this uplink.",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--b4a8331e-ab04-4d89-8b5e-5ae6126926d9",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.114730Z",
+            "modified": "2026-12-13T21:52:20.114732Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--2addd88c-2de6-458f-ad47-89af24595915",
+            "target_ref": "attack-asset--22fc57ae-a97e-43a4-83c7-c734da6bda81"
+        },
+        {
+            "type": "course-of-action",
+            "spec_version": "2.1",
+            "id": "course-of-action--28c04d12-f887-5c80-ab78-3d34e5815606",
+            "created_by_ref": "identity--4b3bfd17-caf8-463c-b0f1-b8e9a3ced1cb",
+            "created": "2026-12-13T21:52:20.114742Z",
+            "modified": "2026-12-13T21:52:20.114745Z",
+            "name": "D3-BA Bootloader Authentication",
+            "external_references": [
+                {
+                    "source_name": "mitre-d3fend",
+                    "external_id": "D3-BA",
+                    "url": "https://d3fend.mitre.org/technique/d3f:BootloaderAuthentication/"
+                }
+            ],
+            "description": "Cryptographically authenticating the bootloader software before system boot."
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--0953febe-4b9e-4608-8753-a16dd3b1fbb6",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.114752Z",
+            "modified": "2026-12-13T21:52:20.114754Z",
+            "relationship_type": "mitigates",
+            "source_ref": "course-of-action--28c04d12-f887-5c80-ab78-3d34e5815606",
+            "target_ref": "attack-action--2addd88c-2de6-458f-ad47-89af24595915"
+        },
+        {
+            "type": "course-of-action",
+            "spec_version": "2.1",
+            "id": "course-of-action--f8672d42-e66f-511a-b4fb-b261a1836b6f",
+            "created_by_ref": "identity--4b3bfd17-caf8-463c-b0f1-b8e9a3ced1cb",
+            "created": "2026-12-13T21:52:20.114762Z",
+            "modified": "2026-12-13T21:52:20.114765Z",
+            "name": "D3-DAM Domain Account Monitoring",
+            "external_references": [
+                {
+                    "source_name": "mitre-d3fend",
+                    "external_id": "D3-DAM",
+                    "url": "https://d3fend.mitre.org/technique/d3f:DomainAccountMonitoring/"
+                }
+            ],
+            "description": "Monitoring the existence of or changes to Domain User Accounts."
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--56a30757-76a5-4ef3-a0ec-38b421991cba",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.114771Z",
+            "modified": "2026-12-13T21:52:20.114773Z",
+            "relationship_type": "mitigates",
+            "source_ref": "course-of-action--f8672d42-e66f-511a-b4fb-b261a1836b6f",
+            "target_ref": "attack-action--2addd88c-2de6-458f-ad47-89af24595915"
+        },
+        {
+            "type": "course-of-action",
+            "spec_version": "2.1",
+            "id": "course-of-action--461749a6-3781-527f-8972-cda883d1f5f2",
+            "created_by_ref": "identity--4b3bfd17-caf8-463c-b0f1-b8e9a3ced1cb",
+            "created": "2026-12-13T21:52:20.114781Z",
+            "modified": "2026-12-13T21:52:20.114784Z",
+            "name": "D3-RS Restore Software",
+            "external_references": [
+                {
+                    "source_name": "mitre-d3fend",
+                    "external_id": "D3-RS",
+                    "url": "https://d3fend.mitre.org/technique/d3f:RestoreSoftware/"
+                }
+            ],
+            "description": "Restoring software to a host."
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--a0529237-3334-4def-afba-77b8ba2c312c",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.114789Z",
+            "modified": "2026-12-13T21:52:20.114792Z",
+            "relationship_type": "mitigates",
+            "source_ref": "course-of-action--461749a6-3781-527f-8972-cda883d1f5f2",
+            "target_ref": "attack-action--2addd88c-2de6-458f-ad47-89af24595915"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--5a9ebb19-4f45-44a4-b24f-f0f2d8ed66ac",
+            "created": "2026-12-13T21:52:20.114797Z",
+            "modified": "2026-12-13T21:52:20.114799Z",
+            "name": "(AI) GNSS Spoofing Induces Attitude Control Errors Leading to Propellant Exhaustion or Pointing Loss: An RF Attacker broadcasts counterfeit GNSS signals captured by the GPS-Receiver, feeding false position/time to the ADCS via NMEA. The ADCS reacts with erroneous thruster firings or reaction wheel commands, wasting propellant or losing payload pointing.",
+            "description": "(AI) GNSS Spoofing Induces Attitude Control Errors Leading to Propellant Exhaustion or Pointing Loss: An RF Attacker broadcasts counterfeit GNSS signals captured by the GPS-Receiver, feeding false position/time to the ADCS via NMEA. The ADCS reacts with erroneous thruster firings or reaction wheel commands, wasting propellant or losing payload pointing.",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "technique_id": "T1565",
+            "tactic_id": "TA0040",
+            "asset_refs": [
+                "attack-asset--bbd21ccb-fc55-4a9c-a493-e75a1cf868c4"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--bbd21ccb-fc55-4a9c-a493-e75a1cf868c4",
+            "created": "2026-12-13T21:52:20.114809Z",
+            "modified": "2026-12-13T21:52:20.114811Z",
+            "name": "ADCS",
+            "description": "Asset targeted by threat: (AI) GNSS Spoofing Induces Attitude Control Errors Leading to Propellant Exhaustion or Pointing Loss: An RF Attacker broadcasts counterfeit GNSS signals captured by the GPS-Receiver, feeding false position/time to the ADCS via NMEA. The ADCS reacts with erroneous thruster firings or reaction wheel commands, wasting propellant or losing payload pointing.",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--a34ca3f6-3a88-481a-97e1-1f6e8b2f9a79",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.114816Z",
+            "modified": "2026-12-13T21:52:20.114818Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--5a9ebb19-4f45-44a4-b24f-f0f2d8ed66ac",
+            "target_ref": "attack-asset--bbd21ccb-fc55-4a9c-a493-e75a1cf868c4"
+        },
+        {
+            "type": "course-of-action",
+            "spec_version": "2.1",
+            "id": "course-of-action--d51124f8-61bf-5de2-92a5-26f5a940d0ba",
+            "created_by_ref": "identity--4b3bfd17-caf8-463c-b0f1-b8e9a3ced1cb",
+            "created": "2026-12-13T21:52:20.114829Z",
+            "modified": "2026-12-13T21:52:20.114831Z",
+            "name": "D3-FE File Encryption",
+            "external_references": [
+                {
+                    "source_name": "mitre-d3fend",
+                    "external_id": "D3-FE",
+                    "url": "https://d3fend.mitre.org/technique/d3f:FileEncryption/"
+                }
+            ],
+            "description": "Encrypting a file using a cryptographic key."
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--c0e94c50-ae1f-4f1c-82ef-a67457deca4f",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.114837Z",
+            "modified": "2026-12-13T21:52:20.114839Z",
+            "relationship_type": "mitigates",
+            "source_ref": "course-of-action--d51124f8-61bf-5de2-92a5-26f5a940d0ba",
+            "target_ref": "attack-action--5a9ebb19-4f45-44a4-b24f-f0f2d8ed66ac"
+        },
+        {
+            "type": "course-of-action",
+            "spec_version": "2.1",
+            "id": "course-of-action--1ebd18a6-2605-53cd-8168-d63eab99939a",
+            "created_by_ref": "identity--4b3bfd17-caf8-463c-b0f1-b8e9a3ced1cb",
+            "created": "2026-12-13T21:52:20.114847Z",
+            "modified": "2026-12-13T21:52:20.114849Z",
+            "name": "D3-LFP Local File Permissions",
+            "external_references": [
+                {
+                    "source_name": "mitre-d3fend",
+                    "external_id": "D3-LFP",
+                    "url": "https://d3fend.mitre.org/technique/d3f:LocalFilePermissions/"
+                }
+            ],
+            "description": "Local file permissions is the systematic process of defining, implementing, and managing access control policies that dictate user permissions for accessing files on a local system through the configuration of operating system functionality."
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--500dc2e9-9322-4605-ae01-c153c92b5cde",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.114855Z",
+            "modified": "2026-12-13T21:52:20.114857Z",
+            "relationship_type": "mitigates",
+            "source_ref": "course-of-action--1ebd18a6-2605-53cd-8168-d63eab99939a",
+            "target_ref": "attack-action--5a9ebb19-4f45-44a4-b24f-f0f2d8ed66ac"
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--c390b0de-9d09-473b-8306-acb6868ed5ec",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.114862Z",
+            "modified": "2026-12-13T21:52:20.114865Z",
+            "relationship_type": "mitigates",
+            "source_ref": "course-of-action--cbe2162a-ec2f-53f6-9dac-8d3ec1e90e46",
+            "target_ref": "attack-action--5a9ebb19-4f45-44a4-b24f-f0f2d8ed66ac"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--e0727f02-038c-463f-b52d-54bbd4934e34",
+            "created": "2026-12-13T21:52:20.114870Z",
+            "modified": "2026-12-13T21:52:20.114872Z",
+            "name": "Data interception on an unencrypted channel from Ground-Station to TTC-Frontend (Man-in-the-Middle attack)",
+            "description": "Data interception on an unencrypted channel from Ground-Station to TTC-Frontend (Man-in-the-Middle attack)",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "technique_id": "T1040",
+            "tactic_id": "TA0006",
+            "asset_refs": [
+                "attack-asset--46ff48d6-dc2e-46d8-bdee-2834496e0bd9"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--46ff48d6-dc2e-46d8-bdee-2834496e0bd9",
+            "created": "2026-12-13T21:52:20.114883Z",
+            "modified": "2026-12-13T21:52:20.114885Z",
+            "name": "GS-to-TTC",
+            "description": "Asset targeted by threat: Data interception on an unencrypted channel from Ground-Station to TTC-Frontend (Man-in-the-Middle attack)",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--88c07707-3dc9-4d6b-bddc-38dd45bf94a9",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.114891Z",
+            "modified": "2026-12-13T21:52:20.114893Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--e0727f02-038c-463f-b52d-54bbd4934e34",
+            "target_ref": "attack-asset--46ff48d6-dc2e-46d8-bdee-2834496e0bd9"
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--30e698fd-779b-4420-be84-b6d93ec8f8fb",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.114901Z",
+            "modified": "2026-12-13T21:52:20.114903Z",
+            "relationship_type": "mitigates",
+            "source_ref": "course-of-action--6c7dcca6-2295-5db8-923c-b6024d1dcabc",
+            "target_ref": "attack-action--e0727f02-038c-463f-b52d-54bbd4934e34"
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--28bfb73f-0f2a-48cd-82cb-2e9e77da08ab",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.114908Z",
+            "modified": "2026-12-13T21:52:20.114910Z",
+            "relationship_type": "mitigates",
+            "source_ref": "course-of-action--72a88efd-cecf-507e-921f-e5ea82f0c1be",
+            "target_ref": "attack-action--e0727f02-038c-463f-b52d-54bbd4934e34"
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--3666a693-d080-42ec-a524-c55896c4c332",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.114916Z",
+            "modified": "2026-12-13T21:52:20.114918Z",
+            "relationship_type": "mitigates",
+            "source_ref": "course-of-action--532d029f-c577-599a-b9a5-e4bedae06615",
+            "target_ref": "attack-action--e0727f02-038c-463f-b52d-54bbd4934e34"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--3b1125c8-42ed-4b86-a1eb-24fbcabe0c8a",
+            "created": "2026-12-13T21:52:20.114923Z",
+            "modified": "2026-12-13T21:52:20.114925Z",
+            "name": "Data interception on an unencrypted channel from TLM-Receiver to Ground-Station (Man-in-the-Middle attack)",
+            "description": "Data interception on an unencrypted channel from TLM-Receiver to Ground-Station (Man-in-the-Middle attack)",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "technique_id": "T1040",
+            "tactic_id": "TA0006",
+            "asset_refs": [
+                "attack-asset--d907d29b-4d81-4390-b1b2-284cb3ec052c"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--d907d29b-4d81-4390-b1b2-284cb3ec052c",
+            "created": "2026-12-13T21:52:20.114935Z",
+            "modified": "2026-12-13T21:52:20.114937Z",
+            "name": "TLM-to-GS",
+            "description": "Asset targeted by threat: Data interception on an unencrypted channel from TLM-Receiver to Ground-Station (Man-in-the-Middle attack)",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--7882aa7e-6dc6-4e16-ba25-4fcd4ea0946a",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.114943Z",
+            "modified": "2026-12-13T21:52:20.114945Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--3b1125c8-42ed-4b86-a1eb-24fbcabe0c8a",
+            "target_ref": "attack-asset--d907d29b-4d81-4390-b1b2-284cb3ec052c"
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--b0470f24-92ae-4b44-808c-64d088bc9ca0",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.114952Z",
+            "modified": "2026-12-13T21:52:20.114954Z",
+            "relationship_type": "mitigates",
+            "source_ref": "course-of-action--6c7dcca6-2295-5db8-923c-b6024d1dcabc",
+            "target_ref": "attack-action--3b1125c8-42ed-4b86-a1eb-24fbcabe0c8a"
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--cf55846b-e9d4-4a84-b07e-314f9c87bf7c",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.114960Z",
+            "modified": "2026-12-13T21:52:20.114962Z",
+            "relationship_type": "mitigates",
+            "source_ref": "course-of-action--72a88efd-cecf-507e-921f-e5ea82f0c1be",
+            "target_ref": "attack-action--3b1125c8-42ed-4b86-a1eb-24fbcabe0c8a"
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--5b5a348b-81a8-48b4-ac3e-5dab035738f1",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.114967Z",
+            "modified": "2026-12-13T21:52:20.114969Z",
+            "relationship_type": "mitigates",
+            "source_ref": "course-of-action--532d029f-c577-599a-b9a5-e4bedae06615",
+            "target_ref": "attack-action--3b1125c8-42ed-4b86-a1eb-24fbcabe0c8a"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--09e7be09-6723-4dbe-9f2e-dfa3239a471d",
+            "created": "2026-12-13T21:52:20.114975Z",
+            "modified": "2026-12-13T21:52:20.114977Z",
+            "name": "A nearby transmitter sends forged or replayed messages that OBC accepts as coming from TTC-Frontend: the radio link does not authenticate its sender",
+            "description": "A nearby transmitter sends forged or replayed messages that OBC accepts as coming from TTC-Frontend: the radio link does not authenticate its sender",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "technique_id": "T0860",
+            "tactic_id": "TA0108",
+            "asset_refs": [
+                "attack-asset--68a5abcb-aa2b-4003-9d5b-b0760f4a6dbe"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--68a5abcb-aa2b-4003-9d5b-b0760f4a6dbe",
+            "created": "2026-12-13T21:52:20.114987Z",
+            "modified": "2026-12-13T21:52:20.114989Z",
+            "name": "RF-Uplink",
+            "description": "Asset targeted by threat: A nearby transmitter sends forged or replayed messages that OBC accepts as coming from TTC-Frontend: the radio link does not authenticate its sender",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--f6bf56a3-a6d2-4a3a-957e-541d76ea4884",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.114995Z",
+            "modified": "2026-12-13T21:52:20.114997Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--09e7be09-6723-4dbe-9f2e-dfa3239a471d",
+            "target_ref": "attack-asset--68a5abcb-aa2b-4003-9d5b-b0760f4a6dbe"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--a945c33e-b8fb-461d-9c9d-0248c9cb7f12",
+            "created": "2026-12-13T21:52:20.115003Z",
+            "modified": "2026-12-13T21:52:20.115005Z",
+            "name": "A nearby transmitter sends forged or replayed messages that TLM-Receiver accepts as coming from OBC: the radio link does not authenticate its sender",
+            "description": "A nearby transmitter sends forged or replayed messages that TLM-Receiver accepts as coming from OBC: the radio link does not authenticate its sender",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "technique_id": "T0860",
+            "tactic_id": "TA0108",
+            "asset_refs": [
+                "attack-asset--602d2344-acd2-4f96-ac3d-2f9799e8b16c"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--602d2344-acd2-4f96-ac3d-2f9799e8b16c",
+            "created": "2026-12-13T21:52:20.115015Z",
+            "modified": "2026-12-13T21:52:20.115017Z",
+            "name": "RF-Downlink",
+            "description": "Asset targeted by threat: A nearby transmitter sends forged or replayed messages that TLM-Receiver accepts as coming from OBC: the radio link does not authenticate its sender",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--1adedd70-9591-4432-b57c-9517442cec03",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.115022Z",
+            "modified": "2026-12-13T21:52:20.115025Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--a945c33e-b8fb-461d-9c9d-0248c9cb7f12",
+            "target_ref": "attack-asset--602d2344-acd2-4f96-ac3d-2f9799e8b16c"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--3fdd1ac4-f45b-442b-9360-d4993e9b83ae",
+            "created": "2026-12-13T21:52:20.115031Z",
+            "modified": "2026-12-13T21:52:20.115033Z",
+            "name": "Forged NMEA sentences sent in the name of GPS-Receiver give ADCS a false position, heading, speed or AIS target",
+            "description": "Forged NMEA sentences sent in the name of GPS-Receiver give ADCS a false position, heading, speed or AIS target",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "technique_id": "T0856",
+            "tactic_id": "TA0103",
+            "asset_refs": [
+                "attack-asset--5ccab8fe-24b6-4341-bc5c-9eee04d510b2"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--5ccab8fe-24b6-4341-bc5c-9eee04d510b2",
+            "created": "2026-12-13T21:52:20.115042Z",
+            "modified": "2026-12-13T21:52:20.115044Z",
+            "name": "GPS-Signal",
+            "description": "Asset targeted by threat: Forged NMEA sentences sent in the name of GPS-Receiver give ADCS a false position, heading, speed or AIS target",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--7e08c069-822d-49d3-9480-8f763a09b777",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.115050Z",
+            "modified": "2026-12-13T21:52:20.115052Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--3fdd1ac4-f45b-442b-9360-d4993e9b83ae",
+            "target_ref": "attack-asset--5ccab8fe-24b6-4341-bc5c-9eee04d510b2"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--1fad9fb4-bb10-494c-b99e-75b2287a888a",
+            "created": "2026-12-13T21:52:20.115058Z",
+            "modified": "2026-12-13T21:52:20.115060Z",
+            "name": "A nearby transmitter sends forged or replayed messages that TTC-Frontend accepts as coming from RF Attacker: the radio link does not authenticate its sender",
+            "description": "A nearby transmitter sends forged or replayed messages that TTC-Frontend accepts as coming from RF Attacker: the radio link does not authenticate its sender",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "technique_id": "T0860",
+            "tactic_id": "TA0108",
+            "asset_refs": [
+                "attack-asset--2fff88bb-94da-47a8-ad1f-44db86f17fd3"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--2fff88bb-94da-47a8-ad1f-44db86f17fd3",
+            "created": "2026-12-13T21:52:20.115069Z",
+            "modified": "2026-12-13T21:52:20.115071Z",
+            "name": "Attacker-RF-Uplink",
+            "description": "Asset targeted by threat: A nearby transmitter sends forged or replayed messages that TTC-Frontend accepts as coming from RF Attacker: the radio link does not authenticate its sender",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--617644b4-63e1-43f8-af66-257270c652e9",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.115076Z",
+            "modified": "2026-12-13T21:52:20.115079Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--1fad9fb4-bb10-494c-b99e-75b2287a888a",
+            "target_ref": "attack-asset--2fff88bb-94da-47a8-ad1f-44db86f17fd3"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--1c3a005d-d96d-4e02-a03e-63327ebf6f52",
+            "created": "2026-12-13T21:52:20.115085Z",
+            "modified": "2026-12-13T21:52:20.115087Z",
+            "name": "A nearby transmitter sends forged or replayed messages that TLM-Receiver accepts as coming from RF Attacker: the radio link does not authenticate its sender",
+            "description": "A nearby transmitter sends forged or replayed messages that TLM-Receiver accepts as coming from RF Attacker: the radio link does not authenticate its sender",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "technique_id": "T0860",
+            "tactic_id": "TA0108",
+            "asset_refs": [
+                "attack-asset--1997eaf7-0a72-40f1-960a-e8b21196fbd2"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--1997eaf7-0a72-40f1-960a-e8b21196fbd2",
+            "created": "2026-12-13T21:52:20.115096Z",
+            "modified": "2026-12-13T21:52:20.115098Z",
+            "name": "Attacker-RF-Downlink",
+            "description": "Asset targeted by threat: A nearby transmitter sends forged or replayed messages that TLM-Receiver accepts as coming from RF Attacker: the radio link does not authenticate its sender",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--ff4a7bc2-2eea-49f7-a49d-351acde24036",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.115103Z",
+            "modified": "2026-12-13T21:52:20.115106Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--1c3a005d-d96d-4e02-a03e-63327ebf6f52",
+            "target_ref": "attack-asset--1997eaf7-0a72-40f1-960a-e8b21196fbd2"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--cb7cb1a1-4023-458e-ba6c-28b7fc51cf47",
+            "created": "2026-12-13T21:52:20.115112Z",
+            "modified": "2026-12-13T21:52:20.115114Z",
+            "name": "Messages between TTC-Frontend and OBC are altered over the air (a stronger signal overshadows a frame, or flips some of its bits): OBC acts on modified content",
+            "description": "Messages between TTC-Frontend and OBC are altered over the air (a stronger signal overshadows a frame, or flips some of its bits): OBC acts on modified content",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "technique_id": "T0830",
+            "tactic_id": "TA0100",
+            "asset_refs": [
+                "attack-asset--ea91f5c4-60c4-4ebd-877a-654dca18d77d"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--ea91f5c4-60c4-4ebd-877a-654dca18d77d",
+            "created": "2026-12-13T21:52:20.115122Z",
+            "modified": "2026-12-13T21:52:20.115124Z",
+            "name": "RF-Uplink",
+            "description": "Asset targeted by threat: Messages between TTC-Frontend and OBC are altered over the air (a stronger signal overshadows a frame, or flips some of its bits): OBC acts on modified content",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--6f49084a-4fb6-4acc-a3de-8d1672d1e24d",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.115130Z",
+            "modified": "2026-12-13T21:52:20.115132Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--cb7cb1a1-4023-458e-ba6c-28b7fc51cf47",
+            "target_ref": "attack-asset--ea91f5c4-60c4-4ebd-877a-654dca18d77d"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--15910e7a-dcbb-466d-a2dd-a11cbd92bcd0",
+            "created": "2026-12-13T21:52:20.115138Z",
+            "modified": "2026-12-13T21:52:20.115140Z",
+            "name": "Messages between OBC and TLM-Receiver are altered over the air (a stronger signal overshadows a frame, or flips some of its bits): TLM-Receiver acts on modified content",
+            "description": "Messages between OBC and TLM-Receiver are altered over the air (a stronger signal overshadows a frame, or flips some of its bits): TLM-Receiver acts on modified content",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "technique_id": "T0830",
+            "tactic_id": "TA0100",
+            "asset_refs": [
+                "attack-asset--8e35513b-78fb-47f2-838d-7397826ca865"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--8e35513b-78fb-47f2-838d-7397826ca865",
+            "created": "2026-12-13T21:52:20.115148Z",
+            "modified": "2026-12-13T21:52:20.115150Z",
+            "name": "RF-Downlink",
+            "description": "Asset targeted by threat: Messages between OBC and TLM-Receiver are altered over the air (a stronger signal overshadows a frame, or flips some of its bits): TLM-Receiver acts on modified content",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--ae85c692-ae86-4313-ad84-900bbeca14ff",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.115156Z",
+            "modified": "2026-12-13T21:52:20.115158Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--15910e7a-dcbb-466d-a2dd-a11cbd92bcd0",
+            "target_ref": "attack-asset--8e35513b-78fb-47f2-838d-7397826ca865"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--4b8418b8-d109-4d60-99bb-0f1d5269f389",
+            "created": "2026-12-13T21:52:20.115164Z",
+            "modified": "2026-12-13T21:52:20.115166Z",
+            "name": "Messages between RF Attacker and TTC-Frontend are altered over the air (a stronger signal overshadows a frame, or flips some of its bits): TTC-Frontend acts on modified content",
+            "description": "Messages between RF Attacker and TTC-Frontend are altered over the air (a stronger signal overshadows a frame, or flips some of its bits): TTC-Frontend acts on modified content",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "technique_id": "T0830",
+            "tactic_id": "TA0100",
+            "asset_refs": [
+                "attack-asset--b919e3a4-4e6d-4d0f-8e08-515581f6b9bf"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--b919e3a4-4e6d-4d0f-8e08-515581f6b9bf",
+            "created": "2026-12-13T21:52:20.115173Z",
+            "modified": "2026-12-13T21:52:20.115176Z",
+            "name": "Attacker-RF-Uplink",
+            "description": "Asset targeted by threat: Messages between RF Attacker and TTC-Frontend are altered over the air (a stronger signal overshadows a frame, or flips some of its bits): TTC-Frontend acts on modified content",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--e3153b52-3af5-4380-9f89-dc89ae2668df",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.115181Z",
+            "modified": "2026-12-13T21:52:20.115183Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--4b8418b8-d109-4d60-99bb-0f1d5269f389",
+            "target_ref": "attack-asset--b919e3a4-4e6d-4d0f-8e08-515581f6b9bf"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--cea548b2-3c99-4e51-9094-a3149c50f7ad",
+            "created": "2026-12-13T21:52:20.115189Z",
+            "modified": "2026-12-13T21:52:20.115192Z",
+            "name": "Messages between RF Attacker and TLM-Receiver are altered over the air (a stronger signal overshadows a frame, or flips some of its bits): TLM-Receiver acts on modified content",
+            "description": "Messages between RF Attacker and TLM-Receiver are altered over the air (a stronger signal overshadows a frame, or flips some of its bits): TLM-Receiver acts on modified content",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "technique_id": "T0830",
+            "tactic_id": "TA0100",
+            "asset_refs": [
+                "attack-asset--057beeb6-1ae9-4729-8418-745db3868feb"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--057beeb6-1ae9-4729-8418-745db3868feb",
+            "created": "2026-12-13T21:52:20.115200Z",
+            "modified": "2026-12-13T21:52:20.115202Z",
+            "name": "Attacker-RF-Downlink",
+            "description": "Asset targeted by threat: Messages between RF Attacker and TLM-Receiver are altered over the air (a stronger signal overshadows a frame, or flips some of its bits): TLM-Receiver acts on modified content",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--6c5d6c72-9adc-46bf-ad41-5490f78b2465",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.115207Z",
+            "modified": "2026-12-13T21:52:20.115210Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--cea548b2-3c99-4e51-9094-a3149c50f7ad",
+            "target_ref": "attack-asset--057beeb6-1ae9-4729-8418-745db3868feb"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--13f7324c-ccbe-4fa5-84b3-08f575b9951a",
+            "created": "2026-12-13T21:52:20.115216Z",
+            "modified": "2026-12-13T21:52:20.115218Z",
+            "name": "Interference or a slowly drifting counterfeit signal degrades the position or time of GPS-Receiver without an alarm: the systems that use it display or act on wrong values",
+            "description": "Interference or a slowly drifting counterfeit signal degrades the position or time of GPS-Receiver without an alarm: the systems that use it display or act on wrong values",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "technique_id": "T0832",
+            "tactic_id": "TA0105",
+            "asset_refs": [
+                "attack-asset--72e5d9c9-23a8-4e3d-a01f-68449127652d"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--72e5d9c9-23a8-4e3d-a01f-68449127652d",
+            "created": "2026-12-13T21:52:20.115226Z",
+            "modified": "2026-12-13T21:52:20.115229Z",
+            "name": "Attacker-GNSS-Spoof",
+            "description": "Asset targeted by threat: Interference or a slowly drifting counterfeit signal degrades the position or time of GPS-Receiver without an alarm: the systems that use it display or act on wrong values",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--f264caa3-0f89-4a53-b337-a38783920cad",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.115234Z",
+            "modified": "2026-12-13T21:52:20.115236Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--13f7324c-ccbe-4fa5-84b3-08f575b9951a",
+            "target_ref": "attack-asset--72e5d9c9-23a8-4e3d-a01f-68449127652d"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--13da451c-9b21-43e3-97df-0bd11e632e97",
+            "created": "2026-12-13T21:52:20.115242Z",
+            "modified": "2026-12-13T21:52:20.115245Z",
+            "name": "(Chained) An attacker in the middle of GS-to-TTC (Data interception on an unencrypted channel from Ground-Station to TTC-Frontend (Man-in-the-Middle attack)) can also modify the data in transit.",
+            "description": "(Chained) An attacker in the middle of GS-to-TTC (Data interception on an unencrypted channel from Ground-Station to TTC-Frontend (Man-in-the-Middle attack)) can also modify the data in transit.",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "technique_id": "T1565.002",
+            "tactic_id": "TA0040",
+            "asset_refs": [
+                "attack-asset--80490e09-7535-4870-8997-401051c4106d"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--80490e09-7535-4870-8997-401051c4106d",
+            "created": "2026-12-13T21:52:20.115252Z",
+            "modified": "2026-12-13T21:52:20.115255Z",
+            "name": "GS-to-TTC",
+            "description": "Asset targeted by threat: (Chained) An attacker in the middle of GS-to-TTC (Data interception on an unencrypted channel from Ground-Station to TTC-Frontend (Man-in-the-Middle attack)) can also modify the data in transit.",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--da73d6a2-2740-4cf5-b617-9494e7f203b9",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.115260Z",
+            "modified": "2026-12-13T21:52:20.115262Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--13da451c-9b21-43e3-97df-0bd11e632e97",
+            "target_ref": "attack-asset--80490e09-7535-4870-8997-401051c4106d"
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--e224df46-a719-4729-beab-3bd56d79bc07",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.115269Z",
+            "modified": "2026-12-13T21:52:20.115272Z",
+            "relationship_type": "mitigates",
+            "source_ref": "course-of-action--6c7dcca6-2295-5db8-923c-b6024d1dcabc",
+            "target_ref": "attack-action--13da451c-9b21-43e3-97df-0bd11e632e97"
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--6f256086-8772-4906-8273-dfd1c406ecf1",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.115277Z",
+            "modified": "2026-12-13T21:52:20.115279Z",
+            "relationship_type": "mitigates",
+            "source_ref": "course-of-action--0756ab3e-cb86-51e7-840d-60ee5969bcb4",
+            "target_ref": "attack-action--13da451c-9b21-43e3-97df-0bd11e632e97"
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--c40f7eba-ef54-4a2a-9178-6bf68d7de66e",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.115285Z",
+            "modified": "2026-12-13T21:52:20.115287Z",
+            "relationship_type": "mitigates",
+            "source_ref": "course-of-action--f563d084-e92b-5658-9e91-ba730290d5b6",
+            "target_ref": "attack-action--13da451c-9b21-43e3-97df-0bd11e632e97"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--be621cf6-2fb5-4d0a-8d4f-a1942e284001",
+            "created": "2026-12-13T21:52:20.115292Z",
+            "modified": "2026-12-13T21:52:20.115294Z",
+            "name": "(Chained) An attacker in the middle of TLM-to-GS (Data interception on an unencrypted channel from TLM-Receiver to Ground-Station (Man-in-the-Middle attack)) can also modify the data in transit.",
+            "description": "(Chained) An attacker in the middle of TLM-to-GS (Data interception on an unencrypted channel from TLM-Receiver to Ground-Station (Man-in-the-Middle attack)) can also modify the data in transit.",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "technique_id": "T1565.002",
+            "tactic_id": "TA0040",
+            "asset_refs": [
+                "attack-asset--b9bfc3f2-af82-4110-82c1-49e316a2e8f6"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--b9bfc3f2-af82-4110-82c1-49e316a2e8f6",
+            "created": "2026-12-13T21:52:20.115303Z",
+            "modified": "2026-12-13T21:52:20.115305Z",
+            "name": "TLM-to-GS",
+            "description": "Asset targeted by threat: (Chained) An attacker in the middle of TLM-to-GS (Data interception on an unencrypted channel from TLM-Receiver to Ground-Station (Man-in-the-Middle attack)) can also modify the data in transit.",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--5b45fdad-0dc9-44f5-8b69-37a7446748c8",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.115311Z",
+            "modified": "2026-12-13T21:52:20.115313Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--be621cf6-2fb5-4d0a-8d4f-a1942e284001",
+            "target_ref": "attack-asset--b9bfc3f2-af82-4110-82c1-49e316a2e8f6"
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--9d4562af-bff0-4890-a34d-1e4e6971916a",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.115320Z",
+            "modified": "2026-12-13T21:52:20.115322Z",
+            "relationship_type": "mitigates",
+            "source_ref": "course-of-action--6c7dcca6-2295-5db8-923c-b6024d1dcabc",
+            "target_ref": "attack-action--be621cf6-2fb5-4d0a-8d4f-a1942e284001"
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--80e0c4a7-ec59-4ef8-b61b-abd3deb3e25c",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.115327Z",
+            "modified": "2026-12-13T21:52:20.115329Z",
+            "relationship_type": "mitigates",
+            "source_ref": "course-of-action--0756ab3e-cb86-51e7-840d-60ee5969bcb4",
+            "target_ref": "attack-action--be621cf6-2fb5-4d0a-8d4f-a1942e284001"
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--61fcc032-1268-449b-98fd-6d1d165b0283",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.115335Z",
+            "modified": "2026-12-13T21:52:20.115337Z",
+            "relationship_type": "mitigates",
+            "source_ref": "course-of-action--f563d084-e92b-5658-9e91-ba730290d5b6",
+            "target_ref": "attack-action--be621cf6-2fb5-4d0a-8d4f-a1942e284001"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--fa341f10-d41e-41cc-85b8-c638c2f55319",
+            "created": "2026-12-13T21:52:20.115342Z",
+            "modified": "2026-12-13T21:52:20.115345Z",
+            "name": "Unpatched software or weak configuration on EGSE exploited to take control of it",
+            "description": "Unpatched software or weak configuration on EGSE exploited to take control of it",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "technique_id": "T1210",
+            "tactic_id": "TA0008",
+            "asset_refs": [
+                "attack-asset--8702f9b7-a5a7-417e-a0ab-35668c72dd77"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--8702f9b7-a5a7-417e-a0ab-35668c72dd77",
+            "created": "2026-12-13T21:52:20.115353Z",
+            "modified": "2026-12-13T21:52:20.115356Z",
+            "name": "EGSE",
+            "description": "Asset targeted by threat: Unpatched software or weak configuration on EGSE exploited to take control of it",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--d7a8f001-437a-4d9f-a072-d0cd8b6edb5b",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.115361Z",
+            "modified": "2026-12-13T21:52:20.115363Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--fa341f10-d41e-41cc-85b8-c638c2f55319",
+            "target_ref": "attack-asset--8702f9b7-a5a7-417e-a0ab-35668c72dd77"
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--598a6bd1-d064-4b3e-9970-cfe99b200935",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.115370Z",
+            "modified": "2026-12-13T21:52:20.115372Z",
+            "relationship_type": "mitigates",
+            "source_ref": "course-of-action--134388bf-da27-51be-99ee-4b11014802d4",
+            "target_ref": "attack-action--fa341f10-d41e-41cc-85b8-c638c2f55319"
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--e265a448-3cb4-408c-9655-4ea833762655",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.115378Z",
+            "modified": "2026-12-13T21:52:20.115380Z",
+            "relationship_type": "mitigates",
+            "source_ref": "course-of-action--72a88efd-cecf-507e-921f-e5ea82f0c1be",
+            "target_ref": "attack-action--fa341f10-d41e-41cc-85b8-c638c2f55319"
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--615b4de0-a398-4d3f-b2e4-6e8584320d83",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.115385Z",
+            "modified": "2026-12-13T21:52:20.115387Z",
+            "relationship_type": "mitigates",
+            "source_ref": "course-of-action--147cc60f-6d09-5633-b08b-6dd3fea3ac63",
+            "target_ref": "attack-action--fa341f10-d41e-41cc-85b8-c638c2f55319"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--c9bd255a-de89-456b-a9ac-5557a5e6b081",
+            "created": "2026-12-13T21:52:20.115393Z",
+            "modified": "2026-12-13T21:52:20.115395Z",
+            "name": "Counterfeit satellite navigation signals give GPS-Receiver a false position or time",
+            "description": "Counterfeit satellite navigation signals give GPS-Receiver a false position or time",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "technique_id": "T0856",
+            "tactic_id": "TA0103",
+            "asset_refs": [
+                "attack-asset--5a497099-90a6-4e19-bf7d-79a0ee576f49"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--5a497099-90a6-4e19-bf7d-79a0ee576f49",
+            "created": "2026-12-13T21:52:20.115403Z",
+            "modified": "2026-12-13T21:52:20.115406Z",
+            "name": "Attacker-GNSS-Spoof",
+            "description": "Asset targeted by threat: Counterfeit satellite navigation signals give GPS-Receiver a false position or time",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--e11c1ed8-b441-44db-a700-85fb520d17f8",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.115411Z",
+            "modified": "2026-12-13T21:52:20.115413Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--c9bd255a-de89-456b-a9ac-5557a5e6b081",
+            "target_ref": "attack-asset--5a497099-90a6-4e19-bf7d-79a0ee576f49"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--27070662-0c10-47bd-ac59-ccef273e523a",
+            "created": "2026-12-13T21:52:20.115419Z",
+            "modified": "2026-12-13T21:52:20.115421Z",
+            "name": "Cleartext NMEA traffic from GPS-Receiver to ADCS is read to follow the position and state of the vehicle",
+            "description": "Cleartext NMEA traffic from GPS-Receiver to ADCS is read to follow the position and state of the vehicle",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "technique_id": "T0842",
+            "tactic_id": "TA0102",
+            "asset_refs": [
+                "attack-asset--7634a14f-cd52-46b6-8b63-79c09d006137"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--7634a14f-cd52-46b6-8b63-79c09d006137",
+            "created": "2026-12-13T21:52:20.115429Z",
+            "modified": "2026-12-13T21:52:20.115432Z",
+            "name": "GPS-Signal",
+            "description": "Asset targeted by threat: Cleartext NMEA traffic from GPS-Receiver to ADCS is read to follow the position and state of the vehicle",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--c467bbde-0dd1-458b-b8c7-9692f5f92424",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.115437Z",
+            "modified": "2026-12-13T21:52:20.115440Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--27070662-0c10-47bd-ac59-ccef273e523a",
+            "target_ref": "attack-asset--7634a14f-cd52-46b6-8b63-79c09d006137"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--a2a6a5a3-6467-483d-a505-a862eafa896d",
+            "created": "2026-12-13T21:52:20.115446Z",
+            "modified": "2026-12-13T21:52:20.115448Z",
+            "name": "(AI) Supply Chain Attacker Injects Malicious Firmware via USB During AIT: A Supply Chain Attacker with physical access to the EGSE during Assembly, Integration, and Test (AIT) plugs a malicious USB device that compromises the EGSE, which then flashes backdoored firmware to the OBC over JTAG. This establishes a persistent foothold before launch.",
+            "description": "(AI) Supply Chain Attacker Injects Malicious Firmware via USB During AIT: A Supply Chain Attacker with physical access to the EGSE during Assembly, Integration, and Test (AIT) plugs a malicious USB device that compromises the EGSE, which then flashes backdoored firmware to the OBC over JTAG. This establishes a persistent foothold before launch.",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "technique_id": "T1091",
+            "tactic_id": "TA0008",
+            "asset_refs": [
+                "attack-asset--991953c1-f458-4218-874d-13ab7aa5f0bd"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--991953c1-f458-4218-874d-13ab7aa5f0bd",
+            "created": "2026-12-13T21:52:20.115457Z",
+            "modified": "2026-12-13T21:52:20.115459Z",
+            "name": "EGSE",
+            "description": "Asset targeted by threat: (AI) Supply Chain Attacker Injects Malicious Firmware via USB During AIT: A Supply Chain Attacker with physical access to the EGSE during Assembly, Integration, and Test (AIT) plugs a malicious USB device that compromises the EGSE, which then flashes backdoored firmware to the OBC over JTAG. This establishes a persistent foothold before launch.",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--e87f0639-f992-43da-b988-fc7bfac792ad",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.115465Z",
+            "modified": "2026-12-13T21:52:20.115467Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--a2a6a5a3-6467-483d-a505-a862eafa896d",
+            "target_ref": "attack-asset--991953c1-f458-4218-874d-13ab7aa5f0bd"
+        },
+        {
+            "type": "course-of-action",
+            "spec_version": "2.1",
+            "id": "course-of-action--3b6eaba5-ece5-54d6-9157-7094d1d203b2",
+            "created_by_ref": "identity--4b3bfd17-caf8-463c-b0f1-b8e9a3ced1cb",
+            "created": "2026-12-13T21:52:20.115478Z",
+            "modified": "2026-12-13T21:52:20.115481Z",
+            "name": "D3-RH Radiation Hardening",
+            "external_references": [
+                {
+                    "source_name": "mitre-d3fend",
+                    "external_id": "D3-RH",
+                    "url": "https://d3fend.mitre.org/technique/d3f:RadiationHardening/"
+                }
+            ]
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--f88814cd-9e19-40db-bfa4-e0e3f4a49782",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.115488Z",
+            "modified": "2026-12-13T21:52:20.115490Z",
+            "relationship_type": "mitigates",
+            "source_ref": "course-of-action--3b6eaba5-ece5-54d6-9157-7094d1d203b2",
+            "target_ref": "attack-action--a2a6a5a3-6467-483d-a505-a862eafa896d"
+        },
+        {
+            "type": "course-of-action",
+            "spec_version": "2.1",
+            "id": "course-of-action--b8f8490f-72e6-5038-8319-9e793ede59b2",
+            "created_by_ref": "identity--4b3bfd17-caf8-463c-b0f1-b8e9a3ced1cb",
+            "created": "2026-12-13T21:52:20.115498Z",
+            "modified": "2026-12-13T21:52:20.115501Z",
+            "name": "D3-IOPR IO Port Restriction",
+            "external_references": [
+                {
+                    "source_name": "mitre-d3fend",
+                    "external_id": "D3-IOPR",
+                    "url": "https://d3fend.mitre.org/technique/d3f:IOPortRestriction/"
+                }
+            ],
+            "description": "Limiting access to computer input/output (IO) ports to restrict unauthorized devices."
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--d0a98a10-1e20-4734-93b3-30d8803c9a00",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.115507Z",
+            "modified": "2026-12-13T21:52:20.115510Z",
+            "relationship_type": "mitigates",
+            "source_ref": "course-of-action--b8f8490f-72e6-5038-8319-9e793ede59b2",
+            "target_ref": "attack-action--a2a6a5a3-6467-483d-a505-a862eafa896d"
+        },
+        {
+            "type": "course-of-action",
+            "spec_version": "2.1",
+            "id": "course-of-action--4c01d965-f7c4-5877-ba04-5cc5d2068a78",
+            "created_by_ref": "identity--4b3bfd17-caf8-463c-b0f1-b8e9a3ced1cb",
+            "created": "2026-12-13T21:52:20.115518Z",
+            "modified": "2026-12-13T21:52:20.115520Z",
+            "name": "D3-AZET Authorization Event Thresholding",
+            "external_references": [
+                {
+                    "source_name": "mitre-d3fend",
+                    "external_id": "D3-AZET",
+                    "url": "https://d3fend.mitre.org/technique/d3f:AuthorizationEventThresholding/"
+                }
+            ],
+            "description": "Collecting authorization events, creating a baseline user profile, and determining whether authorization events are consistent with the baseline profile."
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--b1a37c37-c379-41c7-b499-347c8f32ca06",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.115527Z",
+            "modified": "2026-12-13T21:52:20.115529Z",
+            "relationship_type": "mitigates",
+            "source_ref": "course-of-action--4c01d965-f7c4-5877-ba04-5cc5d2068a78",
+            "target_ref": "attack-action--a2a6a5a3-6467-483d-a505-a862eafa896d"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--bf86a4c7-3132-4e5d-826a-bee2b16c871e",
+            "created": "2026-12-13T21:52:20.115535Z",
+            "modified": "2026-12-13T21:52:20.115538Z",
+            "name": "Unpatched software or weak configuration on Mission-Control-Server exploited to take control of it",
+            "description": "Unpatched software or weak configuration on Mission-Control-Server exploited to take control of it",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "technique_id": "T1210",
+            "tactic_id": "TA0008",
+            "asset_refs": [
+                "attack-asset--46e7ead6-0871-4f71-aff7-56e089457afb"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--46e7ead6-0871-4f71-aff7-56e089457afb",
+            "created": "2026-12-13T21:52:20.115548Z",
+            "modified": "2026-12-13T21:52:20.115550Z",
+            "name": "Mission-Control-Server",
+            "description": "Asset targeted by threat: Unpatched software or weak configuration on Mission-Control-Server exploited to take control of it",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--31f4fd4b-7107-4237-a756-705434640e54",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.115556Z",
+            "modified": "2026-12-13T21:52:20.115558Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--bf86a4c7-3132-4e5d-826a-bee2b16c871e",
+            "target_ref": "attack-asset--46e7ead6-0871-4f71-aff7-56e089457afb"
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--6c726bca-74f8-49ed-afa8-6e5f4987e3b7",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.115566Z",
+            "modified": "2026-12-13T21:52:20.115568Z",
+            "relationship_type": "mitigates",
+            "source_ref": "course-of-action--134388bf-da27-51be-99ee-4b11014802d4",
+            "target_ref": "attack-action--bf86a4c7-3132-4e5d-826a-bee2b16c871e"
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--85984c95-c46a-4b9c-89ad-19a5ea3c9d91",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.115573Z",
+            "modified": "2026-12-13T21:52:20.115576Z",
+            "relationship_type": "mitigates",
+            "source_ref": "course-of-action--72a88efd-cecf-507e-921f-e5ea82f0c1be",
+            "target_ref": "attack-action--bf86a4c7-3132-4e5d-826a-bee2b16c871e"
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--9935942a-6bdd-4178-b20c-1126c7cc1c45",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.115581Z",
+            "modified": "2026-12-13T21:52:20.115583Z",
+            "relationship_type": "mitigates",
+            "source_ref": "course-of-action--147cc60f-6d09-5633-b08b-6dd3fea3ac63",
+            "target_ref": "attack-action--bf86a4c7-3132-4e5d-826a-bee2b16c871e"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--669ea7bd-36d7-432b-b3a4-9db4a8b21202",
+            "created": "2026-12-13T21:52:20.115589Z",
+            "modified": "2026-12-13T21:52:20.115591Z",
+            "name": "The radio link between TTC-Frontend and OBC is jammed or saturated with false messages, so that genuine ones no longer get through",
+            "description": "The radio link between TTC-Frontend and OBC is jammed or saturated with false messages, so that genuine ones no longer get through",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "technique_id": "T0814",
+            "tactic_id": "TA0107",
+            "asset_refs": [
+                "attack-asset--fdde1ee6-d13d-4405-a17a-46af80b4ef74"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--fdde1ee6-d13d-4405-a17a-46af80b4ef74",
+            "created": "2026-12-13T21:52:20.115601Z",
+            "modified": "2026-12-13T21:52:20.115603Z",
+            "name": "RF-Uplink",
+            "description": "Asset targeted by threat: The radio link between TTC-Frontend and OBC is jammed or saturated with false messages, so that genuine ones no longer get through",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--4f3b255e-cd95-4ef6-a9fa-05ee0002b7de",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.115609Z",
+            "modified": "2026-12-13T21:52:20.115611Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--669ea7bd-36d7-432b-b3a4-9db4a8b21202",
+            "target_ref": "attack-asset--fdde1ee6-d13d-4405-a17a-46af80b4ef74"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--1f233e2b-f63e-464a-9ea8-a1465c33657d",
+            "created": "2026-12-13T21:52:20.115617Z",
+            "modified": "2026-12-13T21:52:20.115620Z",
+            "name": "The radio link between OBC and TLM-Receiver is jammed or saturated with false messages, so that genuine ones no longer get through",
+            "description": "The radio link between OBC and TLM-Receiver is jammed or saturated with false messages, so that genuine ones no longer get through",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "technique_id": "T0814",
+            "tactic_id": "TA0107",
+            "asset_refs": [
+                "attack-asset--00055b38-2e29-441a-ab0d-fe23f40cedeb"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--00055b38-2e29-441a-ab0d-fe23f40cedeb",
+            "created": "2026-12-13T21:52:20.115629Z",
+            "modified": "2026-12-13T21:52:20.115631Z",
+            "name": "RF-Downlink",
+            "description": "Asset targeted by threat: The radio link between OBC and TLM-Receiver is jammed or saturated with false messages, so that genuine ones no longer get through",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--61c9434c-0040-41ad-b3e1-2623bbd6cd9f",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.115637Z",
+            "modified": "2026-12-13T21:52:20.115639Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--1f233e2b-f63e-464a-9ea8-a1465c33657d",
+            "target_ref": "attack-asset--00055b38-2e29-441a-ab0d-fe23f40cedeb"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--47bb1d19-9888-4cd6-bc30-fef02f60b3f4",
+            "created": "2026-12-13T21:52:20.115645Z",
+            "modified": "2026-12-13T21:52:20.115647Z",
+            "name": "The radio link between RF Attacker and TTC-Frontend is jammed or saturated with false messages, so that genuine ones no longer get through",
+            "description": "The radio link between RF Attacker and TTC-Frontend is jammed or saturated with false messages, so that genuine ones no longer get through",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "technique_id": "T0814",
+            "tactic_id": "TA0107",
+            "asset_refs": [
+                "attack-asset--87c95226-cdf1-4599-a514-c4eb1bac0207"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--87c95226-cdf1-4599-a514-c4eb1bac0207",
+            "created": "2026-12-13T21:52:20.115656Z",
+            "modified": "2026-12-13T21:52:20.115658Z",
+            "name": "Attacker-RF-Uplink",
+            "description": "Asset targeted by threat: The radio link between RF Attacker and TTC-Frontend is jammed or saturated with false messages, so that genuine ones no longer get through",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--99073567-d772-4484-9edc-8a8536ca0d21",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.115663Z",
+            "modified": "2026-12-13T21:52:20.115666Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--47bb1d19-9888-4cd6-bc30-fef02f60b3f4",
+            "target_ref": "attack-asset--87c95226-cdf1-4599-a514-c4eb1bac0207"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--ff66b53f-5dbd-41da-b3ea-16527cf308cd",
+            "created": "2026-12-13T21:52:20.115671Z",
+            "modified": "2026-12-13T21:52:20.115673Z",
+            "name": "The radio link between RF Attacker and TLM-Receiver is jammed or saturated with false messages, so that genuine ones no longer get through",
+            "description": "The radio link between RF Attacker and TLM-Receiver is jammed or saturated with false messages, so that genuine ones no longer get through",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "technique_id": "T0814",
+            "tactic_id": "TA0107",
+            "asset_refs": [
+                "attack-asset--e9835b74-cbbc-45c2-bc64-aed5a59ed50e"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--e9835b74-cbbc-45c2-bc64-aed5a59ed50e",
+            "created": "2026-12-13T21:52:20.115682Z",
+            "modified": "2026-12-13T21:52:20.115684Z",
+            "name": "Attacker-RF-Downlink",
+            "description": "Asset targeted by threat: The radio link between RF Attacker and TLM-Receiver is jammed or saturated with false messages, so that genuine ones no longer get through",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--f55daee4-2d1a-4332-b061-b19ca99c5b77",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.115690Z",
+            "modified": "2026-12-13T21:52:20.115692Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--ff66b53f-5dbd-41da-b3ea-16527cf308cd",
+            "target_ref": "attack-asset--e9835b74-cbbc-45c2-bc64-aed5a59ed50e"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--0dd1db3e-58ca-4f16-a651-06af4c79b6fd",
+            "created": "2026-12-13T21:52:20.115698Z",
+            "modified": "2026-12-13T21:52:20.115700Z",
+            "name": "Satellite navigation signals received by GPS-Receiver are jammed: position or time is lost",
+            "description": "Satellite navigation signals received by GPS-Receiver are jammed: position or time is lost",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "technique_id": "T0814",
+            "tactic_id": "TA0107",
+            "asset_refs": [
+                "attack-asset--3397a454-60bb-4a1e-abac-2de959af694d"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--3397a454-60bb-4a1e-abac-2de959af694d",
+            "created": "2026-12-13T21:52:20.115709Z",
+            "modified": "2026-12-13T21:52:20.115711Z",
+            "name": "Attacker-GNSS-Spoof",
+            "description": "Asset targeted by threat: Satellite navigation signals received by GPS-Receiver are jammed: position or time is lost",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--2ff87b1f-32f7-422b-b24e-18ee8d8611d7",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.115717Z",
+            "modified": "2026-12-13T21:52:20.115719Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--0dd1db3e-58ca-4f16-a651-06af4c79b6fd",
+            "target_ref": "attack-asset--3397a454-60bb-4a1e-abac-2de959af694d"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--33c8ecd5-2e00-43fa-bca1-3f02eebcccb4",
+            "created": "2026-12-13T21:52:20.115725Z",
+            "modified": "2026-12-13T21:52:20.115727Z",
+            "name": "(AI) Lack of Non-Repudiation for Telecommand Execution Allows Insider Denial: The Ground-Station forwards telecommands to the TTC-Frontend over SLE without cryptographic signing or audit logging that binds the Mission Operator to the command. A malicious operator or compromised account can execute critical commands and later deny involvement.",
+            "description": "(AI) Lack of Non-Repudiation for Telecommand Execution Allows Insider Denial: The Ground-Station forwards telecommands to the TTC-Frontend over SLE without cryptographic signing or audit logging that binds the Mission Operator to the command. A malicious operator or compromised account can execute critical commands and later deny involvement.",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "technique_id": "T1078",
+            "tactic_id": "TA0005",
+            "asset_refs": [
+                "attack-asset--9bb15451-0352-4f79-958f-8d354ac1bce1"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--9bb15451-0352-4f79-958f-8d354ac1bce1",
+            "created": "2026-12-13T21:52:20.115735Z",
+            "modified": "2026-12-13T21:52:20.115738Z",
+            "name": "Ground-Station",
+            "description": "Asset targeted by threat: (AI) Lack of Non-Repudiation for Telecommand Execution Allows Insider Denial: The Ground-Station forwards telecommands to the TTC-Frontend over SLE without cryptographic signing or audit logging that binds the Mission Operator to the command. A malicious operator or compromised account can execute critical commands and later deny involvement.",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--397bfc5e-6279-4ae9-a9cd-95819808e1ed",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.115743Z",
+            "modified": "2026-12-13T21:52:20.115745Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--33c8ecd5-2e00-43fa-bca1-3f02eebcccb4",
+            "target_ref": "attack-asset--9bb15451-0352-4f79-958f-8d354ac1bce1"
+        },
+        {
+            "type": "course-of-action",
+            "spec_version": "2.1",
+            "id": "course-of-action--7a7eb8a8-a09e-5398-8bcf-c6c7f4a83891",
+            "created_by_ref": "identity--4b3bfd17-caf8-463c-b0f1-b8e9a3ced1cb",
+            "created": "2026-12-13T21:52:20.115756Z",
+            "modified": "2026-12-13T21:52:20.115758Z",
+            "name": "D3-AA Agent Authentication",
+            "external_references": [
+                {
+                    "source_name": "mitre-d3fend",
+                    "external_id": "D3-AA",
+                    "url": "https://d3fend.mitre.org/technique/d3f:AgentAuthentication/"
+                }
+            ]
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--30fa961b-8cff-4106-8351-cf346142bfea",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.115765Z",
+            "modified": "2026-12-13T21:52:20.115767Z",
+            "relationship_type": "mitigates",
+            "source_ref": "course-of-action--7a7eb8a8-a09e-5398-8bcf-c6c7f4a83891",
+            "target_ref": "attack-action--33c8ecd5-2e00-43fa-bca1-3f02eebcccb4"
+        },
+        {
+            "type": "course-of-action",
+            "spec_version": "2.1",
+            "id": "course-of-action--438046d1-1006-55ca-bc75-2054dc38529f",
+            "created_by_ref": "identity--4b3bfd17-caf8-463c-b0f1-b8e9a3ced1cb",
+            "created": "2026-12-13T21:52:20.115776Z",
+            "modified": "2026-12-13T21:52:20.115778Z",
+            "name": "D3-UAP User Account Permissions",
+            "external_references": [
+                {
+                    "source_name": "mitre-d3fend",
+                    "external_id": "D3-UAP",
+                    "url": "https://d3fend.mitre.org/technique/d3f:UserAccountPermissions/"
+                }
+            ],
+            "description": "Restricting a user account's access to resources."
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--43b24be0-9539-4229-bd5f-93a694e971a0",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.115785Z",
+            "modified": "2026-12-13T21:52:20.115787Z",
+            "relationship_type": "mitigates",
+            "source_ref": "course-of-action--438046d1-1006-55ca-bc75-2054dc38529f",
+            "target_ref": "attack-action--33c8ecd5-2e00-43fa-bca1-3f02eebcccb4"
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--bdd6d4a6-7d05-401c-97b6-a167af67690a",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.115792Z",
+            "modified": "2026-12-13T21:52:20.115795Z",
+            "relationship_type": "mitigates",
+            "source_ref": "course-of-action--f8672d42-e66f-511a-b4fb-b261a1836b6f",
+            "target_ref": "attack-action--33c8ecd5-2e00-43fa-bca1-3f02eebcccb4"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--012d0c80-fc14-4f7e-969e-9df65853aa74",
+            "created": "2026-12-13T21:52:20.115800Z",
+            "modified": "2026-12-13T21:52:20.115802Z",
+            "name": "The emissions between TTC-Frontend and OBC are received by anyone in range, who uses them to detect, identify and follow the equipment that sends them",
+            "description": "The emissions between TTC-Frontend and OBC are received by anyone in range, who uses them to detect, identify and follow the equipment that sends them",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "technique_id": "T0887",
+            "tactic_id": "TA0102",
+            "asset_refs": [
+                "attack-asset--76abe14c-12e8-447b-9998-994297984854"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--76abe14c-12e8-447b-9998-994297984854",
+            "created": "2026-12-13T21:52:20.115811Z",
+            "modified": "2026-12-13T21:52:20.115814Z",
+            "name": "RF-Uplink",
+            "description": "Asset targeted by threat: The emissions between TTC-Frontend and OBC are received by anyone in range, who uses them to detect, identify and follow the equipment that sends them",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--280024b9-b399-460d-b7b4-21701532eda9",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.115819Z",
+            "modified": "2026-12-13T21:52:20.115821Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--012d0c80-fc14-4f7e-969e-9df65853aa74",
+            "target_ref": "attack-asset--76abe14c-12e8-447b-9998-994297984854"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--a1b048c6-1c3d-4c3e-a6f9-189c178d2e2f",
+            "created": "2026-12-13T21:52:20.115828Z",
+            "modified": "2026-12-13T21:52:20.115831Z",
+            "name": "The emissions between OBC and TLM-Receiver are received by anyone in range, who uses them to detect, identify and follow the equipment that sends them",
+            "description": "The emissions between OBC and TLM-Receiver are received by anyone in range, who uses them to detect, identify and follow the equipment that sends them",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "technique_id": "T0887",
+            "tactic_id": "TA0102",
+            "asset_refs": [
+                "attack-asset--53b1b76d-6eac-451d-b6be-4ff1b6e10d07"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--53b1b76d-6eac-451d-b6be-4ff1b6e10d07",
+            "created": "2026-12-13T21:52:20.115839Z",
+            "modified": "2026-12-13T21:52:20.115842Z",
+            "name": "RF-Downlink",
+            "description": "Asset targeted by threat: The emissions between OBC and TLM-Receiver are received by anyone in range, who uses them to detect, identify and follow the equipment that sends them",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--910f6291-dbb4-43be-96fa-780911c8601c",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.115847Z",
+            "modified": "2026-12-13T21:52:20.115849Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--a1b048c6-1c3d-4c3e-a6f9-189c178d2e2f",
+            "target_ref": "attack-asset--53b1b76d-6eac-451d-b6be-4ff1b6e10d07"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--55811033-bf64-4baf-a050-afe911acb98b",
+            "created": "2026-12-13T21:52:20.115855Z",
+            "modified": "2026-12-13T21:52:20.115858Z",
+            "name": "The emissions between RF Attacker and TTC-Frontend are received by anyone in range, who uses them to detect, identify and follow the equipment that sends them",
+            "description": "The emissions between RF Attacker and TTC-Frontend are received by anyone in range, who uses them to detect, identify and follow the equipment that sends them",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "technique_id": "T0887",
+            "tactic_id": "TA0102",
+            "asset_refs": [
+                "attack-asset--21e7b910-af36-4ab0-a3da-4f217b959670"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--21e7b910-af36-4ab0-a3da-4f217b959670",
+            "created": "2026-12-13T21:52:20.115866Z",
+            "modified": "2026-12-13T21:52:20.115868Z",
+            "name": "Attacker-RF-Uplink",
+            "description": "Asset targeted by threat: The emissions between RF Attacker and TTC-Frontend are received by anyone in range, who uses them to detect, identify and follow the equipment that sends them",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--ff95086a-86c4-49cd-a505-8a6045b9c5e2",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.115874Z",
+            "modified": "2026-12-13T21:52:20.115876Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--55811033-bf64-4baf-a050-afe911acb98b",
+            "target_ref": "attack-asset--21e7b910-af36-4ab0-a3da-4f217b959670"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--612c6cdc-2d99-44c2-b885-c1ef7908a27d",
+            "created": "2026-12-13T21:52:20.115882Z",
+            "modified": "2026-12-13T21:52:20.115884Z",
+            "name": "The emissions between RF Attacker and TLM-Receiver are received by anyone in range, who uses them to detect, identify and follow the equipment that sends them",
+            "description": "The emissions between RF Attacker and TLM-Receiver are received by anyone in range, who uses them to detect, identify and follow the equipment that sends them",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "technique_id": "T0887",
+            "tactic_id": "TA0102",
+            "asset_refs": [
+                "attack-asset--ec990d9e-d539-4f47-a7bf-66867507fb66"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--ec990d9e-d539-4f47-a7bf-66867507fb66",
+            "created": "2026-12-13T21:52:20.115892Z",
+            "modified": "2026-12-13T21:52:20.115895Z",
+            "name": "Attacker-RF-Downlink",
+            "description": "Asset targeted by threat: The emissions between RF Attacker and TLM-Receiver are received by anyone in range, who uses them to detect, identify and follow the equipment that sends them",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--0de344ef-82f0-42b7-9a75-2dd15cd37e17",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.115900Z",
+            "modified": "2026-12-13T21:52:20.115903Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--612c6cdc-2d99-44c2-b885-c1ef7908a27d",
+            "target_ref": "attack-asset--ec990d9e-d539-4f47-a7bf-66867507fb66"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--e4cb7b73-a36c-40f3-b79d-39f3d4611b21",
+            "created": "2026-12-13T21:52:20.115908Z",
+            "modified": "2026-12-13T21:52:20.115911Z",
+            "name": "Identity spoofing of the actor RF Attacker with a stolen account",
+            "description": "Identity spoofing of the actor RF Attacker with a stolen account",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "technique_id": "T1078",
+            "tactic_id": "TA0005",
+            "asset_refs": [
+                "attack-asset--dbf5e414-3bcf-4bec-a6a2-2ae5c9738028"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--dbf5e414-3bcf-4bec-a6a2-2ae5c9738028",
+            "created": "2026-12-13T21:52:20.115919Z",
+            "modified": "2026-12-13T21:52:20.115922Z",
+            "name": "RF Attacker",
+            "description": "Asset targeted by threat: Identity spoofing of the actor RF Attacker with a stolen account",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--393ff1ea-0114-4ffc-a741-4922e8b0c730",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.115927Z",
+            "modified": "2026-12-13T21:52:20.115929Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--e4cb7b73-a36c-40f3-b79d-39f3d4611b21",
+            "target_ref": "attack-asset--dbf5e414-3bcf-4bec-a6a2-2ae5c9738028"
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--bd2aa58d-b71c-4a67-97a9-f349952578ba",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.115936Z",
+            "modified": "2026-12-13T21:52:20.115938Z",
+            "relationship_type": "mitigates",
+            "source_ref": "course-of-action--7a7eb8a8-a09e-5398-8bcf-c6c7f4a83891",
+            "target_ref": "attack-action--e4cb7b73-a36c-40f3-b79d-39f3d4611b21"
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--bf614cd2-e89b-49d6-8f3f-190065e43c70",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.115944Z",
+            "modified": "2026-12-13T21:52:20.115946Z",
+            "relationship_type": "mitigates",
+            "source_ref": "course-of-action--438046d1-1006-55ca-bc75-2054dc38529f",
+            "target_ref": "attack-action--e4cb7b73-a36c-40f3-b79d-39f3d4611b21"
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--3987873d-2d7c-47e7-b05c-e8b2a99685fa",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.115951Z",
+            "modified": "2026-12-13T21:52:20.115953Z",
+            "relationship_type": "mitigates",
+            "source_ref": "course-of-action--f8672d42-e66f-511a-b4fb-b261a1836b6f",
+            "target_ref": "attack-action--e4cb7b73-a36c-40f3-b79d-39f3d4611b21"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--495795af-02e2-42ff-81e0-2e18341138ea",
+            "created": "2026-12-13T21:52:20.115959Z",
+            "modified": "2026-12-13T21:52:20.115961Z",
+            "name": "Identity spoofing of the actor Cyber Attacker with a stolen account",
+            "description": "Identity spoofing of the actor Cyber Attacker with a stolen account",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "technique_id": "T1078",
+            "tactic_id": "TA0005",
+            "asset_refs": [
+                "attack-asset--7bc0a0cd-1e9c-4c7c-bd43-887597c2491d"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--7bc0a0cd-1e9c-4c7c-bd43-887597c2491d",
+            "created": "2026-12-13T21:52:20.115969Z",
+            "modified": "2026-12-13T21:52:20.115972Z",
+            "name": "Cyber Attacker",
+            "description": "Asset targeted by threat: Identity spoofing of the actor Cyber Attacker with a stolen account",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--b9d62441-289e-45a8-ac57-b4ae907decff",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.115977Z",
+            "modified": "2026-12-13T21:52:20.115979Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--495795af-02e2-42ff-81e0-2e18341138ea",
+            "target_ref": "attack-asset--7bc0a0cd-1e9c-4c7c-bd43-887597c2491d"
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--beaebb3c-6196-41cf-85ec-2f350558662b",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.115986Z",
+            "modified": "2026-12-13T21:52:20.115988Z",
+            "relationship_type": "mitigates",
+            "source_ref": "course-of-action--7a7eb8a8-a09e-5398-8bcf-c6c7f4a83891",
+            "target_ref": "attack-action--495795af-02e2-42ff-81e0-2e18341138ea"
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--665dd9cf-20f9-4000-a5b1-5643c4cdd7ab",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.115994Z",
+            "modified": "2026-12-13T21:52:20.115996Z",
+            "relationship_type": "mitigates",
+            "source_ref": "course-of-action--438046d1-1006-55ca-bc75-2054dc38529f",
+            "target_ref": "attack-action--495795af-02e2-42ff-81e0-2e18341138ea"
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--64fe4f0b-e8fe-4eac-be3b-8a032521e287",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.116001Z",
+            "modified": "2026-12-13T21:52:20.116003Z",
+            "relationship_type": "mitigates",
+            "source_ref": "course-of-action--f8672d42-e66f-511a-b4fb-b261a1836b6f",
+            "target_ref": "attack-action--495795af-02e2-42ff-81e0-2e18341138ea"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--1ceaf028-3791-4ddc-9849-7f266bd456ff",
+            "created": "2026-12-13T21:52:20.116009Z",
+            "modified": "2026-12-13T21:52:20.116011Z",
+            "name": "(AI) Compromise of EGSE via Malicious USB Peripheral During Maintenance: A compromised USB device (e.g., rubber ducky, BadUSB) plugged into EGSE by maintenance technician exploits OS driver vulnerability to escalate to kernel level, disabling AV and planting persistent implant. The system loses AIT supply chain integrity; EGSE becomes pivot point to corrupt flight software on next integration campaign.",
+            "description": "(AI) Compromise of EGSE via Malicious USB Peripheral During Maintenance: A compromised USB device (e.g., rubber ducky, BadUSB) plugged into EGSE by maintenance technician exploits OS driver vulnerability to escalate to kernel level, disabling AV and planting persistent implant. The system loses AIT supply chain integrity; EGSE becomes pivot point to corrupt flight software on next integration campaign.",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "technique_id": "T1091",
+            "tactic_id": "TA0008",
+            "asset_refs": [
+                "attack-asset--bc74d7e3-12df-4669-a5c1-567f21ec966b"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--bc74d7e3-12df-4669-a5c1-567f21ec966b",
+            "created": "2026-12-13T21:52:20.116019Z",
+            "modified": "2026-12-13T21:52:20.116022Z",
+            "name": "EGSE",
+            "description": "Asset targeted by threat: (AI) Compromise of EGSE via Malicious USB Peripheral During Maintenance: A compromised USB device (e.g., rubber ducky, BadUSB) plugged into EGSE by maintenance technician exploits OS driver vulnerability to escalate to kernel level, disabling AV and planting persistent implant. The system loses AIT supply chain integrity; EGSE becomes pivot point to corrupt flight software on next integration campaign.",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--269e49b2-4ab5-445d-9dab-5bc4cca8c3ff",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.116028Z",
+            "modified": "2026-12-13T21:52:20.116030Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--1ceaf028-3791-4ddc-9849-7f266bd456ff",
+            "target_ref": "attack-asset--bc74d7e3-12df-4669-a5c1-567f21ec966b"
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--bc9cb55b-423a-40f5-bc08-8cd006dd74f2",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.116037Z",
+            "modified": "2026-12-13T21:52:20.116039Z",
+            "relationship_type": "mitigates",
+            "source_ref": "course-of-action--3b6eaba5-ece5-54d6-9157-7094d1d203b2",
+            "target_ref": "attack-action--1ceaf028-3791-4ddc-9849-7f266bd456ff"
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--01181b96-319b-4bf9-981d-3ff9e5e1c493",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.116045Z",
+            "modified": "2026-12-13T21:52:20.116047Z",
+            "relationship_type": "mitigates",
+            "source_ref": "course-of-action--b8f8490f-72e6-5038-8319-9e793ede59b2",
+            "target_ref": "attack-action--1ceaf028-3791-4ddc-9849-7f266bd456ff"
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--b198bac4-05ac-4939-ad17-7444924f4a85",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.116052Z",
+            "modified": "2026-12-13T21:52:20.116054Z",
+            "relationship_type": "mitigates",
+            "source_ref": "course-of-action--4c01d965-f7c4-5877-ba04-5cc5d2068a78",
+            "target_ref": "attack-action--1ceaf028-3791-4ddc-9849-7f266bd456ff"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--8d13a37c-f2ab-4fc4-82d9-e7411c0b5e0b",
+            "created": "2026-12-13T21:52:20.116060Z",
+            "modified": "2026-12-13T21:52:20.116062Z",
+            "name": "(AI) Social Engineering Compromise of Mission Operator Credentials Leading to Unauthorized Command: A targeted phishing or vishing attack steals the Mission Operator's MFA token and password, allowing an attacker to authenticate to the Ground-Station via HTTPS from the internet. The system loses operator command authority; attacker sends malicious telecommands that appear legitimate.",
+            "description": "(AI) Social Engineering Compromise of Mission Operator Credentials Leading to Unauthorized Command: A targeted phishing or vishing attack steals the Mission Operator's MFA token and password, allowing an attacker to authenticate to the Ground-Station via HTTPS from the internet. The system loses operator command authority; attacker sends malicious telecommands that appear legitimate.",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "technique_id": "T1566",
+            "tactic_id": "TA0001",
+            "asset_refs": [
+                "attack-asset--6a78c048-4659-423f-9bf0-55cad9917e07"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--6a78c048-4659-423f-9bf0-55cad9917e07",
+            "created": "2026-12-13T21:52:20.116071Z",
+            "modified": "2026-12-13T21:52:20.116073Z",
+            "name": "Mission Operator",
+            "description": "Asset targeted by threat: (AI) Social Engineering Compromise of Mission Operator Credentials Leading to Unauthorized Command: A targeted phishing or vishing attack steals the Mission Operator's MFA token and password, allowing an attacker to authenticate to the Ground-Station via HTTPS from the internet. The system loses operator command authority; attacker sends malicious telecommands that appear legitimate.",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--ffb55f43-047c-4115-981a-258503a73cc0",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.116079Z",
+            "modified": "2026-12-13T21:52:20.116081Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--8d13a37c-f2ab-4fc4-82d9-e7411c0b5e0b",
+            "target_ref": "attack-asset--6a78c048-4659-423f-9bf0-55cad9917e07"
+        },
+        {
+            "type": "course-of-action",
+            "spec_version": "2.1",
+            "id": "course-of-action--022497f1-1496-565d-9a24-f719d5d00548",
+            "created_by_ref": "identity--4b3bfd17-caf8-463c-b0f1-b8e9a3ced1cb",
+            "created": "2026-12-13T21:52:20.116092Z",
+            "modified": "2026-12-13T21:52:20.116095Z",
+            "name": "D3-CP Certificate Pinning",
+            "external_references": [
+                {
+                    "source_name": "mitre-d3fend",
+                    "external_id": "D3-CP",
+                    "url": "https://d3fend.mitre.org/technique/d3f:CertificatePinning/"
+                }
+            ],
+            "description": "Persisting either a server's X.509 certificate or their public key and comparing that to server's presented identity to allow for greater client confidence in the remote server's identity for SSL connections."
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--cb6294ad-c11c-42c4-a8d4-72fa1e232285",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.116102Z",
+            "modified": "2026-12-13T21:52:20.116104Z",
+            "relationship_type": "mitigates",
+            "source_ref": "course-of-action--022497f1-1496-565d-9a24-f719d5d00548",
+            "target_ref": "attack-action--8d13a37c-f2ab-4fc4-82d9-e7411c0b5e0b"
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--3209327a-4724-4bc9-a491-2692cd41d20c",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.116110Z",
+            "modified": "2026-12-13T21:52:20.116112Z",
+            "relationship_type": "mitigates",
+            "source_ref": "course-of-action--8bffa65c-474a-572a-98bd-345255f1cf9a",
+            "target_ref": "attack-action--8d13a37c-f2ab-4fc4-82d9-e7411c0b5e0b"
+        },
+        {
+            "type": "course-of-action",
+            "spec_version": "2.1",
+            "id": "course-of-action--79e35589-edcc-5114-bd19-9fd094825f04",
+            "created_by_ref": "identity--4b3bfd17-caf8-463c-b0f1-b8e9a3ced1cb",
+            "created": "2026-12-13T21:52:20.116121Z",
+            "modified": "2026-12-13T21:52:20.116123Z",
+            "name": "D3-UA URL Analysis",
+            "external_references": [
+                {
+                    "source_name": "mitre-d3fend",
+                    "external_id": "D3-UA",
+                    "url": "https://d3fend.mitre.org/technique/d3f:URLAnalysis/"
+                }
+            ],
+            "description": "Determining if a URL is benign or malicious by analyzing the URL or its components."
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--21d335af-1834-4775-92a1-884d32e93c70",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.116130Z",
+            "modified": "2026-12-13T21:52:20.116132Z",
+            "relationship_type": "mitigates",
+            "source_ref": "course-of-action--79e35589-edcc-5114-bd19-9fd094825f04",
+            "target_ref": "attack-action--8d13a37c-f2ab-4fc4-82d9-e7411c0b5e0b"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--022aa885-b1ab-43ac-ac3f-f4f1cd3ecec6",
+            "created": "2026-12-13T21:52:20.116138Z",
+            "modified": "2026-12-13T21:52:20.116140Z",
+            "name": "(AI) Insider Substitution of Flight Firmware During AIT Campaign: A malicious or coerced insider with physical access to the EGSE during Assembly, Integration, and Test replaces the signed firmware image with a trojaned version that passes signature verification due to compromised build environment or stolen signing key. The system loses firmware authenticity guarantee; satellite launches with persistent backdoor in OBC, ADCS, or Payload.",
+            "description": "(AI) Insider Substitution of Flight Firmware During AIT Campaign: A malicious or coerced insider with physical access to the EGSE during Assembly, Integration, and Test replaces the signed firmware image with a trojaned version that passes signature verification due to compromised build environment or stolen signing key. The system loses firmware authenticity guarantee; satellite launches with persistent backdoor in OBC, ADCS, or Payload.",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "technique_id": "T1072",
+            "tactic_id": "TA0002",
+            "asset_refs": [
+                "attack-asset--6ceeffb9-5376-420b-ac6a-8eada098424a"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--6ceeffb9-5376-420b-ac6a-8eada098424a",
+            "created": "2026-12-13T21:52:20.116150Z",
+            "modified": "2026-12-13T21:52:20.116152Z",
+            "name": "EGSE",
+            "description": "Asset targeted by threat: (AI) Insider Substitution of Flight Firmware During AIT Campaign: A malicious or coerced insider with physical access to the EGSE during Assembly, Integration, and Test replaces the signed firmware image with a trojaned version that passes signature verification due to compromised build environment or stolen signing key. The system loses firmware authenticity guarantee; satellite launches with persistent backdoor in OBC, ADCS, or Payload.",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--b403a280-f966-43a7-883c-975baa462c40",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.116158Z",
+            "modified": "2026-12-13T21:52:20.116160Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--022aa885-b1ab-43ac-ac3f-f4f1cd3ecec6",
+            "target_ref": "attack-asset--6ceeffb9-5376-420b-ac6a-8eada098424a"
+        },
+        {
+            "type": "course-of-action",
+            "spec_version": "2.1",
+            "id": "course-of-action--b269a59f-2def-5d94-8fc9-7b495d93f10c",
+            "created_by_ref": "identity--4b3bfd17-caf8-463c-b0f1-b8e9a3ced1cb",
+            "created": "2026-12-13T21:52:20.116170Z",
+            "modified": "2026-12-13T21:52:20.116173Z",
+            "name": "D3-SU Software Update",
+            "external_references": [
+                {
+                    "source_name": "mitre-d3fend",
+                    "external_id": "D3-SU",
+                    "url": "https://d3fend.mitre.org/technique/d3f:SoftwareUpdate/"
+                }
+            ],
+            "description": "Replacing old software on a computer system component."
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--d7a0c90c-19cf-498e-a230-9cb3e0d01579",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.116179Z",
+            "modified": "2026-12-13T21:52:20.116181Z",
+            "relationship_type": "mitigates",
+            "source_ref": "course-of-action--b269a59f-2def-5d94-8fc9-7b495d93f10c",
+            "target_ref": "attack-action--022aa885-b1ab-43ac-ac3f-f4f1cd3ecec6"
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--36d3da9c-7ab3-4fb9-927c-2512942d6a04",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.116187Z",
+            "modified": "2026-12-13T21:52:20.116189Z",
+            "relationship_type": "mitigates",
+            "source_ref": "course-of-action--1ebd18a6-2605-53cd-8168-d63eab99939a",
+            "target_ref": "attack-action--022aa885-b1ab-43ac-ac3f-f4f1cd3ecec6"
+        },
+        {
+            "type": "course-of-action",
+            "spec_version": "2.1",
+            "id": "course-of-action--1e158aa5-fbee-5069-ae13-29258ac5ffe6",
+            "created_by_ref": "identity--4b3bfd17-caf8-463c-b0f1-b8e9a3ced1cb",
+            "created": "2026-12-13T21:52:20.116196Z",
+            "modified": "2026-12-13T21:52:20.116198Z",
+            "name": "D3-SBV Service Binary Verification",
+            "external_references": [
+                {
+                    "source_name": "mitre-d3fend",
+                    "external_id": "D3-SBV",
+                    "url": "https://d3fend.mitre.org/technique/d3f:ServiceBinaryVerification/"
+                }
+            ],
+            "description": "Analyzing changes in service binary files by comparing to a source of truth."
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--ce58bb65-2170-411b-9f90-c1b3a8a1344b",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.116204Z",
+            "modified": "2026-12-13T21:52:20.116206Z",
+            "relationship_type": "mitigates",
+            "source_ref": "course-of-action--1e158aa5-fbee-5069-ae13-29258ac5ffe6",
+            "target_ref": "attack-action--022aa885-b1ab-43ac-ac3f-f4f1cd3ecec6"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--e928a6c9-99ea-4989-b927-4a26898e9b31",
+            "created": "2026-12-13T21:52:20.116212Z",
+            "modified": "2026-12-13T21:52:20.116214Z",
+            "name": "Identity spoofing of the actor Mission Operator with a stolen account",
+            "description": "Identity spoofing of the actor Mission Operator with a stolen account",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "technique_id": "T1078",
+            "tactic_id": "TA0005",
+            "asset_refs": [
+                "attack-asset--9ae3c0c8-e2df-47a8-95fc-3a4245168ee3"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--9ae3c0c8-e2df-47a8-95fc-3a4245168ee3",
+            "created": "2026-12-13T21:52:20.116224Z",
+            "modified": "2026-12-13T21:52:20.116226Z",
+            "name": "Mission Operator",
+            "description": "Asset targeted by threat: Identity spoofing of the actor Mission Operator with a stolen account",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--7913bc34-a5ab-40ed-be1b-2cde223e301a",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.116231Z",
+            "modified": "2026-12-13T21:52:20.116234Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--e928a6c9-99ea-4989-b927-4a26898e9b31",
+            "target_ref": "attack-asset--9ae3c0c8-e2df-47a8-95fc-3a4245168ee3"
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--18aca492-26f6-4eb5-9917-ed7c99c09fe1",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.116241Z",
+            "modified": "2026-12-13T21:52:20.116244Z",
+            "relationship_type": "mitigates",
+            "source_ref": "course-of-action--7a7eb8a8-a09e-5398-8bcf-c6c7f4a83891",
+            "target_ref": "attack-action--e928a6c9-99ea-4989-b927-4a26898e9b31"
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--815df05e-230f-4c43-b8c8-5fecf5c1446c",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.116250Z",
+            "modified": "2026-12-13T21:52:20.116252Z",
+            "relationship_type": "mitigates",
+            "source_ref": "course-of-action--438046d1-1006-55ca-bc75-2054dc38529f",
+            "target_ref": "attack-action--e928a6c9-99ea-4989-b927-4a26898e9b31"
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--b9e03b5c-e0b6-4749-bcbc-74db1761da5f",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.116257Z",
+            "modified": "2026-12-13T21:52:20.116259Z",
+            "relationship_type": "mitigates",
+            "source_ref": "course-of-action--f8672d42-e66f-511a-b4fb-b261a1836b6f",
+            "target_ref": "attack-action--e928a6c9-99ea-4989-b927-4a26898e9b31"
+        },
+        {
+            "type": "attack-action",
+            "spec_version": "2.1",
+            "id": "attack-action--2e030f79-31f6-4457-b38d-b76ab7e72b64",
+            "created": "2026-12-13T21:52:20.116265Z",
+            "modified": "2026-12-13T21:52:20.116267Z",
+            "name": "Identity spoofing of the actor Supply Chain Attacker with a stolen account",
+            "description": "Identity spoofing of the actor Supply Chain Attacker with a stolen account",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            },
+            "technique_id": "T1078",
+            "tactic_id": "TA0005",
+            "asset_refs": [
+                "attack-asset--d0aea25e-33ff-499e-9660-a7edd5549037"
+            ]
+        },
+        {
+            "type": "attack-asset",
+            "spec_version": "2.1",
+            "id": "attack-asset--d0aea25e-33ff-499e-9660-a7edd5549037",
+            "created": "2026-12-13T21:52:20.116277Z",
+            "modified": "2026-12-13T21:52:20.116279Z",
+            "name": "Supply Chain Attacker",
+            "description": "Asset targeted by threat: Identity spoofing of the actor Supply Chain Attacker with a stolen account",
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--dca64498-7737-4183-acac-b0b40a5fe06a",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.116285Z",
+            "modified": "2026-12-13T21:52:20.116287Z",
+            "relationship_type": "targets",
+            "source_ref": "attack-action--2e030f79-31f6-4457-b38d-b76ab7e72b64",
+            "target_ref": "attack-asset--d0aea25e-33ff-499e-9660-a7edd5549037"
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--6b347c4f-10bd-41a0-819f-47b5ad6633b0",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.116294Z",
+            "modified": "2026-12-13T21:52:20.116296Z",
+            "relationship_type": "mitigates",
+            "source_ref": "course-of-action--7a7eb8a8-a09e-5398-8bcf-c6c7f4a83891",
+            "target_ref": "attack-action--2e030f79-31f6-4457-b38d-b76ab7e72b64"
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--0442edad-4099-4c46-8122-31f12ad3ee6d",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.116302Z",
+            "modified": "2026-12-13T21:52:20.116304Z",
+            "relationship_type": "mitigates",
+            "source_ref": "course-of-action--438046d1-1006-55ca-bc75-2054dc38529f",
+            "target_ref": "attack-action--2e030f79-31f6-4457-b38d-b76ab7e72b64"
+        },
+        {
+            "type": "relationship",
+            "id": "relationship--a1651f92-0901-4072-9f22-e81007e9b478",
+            "spec_version": "2.1",
+            "created": "2026-12-13T21:52:20.116309Z",
+            "modified": "2026-12-13T21:52:20.116311Z",
+            "relationship_type": "mitigates",
+            "source_ref": "course-of-action--f8672d42-e66f-511a-b4fb-b261a1836b6f",
+            "target_ref": "attack-action--2e030f79-31f6-4457-b38d-b76ab7e72b64"
+        },
+        {
+            "type": "attack-flow",
+            "spec_version": "2.1",
+            "id": "attack-flow--3abb4ce3-6740-44b5-a4e0-b197c62a604e",
+            "created_by_ref": "identity--4b3bfd17-caf8-463c-b0f1-b8e9a3ced1cb",
+            "created": "2026-12-13T21:52:20.116318Z",
+            "modified": "2026-12-13T21:52:20.116321Z",
+            "name": "Attack Flow for Satellite Ground Segment (Thales Demo Scenario)",
+            "description": "This Attack Flow was generated from the threat model 'Satellite Ground Segment (Thales Demo Scenario)'.",
+            "scope": "attack-tree",
+            "start_refs": [
+                "attack-action--d2e67d24-ec19-4d54-8afe-82d9d1d760e4",
+                "attack-action--1acb519c-6b70-40de-ac0a-41f7b9091970",
+                "attack-action--26b5575e-b783-42e3-9c50-bb6b22e88315",
+                "attack-action--996c9957-1841-4eae-a1fc-d6a58bc64b21",
+                "attack-action--bc3f94b1-d99f-41ae-b411-5d6c16ea4165",
+                "attack-action--4a67d232-f0d4-4352-9ab2-b063ea9112a6",
+                "attack-action--926b7eee-e0c6-494a-bdf9-660207cb99ae",
+                "attack-action--c3199c84-5969-40de-bc10-e3faf1be314d",
+                "attack-action--b41f22e0-4c6f-48ab-99ba-1c424a6efe71",
+                "attack-action--ec9b5c30-c843-4a8a-8cc6-aa6a533e79e1",
+                "attack-action--7e219b78-a281-4fc0-9faf-875f035d1985",
+                "attack-action--cf4487ce-db6c-4b83-b46e-587e8ae8e268",
+                "attack-action--142568cd-e847-411f-ad31-1ea42dbf3738",
+                "attack-action--68d0a88b-11c3-4b8d-b211-f93f1e796f5c",
+                "attack-action--8f25adb0-48a1-487e-b5c3-6bbc22cf60c5",
+                "attack-action--d2a34479-547f-475f-9d79-409a0cb33cda",
+                "attack-action--2addd88c-2de6-458f-ad47-89af24595915",
+                "attack-action--5a9ebb19-4f45-44a4-b24f-f0f2d8ed66ac",
+                "attack-action--e0727f02-038c-463f-b52d-54bbd4934e34",
+                "attack-action--3b1125c8-42ed-4b86-a1eb-24fbcabe0c8a",
+                "attack-action--09e7be09-6723-4dbe-9f2e-dfa3239a471d",
+                "attack-action--a945c33e-b8fb-461d-9c9d-0248c9cb7f12",
+                "attack-action--3fdd1ac4-f45b-442b-9360-d4993e9b83ae",
+                "attack-action--1fad9fb4-bb10-494c-b99e-75b2287a888a",
+                "attack-action--1c3a005d-d96d-4e02-a03e-63327ebf6f52",
+                "attack-action--cb7cb1a1-4023-458e-ba6c-28b7fc51cf47",
+                "attack-action--15910e7a-dcbb-466d-a2dd-a11cbd92bcd0",
+                "attack-action--4b8418b8-d109-4d60-99bb-0f1d5269f389",
+                "attack-action--cea548b2-3c99-4e51-9094-a3149c50f7ad",
+                "attack-action--13f7324c-ccbe-4fa5-84b3-08f575b9951a",
+                "attack-action--13da451c-9b21-43e3-97df-0bd11e632e97",
+                "attack-action--be621cf6-2fb5-4d0a-8d4f-a1942e284001",
+                "attack-action--fa341f10-d41e-41cc-85b8-c638c2f55319",
+                "attack-action--c9bd255a-de89-456b-a9ac-5557a5e6b081",
+                "attack-action--27070662-0c10-47bd-ac59-ccef273e523a",
+                "attack-action--a2a6a5a3-6467-483d-a505-a862eafa896d",
+                "attack-action--bf86a4c7-3132-4e5d-826a-bee2b16c871e",
+                "attack-action--669ea7bd-36d7-432b-b3a4-9db4a8b21202",
+                "attack-action--1f233e2b-f63e-464a-9ea8-a1465c33657d",
+                "attack-action--47bb1d19-9888-4cd6-bc30-fef02f60b3f4",
+                "attack-action--ff66b53f-5dbd-41da-b3ea-16527cf308cd",
+                "attack-action--0dd1db3e-58ca-4f16-a651-06af4c79b6fd",
+                "attack-action--33c8ecd5-2e00-43fa-bca1-3f02eebcccb4",
+                "attack-action--012d0c80-fc14-4f7e-969e-9df65853aa74",
+                "attack-action--a1b048c6-1c3d-4c3e-a6f9-189c178d2e2f",
+                "attack-action--55811033-bf64-4baf-a050-afe911acb98b",
+                "attack-action--612c6cdc-2d99-44c2-b885-c1ef7908a27d",
+                "attack-action--e4cb7b73-a36c-40f3-b79d-39f3d4611b21",
+                "attack-action--495795af-02e2-42ff-81e0-2e18341138ea",
+                "attack-action--1ceaf028-3791-4ddc-9849-7f266bd456ff",
+                "attack-action--8d13a37c-f2ab-4fc4-82d9-e7411c0b5e0b",
+                "attack-action--022aa885-b1ab-43ac-ac3f-f4f1cd3ecec6",
+                "attack-action--e928a6c9-99ea-4989-b927-4a26898e9b31",
+                "attack-action--2e030f79-31f6-4457-b38d-b76ab7e72b64"
+            ],
+            "extensions": {
+                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                    "extension_type": "new-sdo"
+                }
+            }
+        }
+    ]
+}
