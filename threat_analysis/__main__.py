@@ -638,6 +638,9 @@ class CustomArgumentParser:
                 "  secopstm --server                        # launch web editor\n"
                 "  secopstm --diff old.json new.json        # compare two reports\n"
                 "  secopstm validate --model-dir .          # validate DSL syntax and references\n"
+                "  secopstm import terraform plan.json -o model.md  # model from Terraform\n"
+                "  secopstm drift --model model.md --terraform plan.json  # model vs Terraform\n"
+                "  secopstm mcp                             # MCP server (stdio) for AI coding agents\n"
             ),
             formatter_class=argparse.RawTextHelpFormatter,
         )
@@ -742,7 +745,14 @@ class CustomArgumentParser:
             "--diff",
             nargs=2,
             metavar=("OLD_REPORT", "NEW_REPORT"),
-            help="Compare two JSON reports: print added/resolved/changed-severity threats.",
+            help="Compare two JSON reports: threats added/resolved/changed, components,\n"
+                 "attack paths opened/closed and newly reachable objectives.",
+        )
+        common.add_argument(
+            "--diff-format",
+            choices=["text", "markdown", "json"],
+            default="text",
+            help="Output of --diff: text (default), markdown (PR comment) or json.",
         )
 
         # ── CI/CD gate ────────────────────────────────────────────────────────
@@ -858,13 +868,16 @@ class CustomArgumentParser:
         self._add_version_argument()
         return self.parser.parse_known_args()
 
-def diff_threat_reports(old_path: str, new_path: str) -> int:
-    """Compare two versioned JSON threat reports and print a human-readable diff.
+def diff_threat_reports(old_path: str, new_path: str, output_format: str = "text") -> int:
+    """Compare two versioned JSON threat reports and print the diff.
 
-    Delegates comparison logic to ``compare_threat_reports`` in ``threat_analysis.utils``.
+    Delegates to ``threat_analysis.core.model_diff``: threats (via
+    ``utils.compare_threat_reports``), components, GDAF attack paths and objectives.
+    ``output_format`` is ``text``, ``markdown`` (pull request comment) or ``json``.
     Returns exit code: 0 if no differences, 1 if differences were found, 2 on I/O error.
     """
     import json as _json
+    from threat_analysis.core import model_diff
 
     try:
         with open(old_path, "r", encoding="utf-8") as f:
@@ -875,44 +888,14 @@ def diff_threat_reports(old_path: str, new_path: str) -> int:
         logging.error("--diff: failed to load reports: %s", exc)
         return 2
 
-    result = compare_threat_reports(old_report, new_report)
-    added = result["added"]
-    resolved = result["resolved"]
-    changed_pairs = result["changed"]
-
-    if not (added or resolved or changed_pairs):
-        print("No threat differences between the two reports.")
-        return 0
-
-    def _label(t: dict) -> str:
-        # The v1 schema has no "name" field (only "description"): printing
-        # t["name"] alone left every line as "[LEVEL]  → target".
-        return t.get("name") or (t.get("description") or "")[:80]
-
-    def _sev_level(t: dict) -> str:
-        # severity is {score, level, formatted_score} per ReportSerializer/the
-        # v1 schema, not a plain string.
-        return (t.get("severity") or {}).get("level", "?")
-
-    if added:
-        print(f"\n[+] {len(added)} NEW threat(s):")
-        for t in added:
-            print(f"    [{_sev_level(t)}] {_label(t)} → {t.get('target','')} ({t.get('stride_category','')})")
-
-    if resolved:
-        print(f"\n[-] {len(resolved)} RESOLVED threat(s):")
-        for t in resolved:
-            print(f"    [{_sev_level(t)}] {_label(t)} → {t.get('target','')} ({t.get('stride_category','')})")
-
-    if changed_pairs:
-        print(f"\n[~] {len(changed_pairs)} SEVERITY CHANGE(s):")
-        for entry in changed_pairs:
-            old_t = entry["old"]
-            new_t = entry["new"]
-            print(f"    {_label(old_t)} → {old_t.get('target','')}: "
-                  f"{_sev_level(old_t)} → {_sev_level(new_t)}")
-
-    return 1
+    diff = model_diff.diff_reports(old_report, new_report)
+    if output_format == "json":
+        print(_json.dumps(diff, indent=2, ensure_ascii=False))
+    elif output_format == "markdown":
+        print(model_diff.render_markdown(diff), end="")
+    else:
+        print(model_diff.render_text(diff))
+    return 1 if diff["has_changes"] else 0
 
 
 # Severity order for threshold comparisons
@@ -1338,6 +1321,15 @@ def _main():
     if len(sys.argv) > 1 and sys.argv[1] == "validate":
         from threat_analysis.validate import main as _validate_main
         sys.exit(_validate_main(sys.argv[2:]))
+    if len(sys.argv) > 1 and sys.argv[1] == "import":
+        from threat_analysis.iac_import import main as _import_main
+        sys.exit(_import_main(sys.argv[2:]))
+    if len(sys.argv) > 1 and sys.argv[1] == "drift":
+        from threat_analysis.iac_drift import main as _drift_main
+        sys.exit(_drift_main(sys.argv[2:]))
+    if len(sys.argv) > 1 and sys.argv[1] == "mcp":
+        from threat_analysis.mcp_server import main as _mcp_main
+        sys.exit(_mcp_main(sys.argv[2:]))
     if len(sys.argv) > 1 and sys.argv[1] == "demo":
         from threat_analysis.demo import main as _demo_main
         sys.exit(_demo_main(sys.argv[2:]))
@@ -1347,9 +1339,9 @@ def _main():
         force = "--force" in sys.argv
         sys.exit(init_rag(force=force))
 
-    from threat_analysis.server.server import run_server, get_model_name
-
-    print("\n🚀 SecOpsTM Framework is starting...")
+    if not {"--diff", "--gate"} & set(sys.argv[1:]):
+        # --diff writes a PR comment / --gate a verdict on stdout: keep them clean.
+        print("\n🚀 SecOpsTM Framework is starting...")
     # --- Argument Parsing ---
     loaded_iac_plugins = load_iac_plugins()
     custom_parser = CustomArgumentParser(loaded_iac_plugins)
@@ -1402,7 +1394,7 @@ def _main():
 
     if getattr(args, "diff", None):
         old_path, new_path = args.diff
-        sys.exit(diff_threat_reports(old_path, new_path))
+        sys.exit(diff_threat_reports(old_path, new_path, getattr(args, "diff_format", "text")))
 
     if getattr(args, "gate", None):
         sys.exit(run_gate_check(
@@ -1411,6 +1403,10 @@ def _main():
             baseline_path=getattr(args, "baseline", None),
             accepted_risks_path=getattr(args, "accepted_risks", None),
         ))
+
+    # Imported only now: importing the server module regenerates config.js and
+    # prints to stdout, which --diff (a PR comment) and --gate must not carry.
+    from threat_analysis.server.server import run_server  # noqa: PLC0415
 
     if args.server:
         if getattr(args, "port", None):

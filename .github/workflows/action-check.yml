@@ -38,6 +38,10 @@ jobs:
           gate: 'none'
           comment-on-pr: 'false'
           artifact-name: secopstm-action-check
+          # The template does not describe this plan: drift must be reported,
+          # without failing the job (checked below).
+          drift-terraform: tests/fixtures/terraform/plan.json
+          drift-fail-on: 'none'
 
       - name: Check the outputs
         env:
@@ -45,6 +49,7 @@ jobs:
           REPORT_JSON: ${{ steps.secopstm.outputs.report-json }}
           REPORT_HTML: ${{ steps.secopstm.outputs.report-html }}
           TOTAL: ${{ steps.secopstm.outputs.total-threats }}
+          DRIFT: ${{ steps.secopstm.outputs.drift-findings }}
         run: |
           set -euo pipefail
           echo "output-dir=$OUT_DIR total=$TOTAL"
@@ -54,6 +59,27 @@ jobs:
           ls "$OUT_DIR"/tm_diagram_*.html
           ls "$OUT_DIR"/attack_navigator_layer_*.json
           test "$TOTAL" -gt 0
+          test -f "$OUT_DIR/drift.json"
+          test "$DRIFT" -gt 0
+
+      - name: A model imported from Terraform shows no drift
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/imported"
+          secopstm import terraform tests/fixtures/terraform/plan.json -o "$RUNNER_TEMP/imported/model.md"
+          secopstm validate --model-dir "$RUNNER_TEMP/imported"
+          secopstm drift --model "$RUNNER_TEMP/imported/model.md" \
+            --terraform tests/fixtures/terraform/plan.json --fail-on note
+
+      - name: Check the threat model diff against the PR base
+        if: github.event_name == 'pull_request'
+        env:
+          THREAT_DIFF: ${{ steps.secopstm.outputs.threat-diff }}
+        run: |
+          set -euo pipefail
+          test -s "$THREAT_DIFF"
+          cat "$THREAT_DIFF"
+          head -1 "$THREAT_DIFF" | grep -E '^\*\*(This change brings|No change to the threat model)'
 
       - name: The gate fails on CRITICAL threats
         env:

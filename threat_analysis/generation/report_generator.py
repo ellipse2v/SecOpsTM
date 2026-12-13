@@ -53,7 +53,7 @@ from threat_analysis.core.d3fend_mapping import (
 from threat_analysis.core.attack_chain import AttackChainAnalyzer
 from threat_analysis.core.model_completeness import score_model as _score_model_completeness
 from threat_analysis.core.attack_id_validator import AttackIdValidator
-from threat_analysis.core.report_serializer import ReportSerializer
+from threat_analysis.core.report_serializer import ReportSerializer, attack_paths as serialize_attack_paths
 
 from .report_scoring import (
     ScoringMixin,
@@ -494,6 +494,9 @@ class ReportGenerator(ScoringMixin, AIAnalysisMixin, ProjectReportMixin):
                 cached_choke = _choke_analyze(_scenarios)
             if isinstance(cached_choke, dict) and cached_choke.get("scenarios"):
                 export_data["gdaf_choke_points"] = cached_choke
+            attack_paths = serialize_attack_paths(_scenarios if isinstance(_scenarios, list) else [])
+            if attack_paths:
+                export_data["gdaf_attack_paths"] = attack_paths
 
             cached_d3fend = getattr(threat_model, "_gdaf_d3fend", None)
             if isinstance(cached_d3fend, list) and cached_d3fend:

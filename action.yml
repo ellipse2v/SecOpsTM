@@ -47,6 +47,23 @@ inputs:
     required: false
     default: ''
 
+  drift-terraform:
+    description: >
+      Terraform to compare model-file with (drift detection): the JSON of a plan
+      or state (`terraform show -json`), a terraform.tfstate, a .tf file or a
+      Terraform directory. SecOpsTM regenerates the model from it and reports
+      components, internet exposure, credentials and connections that the
+      committed model does not declare. Leave empty to skip.
+    required: false
+    default: ''
+
+  drift-fail-on:
+    description: >
+      Fail the pipeline when a drift finding reaches this level:
+      error | warning | note | none
+    required: false
+    default: 'warning'
+
   output-format:
     description: 'Output format: all | html | json | stix'
     required: false
@@ -83,6 +100,15 @@ inputs:
       present in the baseline) trigger the gate — resolved threats are ignored.
     required: false
     default: ''
+
+  pr-diff:
+    description: >
+      On pull requests, also analyse the model as it is on the PR's base commit
+      and put the threat model diff in the comment: new and resolved threats,
+      attack paths opened or closed, newly reachable objectives, added or removed
+      components. Ignored when baseline is set.
+    required: false
+    default: 'true'
 
   accepted-risks:
     description: >
@@ -141,6 +167,9 @@ outputs:
   report-sarif:
     description: 'Path to the generated SARIF file (empty unless sarif: "true").'
     value: ${{ steps.analyse.outputs.report-sarif }}
+  threat-diff:
+    description: 'Path to the Markdown threat model diff (empty when no baseline or PR base was analysed).'
+    value: ${{ steps.diff.outputs.diff-markdown }}
   total-threats:
     description: 'Total number of threats found.'
     value: ${{ steps.analyse.outputs.total-threats }}
@@ -156,6 +185,9 @@ outputs:
   low-threats:
     description: 'Number of LOW severity threats.'
     value: ${{ steps.analyse.outputs.low-threats }}
+  drift-findings:
+    description: 'Number of drift findings between model-file and drift-terraform (empty when not checked).'
+    value: ${{ steps.drift-check.outputs.findings }}
 
 # ─── Steps ───────────────────────────────────────────────────────────────────
 
@@ -319,32 +351,147 @@ runs:
           echo "| **Total**   | **$TOTAL** |"
         } >> "$GITHUB_STEP_SUMMARY"
 
-    # ── 5. Diff against baseline (new/resolved/changed-severity threats) ──
-    - name: Diff against baseline
+    # ── 4b. Drift between the committed model and the Terraform ─────────────
+    # Runs in the user's CI only: the model is regenerated from their Terraform
+    # and compared with model-file. The verdict is applied by the last step, so
+    # that reports, comments and SARIF still publish when drift is found.
+    - name: Check model drift against Terraform
+      id: drift-check
+      if: inputs.drift-terraform != ''
+      shell: bash
+      env:
+        IN_MODEL_FILE: ${{ inputs.model-file }}
+        IN_DRIFT_TERRAFORM: ${{ inputs.drift-terraform }}
+        IN_DRIFT_FAIL_ON: ${{ inputs.drift-fail-on }}
+        IN_SARIF: ${{ inputs.sarif }}
+        OUT_DIR: ${{ steps.analyse.outputs.output-dir }}
+      run: |
+        set -uo pipefail
+        DRIFT_TXT="$OUT_DIR/drift.txt"
+        DRIFT_JSON="$OUT_DIR/drift.json"
+        DRIFT_ARGS=(drift --model "$IN_MODEL_FILE" --terraform "$IN_DRIFT_TERRAFORM"
+                    --json "$DRIFT_JSON" --fail-on "$IN_DRIFT_FAIL_ON")
+        DRIFT_SARIF=""
+        if [ "$IN_SARIF" = "true" ]; then
+          DRIFT_SARIF="$OUT_DIR/drift.sarif.json"
+          DRIFT_ARGS+=(--sarif "$DRIFT_SARIF")
+        fi
+        secopstm "${DRIFT_ARGS[@]}" > "$DRIFT_TXT" 2>&1
+        STATUS=$?
+        cat "$DRIFT_TXT"
+        FINDINGS=$(jq 'length' "$DRIFT_JSON" 2>/dev/null || echo "")
+        echo "status=$STATUS"           >> "$GITHUB_OUTPUT"
+        echo "findings=$FINDINGS"       >> "$GITHUB_OUTPUT"
+        echo "drift-file=$DRIFT_TXT"    >> "$GITHUB_OUTPUT"
+        echo "drift-sarif=$DRIFT_SARIF" >> "$GITHUB_OUTPUT"
+        {
+          echo "## 🧭 Model drift vs. Terraform"
+          echo '```'
+          cat "$DRIFT_TXT"
+          echo '```'
+        } >> "$GITHUB_STEP_SUMMARY"
+
+    # ── 5. Analyse the PR's base commit (threat model diff) ───────────────
+    # The same analysis, on the model as it is on the branch the PR targets.
+    # Any failure here (shallow clone without network access to the base, a
+    # model that does not exist on the base yet...) degrades to a warning or an
+    # "everything is new" diff: it never fails the job.
+    - name: Analyse the pull request base
+      id: base
+      if: >
+        inputs.pr-diff == 'true' && inputs.baseline == '' &&
+        github.event_name == 'pull_request'
+      shell: bash
+      env:
+        BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        IN_TERRAFORM_PATH: ${{ inputs.terraform-path }}
+        IN_ANSIBLE_PATH: ${{ inputs.ansible-path }}
+        IN_MODEL_FILE: ${{ inputs.model-file }}
+        IN_AI_CONFIG_FILE: ${{ inputs.ai-config-file }}
+        SECOPSTM_DISABLE_AI_CACHE: ${{ inputs.trust-ai-cache != 'true' }}
+      run: |
+        set -uo pipefail
+        BASE_JSON="$RUNNER_TEMP/secopstm_base_report.json"
+        WT="$RUNNER_TEMP/secopstm_base_tree"
+        TOP=$(git rev-parse --show-toplevel 2>/dev/null) || {
+          echo "::warning::Not a git checkout: no threat model diff against the PR base."
+          exit 0
+        }
+        if ! git cat-file -e "${BASE_SHA}^{commit}" 2>/dev/null; then
+          git fetch --no-tags --depth=1 origin "$BASE_SHA" >/dev/null 2>&1 || {
+            echo "::warning::Could not fetch the PR base commit $BASE_SHA: no threat model diff."
+            exit 0
+          }
+        fi
+        git worktree add --detach "$WT" "$BASE_SHA" >/dev/null 2>&1 || {
+          echo "::warning::Could not check out the PR base commit: no threat model diff."
+          exit 0
+        }
+
+        # Same input, at the same place in the base tree.
+        if [ -n "$IN_TERRAFORM_PATH" ]; then FLAG=--terraform-path; INPUT="$IN_TERRAFORM_PATH"
+        elif [ -n "$IN_ANSIBLE_PATH" ]; then FLAG=--ansible-path; INPUT="$IN_ANSIBLE_PATH"
+        else FLAG=--model-file; INPUT="$IN_MODEL_FILE"; fi
+        REL=$(realpath -m --relative-to="$TOP" "$INPUT")
+        BASE_INPUT="$WT/$REL"
+
+        if [ ! -e "$BASE_INPUT" ]; then
+          echo "$INPUT does not exist on the PR base: every threat is new."
+          printf '{"schema_version":"1.0","model":{"components":{}},"threats":[],"statistics":{"total":0}}' > "$BASE_JSON"
+        else
+          ARGS=("$FLAG" "$BASE_INPUT" --output-format json --output-file "$BASE_JSON")
+          if [ -n "$IN_AI_CONFIG_FILE" ]; then
+            ARGS+=(--ai-config-file "$IN_AI_CONFIG_FILE")
+          else
+            ARGS+=(--no-ai)
+          fi
+          RUN_DIR="$RUNNER_TEMP/secopstm_base_run"
+          mkdir -p "$RUN_DIR"
+          echo "::group::SecOpsTM analysis of the PR base ($BASE_SHA)"
+          ( cd "$RUN_DIR" && secopstm "${ARGS[@]}" ) || rm -f "$BASE_JSON"
+          echo "::endgroup::"
+        fi
+        git worktree remove --force "$WT" >/dev/null 2>&1 || true
+
+        if [ -f "$BASE_JSON" ]; then
+          echo "base-report=$BASE_JSON" >> "$GITHUB_OUTPUT"
+        else
+          echo "::warning::The analysis of the PR base failed: no threat model diff."
+        fi
+
+    # ── 6. Diff (new/resolved threats, attack paths, components) ────────────
+    - name: Threat model diff
       id: diff
-      if: inputs.baseline != ''
+      if: inputs.baseline != '' || steps.base.outputs.base-report != ''
       shell: bash
       env:
         REPORT_JSON: ${{ steps.analyse.outputs.report-json }}
         IN_BASELINE: ${{ inputs.baseline }}
+        BASE_REPORT: ${{ steps.base.outputs.base-report }}
       run: |
+        OLD="${IN_BASELINE:-$BASE_REPORT}"
         DIFF_FILE="${RUNNER_TEMP}/secopstm_diff.txt"
+        DIFF_MD="${RUNNER_TEMP}/secopstm_diff.md"
 
-        if [ -f "$IN_BASELINE" ] && [ -f "$REPORT_JSON" ]; then
-          secopstm --diff "$IN_BASELINE" "$REPORT_JSON" > "$DIFF_FILE" 2>&1 || true
+        if [ -f "$OLD" ] && [ -f "$REPORT_JSON" ]; then
+          secopstm --diff "$OLD" "$REPORT_JSON" > "$DIFF_FILE" 2>/dev/null || true
+          secopstm --diff "$OLD" "$REPORT_JSON" --diff-format markdown > "$DIFF_MD" 2>/dev/null || true
         else
           echo "Baseline or current report not found — skipping diff." > "$DIFF_FILE"
+          : > "$DIFF_MD"
         fi
 
         echo "diff-file=$DIFF_FILE" >> "$GITHUB_OUTPUT"
-        {
-          echo "## 🔀 Threat diff vs. baseline"
-          echo '```'
-          cat "$DIFF_FILE"
-          echo '```'
-        } >> "$GITHUB_STEP_SUMMARY"
+        if [ -s "$DIFF_MD" ]; then
+          echo "diff-markdown=$DIFF_MD" >> "$GITHUB_OUTPUT"
+          {
+            echo "## 🔀 Threat model diff"
+            echo ""
+            cat "$DIFF_MD"
+          } >> "$GITHUB_STEP_SUMMARY"
+        fi
 
-    # ── 6. PR comment ───────────────────────────────────────────────────────
+    # ── 7. PR comment ───────────────────────────────────────────────────────
     - name: Post PR comment
       if: >
         inputs.comment-on-pr == 'true' &&
@@ -358,7 +505,9 @@ runs:
         HIGH: ${{ steps.analyse.outputs.high-threats }}
         MED: ${{ steps.analyse.outputs.medium-threats }}
         LOW: ${{ steps.analyse.outputs.low-threats }}
-        DIFF_FILE: ${{ steps.diff.outputs.diff-file }}
+        DIFF_MD: ${{ steps.diff.outputs.diff-markdown }}
+        DRIFT_FILE: ${{ steps.drift-check.outputs.drift-file }}
+        DRIFT_FINDINGS: ${{ steps.drift-check.outputs.findings }}
         PR_NUMBER: ${{ github.event.pull_request.number }}
         REPO: ${{ github.repository }}
       run: |
@@ -384,9 +533,24 @@ runs:
 
         # Build body into a temp file to avoid YAML/shell quoting issues
         BODY_FILE="${RUNNER_TEMP}/secopstm_pr_body.md"
+        MARKER='<!-- secopstm-threat-analysis -->'
         {
+          printf '%s\n' "$MARKER"
           printf '## \U0001F6E1\uFE0F SecOpsTM Threat Analysis\n\n'
           printf '%s\n\n' "$BADGE"
+        } > "$BODY_FILE"
+
+        # What this PR changes in the threat model comes first: it is what the
+        # reviewer has to decide on. The totals below describe the whole model.
+        if [ -n "$DIFF_MD" ] && [ -s "$DIFF_MD" ]; then
+          {
+            printf '### What this PR changes\n\n'
+            cat "$DIFF_MD"
+            printf '\n### Whole model\n\n'
+          } >> "$BODY_FILE"
+        fi
+
+        {
           printf 'Severity | Count\n'
           printf '---|---\n'
           printf '\U0001F534 CRITICAL | %s\n' "$CRIT"
@@ -394,7 +558,7 @@ runs:
           printf '\U0001F7E1 MEDIUM | %s\n'  "$MED"
           printf '\U0001F7E2 LOW | %s\n'      "$LOW"
           printf '**Total** | **%s**\n'       "$TOTAL"
-        } > "$BODY_FILE"
+        } >> "$BODY_FILE"
 
         if [ -n "$TOP_THREATS" ]; then
           {
@@ -406,11 +570,11 @@ runs:
           } >> "$BODY_FILE"
         fi
 
-        if [ -n "$DIFF_FILE" ] && [ -f "$DIFF_FILE" ]; then
+        if [ -n "$DRIFT_FILE" ] && [ -f "$DRIFT_FILE" ]; then
           {
-            printf '\n<details><summary>Diff vs. baseline (new/resolved/changed-severity)</summary>\n\n'
+            printf '\n<details><summary>Model drift vs. Terraform (%s finding(s))</summary>\n\n' "${DRIFT_FINDINGS:-?}"
             printf '```\n'
-            cat "$DIFF_FILE"
+            cat "$DRIFT_FILE"
             printf '\n```\n</details>\n'
           } >> "$BODY_FILE"
         fi
@@ -418,14 +582,23 @@ runs:
         printf '\n_Generated by [SecOpsTM](https://github.com/ellipse2v/SecOpsTM)_\n' \
           >> "$BODY_FILE"
 
+        # One comment per PR, updated on each push instead of a new one each time.
         # A pull request from a fork gets a read-only token: the comment is then
         # refused. Warn instead of failing, so the gate below still decides.
-        gh pr comment "$PR_NUMBER" \
-          --repo "$REPO" \
-          --body-file "$BODY_FILE" \
-          || echo "::warning::Could not post the PR comment (read-only token on a fork PR?)"
+        EXISTING=$(gh api "repos/$REPO/issues/$PR_NUMBER/comments?per_page=100" \
+          --jq "[.[] | select(.user.type == \"Bot\" and (.body | startswith(\"$MARKER\")))][0].id // empty" \
+          2>/dev/null || true)
+        if [ -n "$EXISTING" ] && jq -n --rawfile body "$BODY_FILE" '{body: $body}' \
+            | gh api -X PATCH "repos/$REPO/issues/comments/$EXISTING" --input - >/dev/null 2>&1; then
+          echo "Updated the threat analysis comment."
+        else
+          gh pr comment "$PR_NUMBER" \
+            --repo "$REPO" \
+            --body-file "$BODY_FILE" \
+            || echo "::warning::Could not post the PR comment (read-only token on a fork PR?)"
+        fi
 
-    # ── 7. Upload artifacts ───────────────────────────────────────────────────
+    # ── 8. Upload artifacts ───────────────────────────────────────────────────
     - name: Upload threat reports
       if: inputs.upload-artifacts == 'true'
       uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4
@@ -435,14 +608,21 @@ runs:
         if-no-files-found: warn
         retention-days: 30
 
-    # ── 8. Upload SARIF (Security > Code scanning) ────────────────────────────
+    # ── 9. Upload SARIF (Security > Code scanning) ────────────────────────────
     - name: Upload SARIF
       if: inputs.sarif == 'true' && steps.analyse.outputs.report-sarif != ''
       uses: github/codeql-action/upload-sarif@3ea06614dafe36dec890db3446326e0d40ce53d4  # v3
       with:
         sarif_file: ${{ steps.analyse.outputs.report-sarif }}
 
-    # ── 9. Security gate (last — so artifacts and comments always publish) ────
+    - name: Upload drift SARIF
+      if: steps.drift-check.outputs.drift-sarif != ''
+      uses: github/codeql-action/upload-sarif@3ea06614dafe36dec890db3446326e0d40ce53d4  # v3
+      with:
+        sarif_file: ${{ steps.drift-check.outputs.drift-sarif }}
+        category: secopstm-drift
+
+    # ── 10. Security gate (last — so artifacts and comments always publish) ────
     # Delegates to `secopstm --gate` (threat_analysis/__main__.py:run_gate_check)
     # instead of re-deriving pass/fail from the raw severity counts — that
     # bypassed the baseline/accepted-risks inputs below entirely (declared but
@@ -465,3 +645,17 @@ runs:
           GATE_ARGS+=(--accepted-risks "$IN_ACCEPTED_RISKS")
         fi
         secopstm "${GATE_ARGS[@]}"
+
+    # ── 11. Drift verdict (after the gate, so both verdicts are printed) ──────
+    - name: Apply drift verdict
+      if: always() && steps.drift-check.outputs.status != '' && steps.drift-check.outputs.status != '0'
+      shell: bash
+      env:
+        STATUS: ${{ steps.drift-check.outputs.status }}
+      run: |
+        if [ "$STATUS" = "1" ]; then
+          echo "::error::The committed model has drifted from the Terraform (see 'Model drift vs. Terraform' in the summary)."
+        else
+          echo "::error::Drift check could not run (exit $STATUS): check the drift-terraform input."
+        fi
+        exit 1
