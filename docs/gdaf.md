@@ -193,6 +193,10 @@ threat_actors: []        # list of ThreatActor dicts
 risk_criteria: {}        # engine tuning parameters
 ```
 
+Optional keys read only by `--ebios-rm` (see [compliance_deliverables.md](compliance_deliverables.md)):
+`feared_events` (id, name, business value, impacts, severity G1 to G4), `feared_event` on each
+attack objective, `stakeholders` and `ebios_rm.risk_thresholds`.
+
 ### `attack_objectives`
 
 ```yaml

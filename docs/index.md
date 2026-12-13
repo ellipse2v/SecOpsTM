@@ -29,11 +29,13 @@ cross-functional review.
 ## Documentation
 
 - [Getting Started](getting_started.md) — Installation, first run, web editor
+- [**MCP server**](mcp.md) — `secopstm mcp`: validate, analyse, diff and explain threat models from Claude Code, Cursor or Copilot
 - [**Claude Code Skill**](claude-code-skill.md) — AI-assisted system model generation: describe your system, Claude writes the DSL
 - [**Workflow: Conception to Run**](workflow.md) — End-to-end guide: conception, modeling, enrichment, CI/CD
 - [Usage](usage.md) — CLI flags, project mode, export formats
 - [Features](features.md) — Feature list: AI engines, diagrams, exports
 - [Goal-Driven Attack Flows (GDAF)](gdaf.md) — context YAML schema, scoring algorithm, asset type table
+- [Compliance deliverables](compliance_deliverables.md) — EBIOS RM study (five workshops) and SPARTA analysis of space systems
 - [Defining Your System Model](defining_threat_models.md) — Markdown DSL reference
 - [Enriching AI Threats](enriching_ai_threats.md) — DSL attributes, BOM, and context files that improve AI-generated threats
 - [Live demo](live_demo.md) — how the GitHub Pages demo is built and how to publish AI-enriched reports in it

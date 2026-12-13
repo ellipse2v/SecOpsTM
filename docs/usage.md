@@ -205,6 +205,7 @@ You can also still use `python -m threat_analysis` with all the same flags — t
     -   `stix_report_*.json` — STIX 2.1 bundle
     -   `remediation_checklist.csv` — actionable mitigations per threat-technique pair
     -   Optimized Attack Flow `.afb` files (if `--attack-flow`)
+    -   `compliance/ebios_rm.{html,xlsx,json}` and `compliance/sparta_report.{html,json}` (if `--ebios-rm` / `--sparta`, see [Compliance deliverables](compliance_deliverables.md))
 
 ### Specifying Custom File Paths
 
@@ -275,7 +276,43 @@ entry sets `internet_facing=true`; credential-looking `environment:` keys or any
     your vulnerability scanner to feed CVE-based scoring (see section 4).
 3.  **View the results** in the generated `output/` folder, same as the Ansible/Terraform flows.
 
-### 3c. Multi-User Workspaces (Optional)
+### 3c. Generate the model from Terraform, then detect drift
+
+`secopstm import` writes a `model.md` you keep and edit, instead of a temporary model used for one analysis.
+
+1.  **Produce the plan JSON** (the state works too: `terraform show -json > state.json`; so do a
+    `terraform.tfstate`, a `.tf` file or a Terraform directory):
+    ```bash
+    terraform plan -out tfplan && terraform show -json tfplan > plan.json
+    ```
+    Values only known after apply, such as a subnet id, are taken from the references written in
+    the configuration, so a server lands in its subnet even before the first apply.
+2.  **Generate the model:**
+    ```bash
+    secopstm import terraform plan.json -o infra/model.md --title "Shop"
+    secopstm validate --model-dir infra
+    ```
+    A `BOM/` folder with one YAML per server is written next to it (`--no-bom` to skip). Each
+    server carries `iac="<terraform address>"`: keep it when you rename the server, it is how
+    drift detection finds it again. Then add what Terraform cannot know: data classification,
+    authentication on dataflows, actors, the context file.
+3.  **Detect drift** at each change:
+    ```bash
+    secopstm drift --model infra/model.md --terraform plan.json --sarif drift.sarif
+    ```
+    | Rule | Level | Meaning |
+    |---|---|---|
+    | DRIFT001 | warning | Terraform deploys a component the model does not declare |
+    | DRIFT002 | warning | A server's `iac=` resource no longer exists in Terraform |
+    | DRIFT003 | error | Terraform exposes a component to the internet, the model does not (neither `internet_facing=true` nor an untrusted boundary) |
+    | DRIFT004 | warning | Terraform stores credentials on a component (IAM profile, secret env vars), the model does not |
+    | DRIFT005 | note | Terraform connects two declared components, the model has no dataflow between them |
+
+    Servers without `iac=` are matched by name; model servers Terraform does not manage (SaaS, on-prem)
+    are left alone. The exit code is 1 when a finding reaches `--fail-on` (default `warning`).
+4.  **In CI**, the GitHub Action does the same with `drift-terraform: plan.json` and `drift-fail-on`.
+
+### 3d. Multi-User Workspaces (Optional)
 
 By default SecOpsTM is single-user: one model/project per server invocation. For a small team
 sharing one server instance, set `SECOPSTM_WORKSPACES_DIR` to a directory containing one
@@ -374,7 +411,7 @@ When running `secopstm --server`, you can configure the following optional envir
 |---|---|
 | `SECOPSTM_REQUIRE_AUTH` | Optional. When set to `true`, requires bearer token authentication (via `SECOPSTM_API_TOKEN`) for all routes. Off by default — single-user deployments remain frictionless. |
 | `SECOPSTM_API_TOKEN` | Required if `SECOPSTM_REQUIRE_AUTH=true`. Bearer token for authentication (env var or `?token=` query param). Example: `SECOPSTM_REQUIRE_AUTH=true SECOPSTM_API_TOKEN=my_secret secopstm --server` |
-| `SECOPSTM_WORKSPACES_DIR` | Optional. Directory containing one subdirectory per project. When set, a workspace picker appears in the `/simple` editor. See [Multi-User Workspaces](#3c-multi-user-workspaces-optional). |
+| `SECOPSTM_WORKSPACES_DIR` | Optional. Directory containing one subdirectory per project. When set, a workspace picker appears in the `/simple` editor. See [Multi-User Workspaces](#3d-multi-user-workspaces-optional). |
 
 ### Working with Projects and Sub-models (Simple Mode)
 
@@ -430,13 +467,22 @@ SecOpsTM can compare two versioned JSON exports to track how the threat landscap
 secopstm --diff old_report.json new_report.json
 ```
 
-Output is printed to stdout, one line per difference, suitable for CI pipelines:
+Output is printed to stdout: a one-line headline, then the new, resolved and re-rated threats, the GDAF attack paths opened or closed and the components added or removed. The exit code is 0 when nothing changed, 1 otherwise.
 
 ```
-[+] T-0042 HIGH   SQL Injection on DatabaseServer (Tampering)
-[-] T-0017 MEDIUM Unencrypted traffic on API Gateway (Information Disclosure)
-[~] T-0005 LOW → HIGH Privilege escalation on WebServer (Elevation of Privilege)
+This change brings 3 new threats (1 CRITICAL, 2 HIGH) and 1 new attack path toward 'Customer data exfiltration'.
+
+[+] 3 NEW threat(s):
+    [CRITICAL] Credentials in dataflow from Product Microservice to Product Database are sent o → ProductSvcToDB (Information Disclosure)
+    ...
+[+] 1 NEW attack path(s):
+    [HIGH] Customer data exfiltration: Admin Panel → Product Database
+
+[~] Model components:
+    + servers: Admin Panel
 ```
+
+`--diff-format markdown` prints the same diff as Markdown tables (what the GitHub Action posts on pull requests), `--diff-format json` as JSON. Attack paths are compared on (objective, actor, route) and come from the `gdaf_attack_paths` list of the JSON report, present when the model has a GDAF context.
 
 Both the web and CLI interfaces expect files generated by `--output-format json` (schema version 1.0).
 
@@ -466,6 +512,8 @@ jobs:
 Available inputs: `model-file`, `output-format` (`all`/`html`/`json`/`stix`), `output-file`, `fail-on` (`CRITICAL`/`HIGH`/`MEDIUM`/`LOW`), `accepted-risks`, `baseline`, `gate`, `ai-enabled`.
 
 The Action installs SecOpsTM, runs the analysis, uploads artifacts, and can block merges when the threat severity threshold is exceeded. No server required.
+
+On a pull request, the action also analyses the model on the PR's base commit (`pr-diff`, on by default, ignored when `baseline` is set) and opens its comment with the diff above: what the PR adds or removes in threats, attack paths and components. The comment is updated on each push rather than posted again. If the base commit cannot be fetched or analysed, the action warns and posts the comment without the diff.
 
 See `examples/threat-model.yml` and `action.yml` in the repository root for the full example workflow.
 

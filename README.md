@@ -170,7 +170,7 @@ secopstm --server
 
 ### In CI: the GitHub Action
 
-Threat-model every pull request: the action analyses your model, posts a summary comment on the PR, uploads the reports as an artifact and fails the job when threats at or above `gate` are found.
+Threat-model every pull request: the action analyses your model, posts a comment on the PR, uploads the reports as an artifact and fails the job when threats at or above `gate` are found. The comment opens with what the PR changes in the threat model, computed against the PR's base commit: "This change brings 3 new threats (1 CRITICAL) and 1 new attack path toward 'Customer data exfiltration'", then the new and resolved threats, the attack paths opened or closed and the components added or removed. It is one comment, updated on each push.
 
 ```yaml
 # .github/workflows/threat-model.yml
@@ -192,7 +192,31 @@ jobs:
           # sarif: 'true'                  # Security > Code scanning (needs security-events: write)
 ```
 
-Other inputs: `terraform-path` / `ansible-path` (analyse IaC instead of a model), `navigator`, `attack-flow`, `accepted-risks`, `ai-config-file`. Outputs: `output-dir`, `report-json`, `report-html`, `total-threats`, `critical-threats`... See [`action.yml`](action.yml) for the full list. Without `ai-config-file` the action uses the rule engine only: no API key, nothing leaves the runner.
+Other inputs: `terraform-path` / `ansible-path` (analyse IaC instead of a model), `drift-terraform` (fail when the committed model no longer matches your Terraform, see below), `pr-diff` (`'false'` to skip the analysis of the PR base), `navigator`, `attack-flow`, `accepted-risks`, `ai-config-file`. Outputs: `output-dir`, `report-json`, `report-html`, `threat-diff`, `total-threats`, `critical-threats`... See [`action.yml`](action.yml) for the full list. Without `ai-config-file` the action uses the rule engine only: no API key, nothing leaves the runner.
+
+### Start from Terraform, and keep the model honest
+
+Generate a first `model.md` from your Terraform instead of writing it by hand, then let CI tell you when the infrastructure and the model drift apart:
+
+```bash
+terraform plan -out tfplan && terraform show -json tfplan > plan.json
+secopstm import terraform plan.json -o threat_model.md   # model.md + BOM/, passes `secopstm validate`
+secopstm drift --model threat_model.md --terraform plan.json
+```
+
+`drift` reports, among others, a database that Terraform makes publicly accessible while the model says it is not exposed (`DRIFT003`, error), a resource missing from the model (`DRIFT001`), a model server whose `iac="..."` resource was removed (`DRIFT002`), and credentials or connections the model does not declare. In the action, set `drift-terraform: plan.json` (and optionally `drift-fail-on: error`): the findings go to the job summary, the PR comment and, with `sarif: 'true'`, the Security tab. Everything runs in your runner.
+
+### In your AI coding agent: the MCP server
+
+`secopstm mcp` is a local MCP server (stdio, nothing hosted) for Claude Code, Cursor, Copilot and other MCP clients. The agent can read the DSL reference, write and validate a `model.md`, analyse it, diff it against `main` and explain any ATT&CK, SPARTA or CAPEC technique.
+
+```bash
+claude mcp add secopstm -- secopstm mcp
+# or, in any client's JSON config:
+# {"mcpServers": {"secopstm": {"command": "secopstm", "args": ["mcp"]}}}
+```
+
+See [docs/mcp.md](docs/mcp.md) for the tools, Docker and example prompts.
 
 ---
 
@@ -262,6 +286,9 @@ rule engine, and AI-generated threats are labelled as such so you can review the
   heat map, protocol filter, sub-model drill-down.
 - HTML and versioned JSON reports, SARIF, STIX 2.1, ATT&CK Navigator layers, Attack Flow
   diagrams, report diff.
+- Compliance deliverables built on the attack paths: an EBIOS RM study in five workshops
+  (`--ebios-rm`, HTML + Excel, French or English) and a SPARTA analysis of space systems
+  (`--sparta`). See [docs/compliance_deliverables.md](docs/compliance_deliverables.md).
 
 **Workflow**
 - `secopstm` CLI and a [GitHub Action](action.yml) for CI.

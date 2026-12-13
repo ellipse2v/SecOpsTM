@@ -1,0 +1,74 @@
+{
+  "format_version": "1.2",
+  "terraform_version": "1.9.8",
+  "planned_values": {
+    "root_module": {
+      "resources": [
+        {"address": "aws_vpc.main", "mode": "managed", "type": "aws_vpc", "name": "main",
+         "provider_name": "registry.terraform.io/hashicorp/aws",
+         "values": {"cidr_block": "10.0.0.0/16", "enable_dns_support": true}},
+        {"address": "aws_subnet.public", "mode": "managed", "type": "aws_subnet", "name": "public",
+         "values": {"cidr_block": "10.0.1.0/24", "map_public_ip_on_launch": true}},
+        {"address": "aws_subnet.private", "mode": "managed", "type": "aws_subnet", "name": "private",
+         "values": {"cidr_block": "10.0.2.0/24", "map_public_ip_on_launch": false}},
+        {"address": "aws_db_subnet_group.db", "mode": "managed", "type": "aws_db_subnet_group", "name": "db",
+         "values": {"name": "db-subnets"}},
+        {"address": "aws_security_group.web", "mode": "managed", "type": "aws_security_group", "name": "web",
+         "values": {"name": "web", "ingress": [
+           {"cidr_blocks": ["0.0.0.0/0"], "from_port": 443, "to_port": 443, "protocol": "tcp",
+            "ipv6_cidr_blocks": [], "description": "", "prefix_list_ids": [], "security_groups": [], "self": false}
+         ]}},
+        {"address": "aws_instance.web_server", "mode": "managed", "type": "aws_instance", "name": "web_server",
+         "values": {"ami": "ami-0abcdef1234567890", "instance_type": "t3.micro",
+                    "associate_public_ip_address": true, "iam_instance_profile": "web-profile",
+                    "tags": {"Name": "web"}}},
+        {"address": "aws_db_instance.orders", "mode": "managed", "type": "aws_db_instance", "name": "orders",
+         "values": {"engine": "postgres", "engine_version": "16.3", "instance_class": "db.t3.micro",
+                    "publicly_accessible": true, "db_subnet_group_name": "db-subnets"}},
+        {"address": "aws_lambda_function.billing", "mode": "managed", "type": "aws_lambda_function", "name": "billing",
+         "values": {"function_name": "billing", "runtime": "python3.12",
+                    "environment": [{"variables": {"DB_PASSWORD": "change-me"}}]}},
+        {"address": "aws_iam_role.billing", "mode": "managed", "type": "aws_iam_role", "name": "billing",
+         "values": {"name": "billing-role"}},
+        {"address": "data.aws_ami.ubuntu", "mode": "data", "type": "aws_ami", "name": "ubuntu",
+         "values": {"id": "ami-0abcdef1234567890"}}
+      ],
+      "child_modules": [
+        {"address": "module.storage", "resources": [
+          {"address": "module.storage.aws_s3_bucket.reports", "mode": "managed", "type": "aws_s3_bucket",
+           "name": "reports", "values": {"bucket": "acme-reports", "force_destroy": false}}
+        ]}
+      ]
+    }
+  },
+  "configuration": {
+    "root_module": {
+      "resources": [
+        {"address": "aws_subnet.public", "mode": "managed", "type": "aws_subnet", "name": "public",
+         "expressions": {"vpc_id": {"references": ["aws_vpc.main.id", "aws_vpc.main"]}}},
+        {"address": "aws_subnet.private", "mode": "managed", "type": "aws_subnet", "name": "private",
+         "expressions": {"vpc_id": {"references": ["aws_vpc.main.id", "aws_vpc.main"]}}},
+        {"address": "aws_security_group.web", "mode": "managed", "type": "aws_security_group", "name": "web",
+         "expressions": {"vpc_id": {"references": ["aws_vpc.main.id", "aws_vpc.main"]}}},
+        {"address": "aws_instance.web_server", "mode": "managed", "type": "aws_instance", "name": "web_server",
+         "expressions": {
+           "subnet_id": {"references": ["aws_subnet.public.id", "aws_subnet.public"]},
+           "vpc_security_group_ids": {"references": ["aws_security_group.web.id", "aws_security_group.web"]},
+           "ami": {"references": ["data.aws_ami.ubuntu.id", "data.aws_ami.ubuntu"]}}},
+        {"address": "aws_db_instance.orders", "mode": "managed", "type": "aws_db_instance", "name": "orders",
+         "expressions": {"db_subnet_group_name": {"references": ["aws_db_subnet_group.db.name", "aws_db_subnet_group.db"]}}},
+        {"address": "aws_lambda_function.billing", "mode": "managed", "type": "aws_lambda_function", "name": "billing",
+         "expressions": {
+           "role": {"references": ["aws_iam_role.billing.arn", "aws_iam_role.billing"]},
+           "subnet_ids": {"references": ["aws_subnet.private.id", "aws_subnet.private"]},
+           "security_group_ids": {"references": ["aws_db_instance.orders.id", "var.extra"]}}}
+      ],
+      "module_calls": {
+        "storage": {"source": "./modules/storage", "module": {"resources": [
+          {"address": "aws_s3_bucket.reports", "mode": "managed", "type": "aws_s3_bucket", "name": "reports",
+           "expressions": {"bucket": {"constant_value": "acme-reports"}}}
+        ]}}
+      }
+    }
+  }
+}
