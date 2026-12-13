@@ -77,6 +77,7 @@ See [docs/gdaf.md](gdaf.md) for the complete reference including the context YAM
 - **STIX 2.1** bundle and **ATT&CK Navigator** layer (JSON).
 - **Attack Flow** `.afb` files for key STRIDE objectives and GDAF scenarios.
 - **Remediation Checklist**: CSV export of all actionable mitigations, one row per threat-technique pair.
+- **Compliance deliverables** (`--ebios-rm`, `--sparta`, written to `<output>/compliance/`): an EBIOS Risk Manager study (ANSSI method, five workshops, HTML + XLSX + JSON, `--compliance-lang fr|en`) and a SPARTA analysis of a space system (HTML + JSON), both built on the GDAF attack paths. Feared events and stakeholders go in the GDAF context YAML. See [compliance_deliverables.md](compliance_deliverables.md).
 - **Visual Diagrams**: DOT, SVG, and interactive HTML with threat highlights.
   - **Self-contained HTML**: svg-pan-zoom is inlined in every diagram HTML, so a diagram file shared on its own still zooms and pans offline (no CDN, no `static/` folder).
   - **Trust Boundary Colors**: Trusted zones rendered green solid (`#2e7d32`), untrusted zones red dashed (`#c62828`) — baked into the DOT template and exported SVG.
