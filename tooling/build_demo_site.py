@@ -241,10 +241,18 @@ def _render_attack_flow_index(demo: dict, flows: list[dict], stix_name: str | No
 
 def _copy_extras(demo: dict, run_dir: Path, dest: Path) -> None:
     """Publish the deliverables that the demo's flags produced next to its report."""
+    reports = sorted(run_dir.glob("stride_mitre_report_*.html"))
     for source, name in _COMPLIANCE_FILES.items():
         if (run_dir / source).is_file():
             (dest / name).parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(run_dir / source, dest / name)
+            if source.endswith(".html") and reports:
+                # EBIOS RM links its threats to ../stride_mitre_report_<ts>.html#T-0001;
+                # the site publishes that report as report.html.
+                html = (run_dir / source).read_text(encoding="utf-8")
+                (dest / name).write_text(html.replace(f"../{reports[-1].name}", "../report.html"),
+                                         encoding="utf-8")
+            else:
+                shutil.copyfile(run_dir / source, dest / name)
     flows_dir = dest / "attack-flow"
     flows = []
     for scenario, afb in _best_gdaf_flows(run_dir):

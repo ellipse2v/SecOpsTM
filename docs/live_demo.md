@@ -32,7 +32,7 @@ deploy, so it always shows the current engine. It is also the demo of the extra 
 A demo entry with `"flags"` in `DEMOS` passes them to `secopstm`, and the build publishes what
 they produce next to the report, linked from the demo's card:
 
-- `--ebios-rm`: `compliance/ebios_rm.html` and `compliance/ebios_rm.xlsx` (French, the default
+- `--ebios-rm`: `compliance/ebios_rm.html` and `compliance/ebios_rm.xlsx` (English, the default
   of `--compliance-lang`). Needs a GDAF context with `feared_events`.
 - `--sparta`: `compliance/sparta_report.html`.
 - `--attack-flow`: `attack-flow/index.html`, a table of the highest-scoring GDAF path of each

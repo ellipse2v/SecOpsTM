@@ -75,46 +75,82 @@ user_base: >
 
 # ── Attack Objectives ─────────────────────────────────────────────────────────
 # ── EBIOS RM (secopstm --ebios-rm) ─────────────────────────────────────────────
+# Business values (EBIOS RM workshop 1): the information or process the mission relies on.
+# Names repeat a line of business_goals_to_protect; feared events point to them by id or name.
+business_values:
+  - id: "BV-01"
+    name: "Satellite mission continuity (payload uptime, instrument data integrity)"
+    nature: process
+    description: "Collecting payload data on every pass and delivering it to customers."
+  - id: "BV-02"
+    name: "Orbit control integrity (ADCS commands, propellant budget)"
+    nature: process
+    description: "Keeping the attitude and orbit the mission needs, within the propellant budget."
+  - id: "BV-03"
+    name: "Operator command authority (no unauthorized telecommand execution)"
+    nature: process
+    description: "Only the operator's mission control can command the spacecraft."
+  - id: "BV-04"
+    name: "Telemetry confidentiality (mission data, bus state, orbit ephemeris)"
+    nature: information
+    description: "Telemetry frames, payload data and ephemeris."
+  - id: "BV-05"
+    name: "Ground segment integrity (no pivot from internet to mission network)"
+    nature: process
+    description: "Operating the ground station and mission control from a sound network."
+  - id: "BV-06"
+    name: "AIT supply chain integrity (firmware authenticity before launch)"
+    nature: information
+    description: "Flight software and firmware images loaded during assembly, integration and test."
+
 # Feared events: what the operator dreads, rated with the EBIOS RM severity scale
 # (G1 minor, G2 significant, G3 serious, G4 critical). Each attack objective below
 # names the feared event it leads to (feared_event:). business_value repeats a line
-# of business_goals_to_protect.
+# of business_goals_to_protect. criteria: DICT criteria breached (D availability,
+# I integrity, C confidentiality, T traceability).
 feared_events:
   - id: "FE-01"
     name: "Permanent loss of the payload mission"
     business_value: "Satellite mission continuity (payload uptime, instrument data integrity)"
     impacts: ["Mission revenue lost for the remaining lifetime", "Contractual penalties with data customers"]
     severity: G4
+    criteria: [D, I]
   - id: "FE-02"
     name: "Loss of the spacecraft (tumbling, uncontrolled deorbit, collision)"
     business_value: "Orbit control integrity (ADCS commands, propellant budget)"
     impacts: ["Asset loss", "Space debris liability", "Regulatory investigation"]
     severity: G4
+    criteria: [I, D]
   - id: "FE-03"
     name: "Operator loses command authority over the spacecraft"
     business_value: "Operator command authority (no unauthorized telecommand execution)"
     impacts: ["Spacecraft controlled by a third party", "Mission must be declared lost or recovered in orbit"]
     severity: G4
+    criteria: [I, T]
   - id: "FE-04"
     name: "TT&C service interrupted during passes"
     business_value: "Satellite mission continuity (payload uptime, instrument data integrity)"
     impacts: ["Missed passes and data downlinks", "Delayed commanding"]
     severity: G2
+    criteria: [D]
   - id: "FE-05"
     name: "Telemetry and mission data disclosed"
     business_value: "Telemetry confidentiality (mission data, bus state, orbit ephemeris)"
     impacts: ["Mission data exposed", "Spacecraft state known to attackers, easing later attacks"]
     severity: G2
+    criteria: [C]
   - id: "FE-06"
     name: "Mission network compromised from the internet-facing ground station"
     business_value: "Ground segment integrity (no pivot from internet to mission network)"
     impacts: ["Ground segment rebuilt", "Operations suspended during the investigation"]
     severity: G3
+    criteria: [I, C]
   - id: "FE-07"
     name: "Malicious firmware on board before launch"
     business_value: "AIT supply chain integrity (firmware authenticity before launch)"
     impacts: ["Undetectable backdoor for the whole mission lifetime"]
     severity: G4
+    criteria: [I]
 
 # Ecosystem stakeholders (EBIOS RM workshop 3). Ratings from 1 to 4; threat level =
 # dependency x penetration / (maturity x trust). Illustrative values for this template:

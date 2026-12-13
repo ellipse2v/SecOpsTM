@@ -244,7 +244,7 @@ python -m threat_analysis --model-file threatModel_Template/threat_model.md \
 | `--sarif` | Also write a SARIF 2.1.0 file for GitHub Security > Code scanning |
 | `--attack-flow` | Also write the GDAF Attack Flow `.afb` files |
 | `--ebios-rm`, `--sparta` | Also write the EBIOS RM study or the SPARTA analysis to `<output>/compliance/` (see [Compliance deliverables](compliance_deliverables.md)) |
-| `--compliance-lang {fr,en}` | Language of the EBIOS RM study (default `fr`) |
+| `--compliance-lang {fr,en}` | Language of the EBIOS RM study (default `en`) |
 | `--implemented-mitigations-file`, `--cve-definitions-file` | See [Specifying Custom File Paths](#specifying-custom-file-paths) |
 | `--no-ai` | Rule engine only: no LLM and no RAG call, whatever `ai_config.yaml` says |
 | `--no-rag` | Skip the RAG vector store for this run |
