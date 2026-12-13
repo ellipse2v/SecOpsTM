@@ -10,7 +10,7 @@ same [GDAF](gdaf.md) attack paths as the HTML report:
 
 ```bash
 secopstm --model-file threatModel_Template/Satellite_Ground_Segment/model.md --ebios-rm --sparta
-secopstm --model-file my_model.md --ebios-rm --compliance-lang en   # EBIOS RM in English (default: fr)
+secopstm --model-file my_model.md --ebios-rm --compliance-lang fr   # EBIOS RM in French (default: en)
 ```
 
 Both need a GDAF context YAML next to the model (`context/*.yaml`, or `gdaf_context` in
@@ -97,6 +97,28 @@ with trusted elements, penetration = 1 + unencrypted or unauthenticated ones, ma
 - Residual risk is an estimate: the paths through a treated element are cut, and the residual
   likelihood is that of the most likely remaining path (V1 when all are cut, never zero).
 - The graphical view needs Graphviz (`dot`), like the diagrams; without it the button is not shown.
+
+### Link with the main report's threats
+
+The study points at the threats of the main HTML report (`stride_mitre_report_*.html`) by their
+ids (`T-0012`). A threat is linked to a supporting asset, an attack step or a risk when its
+target is the element or the dataflow of that step; those that share an ATT&CK technique with
+the step come first. A link opens the report on the threat's STRIDE tab and highlights the row.
+
+The two risk matrices do not measure the same thing, so they are not expected to match cell for cell:
+
+| | Main report matrix | EBIOS RM risk map |
+|---|---|---|
+| Rates | each threat on one element (5 x 5) | each strategic scenario, a whole attack path to a feared event (4 x 4) |
+| Impact | threat severity score (CVSS-like, 0 to 10) | severity G1 to G4 of the feared event (context YAML) |
+| Likelihood | risk signals of the element (CVE, CWE, exposure) | GDAF risk level of the most likely path |
+
+Workshop 5 cross-checks them for each risk: the highest severity of the report threats on its
+paths, and a "review" flag when the EBIOS level is acceptable while a CRITICAL threat sits on
+the path, or unacceptable while no threat on the path is above MEDIUM. Both cases can be right
+(a mild feared event; a chain of medium weaknesses), but they deserve a look in the workshop.
+Links need the main report of the same run: with `--ebios-rm` alone in a run that writes no
+HTML report, the study is written without them.
 
 ## SPARTA
 

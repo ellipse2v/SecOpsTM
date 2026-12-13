@@ -140,3 +140,12 @@ def test_a_pinned_demo_keeps_its_extras_and_the_card_links_them(tmp_path, pinned
     for href in ("compliance/ebios_rm.html", "compliance/ebios_rm.xlsx",
                  "compliance/sparta_report.html", "attack-flow/index.html"):
         assert f'href="{SAT}/{href}"' in index
+
+
+def test_ebios_threat_links_point_at_the_published_report(tmp_path, pinned_root):
+    run = _fake_flagged_run(tmp_path / "run")
+    (run / "compliance" / "ebios_rm.html").write_text(
+        '<a href="../stride_mitre_report_x.html#T-0001">T-0001</a>', encoding="utf-8")
+    site.import_run(SAT, run)
+    html = (pinned_root / SAT / "compliance" / "ebios_rm.html").read_text(encoding="utf-8")
+    assert html == '<a href="../report.html#T-0001">T-0001</a>'

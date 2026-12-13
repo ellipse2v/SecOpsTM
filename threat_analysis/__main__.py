@@ -814,9 +814,9 @@ class CustomArgumentParser:
         adv.add_argument(
             "--compliance-lang",
             choices=["fr", "en"],
-            default="fr",
+            default="en",
             dest="compliance_lang",
-            help="Language of the EBIOS RM deliverable (default: fr).",
+            help="Language of the EBIOS RM deliverable (default: en; fr for the French ANSSI vocabulary).",
         )
         adv.add_argument(
             "--log-level",
@@ -1180,7 +1180,7 @@ def run_single_analysis(args: argparse.Namespace, loaded_iac_plugins: Dict[str, 
     if _frameworks:
         from threat_analysis.generation.compliance_report import write_compliance  # noqa: PLC0415
         write_compliance(framework.threat_model, Path(framework.output_base_dir), _frameworks,
-                         lang=getattr(args, "compliance_lang", "fr"))
+                         lang=getattr(args, "compliance_lang", "en"))
 
     if args.attack_flow:
         generate_and_save_attack_flow(

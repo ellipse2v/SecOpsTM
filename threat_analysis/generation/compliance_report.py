@@ -156,8 +156,10 @@ def write_ebios_rm_xlsx(data: Dict[str, Any], path: Path) -> Path:
            v["description"], ", ".join(v["supporting_assets"])] for v in w1["business_values"]]),
         (t("A1 Biens supports", "W1 Supporting assets"),
          [t("Bien support", "Supporting asset"), t("Nature", "Kind"), t("Type", "Type"),
-          t("Périmètre", "Boundary"), t("De confiance", "Trusted")],
-         [[a["name"], a["kind"], a["type"], a["boundary"], "" if a["trusted"] is None else str(a["trusted"])]
+          t("Périmètre", "Boundary"), t("De confiance", "Trusted"), t("Menaces du rapport", "Report threats"),
+          t("Sévérité max", "Max severity")],
+         [[a["name"], a["kind"], a["type"], a["boundary"], "" if a["trusted"] is None else str(a["trusted"]),
+           a.get("threats", 0), a.get("threats_max_level", "")]
           for a in w1["supporting_assets"]]),
         (t("A1 Événements redoutés", "W1 Feared events"),
          [t("Id", "Id"), t("Événement redouté", "Feared event"), t("Valeur métier", "Business value"),
@@ -200,19 +202,24 @@ def write_ebios_rm_xlsx(data: Dict[str, Any], path: Path) -> Path:
          [t("Id", "Id"), t("Scénario stratégique", "Strategic scenario"), t("Chemin", "Route")]
          + [phase_names[p] for p in PHASES]
          + [t("Vraisemblance", "Likelihood"), t("Niveau GDAF", "GDAF level"), t("Id GDAF", "GDAF id"),
-            t("Déroulé", "Write-up")],
+            t("Déroulé", "Write-up"), t("Menaces du rapport", "Report threats")],
          [[o["id"], o["strategic"], " → ".join(o["route"])]
           + ["; ".join(f"{x['id']} {x['name']} ({x['asset']})" for x in o["phases"][p]) for p in PHASES]
           + [o["likelihood_label"], o["gdaf_risk_level"], o["gdaf_id"],
-             "\n".join(f"{i}. {line}" for i, line in enumerate(o["writeup"], 1))]
+             "\n".join(f"{i}. {line}" for i, line in enumerate(o["writeup"], 1)),
+             "\n".join(f"{st['asset']}: {', '.join(st.get('threats', []))}" for st in o["steps"] if st.get("threats"))]
           for o in w4["operational_scenarios"]]),
         (t("A5 Risques", "W5 Risks"),
          [t("Id", "Id"), t("Risque", "Risk"), t("Gravité", "Severity"), t("Vraisemblance", "Likelihood"),
           t("Niveau", "Level"), t("Chemins coupés", "Paths cut"), t("Vraisemblance résiduelle", "Residual likelihood"),
-          t("Niveau résiduel", "Residual level"), t("Contre-mesures D3FEND", "D3FEND countermeasures")],
+          t("Niveau résiduel", "Residual level"), t("Contre-mesures D3FEND", "D3FEND countermeasures"),
+          t("Menaces du rapport", "Report threats"), t("Sévérité max des menaces", "Max threat severity"),
+          t("Cohérence", "Consistency")],
          [[r["id"], r["label"], f"G{r['severity']}", f"V{r['likelihood']}", r["level_label"],
            f"{r['paths_cut']}/{r['paths']}", f"V{r['residual_likelihood']}", r["residual_level_label"],
-           ", ".join(f"{c['id']} {c['name']}" for c in r["countermeasures"])] for r in w5["risks"]]),
+           ", ".join(f"{c['id']} {c['name']}" for c in r["countermeasures"]),
+           ", ".join(r.get("threats", [])), (r.get("threat_summary") or {}).get("max_level", ""),
+           labels.get("consistency", {}).get(r.get("consistency", ""), "")] for r in w5["risks"]]),
         (t("A5 Plan de traitement", "W5 Treatment plan"),
          [t("Priorité", "Priority"), t("Mesure D3FEND", "D3FEND measure"), t("Catégorie D3FEND", "D3FEND tactic"),
           t("Sur l'élément", "On element"), t("Difficulté", "Effort"), t("Chemins coupés", "Paths cut"),
@@ -250,13 +257,26 @@ def write_ebios_rm_xlsx(data: Dict[str, Any], path: Path) -> Path:
     return path
 
 
-def write_ebios_rm(threat_model: Any, output_dir: Path, lang: str = "fr") -> Dict[str, str]:
+def report_threats(threat_model: Any) -> List[Dict[str, Any]]:
+    """Threats of the main report (with their T-0001 ids), or [] before it was generated."""
+    threats = getattr(threat_model, "_report_all_detailed_threats", None)
+    return [t for t in threats if isinstance(t, dict)] if isinstance(threats, list) else []
+
+
+def main_report_href(output_dir: Path) -> str:
+    """Link from compliance/ to the newest main HTML report of the run, or ''."""
+    reports = sorted(Path(output_dir).glob("stride_mitre_report*.html"), key=lambda p: p.stat().st_mtime)
+    return f"../{reports[-1].name}" if reports else ""
+
+
+def write_ebios_rm(threat_model: Any, output_dir: Path, lang: str = "en") -> Dict[str, str]:
     """Write ebios_rm.{html,xlsx,json}; return their paths (empty when GDAF has no context)."""
     scenarios, context = gdaf_inputs(threat_model)
     if not context.get("attack_objectives"):
         logger.warning("EBIOS RM: no GDAF context with attack_objectives for this model, skipped")
         return {}
-    data = build_ebios_rm(threat_model, scenarios, context, lang=lang)
+    data = build_ebios_rm(threat_model, scenarios, context, lang=lang, threats=report_threats(threat_model))
+    data["threat_report"] = main_report_href(output_dir) if data["threats_linked"] else ""
     out = Path(output_dir) / "compliance"
     out.mkdir(parents=True, exist_ok=True)
     paths = {"json": out / "ebios_rm.json", "html": out / "ebios_rm.html", "xlsx": out / "ebios_rm.xlsx"}
@@ -287,7 +307,7 @@ def write_sparta(threat_model: Any, output_dir: Path) -> Dict[str, str]:
 
 
 def write_compliance(threat_model: Any, output_dir: Path, frameworks: List[str],
-                     lang: str = "fr") -> Dict[str, Dict[str, str]]:
+                     lang: str = "en") -> Dict[str, Dict[str, str]]:
     """Write each requested deliverable ('ebios-rm', 'sparta'); never raise."""
     written: Dict[str, Dict[str, str]] = {}
     for name in frameworks:

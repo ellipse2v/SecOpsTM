@@ -36,6 +36,9 @@
   .tag { display: inline-block; padding: 0 .4rem; border-radius: 3px; font-size: .8rem; background: #eef1f5; margin: 1px; }
   .crit { display: inline-block; min-width: 1.3rem; text-align: center; border-radius: 3px; font-weight: 700; font-size: .8rem; margin: 1px; padding: 0 .25rem; background: #dbe4f0; color: var(--head); }
   .est { background: #fff3cd; }
+  a.thr, span.thr { display: inline-block; padding: 0 .35rem; border-radius: 3px; font-size: .78rem; margin: 1px; text-decoration: none; color: var(--ink); border: 1px solid var(--line); }
+  .thr.sev-critical { background: #ffcdd2; } .thr.sev-high { background: #ffe0b2; } .thr.sev-medium { background: #fff8e1; } .thr.sev-low { background: #e8f5e9; }
+  .cons-ebios_lower, .cons-ebios_higher { color: #9a3412; font-weight: 600; }
   .est-mark { color: #8a6d00; font-size: .8rem; }
   .lvl-low { background: var(--g1) !important; } .lvl-medium { background: var(--g3) !important; } .lvl-high { background: var(--g4) !important; }
   .zone-danger { background: var(--g4) !important; } .zone-control { background: var(--g3) !important; } .zone-watch { background: var(--g1) !important; }
@@ -72,8 +75,10 @@
 {% if est.stakeholders %}<li>{{ t('notation des parties prenantes, déduite du modèle', 'stakeholder ratings, derived from the model') }} ({{ t('déclarez', 'declare') }} <code>stakeholders:</code>)</li>{% endif %}
 </ul></div>
 {% endif %}
+{% if d.threats_linked %}<p class="meta">{{ t('Les identifiants T-0001 renvoient aux menaces du rapport principal', 'T-0001 ids point at the threats of the main report') }}{% if d.threat_report %} (<a href="{{ d.threat_report }}">{{ d.threat_report[3:] }}</a>){% endif %}{{ t(' : couleur = sévérité, survol = description.', ': colour = severity, hover = description.') }}</p>{% endif %}
 <nav><a href="#a1">{{ t('Atelier', 'Workshop') }} 1</a><a href="#a2">{{ t('Atelier', 'Workshop') }} 2</a><a href="#a3">{{ t('Atelier', 'Workshop') }} 3</a><a href="#a4">{{ t('Atelier', 'Workshop') }} 4</a><a href="#a5">{{ t('Atelier', 'Workshop') }} 5</a><a href="#scales">{{ t('Échelles', 'Scales') }}</a></nav>
 
+{% macro thr(ids) %}{% for i in ids %}{% set r = d.threats[i] %}{% if d.threat_report %}<a class="thr sev-{{ r.level | lower }}" href="{{ d.threat_report }}#{{ i }}" title="{{ r.level }} · {{ r.target }} · {{ r.description }}">{{ i }}</a>{% else %}<span class="thr sev-{{ r.level | lower }}" title="{{ r.level }} · {{ r.target }} · {{ r.description }}">{{ i }}</span>{% endif %}{% endfor %}{% endmacro %}
 {% macro crits(list) %}{% for c in list %}<span class="crit" title="{{ L.criteria[c] }}">{{ c }}</span>{% endfor %}{% endmacro %}
 
 <h2 id="a1">{{ t('Atelier 1 — Cadrage et socle de sécurité', 'Workshop 1 — Scope and security baseline') }}</h2>
@@ -96,8 +101,8 @@
 <p class="note">D = {{ L.criteria.D }}, I = {{ L.criteria.I }}, C = {{ L.criteria.C }}, T = {{ L.criteria.T }}.</p>
 
 <h3>{{ t('Biens supports', 'Supporting assets') }}</h3>
-<table><tr><th>{{ t('Bien support', 'Supporting asset') }}</th><th>{{ t('Nature', 'Kind') }}</th><th>Type</th><th>{{ t('Périmètre', 'Boundary') }}</th></tr>
-{% for a in w1.supporting_assets %}<tr><td>{{ a.name }}</td><td>{{ a.kind }}</td><td>{{ a.type }}</td><td>{{ a.boundary }}{% if a.trusted %} <span class="tag">{{ t('de confiance', 'trusted') }}</span>{% endif %}</td></tr>{% endfor %}
+<table><tr><th>{{ t('Bien support', 'Supporting asset') }}</th><th>{{ t('Nature', 'Kind') }}</th><th>Type</th><th>{{ t('Périmètre', 'Boundary') }}</th>{% if d.threats_linked %}<th>{{ t('Menaces du rapport', 'Report threats') }}</th>{% endif %}</tr>
+{% for a in w1.supporting_assets %}<tr><td>{{ a.name }}</td><td>{{ a.kind }}</td><td>{{ a.type }}</td><td>{{ a.boundary }}{% if a.trusted %} <span class="tag">{{ t('de confiance', 'trusted') }}</span>{% endif %}</td>{% if d.threats_linked %}<td>{% if a.threats %}{{ a.threats }} · <span class="thr sev-{{ a.threats_max_level | lower }}">{{ a.threats_max_level }}</span>{% endif %}</td>{% endif %}</tr>{% endfor %}
 </table>
 
 <h3>{{ t('Socle de sécurité', 'Security baseline') }}</h3>
@@ -156,12 +161,12 @@
 <h2 id="a4">{{ t('Atelier 4 — Scénarios opérationnels', 'Workshop 4 — Operational scenarios') }}</h2>
 <p class="note">{{ t('Techniques ATT&CK, ATT&CK for ICS et SPARTA rangées dans la séquence d’attaque EBIOS. Vraisemblance tirée du niveau de risque GDAF du chemin (voir les échelles). Ouvrez « Déroulé » pour le récit pas à pas.',
   'ATT&CK, ATT&CK for ICS and SPARTA techniques sorted into the EBIOS attack sequence. Likelihood comes from the GDAF risk level of the path (see the scales). Open “Write-up” for the step-by-step account.') }}</p>
-<table><tr><th>Id</th><th>{{ t('Chemin', 'Route') }}</th>{% for p in phases %}<th>{{ L.phase[p] }}</th>{% endfor %}<th>{{ t('Vraisemblance', 'Likelihood') }}</th></tr>
+<table><tr><th>Id</th><th>{{ t('Chemin', 'Route') }}</th>{% for p in phases %}<th>{{ L.phase[p] }}</th>{% endfor %}<th>{{ t('Vraisemblance', 'Likelihood') }}</th>{% if d.threats_linked %}<th>{{ t('Menaces du rapport par étape', 'Report threats per step') }}</th>{% endif %}</tr>
 {% for o in w4.operational_scenarios %}<tr><td>{{ o.id }}<br><span class="meta">{{ o.strategic }}</span></td>
 <td>{{ o.entry_actor }} → {{ o.route | join(' → ') }}
 <details class="writeup"><summary>{{ t('Déroulé', 'Write-up') }}</summary><ol>{% for line in o.writeup %}<li>{{ line }}</li>{% endfor %}</ol></details></td>
 {% for p in phases %}<td>{% for x in o.phases[p] %}<span class="tag" title="{{ x.name }} ({{ x.asset }})">{{ x.id }}</span>{% endfor %}</td>{% endfor %}
-<td>{{ o.likelihood_label }}</td></tr>{% endfor %}
+<td>{{ o.likelihood_label }}</td>{% if d.threats_linked %}<td>{% for st in o.steps %}{% if st.threats %}<div><span class="meta">{{ st.asset }}</span> {{ thr(st.threats) }}{% if st.threats_total > st.threats | length %} <span class="meta">+{{ st.threats_total - st.threats | length }}</span>{% endif %}</div>{% endif %}{% endfor %}</td>{% endif %}</tr>{% endfor %}
 </table>
 
 <h2 id="a5">{{ t('Atelier 5 — Traitement du risque', 'Workshop 5 — Risk treatment') }}</h2>
@@ -171,6 +176,8 @@
 </table>{% endmacro %}
 <h3>{{ t('Cartographie des risques initiaux', 'Initial risk map') }}</h3>
 {{ riskmap(w5.risk_map) }}
+<p class="note">{{ t('Cette cartographie ne reprend pas la matrice de risque du rapport principal, et ce n’est pas un défaut : elle ne mesure pas la même chose. Le rapport principal place chaque menace sur un élément (5 × 5 : sévérité de la menace × signaux CVE, CWE et exposition de l’élément). EBIOS RM place chaque scénario stratégique, c’est-à-dire un chemin d’attaque complet vers un événement redouté (4 × 4 : gravité G de l’événement redouté × vraisemblance V du chemin GDAF). Le tableau « Risques et risque résiduel » fait le pont : pour chaque risque, les menaces du rapport sur ses chemins, leur sévérité maximale, et « À revoir » quand les deux vues divergent.',
+  'This map does not repeat the risk matrix of the main report, and that is expected: they do not measure the same thing. The main report places each threat on one element (5 × 5: threat severity × CVE, CWE and exposure signals of the element). EBIOS RM places each strategic scenario, that is a whole attack path to a feared event (4 × 4: severity G of the feared event × likelihood V of the GDAF path). The “Risks and residual risk” table bridges them: for each risk, the report threats on its paths, their highest severity, and “Review” when the two views disagree.') }}</p>
 
 <h3>{{ t('Plan de traitement : difficulté et quick wins', 'Treatment plan: effort and quick wins') }}</h3>
 <p class="note">{{ t('Les éléments à traiter sont ceux qui coupent le plus de chemins d’attaque. Pour chacun, les mesures D3FEND des techniques employées sur cet élément, avec leur difficulté de mise en œuvre (voir les échelles). Quick win : difficulté faible et au moins 25 % des chemins coupés.',
@@ -186,10 +193,11 @@
 </table>
 
 <h3>{{ t('Risques et risque résiduel', 'Risks and residual risk') }}</h3>
-<table><tr><th>Id</th><th>{{ t('Risque', 'Risk') }}</th><th>G</th><th>V</th><th>{{ t('Niveau', 'Level') }}</th><th>{{ t('Chemins coupés', 'Paths cut') }}</th><th>{{ t('V résiduelle', 'Residual V') }}</th><th>{{ t('Niveau résiduel', 'Residual level') }}</th><th>{{ t('Contre-mesures D3FEND', 'D3FEND countermeasures') }}</th></tr>
+<table><tr><th>Id</th><th>{{ t('Risque', 'Risk') }}</th><th>G</th><th>V</th><th>{{ t('Niveau', 'Level') }}</th><th>{{ t('Chemins coupés', 'Paths cut') }}</th><th>{{ t('V résiduelle', 'Residual V') }}</th><th>{{ t('Niveau résiduel', 'Residual level') }}</th><th>{{ t('Contre-mesures D3FEND', 'D3FEND countermeasures') }}</th>{% if d.threats_linked %}<th>{{ t('Menaces du rapport sur les chemins', 'Report threats on the paths') }}</th>{% endif %}</tr>
 {% for r in w5.risks %}<tr><td>{{ r.id }}</td><td>{{ r.label }}<br><span class="meta">{{ r.strategic }} · {{ r.feared_event }}</span></td><td>G{{ r.severity }}</td><td>V{{ r.likelihood }}</td>
 <td class="lvl-{{ r.level }}">{{ r.level_label }}</td><td>{{ r.paths_cut }}/{{ r.paths }}</td><td>V{{ r.residual_likelihood }}</td><td class="lvl-{{ r.residual_level }}">{{ r.residual_level_label }}</td>
-<td>{% for c in r.countermeasures %}<a href="{{ c.url }}">{{ c.id }}</a> {{ c.name }}{% if not loop.last %}<br>{% endif %}{% endfor %}</td></tr>{% endfor %}
+<td>{% for c in r.countermeasures %}<a href="{{ c.url }}">{{ c.id }}</a> {{ c.name }}{% if not loop.last %}<br>{% endif %}{% endfor %}</td>
+{% if d.threats_linked %}{% set ts = r.threat_summary %}<td>{% if ts.total %}{{ ts.total }} · max <span class="thr sev-{{ ts.max_level | lower }}">{{ ts.max_level }}</span><br>{{ thr(r.threats) }}<br>{% endif %}<span class="cons-{{ r.consistency }}">{{ L.consistency[r.consistency] }}</span></td>{% endif %}</tr>{% endfor %}
 </table>
 <h3>{{ t('Cartographie des risques résiduels (estimée)', 'Residual risk map (estimated)') }}</h3>
 {{ riskmap(w5.residual_risk_map) }}

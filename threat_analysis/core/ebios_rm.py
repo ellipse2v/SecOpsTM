@@ -74,6 +74,9 @@ LABELS: Dict[str, Dict[str, Any]] = {
         "priority": {"quick_win": "Quick win", "major": "Projet structurant",
                      "complement": "Complément", "reconsider": "À reconsidérer"},
         "zone": {"danger": "Danger", "control": "Contrôle", "watch": "Veille"},
+        "consistency": {"aligned": "Cohérent", "ebios_lower": "À revoir : menace CRITICAL sur un risque acceptable",
+                        "ebios_higher": "À revoir : risque inacceptable sans menace au-dessus de MEDIUM",
+                        "no_threats": "Aucune menace du rapport sur ces chemins", "": ""},
         "baseline_status": "à évaluer",
         "severity_def": {
             4: "Incapacité d'assurer tout ou partie de l'activité, impacts graves possibles sur la sécurité "
@@ -111,6 +114,9 @@ LABELS: Dict[str, Dict[str, Any]] = {
         "priority": {"quick_win": "Quick win", "major": "Major project",
                      "complement": "Complement", "reconsider": "Reconsider"},
         "zone": {"danger": "Danger", "control": "Control", "watch": "Watch"},
+        "consistency": {"aligned": "Consistent", "ebios_lower": "Review: CRITICAL threat on an acceptable risk",
+                        "ebios_higher": "Review: unacceptable risk with no threat above MEDIUM",
+                        "no_threats": "No report threat on these paths", "": ""},
         "baseline_status": "to be assessed",
         "severity_def": {
             4: "Unable to carry out all or part of the activity, possible serious impact on the safety of "
@@ -225,18 +231,23 @@ def _boundary_info(element: Dict[str, Any]) -> Tuple[str, Optional[bool]]:
     return str(name), (bool(trusted) if trusted is not None else None)
 
 
-def _supporting_assets(threat_model: Any) -> List[Dict[str, Any]]:
+def _supporting_assets(threat_model: Any,
+                       index: Optional[Dict[str, List[Dict[str, Any]]]] = None) -> List[Dict[str, Any]]:
     assets = []
     for server in getattr(threat_model, "servers", []) or []:
         boundary, trusted = _boundary_info(server)
-        assets.append({"name": server.get("name", ""), "kind": "server", "type": server.get("type", ""),
-                       "boundary": boundary, "trusted": trusted})
+        name = server.get("name", "")
+        summary = threat_summary((index or {}).get(name, []))
+        assets.append({"name": name, "kind": "server", "type": server.get("type", ""),
+                       "boundary": boundary, "trusted": trusted,
+                       "threats": summary["total"], "threats_max_level": summary["max_level"]})
     data_objects = getattr(threat_model, "data_objects", {}) or {}
     items = data_objects.values() if isinstance(data_objects, dict) else data_objects
     for data in items:
         name = getattr(data, "name", "") or str(data)
         classification = getattr(getattr(data, "classification", None), "name", "") or ""
-        assets.append({"name": name, "kind": "data", "type": classification, "boundary": "", "trusted": None})
+        assets.append({"name": name, "kind": "data", "type": classification, "boundary": "", "trusted": None,
+                       "threats": 0, "threats_max_level": ""})
     return assets
 
 
@@ -635,16 +646,111 @@ def _hop_techniques(hop: Any, n: int) -> List[Any]:
     return list(getattr(hop, "techniques", []) or [])[:n]
 
 
+_THREAT_LEVELS = ("CRITICAL", "HIGH", "MEDIUM", "LOW")
+
+
+def _base_technique(technique_id: str) -> str:
+    return str(technique_id).split(".")[0].upper()
+
+
+def _threat_ref(threat: Dict[str, Any]) -> Dict[str, Any]:
+    severity = threat.get("severity") or {}
+    if not isinstance(severity, dict):
+        severity = {"level": str(severity)}
+    level = str(severity.get("level", "") or "").upper()
+    try:
+        score = float(severity.get("score") or 0.0)
+    except (TypeError, ValueError):
+        score = 0.0
+    techniques = []
+    for t in threat.get("mitre_techniques") or []:
+        tid = t.get("id") if isinstance(t, dict) else t
+        if tid:
+            techniques.append(_base_technique(tid))
+    return {
+        "id": str(threat.get("id", "")),
+        "target": str(threat.get("target", "")),
+        "stride": str(threat.get("stride_category", "")),
+        "level": level if level in _THREAT_LEVELS else "",
+        "score": round(score, 1),
+        "techniques": list(dict.fromkeys(techniques)),
+        "description": " ".join(str(threat.get("description", "")).split())[:200],
+    }
+
+
+def threat_index(threats: Optional[Iterable[Dict[str, Any]]]) -> Dict[str, List[Dict[str, Any]]]:
+    """Threats of the HTML/JSON report grouped by target (element or dataflow name).
+
+    Only threats that carry a report id (``T-0001``) are kept: an id is what lets the
+    EBIOS deliverable point at the same row of the main report.
+    """
+    index: Dict[str, List[Dict[str, Any]]] = defaultdict(list)
+    for threat in threats or []:
+        if not isinstance(threat, dict) or not threat.get("id"):
+            continue
+        ref = _threat_ref(threat)
+        if ref["target"]:
+            index[ref["target"]].append(ref)
+    return index
+
+
+def linked_threats(index: Dict[str, List[Dict[str, Any]]], names: Iterable[str],
+                   technique_ids: Iterable[str] = (), focus: Iterable[str] = ()) -> List[Dict[str, Any]]:
+    """Report threats on these elements/dataflows: those on a ``focus`` element (the
+    scenario's targets) first, then those sharing an ATT&CK technique, then by score."""
+    techs = {_base_technique(t) for t in technique_ids if t}
+    focus = set(focus)
+    seen: Dict[str, Dict[str, Any]] = {}
+    for name in names:
+        for ref in index.get(str(name), []):
+            seen.setdefault(ref["id"], ref)
+    return sorted(seen.values(),
+                  key=lambda r: (r["target"] not in focus, not (techs & set(r["techniques"])),
+                                 -r["score"], r["id"]))
+
+
+def threat_summary(refs: List[Dict[str, Any]]) -> Dict[str, Any]:
+    by_level = {lvl: sum(1 for r in refs if r["level"] == lvl) for lvl in _THREAT_LEVELS}
+    top = next((lvl for lvl in _THREAT_LEVELS if by_level[lvl]), "")
+    return {"total": len(refs), "by_level": by_level, "max_level": top}
+
+
+def threat_consistency(ebios_level: str, summary: Dict[str, Any]) -> str:
+    """Cross-check of an EBIOS risk level with the severity of the report threats on its paths.
+
+    ``ebios_lower``: risk rated acceptable while a CRITICAL threat sits on its paths
+    (feared event of low severity, or unlikely path: worth a second look).
+    ``ebios_higher``: risk rated unacceptable while no threat on its paths is above
+    MEDIUM (the danger comes from the chain, not from one element).
+    """
+    if not summary.get("total"):
+        return "no_threats"
+    top = summary.get("max_level", "")
+    if ebios_level == "low" and top == "CRITICAL":
+        return "ebios_lower"
+    if ebios_level == "high" and top in ("MEDIUM", "LOW"):
+        return "ebios_higher"
+    return "aligned"
+
+
 def build_ebios_rm(
     threat_model: Any,
     scenarios: List[Any],
     context: Dict[str, Any],
-    lang: str = "fr",
+    lang: str = "en",
     hop_techniques: int = 3,
     measures: int = 3,
+    threats: Optional[List[Dict[str, Any]]] = None,
+    step_threats: int = 5,
 ) -> Dict[str, Any]:
-    """Return the five EBIOS RM workshops as a JSON-serialisable dict."""
-    lang = lang if lang in LABELS else "fr"
+    """Return the five EBIOS RM workshops as a JSON-serialisable dict.
+
+    ``threats`` is the threat list of the main report (with ``T-0001`` ids); when
+    given, supporting assets, attack steps and risks point at those threats.
+    """
+    lang = lang if lang in LABELS else "en"
+    index = threat_index(threats)
+    referenced: Dict[str, Dict[str, Any]] = {}
     labels = LABELS[lang]
     context = context or {}
     scenarios = [s for s in (scenarios or []) if getattr(s, "hops", None)]
@@ -671,7 +777,7 @@ def build_ebios_rm(
         "missions": missions,
         "sector": " ".join(str(context.get("sector", "")).split()),
         "business_values": _business_values(context, events, objectives),
-        "supporting_assets": _supporting_assets(threat_model),
+        "supporting_assets": _supporting_assets(threat_model, index),
         "feared_events": events,
         "security_baseline": [{"reference": " ".join(str(r).split()), "status": labels["baseline_status"]}
                               for r in context.get("compliance_requirements") or []],
@@ -748,7 +854,13 @@ def build_ebios_rm(
         for idx, hop in enumerate(s.hops):
             techs = _hop_techniques(hop, hop_techniques)
             position = "single" if last == 0 else ("entry" if idx == 0 else ("target" if idx == last else "intermediate"))
+            step_refs = linked_threats(index, [hop.asset_name] + ([hop.dataflow_name] if hop.dataflow_name else []),
+                                       [t.id for t in techs])
+            for r in step_refs[:step_threats]:
+                referenced[r["id"]] = r
             steps.append({
+                "threats": [r["id"] for r in step_refs[:step_threats]],
+                "threats_total": len(step_refs),
                 "asset": hop.asset_name,
                 "position": position,
                 "dataflow": hop.dataflow_name,
@@ -852,6 +964,12 @@ def build_ebios_rm(
         techs = [t["id"] for so in operational if so["strategic"] == ss["id"]
                  for step in so["steps"] for t in step["techniques"]]
         level, residual = risk_level(g, v, thresholds), risk_level(g, rv, thresholds)
+        names = {n for so in operational if so["strategic"] == ss["id"]
+                 for step in so["steps"] for n in (step["asset"], step["dataflow"]) if n}
+        risk_refs = linked_threats(index, sorted(names), techs, focus=ss["targets"])
+        summary = threat_summary(risk_refs)
+        for r in risk_refs[:step_threats]:
+            referenced[r["id"]] = r
         risk = {
             "id": f"R{i:02d}",
             "strategic": ss["id"],
@@ -867,6 +985,9 @@ def build_ebios_rm(
             "paths": len(ss["operational"]),
             "paths_cut": len(ss["operational"]) - len(remaining),
             "countermeasures": _countermeasures(dict.fromkeys(techs)),
+            "threats": [r["id"] for r in risk_refs[:step_threats]],
+            "threat_summary": summary,
+            "consistency": threat_consistency(level, summary) if index else "",
         }
         risks.append(risk)
         grid[(g, v)].append(risk["id"])
@@ -909,4 +1030,6 @@ def build_ebios_rm(
         "workshop3": {"stakeholders": stakeholders, "strategic_scenarios": strategic},
         "workshop4": {"operational_scenarios": operational},
         "workshop5": workshop5,
+        "threats": {tid: referenced[tid] for tid in sorted(referenced)},
+        "threats_linked": bool(index),
     }

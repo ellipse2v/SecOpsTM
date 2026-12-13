@@ -493,3 +493,123 @@ def test_missing_ai_sections_explain_why():
     reasons = [m["reason"] for m in gen._missing_ai_sections(tm, [{}], {}, [])]
     assert reasons[0].startswith("the LLM returned no briefing") and reasons[1].startswith("no GDAF attack paths")
     assert gen._missing_ai_sections(tm, [{}], {"posture_score": 5}, ["x"]) == []
+
+
+# ── feedback round 2: link with the main report's threats, matrices, language ─
+
+from threat_analysis.core.ebios_rm import (  # noqa: E402
+    linked_threats,
+    threat_consistency,
+    threat_index,
+    threat_summary,
+)
+
+
+def report_threat(tid, target, level, score, techniques=()):
+    return {"id": tid, "target": target, "stride_category": "Tampering", "description": f"threat on {target}",
+            "severity": {"level": level, "score": score},
+            "mitre_techniques": [{"id": t, "name": t} for t in techniques]}
+
+
+REPORT_THREATS = [
+    report_threat("T-0001", "Web", "CRITICAL", 9.5, ["T1190"]),
+    report_threat("T-0002", "Web", "HIGH", 8.0, ["T1110"]),
+    report_threat("T-0003", "DB", "MEDIUM", 5.0, ["T1005.001"]),
+    report_threat("T-0004", "f2", "LOW", 2.0),
+    {"target": "Web", "description": "no id: not linkable"},
+]
+
+
+def test_threat_index_keeps_only_threats_with_a_report_id():
+    index = threat_index(REPORT_THREATS)
+    assert sorted(index) == ["DB", "Web", "f2"]
+    assert [r["id"] for r in index["Web"]] == ["T-0001", "T-0002"]
+    assert index["DB"][0]["techniques"] == ["T1005"]
+
+
+def test_linked_threats_put_shared_techniques_first_then_score():
+    index = threat_index(REPORT_THREATS)
+    assert [r["id"] for r in linked_threats(index, ["Web"], ["T1110"])] == ["T-0002", "T-0001"]
+    assert [r["id"] for r in linked_threats(index, ["Web", "DB"], ["T1005.002"])] == ["T-0003", "T-0001", "T-0002"]
+    assert linked_threats(index, ["Nowhere"]) == []
+
+
+@pytest.mark.parametrize("ebios,levels,expected", [
+    ("low", ["CRITICAL"], "ebios_lower"),
+    ("low", ["HIGH"], "aligned"),
+    ("high", ["MEDIUM", "LOW"], "ebios_higher"),
+    ("high", ["HIGH"], "aligned"),
+    ("medium", ["CRITICAL"], "aligned"),
+    ("high", [], "no_threats"),
+])
+def test_threat_consistency(ebios, levels, expected):
+    refs = [{"level": lvl} for lvl in levels]
+    assert threat_consistency(ebios, threat_summary(refs)) == expected
+
+
+def test_build_links_steps_assets_and_risks_to_report_threats():
+    tm, paths = web_model_and_paths()
+    data = build_ebios_rm(tm, paths, CONTEXT, threats=REPORT_THREATS)
+    assert data["threats_linked"] and data["lang"] == "en"
+    web = next(a for a in data["workshop1"]["supporting_assets"] if a["name"] == "Web")
+    assert (web["threats"], web["threats_max_level"]) == (2, "CRITICAL")
+    first = next(o for o in data["workshop4"]["operational_scenarios"] if o["gdaf_id"] == "S1")
+    assert first["steps"][0]["threats"] == ["T-0001", "T-0002"]  # T1190 used on Web
+    assert first["steps"][1]["threats"] == ["T-0004"]  # threat on the dataflow f2
+    risk = next(r for r in data["workshop5"]["risks"] if "T-0003" in r["threats"])
+    assert risk["threat_summary"]["max_level"] == "CRITICAL" and risk["consistency"]
+    assert set(data["threats"]) == {"T-0001", "T-0002", "T-0003", "T-0004"}
+
+
+def test_build_without_report_threats_has_no_links():
+    tm, paths = web_model_and_paths()
+    data = build_ebios_rm(tm, paths, CONTEXT)
+    assert not data["threats_linked"] and data["threats"] == {}
+    assert all(r["consistency"] == "" for r in data["workshop5"]["risks"])
+
+
+def test_written_study_links_to_the_main_report(tmp_path):
+    from openpyxl import load_workbook
+
+    tm, paths = web_model_and_paths()
+    tm.gdaf_scenarios, tm.gdaf_context = paths, CONTEXT
+    tm._report_all_detailed_threats = REPORT_THREATS
+    (tmp_path / "stride_mitre_report_2026.html").write_text("report", encoding="utf-8")
+    out = compliance_report.write_ebios_rm(tm, tmp_path)
+    html = Path(out["html"]).read_text(encoding="utf-8")
+    assert 'href="../stride_mitre_report_2026.html#T-0001"' in html
+    assert "Workshop 5" in html and "does not repeat the risk matrix of the main report" in html
+    assert json.loads(Path(out["json"]).read_text(encoding="utf-8"))["threat_report"] == "../stride_mitre_report_2026.html"
+    ws = load_workbook(out["xlsx"])["W5 Risks"]
+    assert [c.value for c in ws[1]][-3:] == ["Report threats", "Max threat severity", "Consistency"]
+
+
+def test_written_study_without_main_report_shows_ids_without_links(tmp_path):
+    tm, paths = web_model_and_paths()
+    tm.gdaf_scenarios, tm.gdaf_context = paths, CONTEXT
+    tm._report_all_detailed_threats = REPORT_THREATS
+    html = Path(compliance_report.write_ebios_rm(tm, tmp_path)["html"]).read_text(encoding="utf-8")
+    assert '<span class="thr sev-critical"' in html and "#T-0001" not in html
+
+
+def test_english_is_the_default_language():
+    from threat_analysis.__main__ import CustomArgumentParser
+
+    with patch.object(sys, "argv", ["secopstm", "--ebios-rm"]):
+        args, _ = CustomArgumentParser({}).parse_args()
+    assert args.compliance_lang == "en"
+
+
+def test_main_report_rows_carry_the_threat_id_anchor():
+    template = (REPO / "threat_analysis" / "templates" / "report_template.html").read_text(encoding="utf-8")
+    assert '{% if threat.id %}id="{{ threat.id }}" {% endif %}class="threat-' in template
+    assert "function showThreatFromHash()" in template and 'data-tab="{{ category }}"' in template
+
+
+def test_risk_threats_start_with_the_scenario_targets():
+    index = threat_index(REPORT_THREATS)
+    assert [r["id"] for r in linked_threats(index, ["Web", "DB"], focus=["DB"])][0] == "T-0003"
+    tm, paths = web_model_and_paths()
+    risks = build_ebios_rm(tm, paths, CONTEXT, threats=REPORT_THREATS)["workshop5"]["risks"]
+    db_risk = next(r for r in risks if "T-0003" in r["threats"])
+    assert db_risk["threats"][0] == "T-0003"
