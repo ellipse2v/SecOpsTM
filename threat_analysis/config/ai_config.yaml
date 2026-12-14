@@ -155,7 +155,8 @@ threat_generation:
   fallback_to_traditional: true
   # system:    the LLM reads the whole architecture and the rule threats, proposes only what
   #            the rules miss, and a second call judges each proposal. 2 calls per model.
-  #            The RAG pass is skipped.
+  #            The RAG pass runs before it when rag.with_system_review is true (the default):
+  #            its threats come from retrieved procedures and incidents, not from the review.
   # component: the former mode, one call per batch of components. More and weaker threats.
   ai_scope: "system"
   # Threats the system review may add to a model: the best of 8 proposals that the reviewer
@@ -238,6 +239,9 @@ rag:
   top_k_examples: 5            # passages for the whole-model query (per_element_queries: false)
   # One retrieval query per server, actor and protocol dataflow instead of one for the
   # whole model: brings back procedures and incidents about each element.
+  # Also run the RAG pass when threat_generation.ai_scope is "system". Off = the system
+  # review alone, as before December 2026.
+  with_system_review: true
   per_element_queries: true
   top_k_per_element: 3
   max_documents: 15            # passages sent to the LLM after merging

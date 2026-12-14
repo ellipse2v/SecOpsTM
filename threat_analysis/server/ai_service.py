@@ -611,7 +611,10 @@ class AIService:
         # aborting the per-component enrichment below, which is the main value driver.
         gen_cfg = self.ai_config.get("threat_generation", {}) or {}
         system_scope = gen_cfg.get("ai_scope", "component") == "system"
-        if self.ai_online and self.rag_generator and not system_scope:
+        # In system scope the RAG pass used to be skipped, so a built vector store was
+        # loaded and never queried. It now runs unless rag.with_system_review is false.
+        rag_in_system = bool(self.ai_config.get("rag", {}).get("with_system_review", True))
+        if self.ai_online and self.rag_generator and (not system_scope or rag_in_system):
             try:
                 system_rag_threats = await self._generate_rag_threats(threat_model)
             except Exception as exc:

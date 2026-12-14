@@ -185,6 +185,8 @@ their own answers. The list is `HOLDOUT_TERMS` in `threat_analysis/ai_engine/rag
 
 Retrieval runs one query per server, actor and protocol dataflow (`rag.per_element_queries`,
 `rag.top_k_per_element`, `rag.max_documents` in `config/ai_config.yaml`).
+With `threat_generation.ai_scope: "system"` (the default) the RAG pass runs before the system
+review; `rag.with_system_review: false` skips it, as before December 2026.
 
 ---
 
