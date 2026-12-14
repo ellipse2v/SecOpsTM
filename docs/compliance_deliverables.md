@@ -23,6 +23,35 @@ template declares everything below and serves as an example.
 
 ## EBIOS RM
 
+### What SecOpsTM automates, and what it does not
+
+SecOpsTM **automates workshops 3 to 5**. It does **not** replace workshop 1 with the business
+owners.
+
+- **Workshops 1 and 2 are not computed.** Business values, feared events, their severity and
+  DICT criteria, risk origins and their target objectives are read from the context YAML. The
+  GDAF attack paths start from those same objectives, so these two workshops only repeat what
+  someone wrote. They mean something only when that someone held the workshop with the
+  business owners (operations, management, the system owner), as the ANSSI method asks.
+- **Workshops 3 to 5 are computed from the technical model.** That covers the strategic and
+  operational scenarios (the GDAF paths through the declared architecture), their likelihood,
+  the treatment plan and the residual risk. In a study done by hand this is the long and most
+  subjective part. It is also where the study confronts the business risk with the
+  architecture: a serious feared event that no path reaches, or an easy path to an event rated
+  minor.
+
+The report says this at the top, tags each workshop "from the context" or "computed from the
+model", and warns while workshop 1 is not validated. Once the business owners have agreed with
+the business values and feared events, record it in the context YAML:
+
+```yaml
+ebios_rm:
+  business_validation:
+    by: "Head of grid operations"   # required: who validated workshop 1
+    date: "2026-11-02"              # optional
+    note: "Workshop of 2 November"  # optional
+```
+
 | Workshop | Filled from |
 |----------|-------------|
 | 1. Scope and security baseline | `system_description`, `business_values` (information or process), the model's servers and data (supporting assets), `feared_events` with their DICT criteria and severity, `compliance_requirements` |

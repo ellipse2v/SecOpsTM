@@ -253,3 +253,25 @@ def test_phishing_edge_only_when_the_model_draws_no_way_to_the_device(tmp_path, 
     assert [e["target"] for e in phishing] == ["Workstation"]
     chains = [s for s in engine.run() if s.credential_chain]
     assert chains and [h.asset_name for h in chains[0].hops] == ["Workstation", "VPN", "SCADA"]
+
+
+# ── Workshop 1 is declared, workshops 3-5 are computed ───────────────────────
+
+def test_business_validation_is_read_from_the_context_and_shown(tmp_path):
+    from threat_analysis.generation import compliance_report as cr
+    paths = [_scenario("S1", [_hop("VPN", "T1078", "Internet-to-VPN"), _hop("SCADA", "T0855", "VPN-to-SCADA")])]
+    data = build_ebios_rm(tm(), paths, CTX, threats=THREATS)
+    assert data["business_validation"]["validated"] is False
+    html = cr._env().get_template("ebios_rm_report.html").render(d=data, phases=cr.PHASES, graphs={})
+    assert "Workshop 1 not validated by the business owners." in html
+    assert "What SecOpsTM automates" in html and "computed from the model" in html
+    ctx = dict(CTX, ebios_rm={"business_validation": {"by": "Head of operations", "date": "2026-11-02"}})
+    data = build_ebios_rm(tm(), paths, ctx, threats=THREATS)
+    assert data["business_validation"] == {"validated": True, "by": "Head of operations",
+                                           "date": "2026-11-02", "note": ""}
+    html = cr._env().get_template("ebios_rm_report.html").render(d=data, phases=cr.PHASES, graphs={})
+    assert "validated with the business owners by Head of operations on 2026-11-02" in html
+    assert "not validated" not in html
+    # A validation with no name does not count
+    ctx = dict(CTX, ebios_rm={"business_validation": {"date": "2026-11-02"}})
+    assert build_ebios_rm(tm(), paths, ctx)["business_validation"]["validated"] is False

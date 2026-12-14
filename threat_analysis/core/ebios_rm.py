@@ -826,6 +826,21 @@ def threat_measures(index: Dict[str, List[Dict[str, Any]]], names: Iterable[str]
     return out
 
 
+def business_validation(ebios_cfg: Dict[str, Any]) -> Dict[str, Any]:
+    """Who validated workshop 1 with the business owners, from ``ebios_rm: business_validation``.
+
+    ``business_validation: {by: "Head of operations", date: "2026-11-02"}`` (``note`` optional).
+    Anything else, or nothing, means not validated.
+    """
+    raw = ebios_cfg.get("business_validation")
+    if not isinstance(raw, dict) or not str(raw.get("by", "") or "").strip():
+        return {"validated": False, "by": "", "date": "", "note": ""}
+    return {"validated": True,
+            "by": " ".join(str(raw.get("by", "")).split()),
+            "date": " ".join(str(raw.get("date", "") or "").split()),
+            "note": " ".join(str(raw.get("note", "") or "").split())}
+
+
 def build_ebios_rm(
     threat_model: Any,
     scenarios: List[Any],
@@ -1184,6 +1199,10 @@ def build_ebios_rm(
             "nature": [v["id"] for v in workshop1["business_values"] if v["nature_source"] == "estimated"],
             "stakeholders": any(st["source"] == "estimated" for st in stakeholders),
         },
+        # SecOpsTM computes workshops 3 to 5 from the model. Workshops 1 and 2 (business
+        # values, feared events and their severity, risk origins) come from the context
+        # YAML: they mean something only once the business owners agreed with them.
+        "business_validation": business_validation(ebios_cfg),
         "workshop1": workshop1,
         "workshop2": {"risk_origins": risk_origins},
         "workshop3": {"stakeholders": stakeholders, "strategic_scenarios": strategic},
