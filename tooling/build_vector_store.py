@@ -12,140 +12,168 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-import os
+
+"""Build the RAG vector store: ATT&CK procedures, CAPEC and real incident reports.
+
+    python tooling/build_vector_store.py                  # every source
+    python tooling/build_vector_store.py --offline        # bundled data only
+    python tooling/build_vector_store.py --reports-dir ~/my-dfir-reports
+
+Sources and their licences: threat_analysis/ai_engine/rag_corpus.py. The incidents
+SecOpsTM is benchmarked on are held out (rag_corpus.HOLDOUT_TERMS). The store goes to
+~/.secopstm/vector_store (or --out), the place RAGThreatGenerator reads first, with a
+manifest.json that counts the documents per source and the held-out ones.
+"""
+
+import argparse
+import json
 import logging
-# from langchain_community.document_loaders import ( # Removed for lazy loading
-#     CSVLoader,
-#     JSONLoader,
-#     UnstructuredExcelLoader,
-#     UnstructuredXMLLoader,
-#     DirectoryLoader,
-#     TextLoader,
-# )
-# from langchain_text_splitters import RecursiveCharacterTextSplitter # Removed for lazy loading
-# from langchain_huggingface import HuggingFaceEmbeddings # Removed for lazy loading
-# from langchain_community.vectorstores import Chroma # Removed for lazy loading
-# from langchain_core.documents import Document # Removed for lazy loading
+import os
+import subprocess
+import sys
+import time
+import urllib.request
+from collections import Counter
+from pathlib import Path
 
-# Désactiver la télémétrie Chroma
+REPO_ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(REPO_ROOT))
+
+from threat_analysis.ai_engine import rag_corpus  # noqa: E402
+
 os.environ["ANONYMIZED_TELEMETRY"] = "False"
+logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s")
+logger = logging.getLogger("build_vector_store")
 
-logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
+DATA_DIR = REPO_ROOT / "threat_analysis" / "external_data"
+CACHE_DIR = Path.home() / ".secopstm" / "rag_sources"
+DEFAULT_OUT = Path.home() / ".secopstm" / "vector_store"
+COLLECTION = "langchain"  # the name RAGThreatGenerator opens
 
-# Define paths
-DATA_SOURCE_DIR = "threat_analysis/external_data"
-VECTOR_STORE_DIR = "threat_analysis/vector_store"
+ATTACK_FLOW_REPO = "https://github.com/center-for-threat-informed-defense/attack-flow.git"
+CISA_FEED = "https://www.cisa.gov/cybersecurity-advisories/cybersecurity-advisories.xml"
+CERTFR_FEED = "https://www.cert.ssi.gouv.fr/cti/feed/"
+SOURCES = ("attack", "capec", "attack_flow", "cisa", "certfr")
 
-# Ensure the vector store directory exists
-os.makedirs(VECTOR_STORE_DIR, exist_ok=True)
+NOTICE = """# SecOpsTM RAG vector store: sources
 
-def load_documents():
-    """Load documents from the data source directory using various loaders."""
-    # Lazy imports for document loaders
-    from langchain_community.document_loaders import (
-        CSVLoader,
-        JSONLoader,
-        UnstructuredExcelLoader,
-        UnstructuredXMLLoader,
-        DirectoryLoader,
-        TextLoader,
-    )
-    from langchain_core.documents import Document # Need Document here for type hinting if doc is used
-    
-    documents = []
-    
-    # Loader for JSONL files in cve2capec
-    jsonl_loader = DirectoryLoader(
-        os.path.join(DATA_SOURCE_DIR, "cve2capec"),
-        glob="**/*.jsonl",
-        loader_cls=TextLoader, # Reads JSONL as plain text lines
-        show_progress=True,
-        use_multithreading=True
-    )
-    documents.extend(jsonl_loader.load())
+- MITRE ATT&CK (Enterprise, ICS): (c) The MITRE Corporation, https://attack.mitre.org/resources/legal-and-branding/terms-of-use/
+- MITRE CAPEC: (c) The MITRE Corporation, https://capec.mitre.org/about/termsofuse.html
+- Attack Flow corpus: (c) MITRE Engenuity Center for Threat-Informed Defense, Apache License 2.0,
+  https://github.com/center-for-threat-informed-defense/attack-flow
+- CISA Cybersecurity Advisories: US government work, https://www.cisa.gov/cybersecurity-advisories
+- CERT-FR threat reports: (c) ANSSI / CERT-FR, Licence Ouverte 2.0 (Etalab), https://www.cert.ssi.gouv.fr/cti/
+- Passages are shortened and cleaned; each one keeps the URL of its source in its metadata.
+- Incidents used as SecOpsTM benchmarks are held out (manifest.json, holdout_terms).
+"""
 
-    # Load other file types from the root data directory
-    file_loaders = {
-        ".csv": CSVLoader,
-        ".json": JSONLoader,
-        ".xlsx": UnstructuredExcelLoader,
-        ".xml": UnstructuredXMLLoader,
-    }
 
-    files_in_dir = os.listdir(DATA_SOURCE_DIR)
-    for file_name in files_in_dir:
-        file_path = os.path.join(DATA_SOURCE_DIR, file_name)
-        if os.path.isfile(file_path):
-            ext = os.path.splitext(file_name)[1]
-            loader_class = file_loaders.get(ext)
-            if loader_class:
-                try:
-                    logging.info(f"Loading {file_name} with {loader_class.__name__}")
-                    if file_name == 'enterprise-attack.json':
-                        # This file is large and complex. We extract specific fields to create meaningful documents.
-                        loader = JSONLoader(file_path, jq_schema='.objects[] | select(.type != "relationship") | .name + ": " + .description', text_content=True)
-                    elif ext == '.json':
-                        # For other JSONs, convert the entire structure to string representation
-                        loader = JSONLoader(file_path, jq_schema='.', text_content=False)
-                    else:
-                        loader = loader_class(file_path)
+def fetch(url: str, timeout: int = 30) -> str:
+    req = urllib.request.Request(url, headers={"User-Agent": "secopstm-rag-builder"})
+    with urllib.request.urlopen(req, timeout=timeout) as resp:  # noqa: S310 (fixed https URLs)
+        return resp.read().decode("utf-8", errors="replace")
 
-                    loaded_docs = loader.load()
-                    documents.extend(loaded_docs)
-                except Exception as e:
-                    logging.error(f"Failed to load {file_name}: {e}")
-    
-    # Filter out empty or whitespace-only documents
-    initial_count = len(documents)
-    filtered_documents = [doc for doc in documents if isinstance(doc, Document) and doc.page_content and doc.page_content.strip()]
-    logging.info(f"Filtered out {initial_count - len(filtered_documents)} empty or whitespace-only documents.")
 
-    return filtered_documents
+def attack_flow_corpus(offline: bool) -> Path:
+    """Shallow clone (or update) of the Attack Flow repository, for its corpus/ folder."""
+    repo = CACHE_DIR / "attack-flow"
+    if not offline:
+        if (repo / ".git").exists():
+            subprocess.run(["git", "-C", str(repo), "pull", "-q", "--ff-only"], check=False)
+        else:
+            repo.parent.mkdir(parents=True, exist_ok=True)
+            subprocess.run(["git", "clone", "-q", "--depth", "1", ATTACK_FLOW_REPO, str(repo)], check=False)
+    return repo / "corpus"
 
-def main():
-    """Main function to build the vector store."""
-    logging.info("Starting vector store build process...")
 
-    # Lazy imports for main function
-    from langchain_text_splitters import RecursiveCharacterTextSplitter
-    from langchain_chroma import Chroma # Use langchain_chroma for Chroma
-    from threat_analysis.ai_engine.embedding_factory import get_embeddings
+def collect(sources, offline: bool, reports_dir):
+    gens = []
+    if "attack" in sources:
+        gens.append(rag_corpus.attack_documents(DATA_DIR / "enterprise-attack.json", "enterprise"))
+        gens.append(rag_corpus.attack_documents(DATA_DIR / "ics-attack.json", "ics"))
+    if "capec" in sources:
+        gens.append(rag_corpus.capec_documents(DATA_DIR / "CAPEC_VIEW_ATT&CK_Related_Patterns.csv"))
+    if "attack_flow" in sources:
+        corpus = attack_flow_corpus(offline)
+        if corpus.is_dir():
+            gens.append(rag_corpus.attack_flow_documents(corpus))
+        else:
+            logger.warning("Attack Flow corpus unavailable at %s: skipped.", corpus)
+    if not offline and "cisa" in sources:
+        # Cybersecurity Advisories (AAxx-xxx) describe adversary TTPs; ICS advisories
+        # are vulnerability notices and add nothing a CVE feed does not.
+        gens.append(rag_corpus.rss_report_documents(CISA_FEED, "cisa", fetch))
+    if not offline and "certfr" in sources:
+        gens.append(rag_corpus.rss_report_documents(CERTFR_FEED, "certfr", fetch))
+    if reports_dir:
+        gens.append(rag_corpus.local_report_documents(Path(reports_dir).expanduser()))
+    held: dict = {}
+    docs = []
+    for gen in gens:
+        docs.extend(rag_corpus.filter_holdout(gen, held))
+    return docs, held
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--out", default=str(DEFAULT_OUT), help="vector store folder (default %(default)s)")
+    ap.add_argument("--sources", default=",".join(SOURCES), help="comma-separated subset of " + ",".join(SOURCES))
+    ap.add_argument("--offline", action="store_true", help="no network: bundled ATT&CK/CAPEC and cached flows only")
+    ap.add_argument("--reports-dir", help="folder of your own .md/.txt incident reports to add")
+    ap.add_argument("--ai-config", default=str(REPO_ROOT / "config" / "ai_config.yaml"))
+    ap.add_argument("--batch", type=int, default=256)
+    args = ap.parse_args(argv)
+
+    import chromadb
     import yaml
+    from chromadb.config import Settings
+    from threat_analysis.ai_engine.embedding_factory import get_embeddings
 
-    # Load ai_config
-    ai_config_path = "config/ai_config.yaml"
-    with open(ai_config_path, 'r', encoding='utf-8') as f:
-        ai_config = yaml.safe_load(f)
+    sources = {s.strip() for s in args.sources.split(",") if s.strip()}
+    docs, held = collect(sources, args.offline, args.reports_dir)
+    if not docs:
+        logger.error("No documents collected.")
+        return 1
+    per_source = Counter(d.source for d in docs)
+    logger.info("%d documents: %s; held out: %s", len(docs), dict(per_source), held)
 
-    # 1. Load and filter documents
-    logging.info(f"Loading and filtering documents from {DATA_SOURCE_DIR}...")
-    documents = load_documents()
-    if not documents:
-        logging.warning("No documents loaded after filtering. Exiting.")
-        return
-    logging.info(f"Loaded {len(documents)} valid documents.")
-
-    # 2. Split documents into chunks
-    logging.info("Splitting documents into chunks...")
-    text_splitter = RecursiveCharacterTextSplitter(chunk_size=1000, chunk_overlap=200)
-    texts = text_splitter.split_documents(documents)
-    logging.info(f"Split documents into {len(texts)} chunks.")
-
-    # 3. Create embeddings
-    logging.info("Creating embeddings...")
+    ai_config = yaml.safe_load(Path(args.ai_config).read_text(encoding="utf-8")) or {}
     embeddings = get_embeddings(ai_config)
 
-    # 4. Create and persist the vector store
-    logging.info(f"Creating and persisting Chroma vector store at '{VECTOR_STORE_DIR}'...")
+    out = Path(args.out).expanduser()
+    out.mkdir(parents=True, exist_ok=True)
+    client = chromadb.PersistentClient(path=str(out), settings=Settings(anonymized_telemetry=False))
+    try:
+        client.delete_collection(COLLECTION)
+    except Exception:
+        pass
+    coll = client.create_collection(COLLECTION, metadata={"hnsw:space": "cosine"})
+    t0 = time.monotonic()
+    for i in range(0, len(docs), args.batch):
+        batch = docs[i:i + args.batch]
+        coll.add(
+            ids=[d.id for d in batch],
+            documents=[d.text for d in batch],
+            metadatas=[d.metadata() for d in batch],
+            embeddings=embeddings.embed_documents([d.text for d in batch]),
+        )
+        if (i // args.batch) % 10 == 0:
+            logger.info("  %d/%d embedded (%.0fs)", i + len(batch), len(docs), time.monotonic() - t0)
 
-    vector_store = Chroma.from_documents(
-        documents=texts,
-        embedding=embeddings,
-        persist_directory=VECTOR_STORE_DIR
-    )
-    
-    logging.info("Vector store build process completed successfully.")
-    logging.info(f"Total vectors in store: {vector_store._collection.count()}")
+    manifest = {
+        "built": time.strftime("%Y-%m-%dT%H:%M:%S"),
+        "embedding": ai_config.get("embedding", {}),
+        "documents": len(docs),
+        "per_source": dict(per_source),
+        "held_out_dropped": held,
+        "holdout_terms": list(rag_corpus.HOLDOUT_TERMS),
+        "holdout_attack_ids": sorted(rag_corpus.HOLDOUT_ATTACK_IDS),
+    }
+    (out / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+    (out / "NOTICE.md").write_text(NOTICE, encoding="utf-8")
+    logger.info("Vector store at %s: %d documents (%.0fs).", out, coll.count(), time.monotonic() - t0)
+    return 0
+
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
