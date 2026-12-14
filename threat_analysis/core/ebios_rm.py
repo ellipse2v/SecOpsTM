@@ -27,7 +27,10 @@ rather than declared:
 4. Operational scenarios: the GDAF paths, their techniques sorted into the EBIOS
    attack sequence (know, get in, find, exploit), and a likelihood V1 to V4.
 5. Risk treatment: the severity x likelihood map, the measures that cut the most
-   paths (choke points) with D3FEND countermeasures, and the residual risk.
+   paths (choke points) with the report's own measures for the threats on them and
+   D3FEND countermeasures (config/treatment_priorities.yaml puts first the one that
+   removes the technique's precondition, e.g. MFA for valid accounts), recovery
+   measures for availability feared events of severity G3-G4, and the residual risk.
 
 Feared events are declared in the GDAF context YAML, never in model.md::
 
@@ -52,7 +55,11 @@ from __future__ import annotations
 import datetime
 import re
 from collections import defaultdict
+from functools import lru_cache
+from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Tuple
+
+import yaml
 
 from threat_analysis.core import d3fend_mapping
 from threat_analysis.core.choke_points import greedy_fixes, _route
@@ -72,11 +79,15 @@ LABELS: Dict[str, Dict[str, Any]] = {
         "criteria": {"D": "Disponibilité", "I": "Intégrité", "C": "Confidentialité", "T": "Traçabilité"},
         "effort": {"low": "Faible", "medium": "Moyenne", "high": "Élevée"},
         "priority": {"quick_win": "Quick win", "major": "Projet structurant",
-                     "complement": "Complément", "reconsider": "À reconsidérer"},
+                     "complement": "Complément", "recover": "Reprise", "reconsider": "À reconsidérer"},
+        "measure_source": {"threat": "Mesure du rapport", "d3fend": "D3FEND", "recover": "Reprise (D3FEND)"},
         "zone": {"danger": "Danger", "control": "Contrôle", "watch": "Veille"},
         "consistency": {"aligned": "Cohérent", "ebios_lower": "À revoir : menace CRITICAL sur un risque acceptable",
                         "ebios_higher": "À revoir : risque inacceptable sans menace au-dessus de MEDIUM",
-                        "no_threats": "Aucune menace du rapport sur ces chemins", "": ""},
+                        "no_threats": "Aucune menace du rapport sur ces chemins",
+                        "legitimate_access": "À revoir : risque jugé acceptable alors que la source de risque "
+                                             "entre avec un compte légitime",
+                        "": ""},
         "baseline_status": "à évaluer",
         "severity_def": {
             4: "Incapacité d'assurer tout ou partie de l'activité, impacts graves possibles sur la sécurité "
@@ -112,11 +123,15 @@ LABELS: Dict[str, Dict[str, Any]] = {
         "criteria": {"D": "Availability", "I": "Integrity", "C": "Confidentiality", "T": "Traceability"},
         "effort": {"low": "Low", "medium": "Medium", "high": "High"},
         "priority": {"quick_win": "Quick win", "major": "Major project",
-                     "complement": "Complement", "reconsider": "Reconsider"},
+                     "complement": "Complement", "recover": "Recovery", "reconsider": "Reconsider"},
+        "measure_source": {"threat": "Report measure", "d3fend": "D3FEND", "recover": "Recovery (D3FEND)"},
         "zone": {"danger": "Danger", "control": "Control", "watch": "Watch"},
         "consistency": {"aligned": "Consistent", "ebios_lower": "Review: CRITICAL threat on an acceptable risk",
                         "ebios_higher": "Review: unacceptable risk with no threat above MEDIUM",
-                        "no_threats": "No report threat on these paths", "": ""},
+                        "no_threats": "No report threat on these paths",
+                        "legitimate_access": "Review: rated acceptable while the risk origin gets in "
+                                             "with a legitimate account",
+                        "": ""},
         "baseline_status": "to be assessed",
         "severity_def": {
             4: "Unable to carry out all or part of the activity, possible serious impact on the safety of "
@@ -510,7 +525,7 @@ def _stakeholders(context: Dict[str, Any], threat_model: Any, scenarios: List[An
 # Implementation effort of a D3FEND countermeasure: by id, then by D3FEND tactic.
 # Low = configuration on what exists; high = hardware or architecture change.
 _EFFORT_BY_ID = {
-    "D3-SPP": "low", "D3-SCP": "low", "D3-ACH": "low", "D3-CH": "low", "D3-ITF": "low", "D3-OTF": "low",
+    "D3-SPP": "low", "D3-SCP": "low", "D3-SU": "low", "D3-EF": "low", "D3-ACH": "low", "D3-CH": "low", "D3-ITF": "low", "D3-OTF": "low",
     "D3-HCI": "low", "D3-SWI": "low", "D3-AI": "low", "D3-NM": "low", "D3-ANET": "low", "D3-UAP": "low",
     "D3-LFP": "low", "D3-SU": "low", "D3-DTP": "low", "D3-RAC": "low", "D3-ANCI": "low",
     "D3-MFA": "medium", "D3-NI": "medium", "D3-BDI": "medium", "D3-EAL": "medium", "D3-MAN": "medium",
@@ -636,10 +651,54 @@ def _attack_ids_for(technique_id: str) -> List[str]:
     return sorted(a for a, sparta in table.items() if technique_id in (sparta or []))
 
 
+_PRIORITIES_FILE = Path(__file__).resolve().parent.parent / "config" / "treatment_priorities.yaml"
+
+
+@lru_cache(maxsize=1)
+def treatment_priorities() -> Dict[str, Any]:
+    """config/treatment_priorities.yaml: countermeasures that go first, recovery ones."""
+    try:
+        raw = yaml.safe_load(_PRIORITIES_FILE.read_text(encoding="utf-8")) or {}
+    except (OSError, yaml.YAMLError):
+        raw = {}
+    return {
+        "priority": {str(k).upper(): [str(c) for c in v or []]
+                     for k, v in (raw.get("priority_countermeasures") or {}).items()},
+        "recover": [str(c) for c in raw.get("recover_countermeasures") or []],
+    }
+
+
+def _priority_ids(technique_ids: Iterable[str]) -> List[str]:
+    table = treatment_priorities()["priority"]
+    out: List[str] = []
+    for tid in technique_ids:
+        tid = str(tid).upper()
+        for d3f in table.get(tid) or table.get(tid.split(".")[0]) or []:
+            if d3f not in out:
+                out.append(d3f)
+    return out
+
+
+def _cm(d3f_id: str) -> Optional[Dict[str, Any]]:
+    c = d3fend_mapping.countermeasure(d3f_id)
+    if not c:
+        return None
+    return {"id": c["id"], "name": c["name"], "tactic": c.get("tactic", ""), "url": c.get("url", "")}
+
+
 def _countermeasures(technique_ids: Iterable[str], limit: int = 3) -> List[Dict[str, Any]]:
+    """D3FEND countermeasures for these techniques: first those that remove a technique's
+    precondition (config/treatment_priorities.yaml), then those linked to the most of
+    the techniques."""
+    technique_ids = list(dict.fromkeys(technique_ids))
     attack = [a for t in technique_ids for a in _attack_ids_for(t)]
-    return [{"id": c["id"], "name": c["name"], "tactic": c.get("tactic", ""), "url": c.get("url", "")}
-            for c in d3fend_mapping.countermeasures_for_many(attack, limit=limit)]
+    picked = [c for c in (_cm(i) for i in _priority_ids(attack)) if c][:limit]
+    for c in d3fend_mapping.countermeasures_for_many(attack, limit=limit + len(picked)):
+        if len(picked) >= limit:
+            break
+        if all(p["id"] != c["id"] for p in picked):
+            picked.append({"id": c["id"], "name": c["name"], "tactic": c.get("tactic", ""), "url": c.get("url", "")})
+    return picked
 
 
 def _hop_techniques(hop: Any, n: int) -> List[Any]:
@@ -675,6 +734,8 @@ def _threat_ref(threat: Dict[str, Any]) -> Dict[str, Any]:
         "score": round(score, 1),
         "techniques": list(dict.fromkeys(techniques)),
         "description": " ".join(str(threat.get("description", "")).split())[:200],
+        "measures": [" ".join(str(m).split())[:300] for m in threat.get("mitigations") or []
+                     if isinstance(m, str) and m.strip()],
     }
 
 
@@ -731,6 +792,38 @@ def threat_consistency(ebios_level: str, summary: Dict[str, Any]) -> str:
     if ebios_level == "high" and top in ("MEDIUM", "LOW"):
         return "ebios_higher"
     return "aligned"
+
+
+_PLAN_LEVELS = ("CRITICAL", "HIGH")
+# A report measure that shortens an incident rather than prevents it
+_RECOVERY_WORDS = re.compile(
+    r"\b(restor\w*|recover\w*|backups?|offline|spares?|manual\w*|by hand|fallback|second (?:path|means)|"
+    r"rehears\w*|local (?:operation|operating|control)|break-glass|redundan\w*)\b", re.IGNORECASE)
+
+
+def threat_measures(index: Dict[str, List[Dict[str, Any]]], names: Iterable[str],
+                    limit: int = 3) -> List[Dict[str, Any]]:
+    """The report's own measures for the threats on these elements and dataflows.
+
+    HIGH and CRITICAL threats first (MEDIUM when there are none), by score. Each
+    measure keeps the threats it comes from, so the plan links to the report rows.
+    """
+    refs: Dict[str, Dict[str, Any]] = {}
+    for name in names:
+        for ref in index.get(str(name), []):
+            refs.setdefault(ref["id"], ref)
+    ranked = sorted(refs.values(), key=lambda r: (-r["score"], r["id"]))
+    chosen = [r for r in ranked if r["level"] in _PLAN_LEVELS] or [r for r in ranked if r["level"] == "MEDIUM"]
+    out: List[Dict[str, Any]] = []
+    for ref in chosen:
+        for text in ref.get("measures") or []:
+            same = next((m for m in out if m["name"].lower() == text.lower()), None)
+            if same:
+                same["threats"].append(ref["id"])
+                continue
+            if len(out) < limit:
+                out.append({"name": text, "threats": [ref["id"]], "level": ref["level"]})
+    return out
 
 
 def build_ebios_rm(
@@ -888,6 +981,8 @@ def build_ebios_rm(
             "path_score": round(float(s.path_score), 2),
             "path_probability": round(float(getattr(s, "path_probability", 0.0) or 0.0), 3),
             "detection_coverage": round(float(getattr(s, "detection_coverage", 0.0) or 0.0), 2),
+            # Credentials stolen on the way (phishing → device → login) rather than assumed
+            "credential_chain": bool(getattr(s, "credential_chain", False)),
         }
         operational.append(so)
         ss["operational"].append(so["id"])
@@ -919,23 +1014,34 @@ def build_ebios_rm(
     for fix in fixes:
         cut_here = []
         techs: List[str] = []
+        names = [fix["name"]]  # the element, and the flows that enter or leave it on the cut paths
         for s in scenarios:
             nodes, flows = _route(s)
             if (fix["kind"] == "node" and fix["name"] in nodes) or (fix["kind"] == "dataflow" and fix["name"] in flows):
                 cut_here.append(s.scenario_id)
-                for hop in s.hops:
+                for i, hop in enumerate(s.hops):
                     if (fix["kind"] == "node" and hop.asset_name == fix["name"]) or \
                        (fix["kind"] == "dataflow" and hop.dataflow_name == fix["name"]):
                         techs.extend(t.id for t in _hop_techniques(hop, hop_techniques))
+                        names += [n for n in (hop.dataflow_name, hop.asset_name) if n]
+                        if fix["kind"] == "node" and i + 1 < len(s.hops) and s.hops[i + 1].dataflow_name:
+                            names.append(s.hops[i + 1].dataflow_name)
         cut_ids.update(cut_here)
         segment = segments.get(fix["name"], "") if fix["kind"] == "node" else ""
         gain = round(fix["scenarios"] / len(scenarios), 3) if scenarios else 0.0
-        cms = _countermeasures(dict.fromkeys(techs))
+        cms = [dict(c, source="d3fend") for c in _countermeasures(dict.fromkeys(techs), limit=measures)]
+        # The report's measures for the threats on this element come first: they are
+        # written for the element ("MFA and a jump host for the VPN"), D3FEND is generic.
+        for m in reversed(threat_measures(index, dict.fromkeys(names), limit=measures)):
+            cms.insert(0, {"id": m["threats"][0], "name": m["name"], "tactic": "", "url": "",
+                           "source": "threat", "threats": m["threats"], "threat_level": m["level"]})
         for c in cms:
-            c["effort"] = measure_effort(c, segment, effort_overrides)
+            c["effort"] = measure_effort(c, segment, effort_overrides) if c["source"] == "d3fend" else "medium"
+            c["effort_estimated"] = c["source"] != "d3fend"
             c["effort_label"] = labels["effort"][c["effort"]]
             c["priority"] = priority_of(c["effort"], gain)
             c["priority_label"] = labels["priority"][c["priority"]]
+            c["source_label"] = labels["measure_source"][c["source"]]
         measure_rows.append({
             "kind": fix["kind"],
             "name": fix["name"],
@@ -945,12 +1051,58 @@ def build_ebios_rm(
             "cumulative_share": fix["cumulative_cut_share"],
             "countermeasures": cms,
         })
-    _order = {"quick_win": 0, "major": 1, "complement": 2, "reconsider": 3}
+    # Elements to treat for which neither the report nor D3FEND has a measure: an
+    # empty plan line would read as "nothing to do".
+    gaps = [m["name"] for m in measure_rows if not m["countermeasures"]]
+
+    # Recovery: availability feared events of severity G3-G4 can still happen through a
+    # path the model does not show; what shortens them is restoring their targets.
+    recover_rows = []
+    recover_targets: List[str] = []
+    for ss in strategic:
+        fe = fe_by_id.get(ss["feared_event"], {})
+        if ss["severity"] >= 3 and "D" in (fe.get("criteria") or ["D"]):
+            recover_targets += [t for t in ss["targets"] if t not in recover_targets]
+    restore = [c for c in (_cm(i) for i in treatment_priorities()["recover"]) if c]
+    for target in recover_targets:
+        # The report's own recovery measures for this element (offline images, spares,
+        # manual operation); the generic D3FEND restore ones only when it has none.
+        texts = []
+        for ref in sorted(index.get(target, []), key=lambda r: (-r["score"], r["id"])):
+            for text in ref.get("measures") or []:
+                if _RECOVERY_WORDS.search(text) and all(m["name"].lower() != text.lower() for m in texts):
+                    texts.append({"name": text, "threats": [ref["id"]], "level": ref["level"]})
+        items = [{"id": m["threats"][0], "name": m["name"], "tactic": "", "url": "", "source": "threat",
+                  "threats": m["threats"], "threat_level": m["level"]} for m in texts[:2]]
+        if not items:
+            items = [dict(c, source="recover") for c in restore]
+        for c in items:
+            c.update({
+                "element": target, "kind": "node", "scenarios_cut": 0, "gain_share": 0.0,
+                "effort": measure_effort(c, segments.get(target, ""), effort_overrides) if c["source"] != "threat" else "medium",
+                "effort_estimated": c["source"] == "threat",
+                "priority": "recover",
+                "priority_label": labels["priority"]["recover"],
+                "source_label": labels["measure_source"][c["source"]],
+            })
+            c["effort_label"] = labels["effort"][c["effort"]]
+            recover_rows.append(c)
+
+    _order = {"quick_win": 0, "major": 1, "complement": 2, "recover": 3, "reconsider": 4}
+    _source_order = {"threat": 0, "d3fend": 1, "recover": 2}
     action_plan = sorted(
-        ({"element": m["name"], "kind": m["kind"], "scenarios_cut": m["scenarios_cut"],
-          "gain_share": m["gain_share"], **c} for m in measure_rows for c in m["countermeasures"]),
-        key=lambda a: (_order[a["priority"]], -a["scenarios_cut"], _EFFORT_ORDER.index(a["effort"]), a["id"]),
+        [{"element": m["name"], "kind": m["kind"], "scenarios_cut": m["scenarios_cut"],
+          "gain_share": m["gain_share"], **c} for m in measure_rows for c in m["countermeasures"]]
+        + recover_rows,
+        key=lambda a: (_order[a["priority"]], -a["scenarios_cut"], a["element"],
+                       _source_order.get(a.get("source", ""), 9), _EFFORT_ORDER.index(a["effort"]), a["id"]),
     )
+
+    refs_by_id = {r["id"]: r for refs in index.values() for r in refs}
+    for a in action_plan:
+        for tid in a.get("threats") or []:
+            if tid in refs_by_id:
+                referenced[tid] = refs_by_id[tid]
 
     gdaf_of_os = {so["id"]: so["gdaf_id"] for so in operational}
     v_of_os = {so["id"]: so["likelihood"] for so in operational}
@@ -989,6 +1141,12 @@ def build_ebios_rm(
             "threat_summary": summary,
             "consistency": threat_consistency(level, summary) if index else "",
         }
+        if level == "low" and any(so["steps"] and so["steps"][0]["authenticated"]
+                                  for so in operational if so["strategic"] == ss["id"]):
+            # The origin enters through a login flow, i.e. with an account the
+            # organisation gave it (experimenter, contractor): a path score cannot say
+            # how likely its misuse is, so an "acceptable" rating needs a human look.
+            risk["consistency"] = "legitimate_access"
         risks.append(risk)
         grid[(g, v)].append(risk["id"])
         residual_grid[(g, rv)].append(risk["id"])
@@ -1008,6 +1166,7 @@ def build_ebios_rm(
         "measures": measure_rows,
         "action_plan": action_plan,
         "quick_wins": sum(1 for a in action_plan if a["priority"] == "quick_win"),
+        "gaps": gaps,
         "share_of_paths_cut": round(len(cut_ids) / len(scenarios), 3) if scenarios else 0.0,
     }
 

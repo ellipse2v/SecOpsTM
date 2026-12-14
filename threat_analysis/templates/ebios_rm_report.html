@@ -43,7 +43,7 @@
   .lvl-low { background: var(--g1) !important; } .lvl-medium { background: var(--g3) !important; } .lvl-high { background: var(--g4) !important; }
   .zone-danger { background: var(--g4) !important; } .zone-control { background: var(--g3) !important; } .zone-watch { background: var(--g1) !important; }
   .prio-quick_win { background: #c8e6c9 !important; font-weight: 600; } .prio-major { background: #ffe0b2 !important; }
-  .prio-complement { background: #eef1f5 !important; } .prio-reconsider { background: #f5f5f5 !important; color: var(--muted); }
+  .prio-complement { background: #eef1f5 !important; } .prio-recover { background: #e3f2fd !important; } .prio-reconsider { background: #f5f5f5 !important; color: var(--muted); }
   .map td { text-align: center; height: 3rem; width: 18%; font-weight: 600; }
   .map th.row { width: 10%; }
   .narrative { background: #f7f9fb; border-left: 3px solid var(--head); padding: .6rem .9rem; margin: .5rem 0 1rem; }
@@ -163,7 +163,7 @@
   'ATT&CK, ATT&CK for ICS and SPARTA techniques sorted into the EBIOS attack sequence. Likelihood comes from the GDAF risk level of the path (see the scales). Open “Write-up” for the step-by-step account.') }}</p>
 <table><tr><th>Id</th><th>{{ t('Chemin', 'Route') }}</th>{% for p in phases %}<th>{{ L.phase[p] }}</th>{% endfor %}<th>{{ t('Vraisemblance', 'Likelihood') }}</th>{% if d.threats_linked %}<th>{{ t('Menaces du rapport par étape', 'Report threats per step') }}</th>{% endif %}</tr>
 {% for o in w4.operational_scenarios %}<tr><td>{{ o.id }}<br><span class="meta">{{ o.strategic }}</span></td>
-<td>{{ o.entry_actor }} → {{ o.route | join(' → ') }}
+<td>{{ o.entry_actor }} → {{ o.route | join(' → ') }}{% if o.credential_chain %}<br><span class="tag" title="{{ t('Les identifiants sont volés sur un poste utilisateur en chemin, au lieu d’être supposés.', 'Credentials are stolen on a user device on the way instead of being assumed.') }}">{{ t('vol d’identifiants en chemin', 'credentials stolen on the way') }}</span>{% endif %}
 <details class="writeup"><summary>{{ t('Déroulé', 'Write-up') }}</summary><ol>{% for line in o.writeup %}<li>{{ line }}</li>{% endfor %}</ol></details></td>
 {% for p in phases %}<td>{% for x in o.phases[p] %}<span class="tag" title="{{ x.name }} ({{ x.asset }})">{{ x.id }}</span>{% endfor %}</td>{% endfor %}
 <td>{{ o.likelihood_label }}</td>{% if d.threats_linked %}<td>{% for st in o.steps %}{% if st.threats %}<div><span class="meta">{{ st.asset }}</span> {{ thr(st.threats) }}{% if st.threats_total > st.threats | length %} <span class="meta">+{{ st.threats_total - st.threats | length }}</span>{% endif %}</div>{% endif %}{% endfor %}</td>{% endif %}</tr>{% endfor %}
@@ -180,13 +180,15 @@
   'This map does not repeat the risk matrix of the main report, and that is expected: they do not measure the same thing. The main report places each threat on one element (5 × 5: threat severity × CVE, CWE and exposure signals of the element). EBIOS RM places each strategic scenario, that is a whole attack path to a feared event (4 × 4: severity G of the feared event × likelihood V of the GDAF path). The “Risks and residual risk” table bridges them: for each risk, the report threats on its paths, their highest severity, and “Review” when the two views disagree.') }}</p>
 
 <h3>{{ t('Plan de traitement : difficulté et quick wins', 'Treatment plan: effort and quick wins') }}</h3>
-<p class="note">{{ t('Les éléments à traiter sont ceux qui coupent le plus de chemins d’attaque. Pour chacun, les mesures D3FEND des techniques employées sur cet élément, avec leur difficulté de mise en œuvre (voir les échelles). Quick win : difficulté faible et au moins 25 % des chemins coupés.',
-  'The elements to treat are those that cut the most attack paths. For each, the D3FEND measures of the techniques used on it, with their implementation effort (see the scales). Quick win: low effort and at least 25% of the paths cut.') }}
+<p class="note">{{ t('Les éléments à traiter sont ceux qui coupent le plus de chemins d’attaque. Pour chacun, d’abord les mesures que le rapport principal donne pour les menaces HIGH et CRITICAL de cet élément et de ses flux, puis les contre-mesures D3FEND des techniques employées sur cet élément (celle qui supprime la condition de la technique en premier, par exemple la double authentification contre des comptes valides), avec leur difficulté de mise en œuvre (voir les échelles ; * = difficulté non évaluée, moyenne par défaut). Quick win : difficulté faible et au moins 25 % des chemins coupés. Reprise : mesures qui raccourcissent un événement redouté de disponibilité G3-G4 s’il se produit quand même, sur les éléments qu’il vise.',
+  'The elements to treat are those that cut the most attack paths. For each, first the measures the main report gives for the HIGH and CRITICAL threats on this element and its flows, then the D3FEND countermeasures of the techniques used on it (the one that removes the technique’s precondition first, e.g. multi-factor authentication against valid accounts), with their implementation effort (see the scales; * = effort not assessed, medium by default). Quick win: low effort and at least 25% of the paths cut. Recovery: measures that shorten an availability feared event of severity G3-G4 if it still happens, on the elements it targets.') }}
 {% if w5.quick_wins %}<strong>{{ w5.quick_wins }} quick win{{ 's' if w5.quick_wins > 1 }}.</strong>{% endif %}</p>
-<table><tr><th>{{ t('Priorité', 'Priority') }}</th><th>{{ t('Mesure', 'Measure') }}</th><th>{{ t('Sur l’élément', 'On element') }}</th><th>{{ t('Difficulté', 'Effort') }}</th><th>{{ t('Chemins coupés', 'Paths cut') }}</th></tr>
+{% if w5.gaps %}<p class="note"><strong>{{ t('Sans mesure', 'No measure') }} :</strong> {{ w5.gaps | join(', ') }}. {{ t('Ni le rapport ni D3FEND ne proposent de mesure pour cet élément : à traiter à la main.', 'Neither the report nor D3FEND has a measure for this element: treat it by hand.') }}</p>{% endif %}
+<table><tr><th>{{ t('Priorité', 'Priority') }}</th><th>{{ t('Mesure', 'Measure') }}</th><th>{{ t('Source', 'Source') }}</th><th>{{ t('Sur l’élément', 'On element') }}</th><th>{{ t('Difficulté', 'Effort') }}</th><th>{{ t('Chemins coupés', 'Paths cut') }}</th></tr>
 {% for a in w5.action_plan %}<tr><td class="prio-{{ a.priority }}">{{ a.priority_label }}</td>
-<td><a href="{{ a.url }}">{{ a.id }}</a> {{ a.name }} <span class="meta">({{ a.tactic }})</span></td>
-<td>{{ a.element }} <span class="tag">{{ a.kind }}</span></td><td>{{ a.effort_label }}</td><td>{{ a.scenarios_cut }} ({{ (a.gain_share * 100) | round | int }} %)</td></tr>{% endfor %}
+<td>{% if a.source == 'threat' %}{{ a.name }}{% else %}<a href="{{ a.url }}">{{ a.id }}</a> {{ a.name }} <span class="meta">({{ a.tactic }})</span>{% endif %}</td>
+<td>{{ a.source_label }}{% if a.source == 'threat' and a.threats %}<br>{{ thr(a.threats) }}{% endif %}</td>
+<td>{{ a.element }} <span class="tag">{{ a.kind }}</span></td><td>{{ a.effort_label }}{% if a.effort_estimated %}*{% endif %}</td><td>{% if a.priority == 'recover' %}—{% else %}{{ a.scenarios_cut }} ({{ (a.gain_share * 100) | round | int }} %){% endif %}</td></tr>{% endfor %}
 </table>
 <table><tr><th>{{ t('Élément à traiter', 'Element to treat') }}</th><th>{{ t('Chemins coupés', 'Paths cut') }}</th><th>{{ t('Part cumulée', 'Cumulative share') }}</th></tr>
 {% for m in w5.measures %}<tr><td>{{ m.name }} <span class="tag">{{ m.kind }}</span></td><td>{{ m.scenarios_cut }}</td><td>{{ (m.cumulative_share * 100) | round | int }} %</td></tr>{% endfor %}

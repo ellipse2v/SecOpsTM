@@ -178,23 +178,26 @@ _COMPLIANCE_FILES = {
 _EXTRA_DIRS = ("compliance", "attack-flow")
 
 
-def _best_gdaf_flows(run_dir: Path) -> list[tuple[dict, Path]]:
-    """The highest-scoring GDAF scenario of each objective, with its .afb file."""
+def _gdaf_flows(run_dir: Path) -> list[tuple[dict, Path, int]]:
+    """Every GDAF scenario with its .afb file and its rank within its objective (1 = best).
+
+    Publishing only the best path of each objective hid most of what GDAF found: for the
+    2015 Ukrainian grid, the firmware and UPS paths and the one that starts with phishing.
+    """
     summary_file = run_dir / "gdaf" / "gdaf_summary.json"
     if not summary_file.is_file():
         return []
     scenarios = json.loads(summary_file.read_text(encoding="utf-8")).get("scenarios", [])
-    best: dict[str, dict] = {}
+    by_objective: dict[str, list[dict]] = {}
     for scenario in scenarios:
-        current = best.get(scenario["objective"])
-        if current is None or scenario.get("path_score", 0) > current.get("path_score", 0):
-            best[scenario["objective"]] = scenario
+        by_objective.setdefault(scenario["objective"], []).append(scenario)
     flows = []
-    for objective in sorted(best):
-        scenario = best[objective]
-        matches = sorted((run_dir / "gdaf").rglob(f"*_{scenario['scenario_id']}.afb"))
-        if matches:
-            flows.append((scenario, matches[0]))
+    for objective in sorted(by_objective):
+        ranked = sorted(by_objective[objective], key=lambda s: -s.get("path_score", 0))
+        for rank, scenario in enumerate(ranked, 1):
+            matches = sorted((run_dir / "gdaf").rglob(f"*_{scenario['scenario_id']}.afb"))
+            if matches:
+                flows.append((scenario, matches[0], rank))
     return flows
 
 
@@ -236,7 +239,7 @@ def _render_attack_flow_index(demo: dict, flows: list[dict], stix_name: str | No
 <body>
   <p><a href="../../index.html">← All demos</a></p>
   <h1>{html.escape(demo['title'])}: attack flows</h1>
-  <p>The highest-scoring attack path of each objective, found by GDAF and exported in the
+  <p>Every attack path found by GDAF, the highest-scoring first for each objective, exported in the
      <a href="https://center-for-threat-informed-defense.github.io/attack-flow/">MITRE CTID Attack Flow</a>
      format. "Open in Attack Flow Builder" loads the file in the official Builder.</p>
   <table>
@@ -265,9 +268,10 @@ def _copy_extras(demo: dict, run_dir: Path, dest: Path) -> None:
                 shutil.copyfile(run_dir / source, dest / name)
     flows_dir = dest / "attack-flow"
     flows = []
-    for scenario, afb in _best_gdaf_flows(run_dir):
+    for scenario, afb, rank in _gdaf_flows(run_dir):
         flows_dir.mkdir(parents=True, exist_ok=True)
-        name = f"{_slugify(scenario['objective'])}.afb"
+        # The best path keeps the name earlier versions of the site published.
+        name = f"{_slugify(scenario['objective'])}{'' if rank == 1 else f'-{rank}'}.afb"
         shutil.copyfile(afb, flows_dir / name)
         flows.append({**scenario, "file": name})
     stix = sorted(run_dir.glob("*_stix_attack_flow.json"))

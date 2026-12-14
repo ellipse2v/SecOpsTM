@@ -70,6 +70,18 @@ _SUPPLY_CHAIN_TYPE_MARKERS = ("cicd", "ci-cd", "pipeline", "build", "repository"
 # Highest risk level a scenario can keep given its rank among the model's scenarios
 # (fraction of scenarios ranked above it). Absolute thresholds alone saturated: IoT gave
 # 28/28 CRITICAL. A level is never raised, only capped.
+# Devices on which a user types the credentials of their other accounts: an attacker
+# who controls one (phishing, malware) captures them with a keylogger or a session theft.
+_USER_ENDPOINT_TYPES = frozenset({"workstation", "engineering-workstation", "client-browser", "mobile-application"})
+_CREDENTIAL_CAPTURE = "T1056.001"  # Input Capture: Keylogging
+
+
+def needs_credentials(edge: Dict) -> bool:
+    """True when the flow logs in (authenticated, or an authentication method is declared)."""
+    auth = str(edge.get("authentication", "none") or "none").strip().lower()
+    return bool(edge.get("is_authenticated", False)) or auth not in ("", "none", "false", "no")
+
+
 _RELATIVE_LEVEL_CAPS = ((0.10, "CRITICAL"), (0.35, "HIGH"), (0.75, "MEDIUM"))
 _LEVEL_ORDER = ("LOW", "MEDIUM", "HIGH", "CRITICAL")
 
@@ -121,6 +133,8 @@ class AttackHop:
     # Probability the hop succeeds (see GDAFEngine._hop_probability).
     success_probability: float = 0.0
     kev_cves: List[str] = field(default_factory=list)  # node CVEs in CISA KEV
+    # Reached with credentials captured on a user's device (see _add_credential_reuse_edges)
+    credential_reuse: bool = False
 
 
 @dataclass
@@ -147,6 +161,9 @@ class AttackScenario:
     path_probability: float = 0.0
     path_score_pre_debate: Optional[float] = None  # set by RedBlueDebateEngine; None if never debated
     debate_factor: float = 1.0  # multiplier applied to path_score by RedBlueDebateEngine
+    # The path takes a user's device before a login hop: credentials are stolen on the
+    # way instead of assumed (phishing → workstation → credential theft → VPN).
+    credential_chain: bool = False
 
     @property
     def feasible(self) -> bool:
@@ -349,12 +366,23 @@ class GDAFEngine:
 
                 for target in target_nodes:
                     actor_scenarios = []
+                    cap = max_paths * len(entry_nodes)
                     for entry in entry_nodes:
                         if entry == target:
                             continue
                         # Collect enough raw paths across all entry points
                         paths = self._bfs_paths(graph, entry, target, max_hops)
                         for path in paths:
+                            chain = self._is_credential_chain(path, graph)
+                            if len(actor_scenarios) >= cap:
+                                # Enough paths: BFS gives the short "log in with valid
+                                # accounts" routes first. Keep looking only for one that
+                                # steals the credentials on the way (point 5 of the
+                                # 2026-12-14 retrospective).
+                                if any(s.credential_chain for s in actor_scenarios):
+                                    break
+                                if not chain:
+                                    continue
                             scenario = self._build_scenario(
                                 path, objective, actor, graph, acceptable_risk
                             )
@@ -364,13 +392,18 @@ class GDAFEngine:
                                 self.infeasible_paths += 1
                                 continue
                             if scenario:
+                                scenario.credential_chain = chain
                                 actor_scenarios.append(scenario)
-                            if len(actor_scenarios) >= max_paths * len(entry_nodes):
-                                break
 
-                    # Keep top max_paths by score for this (actor, target)
+                    # Keep top max_paths by score for this (actor, target), plus the best
+                    # path that steals its credentials when none of them does: shorter
+                    # routes that assume valid accounts always score higher, and the real
+                    # preparation (phishing, keylogger, then the VPN) would never show.
                     actor_scenarios.sort(key=lambda s: s.path_score, reverse=True)
-                    scenarios.extend(actor_scenarios[:max_paths])
+                    kept = actor_scenarios[:max_paths]
+                    if not any(s.credential_chain for s in kept):
+                        kept += [s for s in actor_scenarios[max_paths:] if s.credential_chain][:1]
+                    scenarios.extend(kept)
 
         # Several actors often walk the same route to the same objective: keep the most
         # severe scenario per (objective, route) — Satellite gave 91 scenarios for 21 routes.
@@ -594,11 +627,113 @@ class GDAFEngine:
                 # Store BOM metadata for reference
                 node["bom"] = bom
 
+        self._add_credential_reuse_edges(graph)
+        self._add_phishing_edges(graph)
         self._collapse_submodel_boxes(graph)
 
         self._graph = graph
         logger.debug("GDAF: graph built with %d nodes from %d model(s)", len(graph), len(self._all_models))
         return graph
+
+    def _is_user_endpoint(self, node: Dict) -> bool:
+        if node.get("kind") != "server":
+            return False
+        node_type = str(node.get("type", "")).lower().replace("_", "-")
+        return node_type in _USER_ENDPOINT_TYPES or \
+            self.mapper._normalize_type(node_type).replace("_", "-") in _USER_ENDPOINT_TYPES
+
+    def _add_credential_reuse_edges(self, graph: Dict) -> None:
+        """A user who logs in somewhere from their own device leaves those credentials on it.
+
+        For each actor with a login flow to a server G and a flow to one of their own
+        devices W (workstation, browser, phone), add the edge W → G: whoever controls W
+        (phishing, malware) captures the credentials and logs in to G as that user. Without
+        it a gateway such as a VPN can only be entered "with valid accounts" from outside,
+        and the chain phishing → workstation → credential theft → VPN never shows as a path.
+        """
+        for actor_name, actor in list(graph.items()):
+            if actor.get("kind") != "actor":
+                continue
+            servers = [e for e in actor["edges"] if graph.get(e["target"], {}).get("kind") == "server"]
+            gated = [e for e in servers if needs_credentials(e)]
+            devices = [e["target"] for e in servers if self._is_user_endpoint(graph[e["target"]])]
+            for device in dict.fromkeys(devices):
+                reachable = {e["target"] for e in graph[device]["edges"]}
+                for login in gated:
+                    gateway = login["target"]
+                    if gateway == device or gateway in reachable:
+                        continue
+                    reachable.add(gateway)
+                    graph[device]["edges"].append({
+                        **login,
+                        "dataflow_name": f"Credential reuse: {actor_name} on {device} → {gateway}",
+                        "credential_reuse": True,
+                        "via_actor": actor_name,
+                        "source_flow": login.get("dataflow_name", ""),
+                        "bidirectional": False,
+                        "to_component": login.get("to_component", ""),
+                        "from_component": "",
+                    })
+
+    def _add_phishing_edges(self, graph: Dict) -> None:
+        """Mail and web reach every user's device, modelled or not.
+
+        A user device that holds a way in (a login to another server, or a credential
+        reuse edge) and that no external actor can reach in the model gets an edge from
+        each external actor: phishing or a malicious site runs code there. Without it a
+        model that does not draw the mail server (Ukraine 2016) never shows how the VPN
+        credentials were stolen. When the model draws a way (mail server, web proxy),
+        that way is used instead.
+        """
+        externals = [n for n, node in graph.items()
+                     if node.get("kind") == "actor" and not node.get("is_trusted", True) and node["edges"]]
+        devices = [n for n, node in graph.items() if self._is_user_endpoint(node)
+                   and any(needs_credentials(e) or e.get("credential_reuse") for e in node["edges"])
+                   and any(n in {e["target"] for e in a["edges"]}
+                           for a in graph.values() if a.get("kind") == "actor" and a.get("is_trusted", False))]
+        reached = set()
+        for attacker in externals:
+            reached |= self._reachable(graph, attacker)
+        for attacker in externals:
+            for device in devices:
+                if device in reached:
+                    continue
+                graph[attacker]["edges"].append({
+                    "target": device,
+                    "dataflow_name": f"Phishing: {attacker} → {device}",
+                    "protocol": "smtp",
+                    "is_encrypted": False,
+                    "is_authenticated": False,
+                    "authentication": "none",
+                    "data_value": 0.0,
+                    "traversal_difficulty": graph[device].get("traversal_difficulty", "low"),
+                    "bidirectional": False,
+                    "phishing": True,
+                    "to_component": "",
+                    "from_component": "",
+                })
+
+    @staticmethod
+    def _reachable(graph: Dict, start: str) -> set:
+        seen, todo = {start}, [start]
+        while todo:
+            for e in graph.get(todo.pop(), {}).get("edges", []):
+                if e["target"] not in seen:
+                    seen.add(e["target"])
+                    todo.append(e["target"])
+        return seen
+
+    def _is_credential_chain(self, path: List[Tuple[str, Dict]], graph: Dict) -> bool:
+        """The path goes through a user's device, then logs in somewhere further on."""
+        seen_device = False
+        for i, (name, edge) in enumerate(path):
+            if i == 0:
+                continue
+            if seen_device and (edge.get("credential_reuse") or needs_credentials(edge)):
+                return True
+            if self._is_user_endpoint(graph.get(name, {})):
+                seen_device = True
+        return False
 
     def _collapse_submodel_boxes(self, graph: Dict) -> None:
         """Replace every ``submodel=`` server by the sub-model it stands for.
@@ -910,14 +1045,21 @@ class GDAFEngine:
                     | self._threat_techniques().get(edge.get("dataflow_name", ""), set())
                 ),
             )
+            # Credentials captured on the user's device just before: the keylogger
+            # step shows in the Attack Flow and the login needs no other enabler.
+            captured: List[str] = []
+            if edge.get("credential_reuse") and not state.has("credentials", node_name):
+                state.held.add("credentials")
+                captured = [_CREDENTIAL_CAPTURE]
             techniques, enablers, unmet = self._pick_lead(
                 techniques, node_name, state, used_leads, is_entry=(hop_pos == "entry"),
                 path_techniques=path_techniques,
                 controls=self.hop_controls(edge, node),
             )
+            enablers = captured + enablers
             path_techniques += enablers + ([techniques[0].id] if techniques else [])
-            hop_grants: List[str] = []
-            for e in enablers:
+            hop_grants: List[str] = ["credentials"] if captured else []
+            for e in enablers[len(captured):]:
                 hop_grants += state.gain(e, node_name)
             if techniques:
                 used_leads.add(techniques[0].id)
@@ -967,6 +1109,7 @@ class GDAFEngine:
                 unmet=unmet,
                 success_probability=success_p,
                 kev_cves=list(node.get("kev_cves", []) or []),
+                credential_reuse=bool(edge.get("credential_reuse", False)),
             ))
 
         if not hops:
