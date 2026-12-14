@@ -133,6 +133,16 @@ DEMOS = [
         # Extra deliverables: published next to the report, linked from the card.
         "flags": ["--ebios-rm", "--sparta", "--attack-flow"],
     },
+    {
+        "slug": "ukraine-power-grid",
+        "title": "Ukrainian power grid (December 2015)",
+        "model": "threatModel_Template/Power_Distribution_Utility/model.md",
+        "blurb": "Distribution utility of the kind attacked in western Ukraine in 2015: office network, "
+                 "VPN into the SCADA control centre, DMS, UPS and serial-to-Ethernet converters to the "
+                 "substations. Also published: the EBIOS RM deliverable and the attack paths as "
+                 "Attack Flow files.",
+        "flags": ["--ebios-rm", "--attack-flow"],
+    },
 ]
 
 
