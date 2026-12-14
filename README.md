@@ -289,7 +289,8 @@ rule engine, and AI-generated threats are labelled as such so you can review the
   diagrams, report diff.
 - Compliance deliverables built on the attack paths: an EBIOS RM study in five workshops
   (`--ebios-rm`, HTML + Excel, French or English) and a SPARTA analysis of space systems
-  (`--sparta`). See [docs/compliance_deliverables.md](docs/compliance_deliverables.md).
+  (`--sparta`). For EBIOS RM, SecOpsTM computes workshops 3 to 5 from the model; workshop 1
+  (business values, feared events) still has to be held with the business owners. See [docs/compliance_deliverables.md](docs/compliance_deliverables.md).
 
 **Workflow**
 - `secopstm` CLI and a [GitHub Action](action.yml) for CI.

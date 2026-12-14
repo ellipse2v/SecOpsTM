@@ -25,6 +25,13 @@ GDAF reads a YAML file that defines `attack_objectives`, `threat_actors`, and `r
 
 `GDAFEngine._build_graph()` creates a node for every actor and server defined in the system model. Dataflows become directed edges carrying metadata (protocol, encryption, authentication). In project mode, the graph is unified across the main model and all sub-models.
 
+Two kinds of edges are added that the model does not draw, so that a path can steal credentials instead of assuming them:
+
+- **Credential reuse.** When an actor logs in to a server G (authenticated flow) and also uses one of their own devices W (type `workstation`, `engineering-workstation`, `client-browser` or `mobile-application`), GDAF adds W → G. An attacker who controls W captures the credentials (keylogging, T1056.001, shown as an enabler of the hop) and logs in to G as that user.
+- **Phishing.** When such a device holds a login to another server and no external actor can reach it in the model (no mail server or web proxy drawn), each external actor gets an edge to it: mail and web reach every user.
+
+With them, the Ukrainian grid attack of 2015 shows as phishing → office workstation → VPN with the stolen credentials → SCADA, the way it happened, next to the shorter "VPN with valid accounts" path.
+
 ### Step 3 — Identify entry points
 
 For each threat actor, entry points are selected based on the actor's `entry_preference`:
@@ -36,6 +43,8 @@ For each threat actor, entry points are selected based on the actor's `entry_pre
 ### Step 4 — BFS path traversal
 
 `GDAFEngine._bfs_paths()` performs breadth-first search from each entry point to each target asset that matches the objective's `target_asset_names` or `target_types`. The search is bounded by `max_hops` (default 7) and collects up to 20 raw paths per (entry, target) pair before pruning.
+
+Short paths that log in "with valid accounts" always score higher than the longer one that first steals the credentials on a user device. GDAF keeps the best `max_paths_per_objective` paths, plus the best credential-stealing path when none of them is one (`credential_chain: true` on the scenario, "credentials stolen on the way" in the EBIOS RM deliverable).
 
 ### Step 5 — Assign MITRE techniques per hop
 

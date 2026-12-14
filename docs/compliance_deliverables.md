@@ -23,13 +23,42 @@ template declares everything below and serves as an example.
 
 ## EBIOS RM
 
+### What SecOpsTM automates, and what it does not
+
+SecOpsTM **automates workshops 3 to 5**. It does **not** replace workshop 1 with the business
+owners.
+
+- **Workshops 1 and 2 are not computed.** Business values, feared events, their severity and
+  DICT criteria, risk origins and their target objectives are read from the context YAML. The
+  GDAF attack paths start from those same objectives, so these two workshops only repeat what
+  someone wrote. They mean something only when that someone held the workshop with the
+  business owners (operations, management, the system owner), as the ANSSI method asks.
+- **Workshops 3 to 5 are computed from the technical model.** That covers the strategic and
+  operational scenarios (the GDAF paths through the declared architecture), their likelihood,
+  the treatment plan and the residual risk. In a study done by hand this is the long and most
+  subjective part. It is also where the study confronts the business risk with the
+  architecture: a serious feared event that no path reaches, or an easy path to an event rated
+  minor.
+
+The report says this at the top, tags each workshop "from the context" or "computed from the
+model", and warns while workshop 1 is not validated. Once the business owners have agreed with
+the business values and feared events, record it in the context YAML:
+
+```yaml
+ebios_rm:
+  business_validation:
+    by: "Head of grid operations"   # required: who validated workshop 1
+    date: "2026-11-02"              # optional
+    note: "Workshop of 2 November"  # optional
+```
+
 | Workshop | Filled from |
 |----------|-------------|
 | 1. Scope and security baseline | `system_description`, `business_values` (information or process), the model's servers and data (supporting assets), `feared_events` with their DICT criteria and severity, `compliance_requirements` |
 | 2. Risk origins / target objectives | `threat_actors` and their `objectives`. Pertinence comes from `sophistication` (or `pertinence: high/medium/low`); a pair is retained when GDAF finds a path |
 | 3. Strategic scenarios | one per (risk origin, objective) with paths, each with a short account of who attacks what and how; stakeholders with the threat level calculation; a graphical view of the scenarios |
 | 4. Operational scenarios | each GDAF path; its ATT&CK, ATT&CK for ICS and SPARTA techniques sorted into the EBIOS attack sequence (know, get in, find, exploit); a step-by-step write-up; likelihood from the GDAF risk level |
-| 5. Risk treatment | severity x likelihood map, a treatment plan (elements whose treatment cuts the most paths, D3FEND measures with their implementation effort and quick wins), residual risk and residual map |
+| 5. Risk treatment | severity x likelihood map, a treatment plan (elements whose treatment cuts the most paths; for each, the main report's own measures for its HIGH and CRITICAL threats, then D3FEND measures, with their implementation effort and quick wins; recovery measures for availability feared events of severity G3-G4), residual risk and residual map |
 
 An appendix defines every scale used (severity, likelihood, risk level, DICT criteria,
 pertinence, implementation effort). The deliverable lists every value it estimated rather than
@@ -94,6 +123,22 @@ with trusted elements, penetration = 1 + unencrypted or unauthenticated ones, ma
 - Implementation effort of a D3FEND measure: built-in table, then its D3FEND tactic, one level
   higher on the space segment (no patch path). Override per measure with
   `ebios_rm: measure_effort: {D3-MFA: low}`. Quick win = low effort and at least 25% of the paths cut.
+- Treatment plan, per element to treat: first the measures the main report writes for the HIGH
+  and CRITICAL threats on the element and on the flows that enter or leave it (MEDIUM when there
+  are none), marked `*` because their effort is not assessed (medium by default); then D3FEND
+  countermeasures. The D3FEND one that removes the technique's precondition comes first
+  (`threat_analysis/config/treatment_priorities.yaml`: MFA for valid accounts and remote
+  services, firmware verification for firmware writes, message authentication for forged
+  commands...), then those linked to the most techniques of the hop. Before this table, a VPN
+  entered with valid accounts got System Call Filtering and never MFA.
+- Recovery rows: for the targets of feared events that hit availability with severity G3 or G4,
+  the report's measures that shorten an incident (offline images, spares, manual operation, a
+  second path), or D3FEND Restore Software / Restore Configuration when the report has none.
+- A risk rated acceptable while one of its paths starts with a login flow (the risk origin holds
+  an account: experimenter, contractor) is marked "Review": a path score cannot rate how likely
+  the misuse of a legitimate account is.
+- An element to treat for which neither the report nor D3FEND has a measure is listed above the
+  plan, so an empty line does not read as "nothing to do".
 - Residual risk is an estimate: the paths through a treated element are cut, and the residual
   likelihood is that of the most likely remaining path (V1 when all are cut, never zero).
 - The graphical view needs Graphviz (`dot`), like the diagrams; without it the button is not shown.
