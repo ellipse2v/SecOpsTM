@@ -46,7 +46,7 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(
 logger = logging.getLogger("build_vector_store")
 
 DATA_DIR = REPO_ROOT / "threat_analysis" / "external_data"
-CACHE_DIR = Path.home() / ".secopstm" / "rag_sources"
+CACHE_DIR = Path(os.environ.get("SECOPSTM_RAG_CACHE", Path.home() / ".secopstm" / "rag_sources"))
 DEFAULT_OUT = Path.home() / ".secopstm" / "vector_store"
 COLLECTION = "langchain"  # the name RAGThreatGenerator opens
 
@@ -74,9 +74,9 @@ def fetch(url: str, timeout: int = 30) -> str:
         return resp.read().decode("utf-8", errors="replace")
 
 
-def attack_flow_corpus(offline: bool) -> Path:
+def attack_flow_corpus(offline: bool, cache_dir: Path = CACHE_DIR) -> Path:
     """Shallow clone (or update) of the Attack Flow repository, for its corpus/ folder."""
-    repo = CACHE_DIR / "attack-flow"
+    repo = Path(cache_dir) / "attack-flow"
     if not offline:
         if (repo / ".git").exists():
             subprocess.run(["git", "-C", str(repo), "pull", "-q", "--ff-only"], check=False)
@@ -86,7 +86,7 @@ def attack_flow_corpus(offline: bool) -> Path:
     return repo / "corpus"
 
 
-def collect(sources, offline: bool, reports_dir):
+def collect(sources, offline: bool, reports_dir, cache_dir: Path = CACHE_DIR):
     gens = []
     if "attack" in sources:
         gens.append(rag_corpus.attack_documents(DATA_DIR / "enterprise-attack.json", "enterprise"))
@@ -94,7 +94,7 @@ def collect(sources, offline: bool, reports_dir):
     if "capec" in sources:
         gens.append(rag_corpus.capec_documents(DATA_DIR / "CAPEC_VIEW_ATT&CK_Related_Patterns.csv"))
     if "attack_flow" in sources:
-        corpus = attack_flow_corpus(offline)
+        corpus = attack_flow_corpus(offline, cache_dir)
         if corpus.is_dir():
             gens.append(rag_corpus.attack_flow_documents(corpus))
         else:
@@ -119,6 +119,8 @@ def main(argv=None) -> int:
     ap.add_argument("--out", default=str(DEFAULT_OUT), help="vector store folder (default %(default)s)")
     ap.add_argument("--sources", default=",".join(SOURCES), help="comma-separated subset of " + ",".join(SOURCES))
     ap.add_argument("--offline", action="store_true", help="no network: bundled ATT&CK/CAPEC and cached flows only")
+    ap.add_argument("--cache-dir", default=str(CACHE_DIR),
+                    help="where downloaded sources are kept (default %(default)s, or $SECOPSTM_RAG_CACHE)")
     ap.add_argument("--reports-dir", help="folder of your own .md/.txt incident reports to add")
     ap.add_argument("--ai-config", default=str(REPO_ROOT / "config" / "ai_config.yaml"))
     ap.add_argument("--batch", type=int, default=256)
@@ -130,7 +132,7 @@ def main(argv=None) -> int:
     from threat_analysis.ai_engine.embedding_factory import get_embeddings
 
     sources = {s.strip() for s in args.sources.split(",") if s.strip()}
-    docs, held = collect(sources, args.offline, args.reports_dir)
+    docs, held = collect(sources, args.offline, args.reports_dir, Path(args.cache_dir).expanduser())
     if not docs:
         logger.error("No documents collected.")
         return 1
