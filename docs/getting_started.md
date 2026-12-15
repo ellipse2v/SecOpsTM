@@ -89,7 +89,7 @@ fully offline afterwards. Re-run with `--force` to update.
 git clone https://github.com/ellipse2v/SecOpsTM.git
 cd SecOpsTM
 pip install -e .
-pip install -e ".[ai]"   # only to rebuild the vector store with tooling/build_vector_store.py
+python tooling/build_vector_store.py   # optional: rebuild the RAG store (docs/usage.md, "RAG knowledge base")
 ```
 
 The repo holds `external_data/`, except the CVE→CAPEC files (`cve2capec/*.jsonl`, 94 MB), which

@@ -161,10 +161,10 @@ def score_case(truth: dict, threats: List[dict], names: Iterable[str] = ()) -> C
                       entries=entries, useful=useful, held_out=bool(truth.get("held_out")))
 
 
-def run_case(case_dir: Path, use_ai: bool) -> CaseResult:
+def run_case(case_dir: Path, use_ai: bool, use_rag: bool = False) -> CaseResult:
     truth = load_ground_truth(case_dir)
     model_md = REPO_ROOT / truth["model"]
-    return score_case(truth, stride_threats(model_md, use_ai), element_names(model_md))
+    return score_case(truth, stride_threats(model_md, use_ai, use_rag), element_names(model_md))
 
 
 def print_report(results: List[CaseResult], verbose: bool) -> None:
@@ -188,13 +188,15 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--cases", nargs="+", help="case directories under fixtures/web_apps (default: all)")
     parser.add_argument("--ai", action="store_true", help="let the configured LLM add threats")
+    parser.add_argument("--rag", action="store_true",
+                        help="with --ai, also run the system-level RAG pass (vector store needed)")
     parser.add_argument("--out", type=Path, help="write the results as JSON")
     parser.add_argument("-v", "--verbose", action="store_true", help="also list covered entries")
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.WARNING)
 
     names = args.cases or sorted(p.name for p in FIXTURES.iterdir() if (p / "ground_truth.yaml").exists())
-    results = [run_case(FIXTURES / n, args.ai) for n in names]
+    results = [run_case(FIXTURES / n, args.ai, args.rag) for n in names]
     print_report(results, args.verbose)
     if args.out:
         args.out.write_text(json.dumps([asdict(r) for r in results], indent=2) + "\n", encoding="utf-8")

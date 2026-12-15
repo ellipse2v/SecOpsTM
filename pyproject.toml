@@ -41,8 +41,9 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-# AI enrichment and RAG already run on the base dependencies above. This extra adds
-# what tooling/build_vector_store.py needs to rebuild the vector store. The Docker
+# AI enrichment and RAG already run on the base dependencies above, and so does
+# tooling/build_vector_store.py since it no longer uses langchain. This extra is kept
+# for older scripts that still import the langchain loaders. The Docker
 # image reads only [project.dependencies], so it stays without these packages.
 ai = [
     "langchain-community>=0.4",

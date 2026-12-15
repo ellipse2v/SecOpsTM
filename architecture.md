@@ -495,12 +495,18 @@ ReportGenerator._compute_severity_map(threat_model)
 ### 6. RAG Vector Store Build (offline)
 
 ```
-tooling/build_vector_store.py
-    → load external_data/ (CSV, JSON, JSONL, XML, XLSX)
-    → RecursiveCharacterTextSplitter
-    → HuggingFaceEmbeddings(all-MiniLM-L6-v2)
-    → Chroma.from_documents() → threat_analysis/vector_store/
+tooling/build_vector_store.py  (no langchain)
+    → rag_corpus: ATT&CK techniques, campaigns and procedure examples (Enterprise + ICS),
+      CAPEC, Attack Flow corpus (git clone), CISA advisories and CERT-FR reports (RSS),
+      optional --reports-dir
+    → filter_holdout: drop the benchmark incidents (HOLDOUT_TERMS, Sandworm and its campaigns)
+    → embedding_factory.get_embeddings (all-MiniLM-L6-v2 by default)
+    → chromadb collection "langchain" in ~/.secopstm/vector_store/ + manifest.json + NOTICE.md
 ```
+
+At generation time `AIService.rag_queries` makes one query per server, actor and protocol
+dataflow, and `RAGThreatGenerator.retrieve` merges the passages (best distance first, at most
+`rag.max_documents`).
 
 ### 7. CI/CD Gate + SARIF (GitHub Action)
 

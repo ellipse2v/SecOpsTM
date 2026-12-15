@@ -140,7 +140,7 @@ fully offline afterwards. Re-run with `--force` to update.
 git clone https://github.com/ellipse2v/SecOpsTM.git
 cd SecOpsTM
 pip install -e .                  # includes AI enrichment and RAG
-pip install -e ".[ai]"            # only to rebuild the vector store with tooling/build_vector_store.py
+python tooling/build_vector_store.py   # optional: rebuild the RAG store (see "RAG knowledge base" below)
 ```
 
 The repo holds `external_data/`, except the CVE→CAPEC files (`cve2capec/*.jsonl`, 94 MB), which
@@ -158,6 +158,35 @@ To get the **latest CVE entries** (beyond the 1999–2025 snapshot in the repo):
 git clone https://github.com/Galeax/CVE2CAPEC.git ../CVE2CAPEC
 python tooling/copy_cve_data.py
 ```
+
+### RAG knowledge base
+
+The system-level AI pass (RAG) retrieves real attacker behaviour before asking the LLM.
+`python tooling/build_vector_store.py` builds the store in `~/.secopstm/vector_store/` from:
+
+| Source | What it adds | Terms |
+|---|---|---|
+| MITRE ATT&CK Enterprise + ICS | techniques, campaigns, ~14,600 *procedure examples* ("APT29 used X to do Y"), each a summary of a public report | ATT&CK terms of use |
+| MITRE CAPEC | attack patterns with prerequisites and mitigations | CAPEC terms of use |
+| Attack Flow corpus (MITRE CTID) | about 40 real incidents written as ordered ATT&CK steps (SolarWinds, Conti, Target, Equifax…) | Apache 2.0 |
+| CISA Cybersecurity Advisories | the latest advisories from the RSS feed | US government work, TLP:CLEAR |
+| CERT-FR threat reports | the latest CTI reports from the RSS feed | Licence Ouverte 2.0 (cite CERT-FR) |
+| `--reports-dir <folder>` | your own `.md` / `.txt` reports, for example DFIR write-ups you are allowed to use | yours |
+
+`--offline` keeps only the bundled ATT&CK/CAPEC data and an already cloned Attack Flow corpus;
+`--sources attack,capec` picks sources. The store holds `manifest.json` (counts per source) and
+`NOTICE.md` (attributions).
+
+**Hold-out.** The incidents SecOpsTM is benchmarked on (`tooling/eval/fixtures`: Ukraine 2015,
+2016 and 2022, Viasat KA-SAT, OPS-SAT, ROSAT, DEF CON 30, Juice Shop, VulnBank, AzureGoat) never
+enter the store, nor anything about Sandworm and its malware: otherwise the benchmarks would read
+their own answers. The list is `HOLDOUT_TERMS` in `threat_analysis/ai_engine/rag_corpus.py`, and
+`tests/test_rag_corpus.py` fails when a new benchmark incident is not in it.
+
+Retrieval runs one query per server, actor and protocol dataflow (`rag.per_element_queries`,
+`rag.top_k_per_element`, `rag.max_documents` in `config/ai_config.yaml`).
+With `threat_generation.ai_scope: "system"` (the default) the RAG pass runs before the system
+review; `rag.with_system_review: false` skips it, as before December 2026.
 
 ---
 
