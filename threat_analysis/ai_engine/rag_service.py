@@ -233,12 +233,51 @@ class RAGThreatGenerator:
     # Public API
     # ------------------------------------------------------------------
 
-    def generate_threats(self, threat_model_markdown: str, k: int = 5) -> List[Dict[str, str]]:
+    def retrieve(self, queries: List[str], k: int = 3, max_documents: int = 15) -> List[str]:
+        """Passages for several queries (one per model element), merged by relevance.
+
+        One query for the whole model averages every component into a single vector and
+        retrieves generic passages. Querying element by element (a VPN, a PLC, an
+        IEC-104 flow) brings back procedures and incidents about that element. Passages
+        naming a benchmark incident are dropped here too, in case the store is older
+        than the hold-out list.
+        """
+        from threat_analysis.ai_engine.rag_corpus import is_holdout
+
+        best: Dict[str, tuple] = {}
+        for query in queries:
+            if not query.strip():
+                continue
+            res = self.collection.query(
+                query_embeddings=[self.embeddings.embed_query(query)],
+                n_results=k,
+                include=["documents", "metadatas", "distances"],
+            )
+            docs = (res.get("documents") or [[]])[0]
+            metas = (res.get("metadatas") or [[]])[0] or [None] * len(docs)
+            dists = (res.get("distances") or [[]])[0] or [0.0] * len(docs)
+            for doc, meta, dist in zip(docs, metas, dists):
+                if not doc or is_holdout(doc):
+                    continue
+                source = (meta or {}).get("source", "")
+                text = f"[{source}] {doc}" if source else doc
+                if doc not in best or dist < best[doc][0]:
+                    best[doc] = (dist, text)
+        ranked = sorted(best.values(), key=lambda item: item[0])
+        return [text for _, text in ranked[:max_documents]]
+
+    def generate_threats(self, threat_model_markdown: str, k: int = 5,
+                         queries: Optional[List[str]] = None,
+                         max_documents: int = 15) -> List[Dict[str, str]]:
         """Generates contextualized threats using RAG.
 
         Args:
             threat_model_markdown: Threat model content in Markdown format.
-            k: Number of documents to retrieve from the vector store.
+            k: Number of documents to retrieve from the vector store (per query when
+               ``queries`` is given).
+            queries: one retrieval query per model element; without it, the whole
+               model is one query (the old behaviour).
+            max_documents: cap on the merged passages sent to the LLM.
 
         Returns:
             A list of dicts, each representing a generated threat.
@@ -257,15 +296,18 @@ class RAGThreatGenerator:
         if user_threat_intelligence:
             query_parts.append(f"User Threat Intel:\n{user_threat_intelligence}")
         query = "\n".join(query_parts)
-        logger.debug("Retrieving %d relevant documents from vector store...", k)
-
-        # Embed the query and search chromadb directly (no langchain wrapper)
-        query_embedding = self.embeddings.embed_query(query)
-        results = self.collection.query(
-            query_embeddings=[query_embedding],
-            n_results=k,
-        )
-        documents: List[str] = results.get("documents", [[]])[0]
+        if queries:
+            logger.debug("Retrieving %d documents for each of %d element queries...", k, len(queries))
+            documents: List[str] = self.retrieve(queries, k=k, max_documents=max_documents)
+        else:
+            logger.debug("Retrieving %d relevant documents from vector store...", k)
+            # Embed the query and search chromadb directly (no langchain wrapper)
+            query_embedding = self.embeddings.embed_query(query)
+            results = self.collection.query(
+                query_embeddings=[query_embedding],
+                n_results=k,
+            )
+            documents = results.get("documents", [[]])[0]
         context_text = "\n\n".join(documents)
         logger.debug("Retrieved %d documents.", len(documents))
 
