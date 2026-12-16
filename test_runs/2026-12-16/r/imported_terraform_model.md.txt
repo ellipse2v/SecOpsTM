@@ -1,0 +1,27 @@
+# System Model: Plan
+
+## Description
+Auto-generated threat model from Terraform configuration (AWS). Review and enrich this model with context-specific boundaries, data classifications, and dataflow authentication details before running a full analysis.
+
+## Boundaries
+- **Main**: isTrusted=false, description="AWS aws vpc"
+  - **Public**: isTrusted=true, description="AWS aws subnet"
+  - **Private**: isTrusted=true, description="AWS aws subnet"
+
+## Actors
+- **Billing Iam Role**: description="AWS aws iam role"
+- **External User**: boundary="Main", description="External end-user accessing AWS services"
+
+## Servers
+- **Web Server**: type=server, boundary="Public", description="AWS aws instance", iac="aws_instance.web_server", internet_facing=true, credentials_stored=true
+- **Orders**: type=database, boundary="Main", description="AWS aws db instance", iac="aws_db_instance.orders", internet_facing=true
+- **Billing**: type=faas, boundary="Private", description="AWS aws lambda function", machine=serverless, iac="aws_lambda_function.billing", credentials_stored=true
+- **Reports**: type=object-storage, boundary="Main", description="AWS aws s3 bucket", iac="module.storage.aws_s3_bucket.reports"
+
+## Data
+- **ApplicationData**: description="Application traffic inferred from Terraform; refine its classification", classification="INTERNAL"
+
+## Dataflows
+- **Billing To Orders**: from="Billing", to="Orders", protocol="HTTPS", data="ApplicationData"
+- **External User To Web Server**: from="External User", to="Web Server", protocol="HTTPS", data="ApplicationData"
+- **External User To Orders**: from="External User", to="Orders", protocol="HTTPS", data="ApplicationData"

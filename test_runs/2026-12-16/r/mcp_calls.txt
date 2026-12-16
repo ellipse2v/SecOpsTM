@@ -1,0 +1,228 @@
+=== get_dsl_reference {} isError=False len=8635
+{
+  "guide": "# SecOpsTM Markdown DSL (model.md)\n\nA model is one Markdown file. Sections are `## <Name>`; each element is a bullet\n`- **Element Name**: key=value, key=\"value with spaces\", ...`. Names are unique and\nreferences (boundary=, from=, to=) must match an element name exactly.\n\n## Description        free text\n## Context            gdaf_context = context/<file>.yaml, bom_directory = BOM (both optional, relative to model.md)\n## Boundaries         trust zones: type, isTrusted, traversal_difficulty (low|medium|high)\n## Actors             people / external systems: boundary, authenticity, isTrusted\n## Servers            assets: boundary, type, machine, classification, internet
+
+=== validate_model {"model_path": "/home/user/SecOpsTM/threatModel_Template/Kubernetes_Helm_Cluster"} isError=False len=697
+{
+  "valid": true,
+  "model_file": "/home/user/SecOpsTM/threatModel_Template/Kubernetes_Helm_Cluster/model.md",
+  "failures": [],
+  "warnings": [],
+  "checks_passed": [
+    "Loaded model.md: 8 boundaries, 4 actors, 15 servers, 22 dataflows",
+    "Boundary enum values OK (8 boundaries)",
+    "Actor enum values OK (4 actors)",
+    "Server enum values and types OK (15 servers)",
+    "Data enum values OK (8 data objects)",
+    "Dataflow enum values OK (22 dataflows)",
+    "No unused boundaries",
+    "Element names unique",
+    "Reference integrity OK",
+    "BOM correspondence OK",
+    "YAML syntax OK",
+    "Submodel paths OK",
+    "English-only content OK",
+    "Severity multipliers OK"
+  ]
+}
+
+=== validate_model {"model_markdown": "## Servers\n- **Web**: boundary=Nowhere\n"} isError=False len=748
+{
+  "valid": false,
+  "model_file": "(inline markdown)",
+  "failures": [
+    "Server 'Web': boundary='Nowhere' not defined"
+  ],
+  "warnings": [
+    "BOM directory not found: /tmp/secopstm_mcp_model_4v71s65t/BOM (optional: BOM files add versions and CVEs)"
+  ],
+  "checks_passed": [
+    "Loaded model.md: 0 boundaries, 0 actors, 1 servers, 0 dataflows",
+    "Boundary enum values OK (0 boundaries)",
+    "Actor enum values OK (0 actors)",
+    "Server enum values and types OK (1 servers)",
+    "Data enum values OK (0 data objects)",
+    "Dataflow enum values OK (0 dataflows)",
+    "No unused boundaries",
+    "Element names unique",
+    "YAML syntax OK",
+    "Submodel paths OK",
+    "English-only 
+
+=== analyze_model {"model_path": "/home/user/SecOpsTM/threatModel_Template/threat_model.md"} isError=False len=11514
+{
+  "model": "Advanced DMZ Architecture",
+  "components": {
+    "actors": 11,
+    "servers": 12,
+    "dataflows": 27,
+    "boundaries": 5
+  },
+  "statistics": {
+    "total": 60,
+    "by_source": {
+      "pytm": 60
+    },
+    "by_stride_category": {
+      "Elevation of Privilege": 10,
+      "Information Disclosure": 18,
+      "Tampering": 15,
+      "Spoofing": 14,
+      "Denial of Service": 2,
+      "Repudiation": 1
+    },
+    "by_severity_level": {
+      "CRITICAL": 24,
+      "HIGH": 18,
+      "MEDIUM": 13,
+      "LOW": 5
+    }
+  },
+  "threats_shown": 25,
+  "threats_matching": 60,
+  "threats": [
+    {
+      "id": "T-0001",
+      "severity": "CRITICAL",
+      "score": 10.0,
+      "stride": "E
+
+=== analyze_model {"model_path": "/home/user/SecOpsTM/threatModel_Template/Satellite_Ground_Segment"} isError=False len=13916
+{
+  "model": "Satellite Ground Segment (Thales Demo Scenario)",
+  "components": {
+    "actors": 4,
+    "servers": 9,
+    "dataflows": 15,
+    "boundaries": 5
+  },
+  "statistics": {
+    "total": 46,
+    "by_source": {
+      "pytm": 46
+    },
+    "by_stride_category": {
+      "Elevation of Privilege": 9,
+      "Information Disclosure": 11,
+      "Tampering": 11,
+      "Spoofing": 10,
+      "Denial of Service": 5
+    },
+    "by_severity_level": {
+      "CRITICAL": 16,
+      "HIGH": 3,
+      "MEDIUM": 25,
+      "LOW": 2
+    }
+  },
+  "threats_shown": 25,
+  "threats_matching": 46,
+  "threats": [
+    {
+      "id": "T-0001",
+      "severity": "CRITICAL",
+      "score": 10.0,
+      "stride": "Elevati
+
+=== diff_models {"model_path": "/home/user/SecOpsTM/threatModel_Template/threat_model.md", "base_ref": "HE isError=False len=606
+{
+  "headline": "No change to the threat model: same threats, components and attack paths.",
+  "summary": {
+    "threats_added": 0,
+    "threats_resolved": 0,
+    "severity_changes": 0,
+    "components_changed": 0,
+    "paths_opened": 0,
+    "paths_closed": 0,
+    "objectives_newly_reachable": 0
+  },
+  "markdown": "**No change to the threat model: same threats, components and attack paths.**\n",
+  "objectives": {
+    "newly_reachable": [],
+    "no_longer_reachable": []
+  },
+  "attack_paths_opened": [],
+  "attack_paths_closed": [],
+  "threats_added": [],
+  "threats_resolved": [],
+  "components": {}
+}
+
+=== explain_technique {"technique": "T1190"} isError=False len=2912
+{
+  "framework": "MITRE ATT&CK",
+  "id": "T1190",
+  "name": "Exploit Public-Facing Application",
+  "tactics": [
+    "Initial Access"
+  ],
+  "url": "https://attack.mitre.org/techniques/T1190",
+  "description": "Adversaries may attempt to exploit a weakness in an Internet-facing host or system to initially access a network. The weakness in the system can be a software bug, a temporary glitch, or a misconfiguration.\n\nExploited applications are often websites/web servers, but can also include databases (like SQL), standard services (like SMB or SSH), network device administration and management protocols (like SNMP and Smart Install), and any other system with Internet-accessible open sockets.
+
+=== explain_technique {"technique": "EX-0012.03"} isError=False len=329
+{
+  "framework": "SPARTA (space systems)",
+  "id": "EX-0012.03",
+  "name": "Memory Write/Loads",
+  "tactics": [
+    "execution"
+  ],
+  "url": "https://sparta.aerospace.org/technique/EX-0012/03/",
+  "description": "The adversary uses legitimate direct-memory commands or load services to place chosen bytes at chosen addresses."
+}
+
+=== explain_technique {"technique": "CAPEC-66"} isError=True len=92
+Error executing tool explain_technique: No ATT&CK, SPARTA or CAPEC entry matches 'CAPEC-66'.
+
+=== explain_technique {"technique": "T0855"} isError=False len=1262
+{
+  "framework": "MITRE ATT&CK for ICS",
+  "id": "T0855",
+  "name": "Unauthorized Command Message",
+  "tactics": [
+    "Impair Process Control"
+  ],
+  "url": "https://attack.mitre.org/techniques/T0855",
+  "description": "Adversaries may send unauthorized command messages to instruct control system assets to perform actions outside of their intended functionality, or without the logical preconditions to trigger their expected function. Command messages are used in ICS networks to give direct instructions to control systems devices. If an adversary can send an unauthorized command message to a control system, then it can instruct the control systems device to perform an action outside the norm
+
+=== explain_technique {"technique": "phishing"} isError=False len=1055
+{
+  "query": "phishing",
+  "matches": [
+    {
+      "id": "T1566",
+      "name": "Phishing",
+      "framework": "ATT&CK"
+    },
+    {
+      "id": "T1192",
+      "name": "Spearphishing Link",
+      "framework": "ATT&CK"
+    },
+    {
+      "id": "T1566.002",
+      "name": "Spearphishing Link",
+      "framework": "ATT&CK"
+    },
+    {
+      "id": "T1598.003",
+      "name": "Spearphishing Link",
+      "framework": "ATT&CK"
+    },
+    {
+      "id": "T1566.004",
+      "name": "Spearphishing Voice",
+      "framework": "ATT&CK"
+    },
+    {
+      "id": "T1598.004",
+      "name": "Spearphishing Voice",
+      "framework": "ATT&CK"
+    },
+    {
+      "id": "T1598.001",
+      "name": "Spearphishing Serv
+
+=== explain_technique {"technique": "T9999"} isError=True len=89
+Error executing tool explain_technique: No ATT&CK, SPARTA or CAPEC entry matches 'T9999'.
+

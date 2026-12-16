@@ -1,0 +1,45 @@
+**This change brings 12 new threats (2 CRITICAL, 4 HIGH) and 60 resolved threats.**
+
+#### Threats
+
+Change | Severity | Threat | Target
+---|---|---|---
+🆕 new | CRITICAL | Critical Elevation of Privilege: Unauthenticated data flow from Billing is allowed to interact with a critical database… | `Billing To Orders`
+🆕 new | CRITICAL | Critical Elevation of Privilege: Unauthenticated data flow from External User is allowed to interact with a critical da… | `External User To Orders`
+🆕 new | HIGH | Data corruption or tampering in Orders via unauthorized write access | `Orders`
+🆕 new | HIGH | Misconfigured access policy on Reports (public access or an over-broad grant) lets outsiders read its objects | `Reports`
+🆕 new | HIGH | Unauthorized access to sensitive data stored in Orders leading to data breach | `Orders`
+🆕 new | HIGH | Unpatched software or weak configuration on exposed server Web Server exploited from outside to take control of it | `Web Server`
+🆕 new | MEDIUM | Denial of Service against Orders through resource-intensive queries or excessive connections | `Orders`
+🆕 new | MEDIUM | Event injection vulnerability in serverless workload Billing, leading to arbitrary code execution. | `Billing`
+🆕 new | MEDIUM | Identity spoofing of the actor Billing Iam Role with a stolen account | `Billing Iam Role`
+🆕 new | MEDIUM | Identity spoofing of the actor External User with a stolen account | `External User`
+🆕 new | LOW | Invocation flood on serverless function Billing exhausting its concurrency limit and driving up cost (denial of wallet) | `Billing`
+🆕 new | LOW | No audit trail of data changes in Orders, so modifications cannot be attributed to a user | `Orders`
+✅ resolved | CRITICAL | (Chained) An attacker in the middle of Client 3 to External Firewall (Sensitive data transmitted in cleartext from Exte… | `Client 3 to External Firewall`
+✅ resolved | CRITICAL | (Chained) An attacker in the middle of Client 5 to External Firewall (Data interception on an unencrypted channel from… | `Client 5 to External Firewall`
+✅ resolved | CRITICAL | (Chained) An attacker in the middle of Client 6 to External Firewall (Sensitive data transmitted in cleartext from Exte… | `Client 6 to External Firewall`
+✅ resolved | CRITICAL | (Chained) An attacker in the middle of Client 7 to External Firewall (Data interception on an unencrypted channel from… | `Client 7 to External Firewall`
+✅ resolved | CRITICAL | (Chained) An attacker in the middle of Client 8 to External Firewall (Data interception on an unencrypted channel from… | `Client 8 to External Firewall`
+✅ resolved | CRITICAL | Data interception on an unencrypted channel from App Server 1 to Switch (Man-in-the-Middle attack) | `App Server 1 to Switch`
+✅ resolved | CRITICAL | Data interception on an unencrypted channel from App Server 2 to Switch (Man-in-the-Middle attack) | `App Server 2 to Switch`
+✅ resolved | CRITICAL | Data interception on an unencrypted channel from App Server 3 to Switch (Man-in-the-Middle attack) | `App Server 3 to Switch`
+✅ resolved | CRITICAL | Data interception on an unencrypted channel from Command Machine to Switch (Man-in-the-Middle attack) | `Command Machine to Switch`
+✅ resolved | CRITICAL | Data interception on an unencrypted channel from External Client 5 to External Firewall (Man-in-the-Middle attack) | `Client 5 to External Firewall`
+✅ resolved | CRITICAL | Data interception on an unencrypted channel from External Client 7 to External Firewall (Man-in-the-Middle attack) | `Client 7 to External Firewall`
+✅ resolved | CRITICAL | Data interception on an unencrypted channel from External Client 8 to External Firewall (Man-in-the-Middle attack) | `Client 8 to External Firewall`
+✅ resolved | CRITICAL | Data interception on an unencrypted channel from Internal Firewall to Switch (Man-in-the-Middle attack) | `Internal Firewall to Switch`
+✅ resolved | CRITICAL | Data interception on an unencrypted channel from Internal Operator 1 to Switch (Man-in-the-Middle attack) | `Internal Operator 1 to Switch`
+✅ resolved | CRITICAL | Data interception on an unencrypted channel from Internal Operator 2 to Switch (Man-in-the-Middle attack) | `Internal Operator 2 to Switch`
+✅ resolved | | … and 45 more | 
+
+#### Model components
+
+- actors added: `Billing Iam Role`, `External User`
+- actors removed: `External Client 1`, `External Client 2`, `External Client 3`, `External Client 4`, `External Client 5`, `External Client 6`, `External Client 7`, `External Client 8`, `Internal Operator 1`, `Internal Operator 2`, `System Administrator`
+- servers added: `Web Server`, `Orders`, `Billing`, `Reports`
+- servers removed: `External Firewall`, `Protocol Break Device`, `Internal Firewall`, `Gateway Load Balancer`, `App Server 1`, `App Server 2`, `App Server 3`, `Switch`, `Central Server`, `Application Database`, `Authentication Server`, `Command Machine`
+- dataflows added: `Billing To Orders`, `External User To Web Server`, `External User To Orders`
+- dataflows removed: `test1`, `test`, `Client 3 to External Firewall`, `Client 4 to External Firewall`, `Client 5 to External Firewall`, `Client 6 to External Firewall`, `Client 7 to External Firewall`, `Client 8 to External Firewall`, `External Firewall to Protocol Break Device`, `Protocol Break Device to Internal Firewall`, `Internal Firewall to Gateway Load Balancer`, `Gateway Load Balancer to App Server 1`, `Gateway Load Balancer to App Server 2`, `Gateway Load Balancer to App Server 3`, `App Server 1 to Switch`, `App Server 2 to Switch`, `App Server 3 to Switch`, `Internal Firewall to Switch`, `Command Machine to Switch`, `Internal Operator 1 to Switch`, `Internal Operator 2 to Switch`, `System Administrator to Switch`, `Switch to Central Server`, `Central Server to Switch`, `System Administrator to Central Server`, `System Administrator to Authentication Server`, `Central Server to Authentication Server`
+- boundaries added: `main`, `public`, `private`
+- boundaries removed: `internet`, `dmz`, `gateway_zone`, `intranet`, `command_zone`
