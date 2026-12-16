@@ -29,12 +29,7 @@ SOURCE_DIRS = ("threat_analysis", "tests", "tooling")
 SUFFIXES = {".py", ".js", ".html"}
 
 KNOWN_WITHOUT_HEADER = {
-    "tests/test_ansible_playbooks.py",
-    "tests/test_iac_plugins.py",
-    "tests/test_project_generation.py",
-    "threat_analysis/generation/graphviz_to_konva.py",
     "threat_analysis/server/static/js/config.js",  # generated at startup
-    "tooling/capec_mitre_parser.py",
 }
 
 
