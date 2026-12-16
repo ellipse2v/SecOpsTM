@@ -1,0 +1,3099 @@
+{
+  "method": "EBIOS Risk Manager",
+  "lang": "fr",
+  "labels": {
+    "severity": {
+      "1": "Mineure",
+      "2": "Significative",
+      "3": "Grave",
+      "4": "Critique"
+    },
+    "likelihood": {
+      "1": "Peu vraisemblable",
+      "2": "Vraisemblable",
+      "3": "Très vraisemblable",
+      "4": "Quasi certain"
+    },
+    "pertinence": {
+      "high": "Élevée",
+      "medium": "Moyenne",
+      "low": "Faible"
+    },
+    "risk": {
+      "high": "Inacceptable",
+      "medium": "À traiter",
+      "low": "Acceptable"
+    },
+    "phase": {
+      "know": "Connaître",
+      "enter": "Rentrer",
+      "find": "Trouver",
+      "exploit": "Exploiter"
+    },
+    "source": {
+      "declared": "déclaré",
+      "estimated": "estimé"
+    },
+    "nature": {
+      "information": "Information",
+      "process": "Processus",
+      "": "Non précisée"
+    },
+    "criteria": {
+      "D": "Disponibilité",
+      "I": "Intégrité",
+      "C": "Confidentialité",
+      "T": "Traçabilité"
+    },
+    "effort": {
+      "low": "Faible",
+      "medium": "Moyenne",
+      "high": "Élevée"
+    },
+    "priority": {
+      "quick_win": "Quick win",
+      "major": "Projet structurant",
+      "complement": "Complément",
+      "recover": "Reprise",
+      "reconsider": "À reconsidérer"
+    },
+    "measure_source": {
+      "threat": "Mesure du rapport",
+      "d3fend": "D3FEND",
+      "recover": "Reprise (D3FEND)"
+    },
+    "zone": {
+      "danger": "Danger",
+      "control": "Contrôle",
+      "watch": "Veille"
+    },
+    "consistency": {
+      "aligned": "Cohérent",
+      "ebios_lower": "À revoir : menace CRITICAL sur un risque acceptable",
+      "ebios_higher": "À revoir : risque inacceptable sans menace au-dessus de MEDIUM",
+      "no_threats": "Aucune menace du rapport sur ces chemins",
+      "legitimate_access": "À revoir : risque jugé acceptable alors que la source de risque entre avec un compte légitime",
+      "": ""
+    },
+    "baseline_status": "à évaluer",
+    "severity_def": {
+      "4": "Incapacité d'assurer tout ou partie de l'activité, impacts graves possibles sur la sécurité des personnes et des biens ; l'organisation ne surmontera vraisemblablement pas la situation.",
+      "3": "Forte dégradation de l'activité, impacts significatifs possibles sur la sécurité des personnes et des biens ; l'organisation surmontera la situation avec de sérieuses difficultés.",
+      "2": "Dégradation de l'activité sans impact sur la sécurité des personnes et des biens ; l'organisation surmontera la situation malgré quelques difficultés.",
+      "1": "Aucun impact opérationnel ni sur la sécurité des personnes et des biens ; l'organisation surmontera la situation sans trop de difficultés."
+    },
+    "likelihood_def": {
+      "4": "La source de risque va certainement atteindre son objectif par l'un des modes opératoires envisagés. Chemin GDAF de niveau CRITICAL.",
+      "3": "La source de risque va probablement atteindre son objectif. Chemin GDAF de niveau HIGH.",
+      "2": "La source de risque est susceptible d'atteindre son objectif. Chemin GDAF de niveau MEDIUM.",
+      "1": "La source de risque a peu de chances d'atteindre son objectif. Chemin GDAF de niveau LOW."
+    },
+    "effort_def": {
+      "low": "Configuration ou règle sur l'existant, quelques jours, sans achat.",
+      "medium": "Projet d'équipe : déploiement d'un outil, d'une supervision ou d'une segmentation.",
+      "high": "Changement d'architecture ou de matériel, ou élément sans voie de mise à jour (segment spatial)."
+    }
+  },
+  "model_name": "Kubernetes / Helm Cluster",
+  "generated_at": "2026-12-16 23:44",
+  "estimated_values": [
+    "FE-OBJ-AUTO-001"
+  ],
+  "estimated": {
+    "severity": [
+      "FE-OBJ-AUTO-001"
+    ],
+    "criteria": [
+      "FE-OBJ-AUTO-001"
+    ],
+    "nature": [],
+    "stakeholders": true
+  },
+  "business_validation": {
+    "validated": false,
+    "by": "",
+    "date": "",
+    "note": ""
+  },
+  "workshop1": {
+    "missions": [],
+    "sector": "",
+    "business_values": [],
+    "supporting_assets": [
+      {
+        "name": "Cloud Load Balancer",
+        "kind": "server",
+        "type": "load_balancer",
+        "boundary": "Ingress / DMZ",
+        "trusted": false,
+        "threats": 2,
+        "threats_max_level": "MEDIUM"
+      },
+      {
+        "name": "Ingress Controller (Nginx)",
+        "kind": "server",
+        "type": "web_server",
+        "boundary": "Ingress / DMZ",
+        "trusted": false,
+        "threats": 11,
+        "threats_max_level": "CRITICAL"
+      },
+      {
+        "name": "Frontend Pod (React SPA)",
+        "kind": "server",
+        "type": "web_server",
+        "boundary": "Frontend Namespace",
+        "trusted": true,
+        "threats": 1,
+        "threats_max_level": "LOW"
+      },
+      {
+        "name": "Backend API Pod (Node.js)",
+        "kind": "server",
+        "type": "api_server",
+        "boundary": "Backend Namespace",
+        "trusted": true,
+        "threats": 1,
+        "threats_max_level": "HIGH"
+      },
+      {
+        "name": "Worker Pod (async jobs)",
+        "kind": "server",
+        "type": "microservice",
+        "boundary": "Backend Namespace",
+        "trusted": true,
+        "threats": 1,
+        "threats_max_level": "MEDIUM"
+      },
+      {
+        "name": "PostgreSQL (StatefulSet)",
+        "kind": "server",
+        "type": "database",
+        "boundary": "Data Namespace",
+        "trusted": true,
+        "threats": 5,
+        "threats_max_level": "CRITICAL"
+      },
+      {
+        "name": "Redis (StatefulSet)",
+        "kind": "server",
+        "type": "cache",
+        "boundary": "Data Namespace",
+        "trusted": true,
+        "threats": 1,
+        "threats_max_level": "MEDIUM"
+      },
+      {
+        "name": "Message Broker (Kafka)",
+        "kind": "server",
+        "type": "message_broker",
+        "boundary": "Data Namespace",
+        "trusted": true,
+        "threats": 1,
+        "threats_max_level": "MEDIUM"
+      },
+      {
+        "name": "Vault (Platform)",
+        "kind": "server",
+        "type": "secrets_manager",
+        "boundary": "Platform Namespace",
+        "trusted": true,
+        "threats": 1,
+        "threats_max_level": "HIGH"
+      },
+      {
+        "name": "Cert-Manager",
+        "kind": "server",
+        "type": "pki",
+        "boundary": "Platform Namespace",
+        "trusted": true,
+        "threats": 1,
+        "threats_max_level": "LOW"
+      },
+      {
+        "name": "Container Registry (Harbor)",
+        "kind": "server",
+        "type": "container_registry",
+        "boundary": "Platform Namespace",
+        "trusted": true,
+        "threats": 1,
+        "threats_max_level": "HIGH"
+      },
+      {
+        "name": "Prometheus + Alertmanager",
+        "kind": "server",
+        "type": "monitoring",
+        "boundary": "Observability Namespace",
+        "trusted": true,
+        "threats": 1,
+        "threats_max_level": "LOW"
+      },
+      {
+        "name": "Grafana",
+        "kind": "server",
+        "type": "web_server",
+        "boundary": "Observability Namespace",
+        "trusted": true,
+        "threats": 1,
+        "threats_max_level": "LOW"
+      },
+      {
+        "name": "kube-apiserver",
+        "kind": "server",
+        "type": "api_server",
+        "boundary": "Control Plane",
+        "trusted": true,
+        "threats": 1,
+        "threats_max_level": "CRITICAL"
+      },
+      {
+        "name": "etcd",
+        "kind": "server",
+        "type": "database",
+        "boundary": "Control Plane",
+        "trusted": true,
+        "threats": 5,
+        "threats_max_level": "CRITICAL"
+      },
+      {
+        "name": "JWT / OIDC Tokens",
+        "kind": "data",
+        "type": "SECRET",
+        "boundary": "",
+        "trusted": null,
+        "threats": 0,
+        "threats_max_level": ""
+      },
+      {
+        "name": "Database Credentials (Vault dynamic)",
+        "kind": "data",
+        "type": "SECRET",
+        "boundary": "",
+        "trusted": null,
+        "threats": 0,
+        "threats_max_level": ""
+      },
+      {
+        "name": "Kubernetes Secrets",
+        "kind": "data",
+        "type": "SECRET",
+        "boundary": "",
+        "trusted": null,
+        "threats": 0,
+        "threats_max_level": ""
+      },
+      {
+        "name": "TLS Certificates",
+        "kind": "data",
+        "type": "RESTRICTED",
+        "boundary": "",
+        "trusted": null,
+        "threats": 0,
+        "threats_max_level": ""
+      },
+      {
+        "name": "Container Images",
+        "kind": "data",
+        "type": "RESTRICTED",
+        "boundary": "",
+        "trusted": null,
+        "threats": 0,
+        "threats_max_level": ""
+      },
+      {
+        "name": "Application Logs",
+        "kind": "data",
+        "type": "RESTRICTED",
+        "boundary": "",
+        "trusted": null,
+        "threats": 0,
+        "threats_max_level": ""
+      },
+      {
+        "name": "Metrics",
+        "kind": "data",
+        "type": "RESTRICTED",
+        "boundary": "",
+        "trusted": null,
+        "threats": 0,
+        "threats_max_level": ""
+      },
+      {
+        "name": "User PII",
+        "kind": "data",
+        "type": "SENSITIVE",
+        "boundary": "",
+        "trusted": null,
+        "threats": 0,
+        "threats_max_level": ""
+      }
+    ],
+    "feared_events": [
+      {
+        "id": "FE-OBJ-AUTO-001",
+        "name": "Compromise high-value assets",
+        "business_value": "",
+        "impacts": [
+          "Data breach / service disruption"
+        ],
+        "severity": 3,
+        "source": "estimated",
+        "criteria": [
+          "D",
+          "I"
+        ],
+        "criteria_source": "estimated",
+        "objectives": [
+          "OBJ-AUTO-001"
+        ],
+        "severity_label": "G3 Grave",
+        "criteria_label": "Disponibilité, Intégrité",
+        "business_value_id": ""
+      }
+    ],
+    "security_baseline": []
+  },
+  "workshop2": {
+    "risk_origins": [
+      {
+        "id": "ACT-AUTO-001",
+        "name": "Generic External Adversary",
+        "sophistication": "medium",
+        "entry_preference": "",
+        "known_ttps": [],
+        "target_objectives": [
+          {
+            "objective_id": "OBJ-AUTO-001",
+            "objective_name": "Compromise high-value assets",
+            "feared_event": "FE-OBJ-AUTO-001",
+            "pertinence": "medium",
+            "pertinence_label": "Moyenne",
+            "paths": 9,
+            "retained": true
+          }
+        ]
+      }
+    ]
+  },
+  "workshop3": {
+    "stakeholders": [
+      {
+        "name": "Ingress Controller (Nginx)",
+        "category": "web_server",
+        "elements": [
+          "Ingress Controller (Nginx)"
+        ],
+        "boundary": "Ingress / DMZ",
+        "calc": {
+          "dependency": 3.0,
+          "penetration": 4.0,
+          "maturity": 2.0,
+          "trust": 2.0,
+          "exposure": 12.0,
+          "reliability": 4.0,
+          "threat_level": 3.0
+        },
+        "threat_level": 3.0,
+        "zone": "danger",
+        "source": "estimated",
+        "scenarios": 3
+      },
+      {
+        "name": "Cloud Load Balancer",
+        "category": "load_balancer",
+        "elements": [
+          "Cloud Load Balancer"
+        ],
+        "boundary": "Ingress / DMZ",
+        "calc": {
+          "dependency": 1.0,
+          "penetration": 1.0,
+          "maturity": 2.0,
+          "trust": 2.0,
+          "exposure": 1.0,
+          "reliability": 4.0,
+          "threat_level": 0.25
+        },
+        "threat_level": 0.25,
+        "zone": "watch",
+        "source": "estimated",
+        "scenarios": 1
+      }
+    ],
+    "strategic_scenarios": [
+      {
+        "id": "SS-01",
+        "risk_origin": "Generic External Adversary",
+        "risk_origin_id": "ACT-AUTO-001",
+        "target_objective": "Compromise high-value assets",
+        "objective_id": "OBJ-AUTO-001",
+        "feared_event": "FE-OBJ-AUTO-001",
+        "feared_event_name": "Compromise high-value assets",
+        "business_value": "",
+        "severity": 3,
+        "entry_points": [
+          "kube-apiserver",
+          "Ingress Controller (Nginx)",
+          "Cloud Load Balancer"
+        ],
+        "targets": [
+          "kube-apiserver",
+          "PostgreSQL (StatefulSet)",
+          "etcd"
+        ],
+        "operational": [
+          "OS-01",
+          "OS-02",
+          "OS-03",
+          "OS-04",
+          "OS-05",
+          "OS-06",
+          "OS-07",
+          "OS-08",
+          "OS-09"
+        ],
+        "likelihood": 4,
+        "likelihood_label": "V4 Quasi certain",
+        "stakeholders": [
+          "Ingress Controller (Nginx)",
+          "Cloud Load Balancer"
+        ],
+        "criteria": [
+          "D",
+          "I"
+        ],
+        "narrative": "Generic External Adversary (sophistication medium) vise « Compromise high-value assets ». Il entre par kube-apiserver, Ingress Controller (Nginx), Cloud Load Balancer (opéré par Ingress Controller (Nginx), Cloud Load Balancer). Depuis là, il atteint kube-apiserver, PostgreSQL (StatefulSet), etcd, ce qui provoque l'événement redouté « Compromise high-value assets » (G3 Grave, Disponibilité, Intégrité). 9 mode(s) opératoire(s) trouvé(s), le plus vraisemblable en V4."
+      }
+    ]
+  },
+  "workshop4": {
+    "operational_scenarios": [
+      {
+        "id": "OS-01",
+        "strategic": "SS-01",
+        "gdaf_id": "GDAF-B2186CF8",
+        "risk_origin": "Generic External Adversary",
+        "entry_actor": "Attacker",
+        "route": [
+          "kube-apiserver"
+        ],
+        "steps": [
+          {
+            "threats": [
+              "T-0024",
+              "T-0021",
+              "T-0026"
+            ],
+            "threats_total": 3,
+            "asset": "kube-apiserver",
+            "position": "single",
+            "dataflow": "Attacker SSRF to metadata",
+            "protocol": "http",
+            "encrypted": false,
+            "authenticated": false,
+            "techniques": [
+              {
+                "id": "T1190",
+                "name": "Exploit Public-Facing Application"
+              },
+              {
+                "id": "T1078",
+                "name": "Valid Accounts"
+              },
+              {
+                "id": "T1078.001",
+                "name": "Default Accounts"
+              }
+            ]
+          }
+        ],
+        "phases": {
+          "know": [],
+          "enter": [
+            {
+              "id": "T1190",
+              "name": "Exploit Public-Facing Application",
+              "asset": "kube-apiserver"
+            },
+            {
+              "id": "T1078",
+              "name": "Valid Accounts",
+              "asset": "kube-apiserver"
+            },
+            {
+              "id": "T1078.001",
+              "name": "Default Accounts",
+              "asset": "kube-apiserver"
+            }
+          ],
+          "find": [],
+          "exploit": []
+        },
+        "likelihood": 4,
+        "likelihood_label": "V4 Quasi certain",
+        "gdaf_risk_level": "CRITICAL",
+        "path_score": 4.19,
+        "path_probability": 0.742,
+        "detection_coverage": 0.0,
+        "credential_chain": false,
+        "writeup": [
+          "kube-apiserver : Generic External Adversary y accède depuis Attacker par le flux Attacker SSRF to metadata (HTTP, en clair, non authentifié). Techniques : T1190 Exploit Public-Facing Application, T1078 Valid Accounts, T1078.001 Default Accounts.",
+          "Résultat : « Compromise high-value assets »."
+        ]
+      },
+      {
+        "id": "OS-02",
+        "strategic": "SS-01",
+        "gdaf_id": "GDAF-B64CE737",
+        "risk_origin": "Generic External Adversary",
+        "entry_actor": "Developer",
+        "route": [
+          "kube-apiserver"
+        ],
+        "steps": [
+          {
+            "threats": [
+              "T-0024"
+            ],
+            "threats_total": 1,
+            "asset": "kube-apiserver",
+            "position": "single",
+            "dataflow": "Developer kubectl",
+            "protocol": "https/mtls",
+            "encrypted": true,
+            "authenticated": false,
+            "techniques": [
+              {
+                "id": "T1190",
+                "name": "Exploit Public-Facing Application"
+              },
+              {
+                "id": "T1078",
+                "name": "Valid Accounts"
+              },
+              {
+                "id": "T1078.001",
+                "name": "Default Accounts"
+              }
+            ]
+          }
+        ],
+        "phases": {
+          "know": [],
+          "enter": [
+            {
+              "id": "T1190",
+              "name": "Exploit Public-Facing Application",
+              "asset": "kube-apiserver"
+            },
+            {
+              "id": "T1078",
+              "name": "Valid Accounts",
+              "asset": "kube-apiserver"
+            },
+            {
+              "id": "T1078.001",
+              "name": "Default Accounts",
+              "asset": "kube-apiserver"
+            }
+          ],
+          "find": [],
+          "exploit": []
+        },
+        "likelihood": 3,
+        "likelihood_label": "V3 Très vraisemblable",
+        "gdaf_risk_level": "HIGH",
+        "path_score": 3.31,
+        "path_probability": 0.692,
+        "detection_coverage": 0.0,
+        "credential_chain": false,
+        "writeup": [
+          "kube-apiserver : Generic External Adversary y accède depuis Developer par le flux Developer kubectl (HTTPS/MTLS, chiffré, non authentifié). Techniques : T1190 Exploit Public-Facing Application, T1078 Valid Accounts, T1078.001 Default Accounts.",
+          "Résultat : « Compromise high-value assets »."
+        ]
+      },
+      {
+        "id": "OS-03",
+        "strategic": "SS-01",
+        "gdaf_id": "GDAF-8D7795C8",
+        "risk_origin": "Generic External Adversary",
+        "entry_actor": "CI/CD Pipeline",
+        "route": [
+          "kube-apiserver"
+        ],
+        "steps": [
+          {
+            "threats": [
+              "T-0024"
+            ],
+            "threats_total": 1,
+            "asset": "kube-apiserver",
+            "position": "single",
+            "dataflow": "CI/CD Helm Deploy",
+            "protocol": "https/mtls",
+            "encrypted": true,
+            "authenticated": false,
+            "techniques": [
+              {
+                "id": "T1190",
+                "name": "Exploit Public-Facing Application"
+              },
+              {
+                "id": "T1078",
+                "name": "Valid Accounts"
+              },
+              {
+                "id": "T1078.001",
+                "name": "Default Accounts"
+              }
+            ]
+          }
+        ],
+        "phases": {
+          "know": [],
+          "enter": [
+            {
+              "id": "T1190",
+              "name": "Exploit Public-Facing Application",
+              "asset": "kube-apiserver"
+            },
+            {
+              "id": "T1078",
+              "name": "Valid Accounts",
+              "asset": "kube-apiserver"
+            },
+            {
+              "id": "T1078.001",
+              "name": "Default Accounts",
+              "asset": "kube-apiserver"
+            }
+          ],
+          "find": [],
+          "exploit": []
+        },
+        "likelihood": 3,
+        "likelihood_label": "V3 Très vraisemblable",
+        "gdaf_risk_level": "HIGH",
+        "path_score": 3.31,
+        "path_probability": 0.692,
+        "detection_coverage": 0.0,
+        "credential_chain": false,
+        "writeup": [
+          "kube-apiserver : Generic External Adversary y accède depuis CI/CD Pipeline par le flux CI/CD Helm Deploy (HTTPS/MTLS, chiffré, non authentifié). Techniques : T1190 Exploit Public-Facing Application, T1078 Valid Accounts, T1078.001 Default Accounts.",
+          "Résultat : « Compromise high-value assets »."
+        ]
+      },
+      {
+        "id": "OS-04",
+        "strategic": "SS-01",
+        "gdaf_id": "GDAF-AB62C310",
+        "risk_origin": "Generic External Adversary",
+        "entry_actor": "Attacker",
+        "route": [
+          "Ingress Controller (Nginx)",
+          "Frontend Pod (React SPA)",
+          "Backend API Pod (Node.js)",
+          "PostgreSQL (StatefulSet)"
+        ],
+        "steps": [
+          {
+            "threats": [
+              "T-0001",
+              "T-0002",
+              "T-0003",
+              "T-0004",
+              "T-0005"
+            ],
+            "threats_total": 11,
+            "asset": "Ingress Controller (Nginx)",
+            "position": "entry",
+            "dataflow": "Attacker via exposed API",
+            "protocol": "https",
+            "encrypted": true,
+            "authenticated": false,
+            "techniques": [
+              {
+                "id": "T1190",
+                "name": "Exploit Public-Facing Application"
+              },
+              {
+                "id": "T1078",
+                "name": "Valid Accounts"
+              },
+              {
+                "id": "T1078.001",
+                "name": "Default Accounts"
+              }
+            ]
+          },
+          {
+            "threats": [
+              "T-0014",
+              "T-0031",
+              "T-0054"
+            ],
+            "threats_total": 3,
+            "asset": "Frontend Pod (React SPA)",
+            "position": "intermediate",
+            "dataflow": "Ingress to Frontend",
+            "protocol": "http",
+            "encrypted": false,
+            "authenticated": false,
+            "techniques": [
+              {
+                "id": "T1078",
+                "name": "Valid Accounts"
+              },
+              {
+                "id": "T1190",
+                "name": "Exploit Public-Facing Application"
+              },
+              {
+                "id": "T1091",
+                "name": "Replication Through Removable Media"
+              }
+            ]
+          },
+          {
+            "threats": [
+              "T-0044",
+              "T-0016",
+              "T-0028"
+            ],
+            "threats_total": 3,
+            "asset": "Backend API Pod (Node.js)",
+            "position": "intermediate",
+            "dataflow": "Frontend to Backend API",
+            "protocol": "http",
+            "encrypted": false,
+            "authenticated": false,
+            "techniques": [
+              {
+                "id": "T1210",
+                "name": "Exploitation of Remote Services"
+              },
+              {
+                "id": "T1078",
+                "name": "Valid Accounts"
+              },
+              {
+                "id": "T1078.001",
+                "name": "Default Accounts"
+              }
+            ]
+          },
+          {
+            "threats": [
+              "T-0034",
+              "T-0006",
+              "T-0045",
+              "T-0025",
+              "T-0047"
+            ],
+            "threats_total": 6,
+            "asset": "PostgreSQL (StatefulSet)",
+            "position": "target",
+            "dataflow": "Backend API to PostgreSQL",
+            "protocol": "postgresql/tls",
+            "encrypted": true,
+            "authenticated": false,
+            "techniques": [
+              {
+                "id": "T1213",
+                "name": "Data from Information Repositories"
+              },
+              {
+                "id": "T1030",
+                "name": "Data Transfer Size Limits"
+              },
+              {
+                "id": "T1048",
+                "name": "Exfiltration Over Alternative Protocol"
+              }
+            ]
+          }
+        ],
+        "phases": {
+          "know": [],
+          "enter": [
+            {
+              "id": "T1190",
+              "name": "Exploit Public-Facing Application",
+              "asset": "Ingress Controller (Nginx)"
+            },
+            {
+              "id": "T1078",
+              "name": "Valid Accounts",
+              "asset": "Ingress Controller (Nginx)"
+            },
+            {
+              "id": "T1078.001",
+              "name": "Default Accounts",
+              "asset": "Ingress Controller (Nginx)"
+            }
+          ],
+          "find": [
+            {
+              "id": "T1078",
+              "name": "Valid Accounts",
+              "asset": "Frontend Pod (React SPA)"
+            },
+            {
+              "id": "T1190",
+              "name": "Exploit Public-Facing Application",
+              "asset": "Frontend Pod (React SPA)"
+            },
+            {
+              "id": "T1091",
+              "name": "Replication Through Removable Media",
+              "asset": "Frontend Pod (React SPA)"
+            },
+            {
+              "id": "T1210",
+              "name": "Exploitation of Remote Services",
+              "asset": "Backend API Pod (Node.js)"
+            },
+            {
+              "id": "T1078.001",
+              "name": "Default Accounts",
+              "asset": "Backend API Pod (Node.js)"
+            }
+          ],
+          "exploit": [
+            {
+              "id": "T1213",
+              "name": "Data from Information Repositories",
+              "asset": "PostgreSQL (StatefulSet)"
+            },
+            {
+              "id": "T1030",
+              "name": "Data Transfer Size Limits",
+              "asset": "PostgreSQL (StatefulSet)"
+            },
+            {
+              "id": "T1048",
+              "name": "Exfiltration Over Alternative Protocol",
+              "asset": "PostgreSQL (StatefulSet)"
+            }
+          ]
+        },
+        "likelihood": 2,
+        "likelihood_label": "V2 Vraisemblable",
+        "gdaf_risk_level": "MEDIUM",
+        "path_score": 2.59,
+        "path_probability": 0.293,
+        "detection_coverage": 0.0,
+        "credential_chain": false,
+        "writeup": [
+          "Ingress Controller (Nginx) : Generic External Adversary y accède depuis Attacker par le flux Attacker via exposed API (HTTPS, chiffré, non authentifié). Techniques : T1190 Exploit Public-Facing Application, T1078 Valid Accounts, T1078.001 Default Accounts.",
+          "Frontend Pod (React SPA) : il rebondit depuis Ingress Controller (Nginx) par le flux Ingress to Frontend (HTTP, en clair, non authentifié). Techniques : T1078 Valid Accounts, T1190 Exploit Public-Facing Application, T1091 Replication Through Removable Media.",
+          "Backend API Pod (Node.js) : il rebondit depuis Frontend Pod (React SPA) par le flux Frontend to Backend API (HTTP, en clair, non authentifié). Techniques : T1210 Exploitation of Remote Services, T1078 Valid Accounts, T1078.001 Default Accounts.",
+          "PostgreSQL (StatefulSet) (cible) : il l'atteint depuis Backend API Pod (Node.js) par le flux Backend API to PostgreSQL (POSTGRESQL/TLS, chiffré, non authentifié). Techniques : T1213 Data from Information Repositories, T1030 Data Transfer Size Limits, T1048 Exfiltration Over Alternative Protocol.",
+          "Résultat : « Compromise high-value assets »."
+        ]
+      },
+      {
+        "id": "OS-05",
+        "strategic": "SS-01",
+        "gdaf_id": "GDAF-648B3C17",
+        "risk_origin": "Generic External Adversary",
+        "entry_actor": "Attacker",
+        "route": [
+          "kube-apiserver",
+          "etcd"
+        ],
+        "steps": [
+          {
+            "threats": [
+              "T-0024",
+              "T-0021",
+              "T-0026"
+            ],
+            "threats_total": 3,
+            "asset": "kube-apiserver",
+            "position": "entry",
+            "dataflow": "Attacker SSRF to metadata",
+            "protocol": "http",
+            "encrypted": false,
+            "authenticated": false,
+            "techniques": [
+              {
+                "id": "T1190",
+                "name": "Exploit Public-Facing Application"
+              },
+              {
+                "id": "T1078",
+                "name": "Valid Accounts"
+              },
+              {
+                "id": "T1078.001",
+                "name": "Default Accounts"
+              }
+            ]
+          },
+          {
+            "threats": [
+              "T-0023",
+              "T-0036",
+              "T-0022",
+              "T-0046",
+              "T-0050"
+            ],
+            "threats_total": 5,
+            "asset": "etcd",
+            "position": "target",
+            "dataflow": "etcd to kube-apiserver (reverse)",
+            "protocol": "grpc/mtls",
+            "encrypted": true,
+            "authenticated": false,
+            "techniques": [
+              {
+                "id": "T1213",
+                "name": "Data from Information Repositories"
+              },
+              {
+                "id": "T1030",
+                "name": "Data Transfer Size Limits"
+              },
+              {
+                "id": "T1048",
+                "name": "Exfiltration Over Alternative Protocol"
+              }
+            ]
+          }
+        ],
+        "phases": {
+          "know": [],
+          "enter": [
+            {
+              "id": "T1190",
+              "name": "Exploit Public-Facing Application",
+              "asset": "kube-apiserver"
+            },
+            {
+              "id": "T1078",
+              "name": "Valid Accounts",
+              "asset": "kube-apiserver"
+            },
+            {
+              "id": "T1078.001",
+              "name": "Default Accounts",
+              "asset": "kube-apiserver"
+            }
+          ],
+          "find": [],
+          "exploit": [
+            {
+              "id": "T1213",
+              "name": "Data from Information Repositories",
+              "asset": "etcd"
+            },
+            {
+              "id": "T1030",
+              "name": "Data Transfer Size Limits",
+              "asset": "etcd"
+            },
+            {
+              "id": "T1048",
+              "name": "Exfiltration Over Alternative Protocol",
+              "asset": "etcd"
+            }
+          ]
+        },
+        "likelihood": 2,
+        "likelihood_label": "V2 Vraisemblable",
+        "gdaf_risk_level": "MEDIUM",
+        "path_score": 2.51,
+        "path_probability": 0.327,
+        "detection_coverage": 0.0,
+        "credential_chain": false,
+        "writeup": [
+          "kube-apiserver : Generic External Adversary y accède depuis Attacker par le flux Attacker SSRF to metadata (HTTP, en clair, non authentifié). Techniques : T1190 Exploit Public-Facing Application, T1078 Valid Accounts, T1078.001 Default Accounts.",
+          "etcd (cible) : il l'atteint depuis kube-apiserver par le flux etcd to kube-apiserver (reverse) (GRPC/MTLS, chiffré, non authentifié). Techniques : T1213 Data from Information Repositories, T1030 Data Transfer Size Limits, T1048 Exfiltration Over Alternative Protocol.",
+          "Résultat : « Compromise high-value assets »."
+        ]
+      },
+      {
+        "id": "OS-06",
+        "strategic": "SS-01",
+        "gdaf_id": "GDAF-CFA37DB5",
+        "risk_origin": "Generic External Adversary",
+        "entry_actor": "Attacker",
+        "route": [
+          "Ingress Controller (Nginx)",
+          "Backend API Pod (Node.js)",
+          "PostgreSQL (StatefulSet)"
+        ],
+        "steps": [
+          {
+            "threats": [
+              "T-0001",
+              "T-0002",
+              "T-0003",
+              "T-0004",
+              "T-0005"
+            ],
+            "threats_total": 11,
+            "asset": "Ingress Controller (Nginx)",
+            "position": "entry",
+            "dataflow": "Attacker via exposed API",
+            "protocol": "https",
+            "encrypted": true,
+            "authenticated": false,
+            "techniques": [
+              {
+                "id": "T1190",
+                "name": "Exploit Public-Facing Application"
+              },
+              {
+                "id": "T1078",
+                "name": "Valid Accounts"
+              },
+              {
+                "id": "T1078.001",
+                "name": "Default Accounts"
+              }
+            ]
+          },
+          {
+            "threats": [
+              "T-0044",
+              "T-0015",
+              "T-0030"
+            ],
+            "threats_total": 3,
+            "asset": "Backend API Pod (Node.js)",
+            "position": "intermediate",
+            "dataflow": "Ingress to Backend API",
+            "protocol": "http",
+            "encrypted": false,
+            "authenticated": false,
+            "techniques": [
+              {
+                "id": "T1210",
+                "name": "Exploitation of Remote Services"
+              },
+              {
+                "id": "T1078",
+                "name": "Valid Accounts"
+              },
+              {
+                "id": "T1078.001",
+                "name": "Default Accounts"
+              }
+            ]
+          },
+          {
+            "threats": [
+              "T-0034",
+              "T-0006",
+              "T-0045",
+              "T-0025",
+              "T-0047"
+            ],
+            "threats_total": 6,
+            "asset": "PostgreSQL (StatefulSet)",
+            "position": "target",
+            "dataflow": "Backend API to PostgreSQL",
+            "protocol": "postgresql/tls",
+            "encrypted": true,
+            "authenticated": false,
+            "techniques": [
+              {
+                "id": "T1213",
+                "name": "Data from Information Repositories"
+              },
+              {
+                "id": "T1030",
+                "name": "Data Transfer Size Limits"
+              },
+              {
+                "id": "T1048",
+                "name": "Exfiltration Over Alternative Protocol"
+              }
+            ]
+          }
+        ],
+        "phases": {
+          "know": [],
+          "enter": [
+            {
+              "id": "T1190",
+              "name": "Exploit Public-Facing Application",
+              "asset": "Ingress Controller (Nginx)"
+            },
+            {
+              "id": "T1078",
+              "name": "Valid Accounts",
+              "asset": "Ingress Controller (Nginx)"
+            },
+            {
+              "id": "T1078.001",
+              "name": "Default Accounts",
+              "asset": "Ingress Controller (Nginx)"
+            }
+          ],
+          "find": [
+            {
+              "id": "T1210",
+              "name": "Exploitation of Remote Services",
+              "asset": "Backend API Pod (Node.js)"
+            },
+            {
+              "id": "T1078",
+              "name": "Valid Accounts",
+              "asset": "Backend API Pod (Node.js)"
+            },
+            {
+              "id": "T1078.001",
+              "name": "Default Accounts",
+              "asset": "Backend API Pod (Node.js)"
+            }
+          ],
+          "exploit": [
+            {
+              "id": "T1213",
+              "name": "Data from Information Repositories",
+              "asset": "PostgreSQL (StatefulSet)"
+            },
+            {
+              "id": "T1030",
+              "name": "Data Transfer Size Limits",
+              "asset": "PostgreSQL (StatefulSet)"
+            },
+            {
+              "id": "T1048",
+              "name": "Exfiltration Over Alternative Protocol",
+              "asset": "PostgreSQL (StatefulSet)"
+            }
+          ]
+        },
+        "likelihood": 2,
+        "likelihood_label": "V2 Vraisemblable",
+        "gdaf_risk_level": "MEDIUM",
+        "path_score": 2.47,
+        "path_probability": 0.276,
+        "detection_coverage": 0.0,
+        "credential_chain": false,
+        "writeup": [
+          "Ingress Controller (Nginx) : Generic External Adversary y accède depuis Attacker par le flux Attacker via exposed API (HTTPS, chiffré, non authentifié). Techniques : T1190 Exploit Public-Facing Application, T1078 Valid Accounts, T1078.001 Default Accounts.",
+          "Backend API Pod (Node.js) : il rebondit depuis Ingress Controller (Nginx) par le flux Ingress to Backend API (HTTP, en clair, non authentifié). Techniques : T1210 Exploitation of Remote Services, T1078 Valid Accounts, T1078.001 Default Accounts.",
+          "PostgreSQL (StatefulSet) (cible) : il l'atteint depuis Backend API Pod (Node.js) par le flux Backend API to PostgreSQL (POSTGRESQL/TLS, chiffré, non authentifié). Techniques : T1213 Data from Information Repositories, T1030 Data Transfer Size Limits, T1048 Exfiltration Over Alternative Protocol.",
+          "Résultat : « Compromise high-value assets »."
+        ]
+      },
+      {
+        "id": "OS-07",
+        "strategic": "SS-01",
+        "gdaf_id": "GDAF-67906DA4",
+        "risk_origin": "Generic External Adversary",
+        "entry_actor": "Attacker",
+        "route": [
+          "Ingress Controller (Nginx)",
+          "kube-apiserver",
+          "etcd"
+        ],
+        "steps": [
+          {
+            "threats": [
+              "T-0001",
+              "T-0002",
+              "T-0003",
+              "T-0004",
+              "T-0005"
+            ],
+            "threats_total": 11,
+            "asset": "Ingress Controller (Nginx)",
+            "position": "entry",
+            "dataflow": "Attacker via exposed API",
+            "protocol": "https",
+            "encrypted": true,
+            "authenticated": false,
+            "techniques": [
+              {
+                "id": "T1190",
+                "name": "Exploit Public-Facing Application"
+              },
+              {
+                "id": "T1078",
+                "name": "Valid Accounts"
+              },
+              {
+                "id": "T1078.001",
+                "name": "Default Accounts"
+              }
+            ]
+          },
+          {
+            "threats": [
+              "T-0024"
+            ],
+            "threats_total": 1,
+            "asset": "kube-apiserver",
+            "position": "intermediate",
+            "dataflow": "Ingress Controller to kube-apiserver",
+            "protocol": "https/mtls",
+            "encrypted": true,
+            "authenticated": false,
+            "techniques": [
+              {
+                "id": "T1091",
+                "name": "Replication Through Removable Media"
+              },
+              {
+                "id": "T1190",
+                "name": "Exploit Public-Facing Application"
+              },
+              {
+                "id": "T1078",
+                "name": "Valid Accounts"
+              }
+            ]
+          },
+          {
+            "threats": [
+              "T-0023",
+              "T-0036",
+              "T-0022",
+              "T-0046",
+              "T-0050"
+            ],
+            "threats_total": 5,
+            "asset": "etcd",
+            "position": "target",
+            "dataflow": "etcd to kube-apiserver (reverse)",
+            "protocol": "grpc/mtls",
+            "encrypted": true,
+            "authenticated": false,
+            "techniques": [
+              {
+                "id": "T1213",
+                "name": "Data from Information Repositories"
+              },
+              {
+                "id": "T1030",
+                "name": "Data Transfer Size Limits"
+              },
+              {
+                "id": "T1048",
+                "name": "Exfiltration Over Alternative Protocol"
+              }
+            ]
+          }
+        ],
+        "phases": {
+          "know": [],
+          "enter": [
+            {
+              "id": "T1190",
+              "name": "Exploit Public-Facing Application",
+              "asset": "Ingress Controller (Nginx)"
+            },
+            {
+              "id": "T1078",
+              "name": "Valid Accounts",
+              "asset": "Ingress Controller (Nginx)"
+            },
+            {
+              "id": "T1078.001",
+              "name": "Default Accounts",
+              "asset": "Ingress Controller (Nginx)"
+            }
+          ],
+          "find": [
+            {
+              "id": "T1091",
+              "name": "Replication Through Removable Media",
+              "asset": "kube-apiserver"
+            },
+            {
+              "id": "T1190",
+              "name": "Exploit Public-Facing Application",
+              "asset": "kube-apiserver"
+            },
+            {
+              "id": "T1078",
+              "name": "Valid Accounts",
+              "asset": "kube-apiserver"
+            }
+          ],
+          "exploit": [
+            {
+              "id": "T1213",
+              "name": "Data from Information Repositories",
+              "asset": "etcd"
+            },
+            {
+              "id": "T1030",
+              "name": "Data Transfer Size Limits",
+              "asset": "etcd"
+            },
+            {
+              "id": "T1048",
+              "name": "Exfiltration Over Alternative Protocol",
+              "asset": "etcd"
+            }
+          ]
+        },
+        "likelihood": 2,
+        "likelihood_label": "V2 Vraisemblable",
+        "gdaf_risk_level": "MEDIUM",
+        "path_score": 2.27,
+        "path_probability": 0.254,
+        "detection_coverage": 0.0,
+        "credential_chain": false,
+        "writeup": [
+          "Ingress Controller (Nginx) : Generic External Adversary y accède depuis Attacker par le flux Attacker via exposed API (HTTPS, chiffré, non authentifié). Techniques : T1190 Exploit Public-Facing Application, T1078 Valid Accounts, T1078.001 Default Accounts.",
+          "kube-apiserver : il rebondit depuis Ingress Controller (Nginx) par le flux Ingress Controller to kube-apiserver (HTTPS/MTLS, chiffré, non authentifié). Techniques : T1091 Replication Through Removable Media, T1190 Exploit Public-Facing Application, T1078 Valid Accounts.",
+          "etcd (cible) : il l'atteint depuis kube-apiserver par le flux etcd to kube-apiserver (reverse) (GRPC/MTLS, chiffré, non authentifié). Techniques : T1213 Data from Information Repositories, T1030 Data Transfer Size Limits, T1048 Exfiltration Over Alternative Protocol.",
+          "Résultat : « Compromise high-value assets »."
+        ]
+      },
+      {
+        "id": "OS-08",
+        "strategic": "SS-01",
+        "gdaf_id": "GDAF-AF0C0F2D",
+        "risk_origin": "Generic External Adversary",
+        "entry_actor": "Developer",
+        "route": [
+          "kube-apiserver",
+          "etcd"
+        ],
+        "steps": [
+          {
+            "threats": [
+              "T-0024"
+            ],
+            "threats_total": 1,
+            "asset": "kube-apiserver",
+            "position": "entry",
+            "dataflow": "Developer kubectl",
+            "protocol": "https/mtls",
+            "encrypted": true,
+            "authenticated": false,
+            "techniques": [
+              {
+                "id": "T1190",
+                "name": "Exploit Public-Facing Application"
+              },
+              {
+                "id": "T1078",
+                "name": "Valid Accounts"
+              },
+              {
+                "id": "T1078.001",
+                "name": "Default Accounts"
+              }
+            ]
+          },
+          {
+            "threats": [
+              "T-0023",
+              "T-0036",
+              "T-0022",
+              "T-0046",
+              "T-0050"
+            ],
+            "threats_total": 5,
+            "asset": "etcd",
+            "position": "target",
+            "dataflow": "etcd to kube-apiserver (reverse)",
+            "protocol": "grpc/mtls",
+            "encrypted": true,
+            "authenticated": false,
+            "techniques": [
+              {
+                "id": "T1213",
+                "name": "Data from Information Repositories"
+              },
+              {
+                "id": "T1030",
+                "name": "Data Transfer Size Limits"
+              },
+              {
+                "id": "T1048",
+                "name": "Exfiltration Over Alternative Protocol"
+              }
+            ]
+          }
+        ],
+        "phases": {
+          "know": [],
+          "enter": [
+            {
+              "id": "T1190",
+              "name": "Exploit Public-Facing Application",
+              "asset": "kube-apiserver"
+            },
+            {
+              "id": "T1078",
+              "name": "Valid Accounts",
+              "asset": "kube-apiserver"
+            },
+            {
+              "id": "T1078.001",
+              "name": "Default Accounts",
+              "asset": "kube-apiserver"
+            }
+          ],
+          "find": [],
+          "exploit": [
+            {
+              "id": "T1213",
+              "name": "Data from Information Repositories",
+              "asset": "etcd"
+            },
+            {
+              "id": "T1030",
+              "name": "Data Transfer Size Limits",
+              "asset": "etcd"
+            },
+            {
+              "id": "T1048",
+              "name": "Exfiltration Over Alternative Protocol",
+              "asset": "etcd"
+            }
+          ]
+        },
+        "likelihood": 1,
+        "likelihood_label": "V1 Peu vraisemblable",
+        "gdaf_risk_level": "LOW",
+        "path_score": 2.21,
+        "path_probability": 0.304,
+        "detection_coverage": 0.0,
+        "credential_chain": false,
+        "writeup": [
+          "kube-apiserver : Generic External Adversary y accède depuis Developer par le flux Developer kubectl (HTTPS/MTLS, chiffré, non authentifié). Techniques : T1190 Exploit Public-Facing Application, T1078 Valid Accounts, T1078.001 Default Accounts.",
+          "etcd (cible) : il l'atteint depuis kube-apiserver par le flux etcd to kube-apiserver (reverse) (GRPC/MTLS, chiffré, non authentifié). Techniques : T1213 Data from Information Repositories, T1030 Data Transfer Size Limits, T1048 Exfiltration Over Alternative Protocol.",
+          "Résultat : « Compromise high-value assets »."
+        ]
+      },
+      {
+        "id": "OS-09",
+        "strategic": "SS-01",
+        "gdaf_id": "GDAF-1B4BEF7F",
+        "risk_origin": "Generic External Adversary",
+        "entry_actor": "End User",
+        "route": [
+          "Cloud Load Balancer",
+          "Ingress Controller (Nginx)",
+          "Backend API Pod (Node.js)",
+          "PostgreSQL (StatefulSet)"
+        ],
+        "steps": [
+          {
+            "threats": [
+              "T-0035",
+              "T-0038"
+            ],
+            "threats_total": 2,
+            "asset": "Cloud Load Balancer",
+            "position": "entry",
+            "dataflow": "User HTTPS Request",
+            "protocol": "https",
+            "encrypted": true,
+            "authenticated": false,
+            "techniques": [
+              {
+                "id": "T1189",
+                "name": "Drive-by Compromise"
+              },
+              {
+                "id": "T1078",
+                "name": "Valid Accounts"
+              },
+              {
+                "id": "T1078.001",
+                "name": "Default Accounts"
+              }
+            ]
+          },
+          {
+            "threats": [
+              "T-0001",
+              "T-0002",
+              "T-0003",
+              "T-0004",
+              "T-0005"
+            ],
+            "threats_total": 11,
+            "asset": "Ingress Controller (Nginx)",
+            "position": "intermediate",
+            "dataflow": "LB to Ingress",
+            "protocol": "https",
+            "encrypted": true,
+            "authenticated": false,
+            "techniques": [
+              {
+                "id": "T1190",
+                "name": "Exploit Public-Facing Application"
+              },
+              {
+                "id": "T1078",
+                "name": "Valid Accounts"
+              },
+              {
+                "id": "T1078.001",
+                "name": "Default Accounts"
+              }
+            ]
+          },
+          {
+            "threats": [
+              "T-0044",
+              "T-0015",
+              "T-0030"
+            ],
+            "threats_total": 3,
+            "asset": "Backend API Pod (Node.js)",
+            "position": "intermediate",
+            "dataflow": "Ingress to Backend API",
+            "protocol": "http",
+            "encrypted": false,
+            "authenticated": false,
+            "techniques": [
+              {
+                "id": "T1210",
+                "name": "Exploitation of Remote Services"
+              },
+              {
+                "id": "T1078",
+                "name": "Valid Accounts"
+              },
+              {
+                "id": "T1078.001",
+                "name": "Default Accounts"
+              }
+            ]
+          },
+          {
+            "threats": [
+              "T-0034",
+              "T-0006",
+              "T-0045",
+              "T-0025",
+              "T-0047"
+            ],
+            "threats_total": 6,
+            "asset": "PostgreSQL (StatefulSet)",
+            "position": "target",
+            "dataflow": "Backend API to PostgreSQL",
+            "protocol": "postgresql/tls",
+            "encrypted": true,
+            "authenticated": false,
+            "techniques": [
+              {
+                "id": "T1213",
+                "name": "Data from Information Repositories"
+              },
+              {
+                "id": "T1030",
+                "name": "Data Transfer Size Limits"
+              },
+              {
+                "id": "T1048",
+                "name": "Exfiltration Over Alternative Protocol"
+              }
+            ]
+          }
+        ],
+        "phases": {
+          "know": [],
+          "enter": [
+            {
+              "id": "T1189",
+              "name": "Drive-by Compromise",
+              "asset": "Cloud Load Balancer"
+            },
+            {
+              "id": "T1078",
+              "name": "Valid Accounts",
+              "asset": "Cloud Load Balancer"
+            },
+            {
+              "id": "T1078.001",
+              "name": "Default Accounts",
+              "asset": "Cloud Load Balancer"
+            }
+          ],
+          "find": [
+            {
+              "id": "T1190",
+              "name": "Exploit Public-Facing Application",
+              "asset": "Ingress Controller (Nginx)"
+            },
+            {
+              "id": "T1078",
+              "name": "Valid Accounts",
+              "asset": "Ingress Controller (Nginx)"
+            },
+            {
+              "id": "T1078.001",
+              "name": "Default Accounts",
+              "asset": "Ingress Controller (Nginx)"
+            },
+            {
+              "id": "T1210",
+              "name": "Exploitation of Remote Services",
+              "asset": "Backend API Pod (Node.js)"
+            }
+          ],
+          "exploit": [
+            {
+              "id": "T1213",
+              "name": "Data from Information Repositories",
+              "asset": "PostgreSQL (StatefulSet)"
+            },
+            {
+              "id": "T1030",
+              "name": "Data Transfer Size Limits",
+              "asset": "PostgreSQL (StatefulSet)"
+            },
+            {
+              "id": "T1048",
+              "name": "Exfiltration Over Alternative Protocol",
+              "asset": "PostgreSQL (StatefulSet)"
+            }
+          ]
+        },
+        "likelihood": 1,
+        "likelihood_label": "V1 Peu vraisemblable",
+        "gdaf_risk_level": "LOW",
+        "path_score": 2.18,
+        "path_probability": 0.215,
+        "detection_coverage": 0.0,
+        "credential_chain": false,
+        "writeup": [
+          "Cloud Load Balancer : Generic External Adversary y accède depuis End User par le flux User HTTPS Request (HTTPS, chiffré, non authentifié). Techniques : T1189 Drive-by Compromise, T1078 Valid Accounts, T1078.001 Default Accounts.",
+          "Ingress Controller (Nginx) : il rebondit depuis Cloud Load Balancer par le flux LB to Ingress (HTTPS, chiffré, non authentifié). Techniques : T1190 Exploit Public-Facing Application, T1078 Valid Accounts, T1078.001 Default Accounts.",
+          "Backend API Pod (Node.js) : il rebondit depuis Ingress Controller (Nginx) par le flux Ingress to Backend API (HTTP, en clair, non authentifié). Techniques : T1210 Exploitation of Remote Services, T1078 Valid Accounts, T1078.001 Default Accounts.",
+          "PostgreSQL (StatefulSet) (cible) : il l'atteint depuis Backend API Pod (Node.js) par le flux Backend API to PostgreSQL (POSTGRESQL/TLS, chiffré, non authentifié). Techniques : T1213 Data from Information Repositories, T1030 Data Transfer Size Limits, T1048 Exfiltration Over Alternative Protocol.",
+          "Résultat : « Compromise high-value assets »."
+        ]
+      }
+    ]
+  },
+  "workshop5": {
+    "risk_thresholds": {
+      "high": 9,
+      "medium": 4
+    },
+    "stakeholder_zones": {
+      "danger": 3.0,
+      "control": 1.5
+    },
+    "risks": [
+      {
+        "id": "R01",
+        "strategic": "SS-01",
+        "label": "Generic External Adversary → Compromise high-value assets",
+        "feared_event": "FE-OBJ-AUTO-001",
+        "severity": 3,
+        "likelihood": 4,
+        "level": "high",
+        "level_label": "Inacceptable",
+        "residual_likelihood": 4,
+        "residual_level": "high",
+        "residual_level_label": "Inacceptable",
+        "paths": 9,
+        "paths_cut": 7,
+        "countermeasures": [
+          {
+            "id": "D3-SU",
+            "name": "Software Update",
+            "tactic": "Harden",
+            "url": "https://d3fend.mitre.org/technique/d3f:SoftwareUpdate/"
+          },
+          {
+            "id": "D3-MFA",
+            "name": "Multi-factor Authentication",
+            "tactic": "Harden",
+            "url": "https://d3fend.mitre.org/technique/d3f:Multi-factorAuthentication/"
+          },
+          {
+            "id": "D3-SCF",
+            "name": "System Call Filtering",
+            "tactic": "Isolate",
+            "url": "https://d3fend.mitre.org/technique/d3f:SystemCallFiltering/"
+          }
+        ],
+        "threats": [
+          "T-0023",
+          "T-0024",
+          "T-0034",
+          "T-0036",
+          "T-0045"
+        ],
+        "threat_summary": {
+          "total": 35,
+          "by_level": {
+            "CRITICAL": 13,
+            "HIGH": 11,
+            "MEDIUM": 9,
+            "LOW": 2
+          },
+          "max_level": "CRITICAL"
+        },
+        "consistency": "aligned"
+      }
+    ],
+    "risk_map": [
+      {
+        "severity": 4,
+        "cells": [
+          {
+            "likelihood": 1,
+            "risks": [],
+            "level": "medium"
+          },
+          {
+            "likelihood": 2,
+            "risks": [],
+            "level": "medium"
+          },
+          {
+            "likelihood": 3,
+            "risks": [],
+            "level": "high"
+          },
+          {
+            "likelihood": 4,
+            "risks": [],
+            "level": "high"
+          }
+        ]
+      },
+      {
+        "severity": 3,
+        "cells": [
+          {
+            "likelihood": 1,
+            "risks": [],
+            "level": "low"
+          },
+          {
+            "likelihood": 2,
+            "risks": [],
+            "level": "medium"
+          },
+          {
+            "likelihood": 3,
+            "risks": [],
+            "level": "high"
+          },
+          {
+            "likelihood": 4,
+            "risks": [
+              "R01"
+            ],
+            "level": "high"
+          }
+        ]
+      },
+      {
+        "severity": 2,
+        "cells": [
+          {
+            "likelihood": 1,
+            "risks": [],
+            "level": "low"
+          },
+          {
+            "likelihood": 2,
+            "risks": [],
+            "level": "medium"
+          },
+          {
+            "likelihood": 3,
+            "risks": [],
+            "level": "medium"
+          },
+          {
+            "likelihood": 4,
+            "risks": [],
+            "level": "medium"
+          }
+        ]
+      },
+      {
+        "severity": 1,
+        "cells": [
+          {
+            "likelihood": 1,
+            "risks": [],
+            "level": "low"
+          },
+          {
+            "likelihood": 2,
+            "risks": [],
+            "level": "low"
+          },
+          {
+            "likelihood": 3,
+            "risks": [],
+            "level": "low"
+          },
+          {
+            "likelihood": 4,
+            "risks": [],
+            "level": "medium"
+          }
+        ]
+      }
+    ],
+    "residual_risk_map": [
+      {
+        "severity": 4,
+        "cells": [
+          {
+            "likelihood": 1,
+            "risks": [],
+            "level": "medium"
+          },
+          {
+            "likelihood": 2,
+            "risks": [],
+            "level": "medium"
+          },
+          {
+            "likelihood": 3,
+            "risks": [],
+            "level": "high"
+          },
+          {
+            "likelihood": 4,
+            "risks": [],
+            "level": "high"
+          }
+        ]
+      },
+      {
+        "severity": 3,
+        "cells": [
+          {
+            "likelihood": 1,
+            "risks": [],
+            "level": "low"
+          },
+          {
+            "likelihood": 2,
+            "risks": [],
+            "level": "medium"
+          },
+          {
+            "likelihood": 3,
+            "risks": [],
+            "level": "high"
+          },
+          {
+            "likelihood": 4,
+            "risks": [
+              "R01"
+            ],
+            "level": "high"
+          }
+        ]
+      },
+      {
+        "severity": 2,
+        "cells": [
+          {
+            "likelihood": 1,
+            "risks": [],
+            "level": "low"
+          },
+          {
+            "likelihood": 2,
+            "risks": [],
+            "level": "medium"
+          },
+          {
+            "likelihood": 3,
+            "risks": [],
+            "level": "medium"
+          },
+          {
+            "likelihood": 4,
+            "risks": [],
+            "level": "medium"
+          }
+        ]
+      },
+      {
+        "severity": 1,
+        "cells": [
+          {
+            "likelihood": 1,
+            "risks": [],
+            "level": "low"
+          },
+          {
+            "likelihood": 2,
+            "risks": [],
+            "level": "low"
+          },
+          {
+            "likelihood": 3,
+            "risks": [],
+            "level": "low"
+          },
+          {
+            "likelihood": 4,
+            "risks": [],
+            "level": "medium"
+          }
+        ]
+      }
+    ],
+    "measures": [
+      {
+        "kind": "node",
+        "name": "Ingress Controller (Nginx)",
+        "segment": "other",
+        "scenarios_cut": 4,
+        "gain_share": 0.444,
+        "cumulative_share": 0.444,
+        "countermeasures": [
+          {
+            "id": "T-0001",
+            "name": "Use parameterized queries and safe APIs for every query, command and template",
+            "tactic": "",
+            "url": "",
+            "source": "threat",
+            "threats": [
+              "T-0001"
+            ],
+            "threat_level": "CRITICAL",
+            "effort": "medium",
+            "effort_estimated": true,
+            "effort_label": "Moyenne",
+            "priority": "major",
+            "priority_label": "Projet structurant",
+            "source_label": "Mesure du rapport"
+          },
+          {
+            "id": "T-0001",
+            "name": "Run the application with a database account limited to the tables and operations it needs",
+            "tactic": "",
+            "url": "",
+            "source": "threat",
+            "threats": [
+              "T-0001"
+            ],
+            "threat_level": "CRITICAL",
+            "effort": "medium",
+            "effort_estimated": true,
+            "effort_label": "Moyenne",
+            "priority": "major",
+            "priority_label": "Projet structurant",
+            "source_label": "Mesure du rapport"
+          },
+          {
+            "id": "T-0002",
+            "name": "Check on the server, for every object access, that the record belongs to the caller",
+            "tactic": "",
+            "url": "",
+            "source": "threat",
+            "threats": [
+              "T-0002"
+            ],
+            "threat_level": "CRITICAL",
+            "effort": "medium",
+            "effort_estimated": true,
+            "effort_label": "Moyenne",
+            "priority": "major",
+            "priority_label": "Projet structurant",
+            "source_label": "Mesure du rapport"
+          },
+          {
+            "id": "D3-SU",
+            "name": "Software Update",
+            "tactic": "Harden",
+            "url": "https://d3fend.mitre.org/technique/d3f:SoftwareUpdate/",
+            "source": "d3fend",
+            "effort": "low",
+            "effort_estimated": false,
+            "effort_label": "Faible",
+            "priority": "quick_win",
+            "priority_label": "Quick win",
+            "source_label": "D3FEND"
+          },
+          {
+            "id": "D3-MFA",
+            "name": "Multi-factor Authentication",
+            "tactic": "Harden",
+            "url": "https://d3fend.mitre.org/technique/d3f:Multi-factorAuthentication/",
+            "source": "d3fend",
+            "effort": "medium",
+            "effort_estimated": false,
+            "effort_label": "Moyenne",
+            "priority": "major",
+            "priority_label": "Projet structurant",
+            "source_label": "D3FEND"
+          },
+          {
+            "id": "D3-SPP",
+            "name": "Strong Password Policy",
+            "tactic": "Harden",
+            "url": "https://d3fend.mitre.org/technique/d3f:StrongPasswordPolicy/",
+            "source": "d3fend",
+            "effort": "low",
+            "effort_estimated": false,
+            "effort_label": "Faible",
+            "priority": "quick_win",
+            "priority_label": "Quick win",
+            "source_label": "D3FEND"
+          }
+        ]
+      },
+      {
+        "kind": "node",
+        "name": "kube-apiserver",
+        "segment": "other",
+        "scenarios_cut": 3,
+        "gain_share": 0.333,
+        "cumulative_share": 0.667,
+        "countermeasures": [
+          {
+            "id": "T-0024",
+            "name": "Apply updates for exploited flaws within days, or filter the service until the update is possible",
+            "tactic": "",
+            "url": "",
+            "source": "threat",
+            "threats": [
+              "T-0024"
+            ],
+            "threat_level": "CRITICAL",
+            "effort": "medium",
+            "effort_estimated": true,
+            "effort_label": "Moyenne",
+            "priority": "major",
+            "priority_label": "Projet structurant",
+            "source_label": "Mesure du rapport"
+          },
+          {
+            "id": "T-0024",
+            "name": "Expose only the necessary ports and keep administration off the Internet",
+            "tactic": "",
+            "url": "",
+            "source": "threat",
+            "threats": [
+              "T-0024"
+            ],
+            "threat_level": "CRITICAL",
+            "effort": "medium",
+            "effort_estimated": true,
+            "effort_label": "Moyenne",
+            "priority": "major",
+            "priority_label": "Projet structurant",
+            "source_label": "Mesure du rapport"
+          },
+          {
+            "id": "T-0021",
+            "name": "Encrypt the link with TLS 1.2 or later, or with a VPN when the protocol cannot be changed",
+            "tactic": "",
+            "url": "",
+            "source": "threat",
+            "threats": [
+              "T-0021"
+            ],
+            "threat_level": "HIGH",
+            "effort": "medium",
+            "effort_estimated": true,
+            "effort_label": "Moyenne",
+            "priority": "major",
+            "priority_label": "Projet structurant",
+            "source_label": "Mesure du rapport"
+          },
+          {
+            "id": "D3-SU",
+            "name": "Software Update",
+            "tactic": "Harden",
+            "url": "https://d3fend.mitre.org/technique/d3f:SoftwareUpdate/",
+            "source": "d3fend",
+            "effort": "low",
+            "effort_estimated": false,
+            "effort_label": "Faible",
+            "priority": "quick_win",
+            "priority_label": "Quick win",
+            "source_label": "D3FEND"
+          },
+          {
+            "id": "D3-MFA",
+            "name": "Multi-factor Authentication",
+            "tactic": "Harden",
+            "url": "https://d3fend.mitre.org/technique/d3f:Multi-factorAuthentication/",
+            "source": "d3fend",
+            "effort": "medium",
+            "effort_estimated": false,
+            "effort_label": "Moyenne",
+            "priority": "major",
+            "priority_label": "Projet structurant",
+            "source_label": "D3FEND"
+          },
+          {
+            "id": "D3-SPP",
+            "name": "Strong Password Policy",
+            "tactic": "Harden",
+            "url": "https://d3fend.mitre.org/technique/d3f:StrongPasswordPolicy/",
+            "source": "d3fend",
+            "effort": "low",
+            "effort_estimated": false,
+            "effort_label": "Faible",
+            "priority": "quick_win",
+            "priority_label": "Quick win",
+            "source_label": "D3FEND"
+          }
+        ]
+      },
+      {
+        "kind": "dataflow",
+        "name": "Developer kubectl",
+        "segment": "",
+        "scenarios_cut": 2,
+        "gain_share": 0.222,
+        "cumulative_share": 0.778,
+        "countermeasures": [
+          {
+            "id": "T-0024",
+            "name": "Apply updates for exploited flaws within days, or filter the service until the update is possible",
+            "tactic": "",
+            "url": "",
+            "source": "threat",
+            "threats": [
+              "T-0024"
+            ],
+            "threat_level": "CRITICAL",
+            "effort": "medium",
+            "effort_estimated": true,
+            "effort_label": "Moyenne",
+            "priority": "complement",
+            "priority_label": "Complément",
+            "source_label": "Mesure du rapport"
+          },
+          {
+            "id": "T-0024",
+            "name": "Expose only the necessary ports and keep administration off the Internet",
+            "tactic": "",
+            "url": "",
+            "source": "threat",
+            "threats": [
+              "T-0024"
+            ],
+            "threat_level": "CRITICAL",
+            "effort": "medium",
+            "effort_estimated": true,
+            "effort_label": "Moyenne",
+            "priority": "complement",
+            "priority_label": "Complément",
+            "source_label": "Mesure du rapport"
+          },
+          {
+            "id": "D3-SU",
+            "name": "Software Update",
+            "tactic": "Harden",
+            "url": "https://d3fend.mitre.org/technique/d3f:SoftwareUpdate/",
+            "source": "d3fend",
+            "effort": "low",
+            "effort_estimated": false,
+            "effort_label": "Faible",
+            "priority": "complement",
+            "priority_label": "Complément",
+            "source_label": "D3FEND"
+          },
+          {
+            "id": "D3-MFA",
+            "name": "Multi-factor Authentication",
+            "tactic": "Harden",
+            "url": "https://d3fend.mitre.org/technique/d3f:Multi-factorAuthentication/",
+            "source": "d3fend",
+            "effort": "medium",
+            "effort_estimated": false,
+            "effort_label": "Moyenne",
+            "priority": "complement",
+            "priority_label": "Complément",
+            "source_label": "D3FEND"
+          },
+          {
+            "id": "D3-SPP",
+            "name": "Strong Password Policy",
+            "tactic": "Harden",
+            "url": "https://d3fend.mitre.org/technique/d3f:StrongPasswordPolicy/",
+            "source": "d3fend",
+            "effort": "low",
+            "effort_estimated": false,
+            "effort_label": "Faible",
+            "priority": "complement",
+            "priority_label": "Complément",
+            "source_label": "D3FEND"
+          }
+        ]
+      }
+    ],
+    "action_plan": [
+      {
+        "element": "Ingress Controller (Nginx)",
+        "kind": "node",
+        "scenarios_cut": 4,
+        "gain_share": 0.444,
+        "id": "D3-SPP",
+        "name": "Strong Password Policy",
+        "tactic": "Harden",
+        "url": "https://d3fend.mitre.org/technique/d3f:StrongPasswordPolicy/",
+        "source": "d3fend",
+        "effort": "low",
+        "effort_estimated": false,
+        "effort_label": "Faible",
+        "priority": "quick_win",
+        "priority_label": "Quick win",
+        "source_label": "D3FEND"
+      },
+      {
+        "element": "Ingress Controller (Nginx)",
+        "kind": "node",
+        "scenarios_cut": 4,
+        "gain_share": 0.444,
+        "id": "D3-SU",
+        "name": "Software Update",
+        "tactic": "Harden",
+        "url": "https://d3fend.mitre.org/technique/d3f:SoftwareUpdate/",
+        "source": "d3fend",
+        "effort": "low",
+        "effort_estimated": false,
+        "effort_label": "Faible",
+        "priority": "quick_win",
+        "priority_label": "Quick win",
+        "source_label": "D3FEND"
+      },
+      {
+        "element": "kube-apiserver",
+        "kind": "node",
+        "scenarios_cut": 3,
+        "gain_share": 0.333,
+        "id": "D3-SPP",
+        "name": "Strong Password Policy",
+        "tactic": "Harden",
+        "url": "https://d3fend.mitre.org/technique/d3f:StrongPasswordPolicy/",
+        "source": "d3fend",
+        "effort": "low",
+        "effort_estimated": false,
+        "effort_label": "Faible",
+        "priority": "quick_win",
+        "priority_label": "Quick win",
+        "source_label": "D3FEND"
+      },
+      {
+        "element": "kube-apiserver",
+        "kind": "node",
+        "scenarios_cut": 3,
+        "gain_share": 0.333,
+        "id": "D3-SU",
+        "name": "Software Update",
+        "tactic": "Harden",
+        "url": "https://d3fend.mitre.org/technique/d3f:SoftwareUpdate/",
+        "source": "d3fend",
+        "effort": "low",
+        "effort_estimated": false,
+        "effort_label": "Faible",
+        "priority": "quick_win",
+        "priority_label": "Quick win",
+        "source_label": "D3FEND"
+      },
+      {
+        "element": "Ingress Controller (Nginx)",
+        "kind": "node",
+        "scenarios_cut": 4,
+        "gain_share": 0.444,
+        "id": "T-0001",
+        "name": "Use parameterized queries and safe APIs for every query, command and template",
+        "tactic": "",
+        "url": "",
+        "source": "threat",
+        "threats": [
+          "T-0001"
+        ],
+        "threat_level": "CRITICAL",
+        "effort": "medium",
+        "effort_estimated": true,
+        "effort_label": "Moyenne",
+        "priority": "major",
+        "priority_label": "Projet structurant",
+        "source_label": "Mesure du rapport"
+      },
+      {
+        "element": "Ingress Controller (Nginx)",
+        "kind": "node",
+        "scenarios_cut": 4,
+        "gain_share": 0.444,
+        "id": "T-0001",
+        "name": "Run the application with a database account limited to the tables and operations it needs",
+        "tactic": "",
+        "url": "",
+        "source": "threat",
+        "threats": [
+          "T-0001"
+        ],
+        "threat_level": "CRITICAL",
+        "effort": "medium",
+        "effort_estimated": true,
+        "effort_label": "Moyenne",
+        "priority": "major",
+        "priority_label": "Projet structurant",
+        "source_label": "Mesure du rapport"
+      },
+      {
+        "element": "Ingress Controller (Nginx)",
+        "kind": "node",
+        "scenarios_cut": 4,
+        "gain_share": 0.444,
+        "id": "T-0002",
+        "name": "Check on the server, for every object access, that the record belongs to the caller",
+        "tactic": "",
+        "url": "",
+        "source": "threat",
+        "threats": [
+          "T-0002"
+        ],
+        "threat_level": "CRITICAL",
+        "effort": "medium",
+        "effort_estimated": true,
+        "effort_label": "Moyenne",
+        "priority": "major",
+        "priority_label": "Projet structurant",
+        "source_label": "Mesure du rapport"
+      },
+      {
+        "element": "Ingress Controller (Nginx)",
+        "kind": "node",
+        "scenarios_cut": 4,
+        "gain_share": 0.444,
+        "id": "D3-MFA",
+        "name": "Multi-factor Authentication",
+        "tactic": "Harden",
+        "url": "https://d3fend.mitre.org/technique/d3f:Multi-factorAuthentication/",
+        "source": "d3fend",
+        "effort": "medium",
+        "effort_estimated": false,
+        "effort_label": "Moyenne",
+        "priority": "major",
+        "priority_label": "Projet structurant",
+        "source_label": "D3FEND"
+      },
+      {
+        "element": "kube-apiserver",
+        "kind": "node",
+        "scenarios_cut": 3,
+        "gain_share": 0.333,
+        "id": "T-0021",
+        "name": "Encrypt the link with TLS 1.2 or later, or with a VPN when the protocol cannot be changed",
+        "tactic": "",
+        "url": "",
+        "source": "threat",
+        "threats": [
+          "T-0021"
+        ],
+        "threat_level": "HIGH",
+        "effort": "medium",
+        "effort_estimated": true,
+        "effort_label": "Moyenne",
+        "priority": "major",
+        "priority_label": "Projet structurant",
+        "source_label": "Mesure du rapport"
+      },
+      {
+        "element": "kube-apiserver",
+        "kind": "node",
+        "scenarios_cut": 3,
+        "gain_share": 0.333,
+        "id": "T-0024",
+        "name": "Apply updates for exploited flaws within days, or filter the service until the update is possible",
+        "tactic": "",
+        "url": "",
+        "source": "threat",
+        "threats": [
+          "T-0024"
+        ],
+        "threat_level": "CRITICAL",
+        "effort": "medium",
+        "effort_estimated": true,
+        "effort_label": "Moyenne",
+        "priority": "major",
+        "priority_label": "Projet structurant",
+        "source_label": "Mesure du rapport"
+      },
+      {
+        "element": "kube-apiserver",
+        "kind": "node",
+        "scenarios_cut": 3,
+        "gain_share": 0.333,
+        "id": "T-0024",
+        "name": "Expose only the necessary ports and keep administration off the Internet",
+        "tactic": "",
+        "url": "",
+        "source": "threat",
+        "threats": [
+          "T-0024"
+        ],
+        "threat_level": "CRITICAL",
+        "effort": "medium",
+        "effort_estimated": true,
+        "effort_label": "Moyenne",
+        "priority": "major",
+        "priority_label": "Projet structurant",
+        "source_label": "Mesure du rapport"
+      },
+      {
+        "element": "kube-apiserver",
+        "kind": "node",
+        "scenarios_cut": 3,
+        "gain_share": 0.333,
+        "id": "D3-MFA",
+        "name": "Multi-factor Authentication",
+        "tactic": "Harden",
+        "url": "https://d3fend.mitre.org/technique/d3f:Multi-factorAuthentication/",
+        "source": "d3fend",
+        "effort": "medium",
+        "effort_estimated": false,
+        "effort_label": "Moyenne",
+        "priority": "major",
+        "priority_label": "Projet structurant",
+        "source_label": "D3FEND"
+      },
+      {
+        "element": "Developer kubectl",
+        "kind": "dataflow",
+        "scenarios_cut": 2,
+        "gain_share": 0.222,
+        "id": "T-0024",
+        "name": "Apply updates for exploited flaws within days, or filter the service until the update is possible",
+        "tactic": "",
+        "url": "",
+        "source": "threat",
+        "threats": [
+          "T-0024"
+        ],
+        "threat_level": "CRITICAL",
+        "effort": "medium",
+        "effort_estimated": true,
+        "effort_label": "Moyenne",
+        "priority": "complement",
+        "priority_label": "Complément",
+        "source_label": "Mesure du rapport"
+      },
+      {
+        "element": "Developer kubectl",
+        "kind": "dataflow",
+        "scenarios_cut": 2,
+        "gain_share": 0.222,
+        "id": "T-0024",
+        "name": "Expose only the necessary ports and keep administration off the Internet",
+        "tactic": "",
+        "url": "",
+        "source": "threat",
+        "threats": [
+          "T-0024"
+        ],
+        "threat_level": "CRITICAL",
+        "effort": "medium",
+        "effort_estimated": true,
+        "effort_label": "Moyenne",
+        "priority": "complement",
+        "priority_label": "Complément",
+        "source_label": "Mesure du rapport"
+      },
+      {
+        "element": "Developer kubectl",
+        "kind": "dataflow",
+        "scenarios_cut": 2,
+        "gain_share": 0.222,
+        "id": "D3-SPP",
+        "name": "Strong Password Policy",
+        "tactic": "Harden",
+        "url": "https://d3fend.mitre.org/technique/d3f:StrongPasswordPolicy/",
+        "source": "d3fend",
+        "effort": "low",
+        "effort_estimated": false,
+        "effort_label": "Faible",
+        "priority": "complement",
+        "priority_label": "Complément",
+        "source_label": "D3FEND"
+      },
+      {
+        "element": "Developer kubectl",
+        "kind": "dataflow",
+        "scenarios_cut": 2,
+        "gain_share": 0.222,
+        "id": "D3-SU",
+        "name": "Software Update",
+        "tactic": "Harden",
+        "url": "https://d3fend.mitre.org/technique/d3f:SoftwareUpdate/",
+        "source": "d3fend",
+        "effort": "low",
+        "effort_estimated": false,
+        "effort_label": "Faible",
+        "priority": "complement",
+        "priority_label": "Complément",
+        "source_label": "D3FEND"
+      },
+      {
+        "element": "Developer kubectl",
+        "kind": "dataflow",
+        "scenarios_cut": 2,
+        "gain_share": 0.222,
+        "id": "D3-MFA",
+        "name": "Multi-factor Authentication",
+        "tactic": "Harden",
+        "url": "https://d3fend.mitre.org/technique/d3f:Multi-factorAuthentication/",
+        "source": "d3fend",
+        "effort": "medium",
+        "effort_estimated": false,
+        "effort_label": "Moyenne",
+        "priority": "complement",
+        "priority_label": "Complément",
+        "source_label": "D3FEND"
+      },
+      {
+        "id": "T-0025",
+        "name": "Keep backups that the database administrators cannot alter, and test restoration",
+        "tactic": "",
+        "url": "",
+        "source": "threat",
+        "threats": [
+          "T-0025"
+        ],
+        "threat_level": "CRITICAL",
+        "element": "PostgreSQL (StatefulSet)",
+        "kind": "node",
+        "scenarios_cut": 0,
+        "gain_share": 0.0,
+        "effort": "medium",
+        "effort_estimated": true,
+        "priority": "recover",
+        "priority_label": "Reprise",
+        "source_label": "Mesure du rapport",
+        "effort_label": "Moyenne"
+      },
+      {
+        "id": "T-0045",
+        "name": "Encrypt the database and its backups at rest, with keys kept outside the database host",
+        "tactic": "",
+        "url": "",
+        "source": "threat",
+        "threats": [
+          "T-0045"
+        ],
+        "threat_level": "HIGH",
+        "element": "PostgreSQL (StatefulSet)",
+        "kind": "node",
+        "scenarios_cut": 0,
+        "gain_share": 0.0,
+        "effort": "medium",
+        "effort_estimated": true,
+        "priority": "recover",
+        "priority_label": "Reprise",
+        "source_label": "Mesure du rapport",
+        "effort_label": "Moyenne"
+      },
+      {
+        "id": "T-0022",
+        "name": "Keep backups that the database administrators cannot alter, and test restoration",
+        "tactic": "",
+        "url": "",
+        "source": "threat",
+        "threats": [
+          "T-0022"
+        ],
+        "threat_level": "CRITICAL",
+        "element": "etcd",
+        "kind": "node",
+        "scenarios_cut": 0,
+        "gain_share": 0.0,
+        "effort": "medium",
+        "effort_estimated": true,
+        "priority": "recover",
+        "priority_label": "Reprise",
+        "source_label": "Mesure du rapport",
+        "effort_label": "Moyenne"
+      },
+      {
+        "id": "T-0036",
+        "name": "Encrypt the database and its backups at rest, with keys kept outside the database host",
+        "tactic": "",
+        "url": "",
+        "source": "threat",
+        "threats": [
+          "T-0036"
+        ],
+        "threat_level": "HIGH",
+        "element": "etcd",
+        "kind": "node",
+        "scenarios_cut": 0,
+        "gain_share": 0.0,
+        "effort": "medium",
+        "effort_estimated": true,
+        "priority": "recover",
+        "priority_label": "Reprise",
+        "source_label": "Mesure du rapport",
+        "effort_label": "Moyenne"
+      },
+      {
+        "id": "D3-RC",
+        "name": "Restore Configuration",
+        "tactic": "Restore",
+        "url": "https://d3fend.mitre.org/technique/d3f:RestoreConfiguration/",
+        "source": "recover",
+        "element": "kube-apiserver",
+        "kind": "node",
+        "scenarios_cut": 0,
+        "gain_share": 0.0,
+        "effort": "medium",
+        "effort_estimated": false,
+        "priority": "recover",
+        "priority_label": "Reprise",
+        "source_label": "Reprise (D3FEND)",
+        "effort_label": "Moyenne"
+      },
+      {
+        "id": "D3-RS",
+        "name": "Restore Software",
+        "tactic": "Restore",
+        "url": "https://d3fend.mitre.org/technique/d3f:RestoreSoftware/",
+        "source": "recover",
+        "element": "kube-apiserver",
+        "kind": "node",
+        "scenarios_cut": 0,
+        "gain_share": 0.0,
+        "effort": "medium",
+        "effort_estimated": false,
+        "priority": "recover",
+        "priority_label": "Reprise",
+        "source_label": "Reprise (D3FEND)",
+        "effort_label": "Moyenne"
+      }
+    ],
+    "quick_wins": 4,
+    "gaps": [],
+    "share_of_paths_cut": 0.778
+  },
+  "threats": {
+    "T-0001": {
+      "id": "T-0001",
+      "target": "Ingress Controller (Nginx)",
+      "stride": "Tampering",
+      "level": "CRITICAL",
+      "score": 10.0,
+      "techniques": [
+        "T1190"
+      ],
+      "description": "Injection (SQL, NoSQL, OS command or template) through request parameters that Ingress Controller (Nginx) places in queries or commands without parameterisation or validation (OWASP A03)",
+      "measures": [
+        "Use parameterized queries and safe APIs for every query, command and template",
+        "Run the application with a database account limited to the tables and operations it needs"
+      ]
+    },
+    "T-0002": {
+      "id": "T-0002",
+      "target": "Ingress Controller (Nginx)",
+      "stride": "Elevation of Privilege",
+      "level": "CRITICAL",
+      "score": 10.0,
+      "techniques": [
+        "T1078"
+      ],
+      "description": "Broken object level authorization (IDOR): Ingress Controller (Nginx) reads or changes records chosen by a client-supplied identifier without checking that they belong to the caller, giving access to o",
+      "measures": [
+        "Check on the server, for every object access, that the record belongs to the caller",
+        "Add automated tests that request another user's objects"
+      ]
+    },
+    "T-0003": {
+      "id": "T-0003",
+      "target": "Ingress Controller (Nginx)",
+      "stride": "Elevation of Privilege",
+      "level": "CRITICAL",
+      "score": 10.0,
+      "techniques": [
+        "T1078"
+      ],
+      "description": "Mass assignment and excessive data exposure: Ingress Controller (Nginx) binds client JSON to internal fields (role, balance, limits, price) and returns more properties than the client needs (OWASP API",
+      "measures": [
+        "Bind requests to an explicit allowlist of fields",
+        "Return dedicated response objects instead of the database entity"
+      ]
+    },
+    "T-0004": {
+      "id": "T-0004",
+      "target": "Ingress Controller (Nginx)",
+      "stride": "Tampering",
+      "level": "CRITICAL",
+      "score": 9.6,
+      "techniques": [
+        "T1059",
+        "T1189"
+      ],
+      "description": "Cross-site scripting: user-supplied content stored or reflected by Ingress Controller (Nginx) runs as script in other users' browsers, stealing their session or acting on their behalf (OWASP A03)",
+      "measures": [
+        "Encode output for its context with an auto-escaping template engine",
+        "Deploy a Content Security Policy without unsafe-inline and set session cookies HttpOnly"
+      ]
+    },
+    "T-0005": {
+      "id": "T-0005",
+      "target": "Ingress Controller (Nginx)",
+      "stride": "Information Disclosure",
+      "level": "CRITICAL",
+      "score": 9.3,
+      "techniques": [
+        "T1552"
+      ],
+      "description": "Server-side request forgery: a URL accepted by Ingress Controller (Nginx) (import, webhook, preview) makes the server fetch internal addresses, local files or the cloud metadata service and its creden",
+      "measures": [
+        "Allowlist the destinations the server may fetch and block private, loopback and link-local addresses",
+        "Require IMDSv2 or disable the cloud metadata service"
+      ]
+    },
+    "T-0006": {
+      "id": "T-0006",
+      "target": "Backend API to PostgreSQL",
+      "stride": "Elevation of Privilege",
+      "level": "CRITICAL",
+      "score": 9.2,
+      "techniques": [
+        "T1210",
+        "T1213"
+      ],
+      "description": "Critical Elevation of Privilege: Unauthenticated data flow from Backend API Pod (Node.js) is allowed to interact with a critical database PostgreSQL (StatefulSet).",
+      "measures": [
+        "Require a named service account for each client of the database",
+        "Accept connections only from the application servers"
+      ]
+    },
+    "T-0014": {
+      "id": "T-0014",
+      "target": "Ingress to Frontend",
+      "stride": "Information Disclosure",
+      "level": "HIGH",
+      "score": 7.7,
+      "techniques": [
+        "T1040",
+        "T1557"
+      ],
+      "description": "Data interception on an unencrypted channel from Ingress Controller (Nginx) to Frontend Pod (React SPA) (Man-in-the-Middle attack)",
+      "measures": [
+        "Encrypt the link with TLS 1.2 or later, or with a VPN when the protocol cannot be changed"
+      ]
+    },
+    "T-0015": {
+      "id": "T-0015",
+      "target": "Ingress to Backend API",
+      "stride": "Information Disclosure",
+      "level": "HIGH",
+      "score": 7.7,
+      "techniques": [
+        "T1040",
+        "T1557"
+      ],
+      "description": "Data interception on an unencrypted channel from Ingress Controller (Nginx) to Backend API Pod (Node.js) (Man-in-the-Middle attack)",
+      "measures": [
+        "Encrypt the link with TLS 1.2 or later, or with a VPN when the protocol cannot be changed"
+      ]
+    },
+    "T-0016": {
+      "id": "T-0016",
+      "target": "Frontend to Backend API",
+      "stride": "Information Disclosure",
+      "level": "HIGH",
+      "score": 7.7,
+      "techniques": [
+        "T1040",
+        "T1557"
+      ],
+      "description": "Data interception on an unencrypted channel from Frontend Pod (React SPA) to Backend API Pod (Node.js) (Man-in-the-Middle attack)",
+      "measures": [
+        "Encrypt the link with TLS 1.2 or later, or with a VPN when the protocol cannot be changed"
+      ]
+    },
+    "T-0021": {
+      "id": "T-0021",
+      "target": "Attacker SSRF to metadata",
+      "stride": "Information Disclosure",
+      "level": "HIGH",
+      "score": 7.7,
+      "techniques": [
+        "T1040",
+        "T1557"
+      ],
+      "description": "Data interception on an unencrypted channel from Attacker to kube-apiserver (Man-in-the-Middle attack)",
+      "measures": [
+        "Encrypt the link with TLS 1.2 or later, or with a VPN when the protocol cannot be changed"
+      ]
+    },
+    "T-0022": {
+      "id": "T-0022",
+      "target": "etcd",
+      "stride": "Tampering",
+      "level": "CRITICAL",
+      "score": 10.0,
+      "techniques": [
+        "T1565"
+      ],
+      "description": "Data corruption or tampering in etcd via unauthorized write access",
+      "measures": [
+        "Limit write rights to the applications that need them and keep a history of changes",
+        "Keep backups that the database administrators cannot alter, and test restoration"
+      ]
+    },
+    "T-0023": {
+      "id": "T-0023",
+      "target": "etcd",
+      "stride": "Information Disclosure",
+      "level": "CRITICAL",
+      "score": 9.8,
+      "techniques": [
+        "T1213"
+      ],
+      "description": "Unauthorized access to sensitive data stored in etcd leading to data breach",
+      "measures": [
+        "Restrict database access to named service accounts with the least rights",
+        "Encrypt sensitive columns and alert on unusual reads"
+      ]
+    },
+    "T-0024": {
+      "id": "T-0024",
+      "target": "kube-apiserver",
+      "stride": "Elevation of Privilege",
+      "level": "CRITICAL",
+      "score": 9.7,
+      "techniques": [
+        "T1190"
+      ],
+      "description": "Unpatched software or weak configuration on exposed server kube-apiserver exploited from outside to take control of it",
+      "measures": [
+        "Apply updates for exploited flaws within days, or filter the service until the update is possible",
+        "Expose only the necessary ports and keep administration off the Internet"
+      ]
+    },
+    "T-0025": {
+      "id": "T-0025",
+      "target": "PostgreSQL (StatefulSet)",
+      "stride": "Tampering",
+      "level": "CRITICAL",
+      "score": 9.6,
+      "techniques": [
+        "T1565"
+      ],
+      "description": "Data corruption or tampering in PostgreSQL (StatefulSet) via unauthorized write access",
+      "measures": [
+        "Limit write rights to the applications that need them and keep a history of changes",
+        "Keep backups that the database administrators cannot alter, and test restoration"
+      ]
+    },
+    "T-0026": {
+      "id": "T-0026",
+      "target": "Attacker SSRF to metadata",
+      "stride": "Tampering",
+      "level": "MEDIUM",
+      "score": 7.1,
+      "techniques": [
+        "T1565"
+      ],
+      "description": "(Chained) An attacker in the middle of Attacker SSRF to metadata (Data interception on an unencrypted channel from Attacker to kube-apiserver (Man-in-the-Middle attack)) can also modify the data in tr",
+      "measures": [
+        "Protect the integrity of the messages: authenticated encryption on the link, or signed messages"
+      ]
+    },
+    "T-0028": {
+      "id": "T-0028",
+      "target": "Frontend to Backend API",
+      "stride": "Tampering",
+      "level": "MEDIUM",
+      "score": 7.1,
+      "techniques": [
+        "T1565"
+      ],
+      "description": "(Chained) An attacker in the middle of Frontend to Backend API (Data interception on an unencrypted channel from Frontend Pod (React SPA) to Backend API Pod (Node.js) (Man-in-the-Middle attack)) can a",
+      "measures": [
+        "Protect the integrity of the messages: authenticated encryption on the link, or signed messages"
+      ]
+    },
+    "T-0030": {
+      "id": "T-0030",
+      "target": "Ingress to Backend API",
+      "stride": "Tampering",
+      "level": "MEDIUM",
+      "score": 7.1,
+      "techniques": [
+        "T1565"
+      ],
+      "description": "(Chained) An attacker in the middle of Ingress to Backend API (Data interception on an unencrypted channel from Ingress Controller (Nginx) to Backend API Pod (Node.js) (Man-in-the-Middle attack)) can ",
+      "measures": [
+        "Protect the integrity of the messages: authenticated encryption on the link, or signed messages"
+      ]
+    },
+    "T-0031": {
+      "id": "T-0031",
+      "target": "Ingress to Frontend",
+      "stride": "Tampering",
+      "level": "MEDIUM",
+      "score": 7.1,
+      "techniques": [
+        "T1565"
+      ],
+      "description": "(Chained) An attacker in the middle of Ingress to Frontend (Data interception on an unencrypted channel from Ingress Controller (Nginx) to Frontend Pod (React SPA) (Man-in-the-Middle attack)) can also",
+      "measures": [
+        "Protect the integrity of the messages: authenticated encryption on the link, or signed messages"
+      ]
+    },
+    "T-0034": {
+      "id": "T-0034",
+      "target": "PostgreSQL (StatefulSet)",
+      "stride": "Information Disclosure",
+      "level": "CRITICAL",
+      "score": 9.3,
+      "techniques": [
+        "T1213"
+      ],
+      "description": "Unauthorized access to sensitive data stored in PostgreSQL (StatefulSet) leading to data breach",
+      "measures": [
+        "Restrict database access to named service accounts with the least rights",
+        "Encrypt sensitive columns and alert on unusual reads"
+      ]
+    },
+    "T-0035": {
+      "id": "T-0035",
+      "target": "Cloud Load Balancer",
+      "stride": "Information Disclosure",
+      "level": "MEDIUM",
+      "score": 6.2,
+      "techniques": [
+        "T1557",
+        "T1040"
+      ],
+      "description": "Weak SSL/TLS configuration or ciphers used by Cloud Load Balancer leading to information disclosure",
+      "measures": [
+        "Allow only TLS 1.2 and 1.3 with forward-secret ciphers, and check the configuration regularly"
+      ]
+    },
+    "T-0036": {
+      "id": "T-0036",
+      "target": "etcd",
+      "stride": "Information Disclosure",
+      "level": "HIGH",
+      "score": 8.8,
+      "techniques": [
+        "T1552",
+        "T1213"
+      ],
+      "description": "Passwords, PINs and card or key data kept in etcd are stored in plaintext or with a fast unsalted hash, and the database is not encrypted at rest: any dump (SQL injection, backup, stolen disk) gives t",
+      "measures": [
+        "Hash passwords and PINs with a slow salted algorithm (Argon2id, bcrypt) and tokenize card numbers",
+        "Encrypt the database and its backups at rest, with keys kept outside the database host"
+      ]
+    },
+    "T-0038": {
+      "id": "T-0038",
+      "target": "Cloud Load Balancer",
+      "stride": "Denial of Service",
+      "level": "MEDIUM",
+      "score": 6.1,
+      "techniques": [
+        "T1498"
+      ],
+      "description": "Volumetric network flood saturating load balancer Cloud Load Balancer and every service behind it",
+      "measures": [
+        "Subscribe to upstream anti-DDoS filtering sized above the link's capacity"
+      ]
+    },
+    "T-0044": {
+      "id": "T-0044",
+      "target": "Backend API Pod (Node.js)",
+      "stride": "Elevation of Privilege",
+      "level": "HIGH",
+      "score": 8.5,
+      "techniques": [
+        "T1210"
+      ],
+      "description": "Unpatched software or weak configuration on Backend API Pod (Node.js) exploited to take control of it",
+      "measures": [
+        "Track the versions in use, apply security updates on a set schedule, and isolate what cannot be updated",
+        "Remove unused services and default accounts according to a hardening guide"
+      ]
+    },
+    "T-0045": {
+      "id": "T-0045",
+      "target": "PostgreSQL (StatefulSet)",
+      "stride": "Information Disclosure",
+      "level": "HIGH",
+      "score": 8.3,
+      "techniques": [
+        "T1552",
+        "T1213"
+      ],
+      "description": "Passwords, PINs and card or key data kept in PostgreSQL (StatefulSet) are stored in plaintext or with a fast unsalted hash, and the database is not encrypted at rest: any dump (SQL injection, backup, ",
+      "measures": [
+        "Hash passwords and PINs with a slow salted algorithm (Argon2id, bcrypt) and tokenize card numbers",
+        "Encrypt the database and its backups at rest, with keys kept outside the database host"
+      ]
+    },
+    "T-0046": {
+      "id": "T-0046",
+      "target": "etcd",
+      "stride": "Denial of Service",
+      "level": "MEDIUM",
+      "score": 7.4,
+      "techniques": [
+        "T1499"
+      ],
+      "description": "Denial of Service against etcd through resource-intensive queries or excessive connections",
+      "measures": [
+        "Set time, memory and connection limits per account",
+        "Put a connection pool in front and watch slow queries"
+      ]
+    },
+    "T-0047": {
+      "id": "T-0047",
+      "target": "PostgreSQL (StatefulSet)",
+      "stride": "Denial of Service",
+      "level": "MEDIUM",
+      "score": 7.0,
+      "techniques": [
+        "T1499"
+      ],
+      "description": "Denial of Service against PostgreSQL (StatefulSet) through resource-intensive queries or excessive connections",
+      "measures": [
+        "Set time, memory and connection limits per account",
+        "Put a connection pool in front and watch slow queries"
+      ]
+    },
+    "T-0050": {
+      "id": "T-0050",
+      "target": "etcd",
+      "stride": "Repudiation",
+      "level": "MEDIUM",
+      "score": 6.3,
+      "techniques": [
+        "T1562"
+      ],
+      "description": "No audit trail of data changes in etcd, so modifications cannot be attributed to a user",
+      "measures": [
+        "Turn on the database audit log with named accounts and send it to another system"
+      ]
+    },
+    "T-0054": {
+      "id": "T-0054",
+      "target": "Frontend Pod (React SPA)",
+      "stride": "Denial of Service",
+      "level": "LOW",
+      "score": 5.4,
+      "techniques": [
+        "T1499"
+      ],
+      "description": "Application-layer flood (HTTP requests or slow connections) exhausting web server Frontend Pod (React SPA)",
+      "measures": [
+        "Limit requests and connection time per client, and cache at the edge"
+      ]
+    }
+  },
+  "threats_linked": true,
+  "threat_report": "../stride_mitre_report_2026-12-16_23-44-33.html"
+}
