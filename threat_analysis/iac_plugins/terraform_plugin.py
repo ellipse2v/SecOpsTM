@@ -509,7 +509,8 @@ def _parse_tfstate(state_path: Path) -> List[Dict[str, Any]]:
 class TerraformPlugin(IaCPlugin):
     """IaC Plugin for Terraform configurations.
 
-    Accepts a single ``.tf`` file or a directory (recursively scanned for
+    Accepts a single ``.tf`` file, a plan or state JSON (``terraform show
+    -json``), a ``.tfstate`` file, or a directory (recursively scanned for
     ``.tf`` files).  If a ``terraform.tfstate`` file is found in the same
     directory, it is used in preference to the raw HCL sources because the
     state file reflects the *actual* deployed topology rather than the
@@ -541,10 +542,24 @@ class TerraformPlugin(IaCPlugin):
         resources: List[Dict[str, Any]] = []
 
         if input_path.is_file():
-            if input_path.suffix != ".tf":
-                raise ValueError(f"Expected a .tf file, got: {input_path.name}")
-            logger.info("Parsing single Terraform file: %s", input_path)
-            resources = self._load_tf_file(input_path)
+            if input_path.suffix == ".json":
+                # Plan or state JSON (terraform show -json), as accepted by
+                # `secopstm import terraform` and `secopstm drift`.
+                from threat_analysis.iac_import import load_terraform_resources
+
+                logger.info("Parsing Terraform plan/state JSON: %s", input_path)
+                resources = load_terraform_resources(str(input_path))
+            elif input_path.suffix == ".tfstate":
+                logger.info("Parsing Terraform state file: %s", input_path)
+                resources = _parse_tfstate(input_path)
+            elif input_path.suffix == ".tf":
+                logger.info("Parsing single Terraform file: %s", input_path)
+                resources = self._load_tf_file(input_path)
+            else:
+                raise ValueError(
+                    "Expected a .tf file, a plan/state JSON or a .tfstate file, "
+                    f"got: {input_path.name}"
+                )
         else:
             state_file = input_path / "terraform.tfstate"
             if state_file.is_file():
