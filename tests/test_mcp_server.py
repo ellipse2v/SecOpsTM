@@ -284,6 +284,15 @@ def _call(coro_fn):
     return asyncio.run(coro_fn())
 
 
+def _structured(result):
+    """Tool payload from a CallToolResult: mcp < 2.4 wraps a dict return in
+    {"result": ...}, mcp >= 2.4 uses the dict itself as structured content."""
+    content = result.structured_content
+    if set(content) == {"result"}:
+        return content["result"]
+    return content
+
+
 class TestMcpServer:
     def test_tools_are_listed_with_described_parameters(self):
         from mcp import Client
@@ -320,7 +329,7 @@ class TestMcpServer:
 
         result = _call(go)
         assert result.is_error is False
-        assert result.structured_content["result"]["valid"] is True
+        assert _structured(result)["valid"] is True
 
     def test_stdio_session_against_the_cli(self):
         """`secopstm mcp` as a client launches it: stdout must carry only the protocol."""
@@ -336,7 +345,7 @@ class TestMcpServer:
 
         tools, result = _call(go)
         assert len(tools.tools) == 5
-        assert result.structured_content["result"]["name"] == "Valid Accounts"
+        assert _structured(result)["name"] == "Valid Accounts"
 
     def test_main_help(self, capsys):
         from threat_analysis.mcp_server import main
