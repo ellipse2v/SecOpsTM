@@ -856,7 +856,9 @@ def export_files():
             markdown_content=markdown_content, export_format=export_format,
             model_file_path=_get_active_model_file_path(),
         )
-        absolute_output_directory = os.path.join(project_root, os.path.dirname(output_path))
+        # output_path is relative to the current working directory (where the
+        # export service wrote it), not to the package root.
+        absolute_output_directory = os.path.dirname(os.path.abspath(output_path))
         
         # Return both the file and the output directory information
         response = send_from_directory(
