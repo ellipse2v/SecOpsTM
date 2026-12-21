@@ -54,6 +54,18 @@ asset_types:
     fuzzy_matches: [auth]
     icon_url: ""
 
+  # NOTE: vector-database must appear before database in this file.
+  # "ChromaDB" or "vector DB" contain "db", which database also matches;
+  # _normalize_type() returns the first entry in YAML declaration order.
+  vector-database:
+    description: "Vector database or embedding store for RAG and semantic search (Pinecone, Qdrant, Weaviate, Chroma, pgvector)"
+    category: cloud
+    platforms: [IaaS, SaaS, Linux]
+    tactics: [collection, exfiltration, impact, discovery]
+    key_techniques: [T1530, T1619, T1537, T1485]
+    fuzzy_matches: [vector, pinecone, qdrant, weaviate, chroma, pgvector]
+    icon_url: ""
+
   database:
     description: "Relational or NoSQL database server"
     category: server
@@ -434,7 +446,7 @@ asset_types:
     platforms: [IaaS, SaaS]
     tactics: [initial-access, credential-access, collection, exfiltration]
     key_techniques: [T1190, T1528, T1213, T1567]
-    fuzzy_matches: [llm, openai, bedrock, model-api]
+    fuzzy_matches: [llm, openai, anthropic, gemini, ollama, bedrock, model-api]
     icon_url: ""
 
   object-storage:
@@ -444,15 +456,6 @@ asset_types:
     tactics: [collection, exfiltration, impact, discovery]
     key_techniques: [T1530, T1619, T1537, T1485, T1486]
     fuzzy_matches: [object storage, bucket, blob storage]
-    icon_url: ""
-
-  vector-database:
-    description: "Vector database or embedding store for RAG and semantic search (Pinecone, Qdrant, Weaviate, Chroma, pgvector)"
-    category: cloud
-    platforms: [IaaS, SaaS, Linux]
-    tactics: [collection, exfiltration, impact, discovery]
-    key_techniques: [T1530, T1619, T1537, T1485]
-    fuzzy_matches: [vector, pinecone, qdrant, weaviate, chroma, pgvector]
     icon_url: ""
 
   scheduler:

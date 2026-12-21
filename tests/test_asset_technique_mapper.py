@@ -355,6 +355,27 @@ class TestNormalizeType:
         m = AssetTechniqueMapper()
         assert m._normalize_type("pgvector") == "vector-database"
 
+    def test_chromadb_is_not_a_plain_database(self):
+        # "ChromaDB" contains "db", which the database entry also matches
+        m = AssetTechniqueMapper()
+        assert m._normalize_type("ChromaDB") == "vector-database"
+
+    def test_vector_db_is_not_a_plain_database(self):
+        m = AssetTechniqueMapper()
+        assert m._normalize_type("vector DB") == "vector-database"
+        assert m._normalize_type("Pinecone vector database") == "vector-database"
+
+    def test_plain_database_still_matches(self):
+        m = AssetTechniqueMapper()
+        assert m._normalize_type("customer db") == "database"
+        assert m._normalize_type("PostgreSQL") == "database"
+
+    def test_anthropic_gemini_ollama_aliases(self):
+        m = AssetTechniqueMapper()
+        assert m._normalize_type("Anthropic") == "llm-endpoint"
+        assert m._normalize_type("Google Gemini") == "llm-endpoint"
+        assert m._normalize_type("ollama") == "llm-endpoint"
+
 
 # ---------------------------------------------------------------------------
 # get_techniques — with empty raw data
