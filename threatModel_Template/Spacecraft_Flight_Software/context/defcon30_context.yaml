@@ -1,0 +1,27 @@
+system_description: >
+  Single spacecraft commanded from a mission ground system; flight software on VxWorks/PowerPC.
+sector: "Space Systems"
+internet_facing: true
+compliance_requirements: []
+
+attack_objectives:
+  - id: "obj-crash-flight-software"
+    name: "Crash the spacecraft flight software"
+    description: "Leave the spacecraft unable to process commands or data."
+    target_asset_names: ["Spacecraft-CDH-VxWorks"]
+    target_types: ["onboard-computer"]
+    business_impact: "Loss of the mission"
+    mitre_final_tactic: "impact"
+
+threat_actors:
+  - id: "skilled-attacker"
+    name: "Skilled attacker"
+    sophistication: "advanced"
+    objectives: ["obj-crash-flight-software"]
+    entry_preference: "internet-facing"
+    description: "Attacker able to study the flight software and reach the command path."
+
+risk_criteria:
+  acceptable_risk_score: 5.0
+  max_hops: 6
+  max_paths_per_objective: 3

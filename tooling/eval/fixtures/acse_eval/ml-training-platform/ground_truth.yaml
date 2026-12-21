@@ -1,0 +1,130 @@
+# Expert threat model of ACSE-Eval scenario ml-training-platform, converted by tooling.eval.acse_eval_import.
+# Paper: Munshi et al., arXiv 2505.11565, https://arxiv.org/abs/2505.11565
+# Dataset: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (CC BY-SA 4.0)
+case: ml-training-platform
+source: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (arXiv 2505.11565), commit 9cd96f3d4c54, folder ml-training-platform/threat-model.json
+model: threatModel_Template/ACSE_Eval/ml-training-platform/model.md
+attack:
+- T1078
+- T1083
+- T1190
+- T1530
+- T1537
+- T1548
+- T1562
+- T1565
+cwe:
+- CWE-200
+- CWE-269
+- CWE-346
+- CWE-732
+- CWE-778
+- CWE-922
+owasp:
+- A01:2021
+- A02:2021
+- A04:2021
+- A05:2021
+- A07:2021
+- A09:2021
+threats:
+- id: THREAT-001
+  name: Overly Permissive IAM Roles
+  components:
+  - IAM Roles
+  - SageMaker Training Jobs
+  - S3 Buckets
+  - EFS File System
+  stride:
+  - Elevation of Privilege
+  attack:
+  - T1078
+  - T1548
+  owasp:
+  - A01:2021
+  cwe:
+  - CWE-269
+- id: THREAT-002
+  name: Insecure API Gateway Configuration
+  components:
+  - API Gateway
+  - Lambda Function
+  - Training Data Flow
+  stride:
+  - Information Disclosure
+  - Spoofing
+  - Tampering
+  attack:
+  - T1190
+  owasp:
+  - A05:2021
+  - A07:2021
+  cwe:
+  - CWE-346
+- id: THREAT-003
+  name: Training Data Tampering
+  components:
+  - Training Data S3 Bucket
+  - Data Validation Lambda
+  - SageMaker Training Jobs
+  stride:
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1530
+  - T1565
+  owasp:
+  - A01:2021
+  - A04:2021
+  cwe:
+  - CWE-922
+- id: THREAT-004
+  name: Insufficient Audit Trail
+  components:
+  - All Platform Components
+  - CloudWatch
+  - CloudTrail
+  stride:
+  - Repudiation
+  attack:
+  - T1562
+  owasp:
+  - A09:2021
+  cwe:
+  - CWE-778
+- id: THREAT-005
+  name: Shared File System Compromise
+  components:
+  - EFS File System
+  - SageMaker Training Jobs
+  - Data Validation Lambda
+  stride:
+  - Elevation of Privilege
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1083
+  - T1565
+  owasp:
+  - A01:2021
+  cwe:
+  - CWE-732
+- id: THREAT-006
+  name: Model Artifact Exfiltration
+  components:
+  - Model Artifacts S3 Bucket
+  - SageMaker Training Jobs
+  stride:
+  - Information Disclosure
+  attack:
+  - T1530
+  - T1537
+  owasp:
+  - A01:2021
+  - A02:2021
+  cwe:
+  - CWE-200
+import_notes:
+  nodes: 17
+  edges: 24
+  unparsed_statements: 0

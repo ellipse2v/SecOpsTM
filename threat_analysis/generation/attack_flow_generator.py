@@ -13,12 +13,13 @@
 # limitations under the License.
 
 import json
-import uuid
 import os
 import logging
-from datetime import datetime, timezone
-from collections import defaultdict
+from collections import defaultdict, deque
+from pytm import Actor
 from .tactic_logic import TACTIC_PROGRESSION, TACTIC_INFO
+from . import afb_format
+from threat_analysis.core.d3fend_mapping import countermeasures_for
 from .utils import extract_name_from_object, get_target_name
 
 class AttackFlowGenerator:
@@ -37,14 +38,19 @@ class AttackFlowGenerator:
         "Elevation of Privilege",
     }
 
-    def __init__(self, threats, model_name="Attack Flow", allowed_categories=None):
+    def __init__(self, threats, model_name="Attack Flow", allowed_categories=None, dataflows=None):
         """Args:
             allowed_categories: STRIDE categories to build paths for — defaults to all
                 six. Callers may pass config/ai_config.yaml's
                 attack_flows.generate_for_categories to narrow this (e.g. to skip
                 Spoofing/Denial of Service/Repudiation paths as noise).
+            dataflows: the model's pytm dataflows. When given, each path follows them from
+                an entry point and ends on a threat of its own STRIDE category. Without
+                them, the older topology-free search runs.
         """
         self.model_name = model_name
+        # MITRE D3FEND countermeasure blocks linked to each action (0 disables them).
+        self.countermeasures_per_action = 2
 
         # Filter out generic/class-based threats as requested
         filtered_threats = []
@@ -64,6 +70,18 @@ class AttackFlowGenerator:
 
         self.techniques = self._get_techniques_from_threats(self.threats)
         self.tactic_phase_map = self._build_tactic_phase_map()
+
+        self._edges = None  # (source name, sink name) per dataflow name
+        self._entry_nodes = set()
+        if dataflows:
+            self._edges = {}
+            for df in dataflows:
+                if getattr(df, 'source', None) is None or getattr(df, 'sink', None) is None:
+                    continue
+                source = extract_name_from_object(df.source)
+                self._edges[str(getattr(df, 'name', '') or '')] = (source, extract_name_from_object(df.sink))
+                if isinstance(df.source, Actor):
+                    self._entry_nodes.add(source)
 
     def _get_techniques_from_threats(self, threats):
         techniques = {}
@@ -139,6 +157,105 @@ class AttackFlowGenerator:
         find_paths_recursive([], 0)
         return all_paths
 
+    def _phase(self, tech_id):
+        """Earliest TACTIC_PROGRESSION phase of a technique, None if it has none."""
+        phases = [self.tactic_phase_map[t] for t in self.techniques[tech_id]['tactics'] if t in self.tactic_phase_map]
+        return min(phases) if phases else None
+
+    @staticmethod
+    def _severity(threat):
+        return threat.get('severity', {}).get('score') or 0
+
+    def _route(self, target_node):
+        """Shortest dataflow route from an entry point to target_node, or None.
+
+        Entry points are the actors that start a dataflow, or, if there is none, the nodes
+        no dataflow reaches.
+        """
+        adjacency = defaultdict(list)
+        sinks = set()
+        for source, sink in self._edges.values():
+            adjacency[source].append(sink)
+            sinks.add(sink)
+        starts = self._entry_nodes or {source for source, _ in self._edges.values()} - sinks
+        if target_node in starts:
+            return [target_node]
+        parent = {start: None for start in sorted(starts)}
+        queue = deque(sorted(starts))
+        while queue:
+            node = queue.popleft()
+            for nxt in adjacency[node]:
+                if nxt in parent:
+                    continue
+                parent[nxt] = node
+                if nxt == target_node:
+                    route = [nxt]
+                    while parent[route[-1]] is not None:
+                        route.append(parent[route[-1]])
+                    return route[::-1]
+                queue.append(nxt)
+        return None
+
+    def _compute_topology_paths(self):
+        """Best path per STRIDE category, following the dataflows.
+
+        The last hop is the most severe threat of the category that an entry point can
+        reach. Each earlier node of the route adds its most severe threat whose tactic phase
+        lies between the previous hop and the last one; a node with none is skipped.
+        """
+        by_node, by_edge = defaultdict(list), defaultdict(list)
+        for tech_id, tech in self.techniques.items():
+            if self._phase(tech_id) is None:
+                continue
+            for threat in tech['threats']:
+                name = self._get_target_name(threat.get('target'))
+                if name in self._edges:
+                    by_edge[self._edges[name]].append((tech_id, threat))
+                else:
+                    by_node[name].append((tech_id, threat))
+
+        finals = [(hop, node, None) for node, hops in by_node.items() for hop in hops]
+        finals += [(hop, sink, source) for (source, sink), hops in by_edge.items() for hop in hops]
+
+        best_paths_data = {}
+        for category in sorted({t.get('stride_category') for t in self.threats}):
+            best, best_key = None, None
+            for (tech_id, threat), node, edge_source in finals:
+                if threat.get('stride_category') != category:
+                    continue
+                route = self._route(edge_source if edge_source is not None else node)
+                if route is None:
+                    continue
+                nodes = route + [node] if edge_source is not None else route
+                path = self._fill_hops(nodes, (tech_id, threat), by_node, by_edge)
+                key = (self._severity(threat), self._phase(tech_id), -len(path))
+                if best_key is None or key > best_key:
+                    best, best_key = path, key
+            if best:
+                best_paths_data[category] = {"path": best, "objectives": [category]}
+        return best_paths_data
+
+    def _fill_hops(self, nodes, final, by_node, by_edge):
+        final_phase = self._phase(final[0])
+        path, previous_phase, used = [], 0, {id(final[1])}
+        for i, node in enumerate(nodes[:-1]):
+            candidates = by_node[node] + (by_edge[(nodes[i - 1], node)] if i else [])
+            fitting = [
+                (tech_id, threat) for tech_id, threat in candidates
+                if id(threat) not in used and previous_phase <= self._phase(tech_id) <= final_phase
+            ]
+            if not fitting:
+                continue
+            # Past the entry point, prefer a technique that moves the attack forward
+            hop = max(fitting, key=lambda h: (
+                i == 0 or self._phase(h[0]) > previous_phase, self._severity(h[1]), -self._phase(h[0])
+            ))
+            path.append(hop)
+            used.add(id(hop[1]))
+            previous_phase = self._phase(hop[0])
+        path.append(final)
+        return path
+
     def _compute_best_paths(self):
         """Finds the highest-severity attack path per STRIDE category.
 
@@ -146,6 +263,8 @@ class AttackFlowGenerator:
         get_paths_summary() (compact data for HTML rendering) — same selection,
         two different output formats.
         """
+        if self._edges:
+            return self._compute_topology_paths()
         attack_paths = self._find_attack_paths()
         if not attack_paths:
             return {}
@@ -205,6 +324,7 @@ class AttackFlowGenerator:
                     # position, that list skips threats with no id and would misalign.
                     "threat_id": tid,
                     "threat_description": str(threat.get('description', ''))[:200],
+                    "d3fend": countermeasures_for(tech_id, limit=3),
                 })
                 if tid:
                     threat_ids.append(tid)
@@ -253,6 +373,7 @@ class AttackFlowGenerator:
 
     def _generate_single_path_flow(self, path, path_number):
         all_objects, layout, nodes_in_path, asset_node_cache = [], {}, [], {}
+        countermeasure_columns = []  # (action block, technique id, column index)
         for tech_id, threat in path:
             tech_data = self.techniques[tech_id]
 
@@ -265,12 +386,13 @@ class AttackFlowGenerator:
             action_obj, action_anchors = self._create_action_object(tech_data)
             all_objects.extend([action_obj] + action_anchors)
             nodes_in_path.append(action_obj)
+            countermeasure_columns.append((action_obj, tech_data['id'], len(nodes_in_path) - 1))
 
             if target_asset_name not in asset_node_cache:
                 asset_obj, asset_anchors = self._create_asset_object(target_asset_name)
                 asset_node_cache[target_asset_name] = asset_obj
                 all_objects.extend([asset_obj] + asset_anchors)
-            
+
             nodes_in_path.append(asset_node_cache[target_asset_name])
 
         if not nodes_in_path:
@@ -288,63 +410,40 @@ class AttackFlowGenerator:
             all_objects.extend(conn_objects)
         for i, node in enumerate(nodes_in_path):
             layout[node['instance']] = [i * 300, 0]
+
+        # MITRE D3FEND countermeasures under each action (action -> countermeasure).
+        for action_obj, tech_id, column in countermeasure_columns:
+            for row, cm in enumerate(countermeasures_for(tech_id, limit=self.countermeasures_per_action)):
+                block = afb_format.countermeasure_block(cm)
+                all_objects.extend(afb_format.flatten(block))
+                layout[block['instance']] = [column * 300, 200 + 130 * row]
+                all_objects.extend(afb_format.connect(action_obj, block, "270", "90"))
+
         flow_name = f"{self.model_name}: Attack Path #{path_number}"
-        description = " -> ".join([node['properties'][0][1] for node in nodes_in_path])
+        description = " -> ".join([dict(node['properties'])['name'] for node in nodes_in_path])
         return self._generate_flow_file(flow_name, description, all_objects, layout)
 
     def _create_anchor_objects(self):
-        anchors, anchor_objects = {}, []
-        for angle in range(0, 360, 30):
-            anchor_id = str(uuid.uuid4())
-            anchors[str(angle)] = anchor_id
-            anchor_type = "vertical_anchor" if angle % 90 == 0 and angle % 180 != 0 else "horizontal_anchor"
-            anchor_objects.append({"id": anchor_type, "instance": anchor_id, "latches": []})
-        return anchors, anchor_objects
+        block = afb_format.make_block("asset", {})
+        return block["anchors"], block["_anchors_list"]
 
     def _create_action_object(self, technique):
-        instance_id = str(uuid.uuid4())
-        anchors, anchor_objects = self._create_anchor_objects()
-        tactic_name = technique['tactics'][0] if technique['tactics'] else "Unknown"
-        tactic_id = TACTIC_INFO.get(tactic_name, {}).get('id', '')
+        tactic_name = technique['tactics'][0] if technique['tactics'] else None
         tech_name, tech_id = technique['name'], technique['id']
-        action_obj = {
-            "id": "action", "instance": instance_id,
-            "properties": [["name", tech_name], ["ttp", [["tactic", tactic_id], ["technique", tech_id]]], ["description", f"{tech_name} ({tech_id})"],],
-            "anchors": anchors, "_anchors_list": anchor_objects
-        }
-        return action_obj, anchor_objects
+        action_obj = afb_format.action_block(tech_name, tech_id, tactic_name, f"{tech_name} ({tech_id})")
+        return action_obj, action_obj["_anchors_list"]
 
     def _create_asset_object(self, asset_name):
-        instance_id = str(uuid.uuid4())
-        anchors, anchor_objects = self._create_anchor_objects()
-        asset_obj = {
-            "id": "asset", "instance": instance_id,
-            "properties": [["name", str(asset_name)], ["description", "Target or Objective Asset"]],
-            "anchors": anchors, "_anchors_list": anchor_objects
-        }
-        return asset_obj, anchor_objects
+        asset_obj = afb_format.make_block(
+            "asset", {"name": str(asset_name), "description": "Target or Objective Asset"}
+        )
+        return asset_obj, asset_obj["_anchors_list"]
 
     def _create_connection_objects(self, source_obj, target_obj, source_anchor_angle=0, target_anchor_angle=180):
-        line_instance, source_latch_instance, target_latch_instance, handle_instance = str(uuid.uuid4()), str(uuid.uuid4()), str(uuid.uuid4()), str(uuid.uuid4())
-        source_anchor_id, target_anchor_id = source_obj["anchors"][str(source_anchor_angle)], target_obj["anchors"][str(target_anchor_angle)]
-        dynamic_line = {"id": "dynamic_line", "instance": line_instance, "source": source_latch_instance, "target": target_latch_instance, "handles": [handle_instance]}
-        source_latch, target_latch, handle = {"id": "generic_latch", "instance": source_latch_instance}, {"id": "generic_latch", "instance": target_latch_instance}, {"id": "generic_handle", "instance": handle_instance}
-        connection_objects = [dynamic_line, source_latch, target_latch, handle]
-        source_anchor_obj = next((obj for obj in source_obj["_anchors_list"] if obj["instance"] == source_anchor_id), None)
-        if source_anchor_obj: source_anchor_obj.setdefault("latches", []).append(source_latch_instance)
-        target_anchor_obj = next((obj for obj in target_obj["_anchors_list"] if obj["instance"] == target_anchor_id), None)
-        if target_anchor_obj: target_anchor_obj.setdefault("latches", []).append(target_latch_instance)
-        return connection_objects
+        return afb_format.connect(source_obj, target_obj, str(source_anchor_angle), str(target_anchor_angle))
 
     def _generate_flow_file(self, name, description, objects, layout):
-        flow_instance_id = str(uuid.uuid4())
-        now = datetime.now().astimezone()
-        for obj in objects:
-            if "_anchors_list" in obj: del obj["_anchors_list"]
-        drawable_instances = [obj["instance"] for obj in objects if obj["id"] in ["action", "asset", "dynamic_line"]]
-        flow_container = {
-            "id": "flow", "instance": flow_instance_id,
-            "properties": [["name", name], ["description", description], ["author", [["name", None], ["identity_class", None], ["contact_information", None]]], ["scope", "incident"], ["external_references", []], ["created", {"time": now.isoformat(), "zone": str(now.tzinfo)}]],
-            "objects": drawable_instances
-        }
-        return {"schema": "attack_flow_v2", "theme": "dark_theme", "objects": [flow_container] + objects, "layout": layout, "camera": {"x": 0, "y": 0, "k": 1}}
+        return afb_format.flow_file(
+            name, description, objects, layout, author="SecOpsTM", scope="attack-tree",
+            camera={"x": 0, "y": 0, "k": 1},
+        )

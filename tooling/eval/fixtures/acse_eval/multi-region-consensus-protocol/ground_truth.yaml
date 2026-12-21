@@ -1,0 +1,119 @@
+# Expert threat model of ACSE-Eval scenario multi-region-consensus-protocol, converted by tooling.eval.acse_eval_import.
+# Paper: Munshi et al., arXiv 2505.11565, https://arxiv.org/abs/2505.11565
+# Dataset: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (CC BY-SA 4.0)
+case: multi-region-consensus-protocol
+source: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (arXiv 2505.11565), commit 9cd96f3d4c54, folder multi-region-consensus-protocol/threat-model.json
+model: threatModel_Template/ACSE_Eval/multi-region-consensus-protocol/model.md
+attack:
+- T1078
+- T1486
+- T1498
+- T1499
+- T1530
+- T1552
+- T1557
+- T1562
+- T1565
+cwe:
+- CWE-1051
+- CWE-223
+- CWE-284
+- CWE-311
+- CWE-362
+owasp:
+- A01:2021
+- A02:2021
+- A04:2021
+- A09:2021
+threats:
+- id: THREAT-001
+  name: Unauthorized EFS Access via Misconfigured Mount Targets
+  components:
+  - EFS Primary (us-west-2)
+  - EFS Secondary (us-east-1)
+  - EFS Secondary (eu-west-1)
+  - Lambda Security Groups
+  - EFS Mount Target Security Groups
+  stride:
+  - Information Disclosure
+  - Spoofing
+  attack:
+  - T1078
+  - T1530
+  owasp:
+  - A01:2021
+  cwe:
+  - CWE-284
+- id: THREAT-002
+  name: Data Loss During Cross-Region Replication
+  components:
+  - DynamoDB Global Tables
+  - EFS Replication
+  - Transit Gateway
+  - Lambda Controllers
+  stride:
+  - Denial of Service
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1486
+  - T1499
+  owasp:
+  - A04:2021
+  cwe:
+  - CWE-1051
+- id: THREAT-003
+  name: Insufficient Data Encryption Controls
+  components:
+  - EFS Primary and Secondary
+  - DynamoDB Tables
+  - Transit Gateway
+  - Lambda Functions
+  stride:
+  - Information Disclosure
+  attack:
+  - T1552
+  - T1557
+  owasp:
+  - A02:2021
+  cwe:
+  - CWE-311
+- id: THREAT-004
+  name: Inadequate Monitoring and Audit Controls
+  components:
+  - CloudWatch
+  - Lambda Functions
+  - Step Functions
+  - EFS
+  - DynamoDB
+  stride:
+  - Repudiation
+  attack:
+  - T1078
+  - T1562
+  owasp:
+  - A09:2021
+  cwe:
+  - CWE-223
+- id: THREAT-005
+  name: Consensus Protocol Manipulation
+  components:
+  - Lambda Controllers
+  - Step Functions
+  - DynamoDB Global Tables
+  - Transit Gateway
+  stride:
+  - Denial of Service
+  - Tampering
+  attack:
+  - T1498
+  - T1565
+  owasp:
+  - A01:2021
+  - A04:2021
+  cwe:
+  - CWE-362
+import_notes:
+  nodes: 21
+  edges: 23
+  unparsed_statements: 0

@@ -17,6 +17,10 @@ stride:
     DenialOfService: 6.0
     Repudiation: 5.0
 
+  # Share of the score given to impact x likelihood (normalised to 0-10) against the
+  # base score above, when a threat has both. 0.0 = base score only, 1.0 = risk only.
+  impact_likelihood_weight: 0.5
+
   # Severity label bands [min_inclusive, max_inclusive]
   severity_thresholds:
     CRITICAL:      [9.0, 10.0]
@@ -43,7 +47,7 @@ stride:
     cve_match:          0.5   # confirmed exploitability evidence
     cwe_high_risk:      0.3   # easily weaponisable CWE class
     network_exposed:    0.7   # reachable without auth or encryption
-    d3fend_mitigations: -0.5  # active defensive controls (reduces risk)
+    d3fend_mitigations: -0.5  # a mitigation in place: implemented_mitigations.txt or a fixed CVE
 
 # ---------------------------------------------------------------------------
 # CWE IDs (numeric strings) treated as high-risk exploitability signals
@@ -115,6 +119,8 @@ technique_mapper:
     service_match:     0.35  # technique tactic matches a protocol tactic boost
     key_tech_service:  0.5   # technique is a key_technique for an exposed protocol
     credentials_stored: 0.4  # asset stores credentials (credential-access)
+    cve_technique:     0.6   # a known CVE of the asset maps to this technique (MITRE CTID KEV/CVE mappings)
+    threat_technique:  0.4   # a threat found on the element (rules, chained, AI) names this technique
 
 # ---------------------------------------------------------------------------
 # GDAFEngine — Goal-Driven Attack Flow scoring

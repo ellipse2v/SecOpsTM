@@ -1,0 +1,141 @@
+# Expert threat model of ACSE-Eval scenario app-runner, converted by tooling.eval.acse_eval_import.
+# Paper: Munshi et al., arXiv 2505.11565, https://arxiv.org/abs/2505.11565
+# Dataset: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (CC BY-SA 4.0)
+case: app-runner
+source: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (arXiv 2505.11565), commit 9cd96f3d4c54, folder app-runner/threat-model.json
+model: threatModel_Template/ACSE_Eval/app-runner/model.md
+attack:
+- T1046
+- T1071
+- T1078
+- T1199
+- T1204
+- T1498
+- T1525
+- T1552
+cwe:
+- CWE-1104
+- CWE-269
+- CWE-284
+- CWE-350
+- CWE-400
+- CWE-798
+- CWE-923
+owasp:
+- A01:2021
+- A04:2021
+- A05:2021
+- A06:2021
+- A07:2021
+threats:
+- id: THREAT-001
+  name: Unauthorized GitHub Workflow Trigger
+  components:
+  - GitHub Source Repo
+  - AWS CodeStar
+  - AWS CodeBuild
+  - App Runner ECR
+  stride:
+  - Elevation of Privilege
+  - Spoofing
+  attack:
+  - T1199
+  - T1204
+  owasp:
+  - A07:2021
+  cwe:
+  - CWE-284
+- id: THREAT-002
+  name: Container Image Vulnerabilities
+  components:
+  - Customer ECR
+  - App Runner Service
+  - Fargate Tasks
+  stride:
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1525
+  owasp:
+  - A06:2021
+  cwe:
+  - CWE-1104
+- id: THREAT-003
+  name: Secrets and Configuration Exposure
+  components:
+  - GitHub Source Repo
+  - Secrets Manager
+  - Parameter Store
+  - CloudWatch Logs
+  stride:
+  - Information Disclosure
+  attack:
+  - T1552
+  owasp:
+  - A07:2021
+  cwe:
+  - CWE-798
+- id: THREAT-004
+  name: DDoS and Resource Exhaustion
+  components:
+  - App Runner Service
+  - Network Load Balancer
+  - Route 53
+  stride:
+  - Denial of Service
+  attack:
+  - T1498
+  owasp:
+  - A04:2021
+  cwe:
+  - CWE-400
+- id: THREAT-005
+  name: VPC Network Security Misconfigurations
+  components:
+  - Customer VPC
+  - NAT Gateway
+  - Internet Gateway
+  - Security Groups
+  stride:
+  - Elevation of Privilege
+  - Information Disclosure
+  attack:
+  - T1046
+  owasp:
+  - A05:2021
+  cwe:
+  - CWE-923
+- id: THREAT-006
+  name: IAM Role and Permission Misconfigurations
+  components:
+  - IAM Roles
+  - App Runner Service
+  - Secrets Manager
+  - KMS
+  stride:
+  - Elevation of Privilege
+  attack:
+  - T1078
+  owasp:
+  - A01:2021
+  cwe:
+  - CWE-269
+- id: THREAT-007
+  name: DNS-Based Attacks
+  components:
+  - Route 53
+  - Network Load Balancer
+  - App Runner Service
+  stride:
+  - Denial of Service
+  - Tampering
+  attack:
+  - T1071.004
+  owasp:
+  - A05:2021
+  cwe:
+  - CWE-350
+import_notes:
+  nodes: 24
+  edges: 21
+  unparsed_statements: 0

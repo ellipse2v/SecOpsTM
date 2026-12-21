@@ -1,0 +1,131 @@
+# Expert threat model of ACSE-Eval scenario sagemaker-platform, converted by tooling.eval.acse_eval_import.
+# Paper: Munshi et al., arXiv 2505.11565, https://arxiv.org/abs/2505.11565
+# Dataset: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (CC BY-SA 4.0)
+case: sagemaker-platform
+source: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (arXiv 2505.11565), commit 9cd96f3d4c54, folder sagemaker-platform/threat-model.json
+model: threatModel_Template/ACSE_Eval/sagemaker-platform/model.md
+attack:
+- T1040
+- T1190
+- T1195
+- T1213
+- T1498
+- T1530
+- T1565
+cwe:
+- CWE-1104
+- CWE-284
+- CWE-306
+- CWE-319
+- CWE-359
+- CWE-502
+owasp:
+- A01:2021
+- A02:2021
+- A03:2021
+- A04:2021
+- A06:2021
+- A08:2021
+threats:
+- id: THREAT-001
+  name: Insecure Data Transmission Due to Missing TLS
+  components:
+  - APIGateway
+  - S3Buckets
+  - SageMaker endpoints
+  stride:
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1040
+  owasp:
+  - A02:2021
+  cwe:
+  - CWE-319
+- id: THREAT-002
+  name: Insufficient Network Isolation
+  components:
+  - SageMaker Training Jobs
+  - Model Registry
+  - S3 Buckets
+  stride:
+  - Information Disclosure
+  - Spoofing
+  attack:
+  - T1190
+  owasp:
+  - A01:2021
+  cwe:
+  - CWE-284
+- id: THREAT-003
+  name: Model Artifact Poisoning via Unsafe Serialization
+  components:
+  - Model Registry
+  - Model Artifacts S3 Bucket
+  stride:
+  - Elevation of Privilege
+  - Tampering
+  attack:
+  - T1565
+  owasp:
+  - A08:2021
+  cwe:
+  - CWE-502
+- id: THREAT-004
+  name: Unauthorized Model Artifact Access
+  components:
+  - Model Artifacts S3 Bucket
+  - IAM Roles
+  stride:
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1530
+  owasp:
+  - A01:2021
+  cwe:
+  - CWE-306
+- id: THREAT-005
+  name: Training Data Privacy Breach
+  components:
+  - Training Data S3 Bucket
+  - SageMaker Training Jobs
+  stride:
+  - Information Disclosure
+  attack:
+  - T1213
+  owasp:
+  - A03:2021
+  cwe:
+  - CWE-359
+- id: THREAT-006
+  name: Insufficient High Availability
+  components:
+  - API Gateway
+  - SageMaker endpoints
+  stride:
+  - Denial of Service
+  attack:
+  - T1498
+  owasp:
+  - A04:2021
+  cwe:
+  - CWE-1104
+- id: THREAT-007
+  name: Vulnerable Model Registry
+  components:
+  - Model Registry
+  - SageMaker Model
+  stride:
+  - Elevation of Privilege
+  - Tampering
+  attack:
+  - T1195
+  owasp:
+  - A06:2021
+  cwe:
+  - CWE-1104
+import_notes:
+  nodes: 9
+  edges: 9
+  unparsed_statements: 0

@@ -1,0 +1,121 @@
+# Expert threat model of ACSE-Eval scenario hpc-grid-system, converted by tooling.eval.acse_eval_import.
+# Paper: Munshi et al., arXiv 2505.11565, https://arxiv.org/abs/2505.11565
+# Dataset: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (CC BY-SA 4.0)
+case: hpc-grid-system
+source: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (arXiv 2505.11565), commit 9cd96f3d4c54, folder hpc-grid-system/threat-model.json
+model: threatModel_Template/ACSE_Eval/hpc-grid-system/model.md
+attack:
+- T1078
+- T1190
+- T1485
+- T1486
+- T1530
+- T1537
+- T1556
+- T1565
+cwe:
+- CWE-284
+- CWE-287
+- CWE-311
+- CWE-912
+- CWE-915
+owasp:
+- A01:2021
+- A02:2021
+- A04:2021
+- A07:2021
+- A08:2021
+threats:
+- id: THREAT-001
+  name: Unauthorized Access to HPC Compute Resources
+  components:
+  - EC2 Head Nodes
+  - EC2 Compute Nodes
+  - Auto Scaling Group
+  - Security Groups
+  - IAM Roles
+  stride:
+  - Elevation of Privilege
+  - Spoofing
+  attack:
+  - T1078
+  - T1190
+  owasp:
+  - A01:2021
+  - A07:2021
+  cwe:
+  - CWE-284
+- id: THREAT-002
+  name: Data Exfiltration from Storage Systems
+  components:
+  - S3 Buckets (RawDataBucket, ProcessedDataBucket)
+  - FSx for Windows
+  - Storage Gateway
+  - IAM Roles
+  stride:
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1530
+  - T1537
+  owasp:
+  - A01:2021
+  - A02:2021
+  cwe:
+  - CWE-311
+- id: THREAT-003
+  name: Insufficient Disaster Recovery and Rollback Capabilities
+  components:
+  - EC2 Head Nodes
+  - EC2 Compute Nodes
+  - FSx for Windows
+  - S3 Buckets
+  - Auto Scaling Group
+  stride:
+  - Denial of Service
+  attack:
+  - T1485
+  - T1486
+  owasp:
+  - A04:2021
+  cwe:
+  - CWE-912
+- id: THREAT-004
+  name: Analytics Pipeline Data Manipulation
+  components:
+  - AWS Glue
+  - Athena
+  - SageMaker
+  - S3 Buckets
+  - IAM Roles
+  stride:
+  - Repudiation
+  - Tampering
+  attack:
+  - T1565
+  - T1565.001
+  owasp:
+  - A08:2021
+  cwe:
+  - CWE-915
+- id: THREAT-005
+  name: Directory Service Compromise
+  components:
+  - AWS Directory Service
+  - FSx for Windows
+  - EC2 Instances
+  - Secrets Manager
+  stride:
+  - Elevation of Privilege
+  - Spoofing
+  attack:
+  - T1078
+  - T1556
+  owasp:
+  - A07:2021
+  cwe:
+  - CWE-287
+import_notes:
+  nodes: 22
+  edges: 28
+  unparsed_statements: 0

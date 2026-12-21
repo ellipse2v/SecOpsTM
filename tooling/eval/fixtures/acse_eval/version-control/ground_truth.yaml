@@ -1,0 +1,127 @@
+# Expert threat model of ACSE-Eval scenario version-control, converted by tooling.eval.acse_eval_import.
+# Paper: Munshi et al., arXiv 2505.11565, https://arxiv.org/abs/2505.11565
+# Dataset: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (CC BY-SA 4.0)
+case: version-control
+source: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (arXiv 2505.11565), commit 9cd96f3d4c54, folder version-control/threat-model.json
+model: threatModel_Template/ACSE_Eval/version-control/model.md
+attack:
+- T1190
+- T1499
+- T1530
+- T1552
+cwe:
+- CWE-200
+- CWE-284
+- CWE-306
+- CWE-311
+- CWE-362
+- CWE-915
+owasp:
+- A01:2021
+- A02:2021
+- A03:2021
+- A04:2021
+- A05:2021
+- A07:2021
+threats:
+- id: THREAT-001
+  name: Unauthorized S3 Bucket Access and Object Manipulation
+  components:
+  - Git Workers (ECS Tasks)
+  - S3 Repository Store
+  - S3 Large Object Store
+  - IAM Roles
+  stride:
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1530
+  owasp:
+  - A01:2021
+  cwe:
+  - CWE-284
+- id: THREAT-002
+  name: Multi-Tenant Data Leakage in S3 Buckets
+  components:
+  - S3 Repository Store
+  - S3 Large Object Store
+  - Git Workers
+  stride:
+  - Information Disclosure
+  attack:
+  - T1530
+  - T1552
+  owasp:
+  - A01:2021
+  - A02:2021
+  cwe:
+  - CWE-200
+- id: THREAT-003
+  name: Cache Race Conditions and Data Corruption
+  components:
+  - ElastiCache Redis Cluster
+  - Git Workers
+  - Repository Service
+  stride:
+  - Denial of Service
+  - Tampering
+  attack:
+  - T1499
+  owasp:
+  - A05:2021
+  cwe:
+  - CWE-362
+- id: THREAT-004
+  name: DynamoDB Table Data Injection
+  components:
+  - DynamoDB Repository Metadata Table
+  - Git Workers
+  - Lambda Functions
+  stride:
+  - Elevation of Privilege
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1552.001
+  owasp:
+  - A03:2021
+  - A07:2021
+  cwe:
+  - CWE-915
+- id: THREAT-005
+  name: Cross-Region Replication Security
+  components:
+  - S3 Cross-Region Replication
+  - DynamoDB Global Tables
+  - Multiple AWS Regions
+  stride:
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1530
+  owasp:
+  - A04:2021
+  cwe:
+  - CWE-311
+- id: THREAT-006
+  name: API Gateway and Lambda Security
+  components:
+  - API Gateway
+  - Lambda Functions
+  - WAF
+  - IAM
+  stride:
+  - Denial of Service
+  - Elevation of Privilege
+  - Spoofing
+  attack:
+  - T1190
+  owasp:
+  - A05:2021
+  - A07:2021
+  cwe:
+  - CWE-306
+import_notes:
+  nodes: 40
+  edges: 55
+  unparsed_statements: 0

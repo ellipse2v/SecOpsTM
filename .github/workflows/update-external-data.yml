@@ -27,7 +27,7 @@ jobs:
 
       - name: Compress external_data
         run: |
-          tar -czf external_data.tar.gz threat_analysis/external_data/
+          tar -czf external_data.tar.gz -C threat_analysis external_data
           sha256sum external_data.tar.gz > external_data.tar.gz.sha256
           echo "Archive: $(du -sh external_data.tar.gz | cut -f1)"
 

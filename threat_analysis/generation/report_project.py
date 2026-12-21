@@ -33,7 +33,28 @@ from threat_analysis.generation.diagram_generator import DiagramGenerator
 from threat_analysis.generation.stix_generator import StixGenerator
 from threat_analysis.generation.attack_navigator_generator import AttackNavigatorGenerator
 from threat_analysis.generation.attack_flow_generator import AttackFlowGenerator
+from threat_analysis.core.submodel_inheritance import inherit_box_attributes, inherit_parent_actors, inner_component, internal_reach
 from .utils import get_enriched_threats
+
+
+def _model_label(model_path: Path) -> str:
+    """Readable name of a model file: its folder for model.md, else its stem."""
+    if model_path.stem == "model" and model_path.parent.name:
+        return model_path.parent.name
+    return model_path.stem
+
+
+def _project_model_label(model_path: Path, project_path: Path) -> str:
+    """Name of a sub-model in a project: its folder path from the project root
+    (``aircraft/cabin``), so that two sub-models never share the name ``model``."""
+    try:
+        rel = model_path.resolve().relative_to(project_path.resolve())
+    except ValueError:
+        return _model_label(model_path)
+    parts = list(rel.parent.parts)
+    if model_path.stem != "model":
+        parts.append(model_path.stem)
+    return "/".join(parts) or _model_label(model_path)
 
 
 class ProjectReportMixin:
@@ -69,7 +90,11 @@ class ProjectReportMixin:
         with pytm_build_lock():
             dummy_model = ThreatModel("Global Project", cve_service=self.cve_service)
         if all_models:
+            # The main model's ## Context first; keys only a sub-model declares are kept.
             dummy_model.context_config = all_models[0].context_config.copy()
+            for model in all_models[1:]:
+                for key, value in (getattr(model, "context_config", {}) or {}).items():
+                    dummy_model.context_config.setdefault(key, value)
         dummy_model.mitre_analysis_results = {
             'total_threats': total_threats_analyzed,
             'mitre_techniques_count': total_mitre_techniques_mapped,
@@ -102,6 +127,15 @@ class ProjectReportMixin:
         Generates all reports for a project, ensuring a consistent legend across all diagrams.
         Returns the main threat model of the project.
         """
+        # What the AI system review reports at each level, shown to the next levels so the
+        # same event (a cut fibre, a lost site) is not reported at every level.
+        self._project_ai_threats = []
+        try:
+            return self._generate_project_reports(project_path, output_dir, progress_callback, ai_service)
+        finally:
+            self._project_ai_threats = None
+
+    def _generate_project_reports(self, project_path: Path, output_dir: Path, progress_callback, ai_service) -> Optional[ThreatModel]:
         output_dir.mkdir(parents=True, exist_ok=True)
 
         static_src_dir = Path(__file__).parent.parent / 'server' / 'static'
@@ -179,6 +213,8 @@ class ProjectReportMixin:
             percent = 20 + int((min(max(effective, 0), total_models) / total_models) * 70)
             if progress_callback: progress_callback(percent, message)
 
+        # Sub-model files already analysed in this run (resolved path -> model).
+        self._project_models_by_path = {main_model_path.resolve(): main_threat_model}
         self._recursively_generate_reports(
             model_path=main_model_path,
             project_path=project_path,
@@ -323,6 +359,8 @@ class ProjectReportMixin:
             df_name = getattr(df, "name", "")
 
             if snk_name.lower() == server_name.lower():
+                # to_component=: the sub-model component the flow reaches (ghost wiring)
+                inner = inner_component(df, "to")
                 result.append({
                     "direction": "incoming",
                     "peer": src_name,
@@ -330,6 +368,7 @@ class ProjectReportMixin:
                     "is_encrypted": is_enc,
                     "is_authenticated": is_auth,
                     "name": df_name,
+                    "inner": inner,
                 })
                 if is_bidir:
                     # bidirectional=True: server also sends back to the same peer
@@ -340,8 +379,10 @@ class ProjectReportMixin:
                         "is_encrypted": is_enc,
                         "is_authenticated": is_auth,
                         "name": df_name,
+                        "inner": inner,
                     })
             elif src_name.lower() == server_name.lower():
+                inner = inner_component(df, "from")
                 result.append({
                     "direction": "outgoing",
                     "peer": snk_name,
@@ -349,6 +390,7 @@ class ProjectReportMixin:
                     "is_encrypted": is_enc,
                     "is_authenticated": is_auth,
                     "name": df_name,
+                    "inner": inner,
                 })
                 if is_bidir:
                     # bidirectional=True: peer also sends back to server
@@ -359,8 +401,33 @@ class ProjectReportMixin:
                         "is_encrypted": is_enc,
                         "is_authenticated": is_auth,
                         "name": df_name,
+                        "inner": inner,
                     })
         return result
+
+    def _submodel_reach(self, threat_model: ThreatModel, model_path: Path, project_path: Path) -> Dict[str, Dict[str, set]]:
+        """internal_reach() of each sub-model of ``threat_model``, by parent server name (lower case)."""
+        reach: Dict[str, Dict[str, set]] = {}
+        for server_props in threat_model.servers:
+            if 'submodel' not in server_props:
+                continue
+            try:
+                path = safe_join(model_path.parent, server_props['submodel'], root=project_path)
+                if not path.is_file():
+                    continue
+                with pytm_build_lock():
+                    sub_tm = create_threat_model(
+                        markdown_content=path.read_text(encoding="utf-8"),
+                        model_name=path.stem,
+                        model_description=f"Sub-model of {server_props['name']}",
+                        cve_service=self.cve_service,
+                        validate=False,
+                    )
+                if sub_tm:
+                    reach[server_props['name'].lower()] = internal_reach(sub_tm)
+            except (OSError, ValueError) as e:
+                logging.debug(f"No internal reach for sub-model of {server_props.get('name')}: {e}")
+        return reach
 
     def _recursively_generate_reports(self, model_path: Path, project_path: Path, output_dir: Path, breadcrumb: List[tuple[str, str]], project_protocols: set, project_protocol_styles: dict, all_project_models: List[ThreatModel], threat_model: Optional[ThreatModel] = None, grouped_threats: Optional[Dict] = None, progress_callback = None, parent_connections: Optional[List[Dict]] = None):
         """
@@ -386,7 +453,8 @@ class ProjectReportMixin:
                             model_name=model_name,
                             model_description=f"Threat model for {model_name}",
                             cve_service=self.cve_service,
-                            validate=True
+                            validate=True,
+                            model_file_path=str(model_path),
                         )
                     if not threat_model:
                         logging.error(f"Failed to create or use threat model for {model_path}")
@@ -406,7 +474,7 @@ class ProjectReportMixin:
             except Exception as e:
                 logging.warning(f"Could not generate remediation checklist for {model_name}: {e}")
             if progress_callback: progress_callback(f"Generating diagram: {model_name}...")
-            self.generate_diagram_html(threat_model, output_dir, breadcrumb, project_protocols, project_protocol_styles, external_connections=parent_connections)
+            self.generate_diagram_html(threat_model, output_dir, breadcrumb, project_protocols, project_protocol_styles, external_connections=parent_connections, file_stem=model_name)
 
             # Save markdown model and generate metadata for graphical editor
             md_output_path = output_dir / f"{model_name}.md"
@@ -449,11 +517,16 @@ class ProjectReportMixin:
                 attack_flow_gen = AttackFlowGenerator(
                     threats=all_detailed_threats,
                     model_name=threat_model.tm.name,
+                    dataflows=threat_model.dataflows,
                 )
                 attack_flow_gen.generate_and_save_flows(str(output_dir))
                 logging.info(f"Attack Flow files generated for {model_name} in {output_dir / 'afb'}")
             except Exception as e:
                 logging.error(f"❌ Failed to generate Attack Flow for {model_name}: {e}")
+
+            # How data moves inside each sub-model of this model: an actor's path may
+            # cross a sibling sub-model only where its components connect.
+            inner_reach = self._submodel_reach(threat_model, model_path, project_path)
 
             for server_props in threat_model.servers:
                 if 'submodel' in server_props:
@@ -464,6 +537,18 @@ class ProjectReportMixin:
                             raise ValueError(f"Path does not exist: {submodel_path_str}")
 
                         if submodel_path.is_file():
+                            # A sub-model file referenced by two boxes (example_3's
+                            # database, under DatabaseCluster and under ProductDB) is the
+                            # same system: analyse it once, and let the second box point
+                            # to it for GDAF instead of reporting its threats twice.
+                            done = self.__dict__.setdefault("_project_models_by_path", {}).get(submodel_path.resolve())
+                            if done is not None:
+                                server_props['_submodel_tm'] = done
+                                logging.info(
+                                    "Sub-model %s is already analysed: '%s' refers to it.",
+                                    submodel_path_str, server_props['name'],
+                                )
+                                continue
                             submodel_relative_parent = Path(submodel_path_str).parent
                             sub_output_dir = output_dir / submodel_relative_parent
                             sub_output_dir.mkdir(parents=True, exist_ok=True)
@@ -483,23 +568,52 @@ class ProjectReportMixin:
                             with open(submodel_path, "r", encoding="utf-8") as f:
                                 sub_md = f.read()
                             sub_grouped_threats = None
+                            inherited: List[str] = []
                             with pytm_build_lock():
                                 sub_tm = create_threat_model(
                                     markdown_content=sub_md,
-                                    model_name=submodel_path.stem,
+                                    # Every sub-model file is called model.md: name it by
+                                    # its folder so reports, STIX, Navigator and GDAF tell
+                                    # them apart. Output files keep the file stem.
+                                    model_name=_project_model_label(submodel_path, project_path),
                                     model_description=f"Sub-model of {server_props['name']}",
                                     cve_service=self.cve_service,
                                     validate=True,
+                                    # Anchors BOM/, VEX/, context/ and accepted risks
+                                    # next to the sub-model file, as for a single model.
+                                    model_file_path=str(submodel_path),
                                 )
                                 if sub_tm:
+                                    # Parent actors that reach this server are part of
+                                    # the sub-model's threat landscape: add them before
+                                    # the threats are computed (any depth, since the
+                                    # parent already holds what it inherited).
+                                    inherited = inherit_parent_actors(
+                                        sub_tm, threat_model, server_props['name'],
+                                        parent_label=_model_label(model_path),
+                                        inner_reach=inner_reach,
+                                    )
+                                    # The box's impact levels and multiplier apply to the
+                                    # components that declare none of their own.
+                                    inherit_box_attributes(
+                                        sub_tm, server_props,
+                                        (getattr(threat_model, "severity_multipliers", {}) or {}).get(server_props['name']),
+                                    )
                                     sub_grouped_threats = sub_tm.process_threats()
                             if sub_tm:
                                 # Store reference for GDAF attack-path bridging
                                 server_props['_submodel_tm'] = sub_tm
+                                self.__dict__.setdefault("_project_models_by_path", {})[submodel_path.resolve()] = sub_tm
                                 # Collect incoming/outgoing dataflows of the parent server
                                 parent_conns = self._collect_parent_connections(
                                     threat_model, server_props['name']
                                 )
+                                # Inherited actors are drawn as real nodes: no ghost twin.
+                                inherited_lower = {n.lower() for n in inherited}
+                                parent_conns = [
+                                    c for c in parent_conns
+                                    if str(c.get("peer", "")).lower() not in inherited_lower
+                                ]
                                 self._recursively_generate_reports(
                                     model_path=submodel_path,
                                     threat_model=sub_tm,

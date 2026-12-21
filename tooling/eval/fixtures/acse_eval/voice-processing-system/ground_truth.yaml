@@ -1,0 +1,107 @@
+# Expert threat model of ACSE-Eval scenario voice-processing-system, converted by tooling.eval.acse_eval_import.
+# Paper: Munshi et al., arXiv 2505.11565, https://arxiv.org/abs/2505.11565
+# Dataset: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (CC BY-SA 4.0)
+case: voice-processing-system
+source: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (arXiv 2505.11565), commit 9cd96f3d4c54, folder voice-processing-system/threat-model.json
+model: threatModel_Template/ACSE_Eval/voice-processing-system/model.md
+attack:
+- T1110
+- T1499
+- T1537
+- T1565
+- T1578
+cwe:
+- CWE-269
+- CWE-284
+- CWE-307
+- CWE-345
+- CWE-400
+owasp:
+- A01:2021
+- A04:2021
+- A05:2021
+- A07:2021
+threats:
+- id: THREAT-001
+  name: Voice Input Stream Denial of Service
+  components:
+  - API Gateway
+  - Lambda Functions
+  - Kinesis Data Streams
+  stride:
+  - Denial of Service
+  attack:
+  - T1499
+  owasp:
+  - A04:2021
+  cwe:
+  - CWE-400
+- id: THREAT-002
+  name: Lambda Function Compromise
+  components:
+  - Lambda Functions
+  - S3 Buckets
+  - DynamoDB Table
+  - KMS Key
+  - AI/ML Services
+  stride:
+  - Elevation of Privilege
+  - Information Disclosure
+  attack:
+  - T1578
+  owasp:
+  - A01:2021
+  - A05:2021
+  cwe:
+  - CWE-269
+- id: THREAT-003
+  name: Cognito Authentication Bypass
+  components:
+  - Cognito User Pool
+  - API Gateway
+  - Lambda Functions
+  stride:
+  - Information Disclosure
+  - Spoofing
+  attack:
+  - T1110
+  owasp:
+  - A07:2021
+  cwe:
+  - CWE-307
+- id: THREAT-004
+  name: Cross-Account Resource Access
+  components:
+  - Transcribe
+  - Lex
+  - Polly
+  - IAM Roles
+  - Lambda Functions
+  stride:
+  - Elevation of Privilege
+  - Information Disclosure
+  attack:
+  - T1537
+  owasp:
+  - A01:2021
+  cwe:
+  - CWE-284
+- id: THREAT-005
+  name: Kinesis Stream Manipulation
+  components:
+  - Kinesis Data Streams
+  - Lambda Functions
+  - IAM Roles
+  stride:
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1565
+  owasp:
+  - A05:2021
+  cwe:
+  - CWE-345
+import_notes:
+  nodes: 13
+  edges: 24
+  unparsed_statements: 0

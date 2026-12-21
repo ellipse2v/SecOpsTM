@@ -1,0 +1,152 @@
+# Expert threat model of ACSE-Eval scenario bird-game, converted by tooling.eval.acse_eval_import.
+# Paper: Munshi et al., arXiv 2505.11565, https://arxiv.org/abs/2505.11565
+# Dataset: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (CC BY-SA 4.0)
+case: bird-game
+source: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (arXiv 2505.11565), commit 9cd96f3d4c54, folder bird-game/threat-model.json
+model: threatModel_Template/ACSE_Eval/bird-game/model.md
+attack:
+- T1070
+- T1213
+- T1498
+- T1499
+- T1528
+- T1530
+- T1550
+- T1552
+- T1557
+- T1562
+- T1565
+- T1574
+cwe:
+- CWE-200
+- CWE-287
+- CWE-345
+- CWE-362
+- CWE-400
+- CWE-778
+- CWE-841
+- CWE-943
+owasp: []
+threats:
+- id: THREAT-001
+  name: API Gateway Request Tampering
+  components:
+  - APIGateway
+  - Mobile Client
+  - Game Logic Lambda
+  stride:
+  - Spoofing
+  - Tampering
+  attack:
+  - T1557
+  - T1565.003
+  owasp: []
+  cwe:
+  - CWE-345
+- id: THREAT-002
+  name: Cognito Authentication Bypass
+  components:
+  - Cognito
+  - APIGateway
+  - Mobile Client
+  stride:
+  - Elevation of Privilege
+  - Spoofing
+  attack:
+  - T1528
+  - T1550
+  owasp: []
+  cwe:
+  - CWE-287
+- id: THREAT-003
+  name: DDoS Attack on CDN
+  components:
+  - CloudFront
+  - S3
+  - Mobile Client
+  stride:
+  - Denial of Service
+  attack:
+  - T1498
+  - T1499
+  owasp: []
+  cwe:
+  - CWE-400
+- id: THREAT-004
+  name: DynamoDB Injection Attacks
+  components:
+  - DynamoDB
+  - Game Logic Lambda
+  - Score Processor Lambda
+  - Leaderboard Manager Lambda
+  stride:
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1552
+  - T1565
+  owasp: []
+  cwe:
+  - CWE-943
+- id: THREAT-005
+  name: Game Logic Exploitation
+  components:
+  - Game Logic Lambda
+  - Score Processor Lambda
+  - DynamoDB
+  stride:
+  - Elevation of Privilege
+  - Tampering
+  attack:
+  - T1565.003
+  - T1574
+  owasp: []
+  cwe:
+  - CWE-841
+- id: THREAT-006
+  name: Leaderboard Race Conditions
+  components:
+  - Leaderboard Manager Lambda
+  - DynamoDB
+  - ElastiCache
+  stride:
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1565
+  owasp: []
+  cwe:
+  - CWE-362
+- id: THREAT-007
+  name: Analytics Data Exposure
+  components:
+  - Kinesis Data Streams
+  - Kinesis Data Analytics
+  - SNS
+  stride:
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1213
+  - T1530
+  owasp: []
+  cwe:
+  - CWE-200
+- id: THREAT-008
+  name: Insufficient Game Action Logging
+  components:
+  - Game Logic Lambda
+  - API Gateway
+  - CloudWatch
+  stride:
+  - Repudiation
+  attack:
+  - T1070
+  - T1562.002
+  owasp: []
+  cwe:
+  - CWE-778
+import_notes:
+  nodes: 14
+  edges: 18
+  unparsed_statements: 0

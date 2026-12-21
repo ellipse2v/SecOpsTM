@@ -140,15 +140,17 @@ class TestMakeActionNode:
         props = dict(result["node"]["properties"])
         ttp = dict(props["ttp"])
         assert ttp["technique"] == "T1078"
-        assert ttp["tactic"] == "initial-access"
+        # Attack Flow Builder v4 expects the tactic ID, not the ATT&CK short name.
+        assert ttp["tactic"] == "TA0001"
 
-    def test_no_tactics_uses_unknown(self):
+    def test_no_tactics_leaves_tactic_empty(self):
+        # An invalid tactic value ("unknown") is rejected by the Builder; leave it unset.
         builder = AttackFlowBuilder([], "TestModel")
         tech = _make_tech_no_tactics("T1078", "Technique")
         result = builder._make_action_node(tech)
         props = dict(result["node"]["properties"])
         ttp = dict(props["ttp"])
-        assert ttp["tactic"] == "unknown"
+        assert ttp["tactic"] is None
 
     def test_anchors_count(self):
         builder = AttackFlowBuilder([], "TestModel")
@@ -489,7 +491,7 @@ class TestWriteSummary:
 # and that ATT&CK IDs still produce phase-slug format.
 # ---------------------------------------------------------------------------
 
-def _make_sparta_tech(tech_id="IA-0006", name="RF Jamming", tactic_id="ST0003", score=2.0):
+def _make_sparta_tech(tech_id="IA-0006", name="Compromise Hosted Payload", tactic_id="ST0003", score=2.0):
     """Make a ScoredTechnique with a SPARTA tactic ID stored in the tactics list."""
     return ScoredTechnique(
         id=tech_id,
@@ -521,15 +523,15 @@ def _make_pwnsat_scenario():
     """Recreate the Thales PWNSAT demo attack path as an AttackScenario.
 
     Path: RF Attacker → TTC-Frontend → OBC → Mission-Payload
-    SPARTA tactics:  ST0004 (IA)    → ST0007 (EX) → ST0009 (IMP)
+    SPARTA tactics:  ST0003 (IA)    → ST0004 (EX) → ST0009 (IMP)
     """
     hops = [
         AttackHop(
             asset_name="TTC-Frontend",
             asset_type="ttc-link",
             techniques=[
-                _make_sparta_tech("IA-0006", "RF Jamming", "ST0004", score=2.5),
-                _make_sparta_tech("EX-0009.01", "CCSDS TC Replay", "ST0007", score=2.0),
+                _make_sparta_tech("IA-0008.01", "Rogue Ground Station", "ST0003", score=2.5),
+                _make_sparta_tech("EX-0001.01", "Command Packets", "ST0004", score=2.0),
             ],
             dataflow_name="AttackerToTTC",
             protocol="rf",
@@ -542,8 +544,8 @@ def _make_pwnsat_scenario():
             asset_name="OBC",
             asset_type="onboard-computer",
             techniques=[
-                _make_sparta_tech("EX-0012.06", "RF Spoofing", "ST0007", score=1.8),
-                _make_sparta_tech("PER-0002.02", "Firmware Backdoor", "ST0008", score=1.5),
+                _make_sparta_tech("EX-0014.04", "PNT Spoofing", "ST0004", score=1.8),
+                _make_sparta_tech("PER-0002.02", "Software Backdoor", "ST0005", score=1.5),
             ],
             dataflow_name="TTCToOBC",
             protocol="ccsds",
@@ -556,7 +558,7 @@ def _make_pwnsat_scenario():
             asset_name="Mission-Payload",
             asset_type="leo-satellite",
             techniques=[
-                _make_sparta_tech("IMP-0004", "Payload Manipulation", "ST0009", score=2.2),
+                _make_sparta_tech("IMP-0010", "Data Manipulation", "ST0009", score=2.2),
             ],
             dataflow_name="OBCToPayload",
             protocol="spacewire",
@@ -595,7 +597,7 @@ class TestSpartaAfb:
     def test_sparta_tactic_format_uses_st_code(self):
         """SPARTA tech ID → tactic field must be ST00xx, not a phase slug."""
         builder = AttackFlowBuilder([], "SatModel")
-        tech = _make_sparta_tech("IA-0006", "RF Jamming", "ST0003")
+        tech = _make_sparta_tech("IA-0006", "Compromise Hosted Payload", "ST0003")
         result = builder._make_action_node(tech)
         props = {k: v for k, v in result["node"]["properties"]}
         ttp = props["ttp"]
@@ -605,22 +607,22 @@ class TestSpartaAfb:
     def test_sparta_technique_field_is_sparta_id(self):
         """SPARTA action node technique field must be the SPARTA ID (IA-0006)."""
         builder = AttackFlowBuilder([], "SatModel")
-        tech = _make_sparta_tech("IA-0006", "RF Jamming", "ST0003")
+        tech = _make_sparta_tech("IA-0006", "Compromise Hosted Payload", "ST0003")
         result = builder._make_action_node(tech)
         props = {k: v for k, v in result["node"]["properties"]}
         ttp = props["ttp"]
         tech_entry = next(pair for pair in ttp if pair[0] == "technique")
         assert tech_entry[1] == "IA-0006"
 
-    def test_attack_tactic_format_uses_phase_slug(self):
-        """ATT&CK tech ID (T1059) → tactic field must remain a phase slug."""
+    def test_attack_tactic_format_uses_tactic_id(self):
+        """ATT&CK tech ID (T1059) → tactic field is the tactic ID the Builder lists (TA0002)."""
         builder = AttackFlowBuilder([], "SatModel")
         tech = _make_tech("T1059", "Command and Script Interpreter", tactics=["execution"])
         result = builder._make_action_node(tech)
         props = {k: v for k, v in result["node"]["properties"]}
         ttp = props["ttp"]
         tactic_entry = next(pair for pair in ttp if pair[0] == "tactic")
-        assert tactic_entry[1] == "execution"
+        assert tactic_entry[1] == "TA0002"
 
     def test_sparta_regex_matches_known_ids(self):
         """Verify the SPARTA ID regex covers all expected technique ID patterns."""
@@ -661,7 +663,7 @@ class TestSpartaAfb:
     def test_action_node_has_all_required_fields(self):
         """Action node must have id, instance, properties, anchors."""
         builder = AttackFlowBuilder([], "SatModel")
-        tech = _make_sparta_tech("LM-0002", "Lateral Movement to Space Segment", "ST0006")
+        tech = _make_sparta_tech("LM-0002", "Exploit Lack of Bus Segregation", "ST0007")
         result = builder._make_action_node(tech)
         node = result["node"]
         assert node["id"] == "action"
@@ -744,7 +746,7 @@ class TestSpartaAfb:
             asset_name="Ground-Station",
             asset_type="ground-station",
             techniques=[
-                _make_sparta_tech("IA-0001.02", "Phishing for Credentials", "ST0003", score=1.8),
+                _make_sparta_tech("IA-0007", "Compromise Ground System", "ST0003", score=1.8),
                 _make_tech("T1190", "Exploit Public-Facing Application", tactics=["initial-access"], score=1.5),
             ],
             dataflow_name="AttackerToGS",

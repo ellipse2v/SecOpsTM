@@ -1,0 +1,103 @@
+# Expert threat model of ACSE-Eval scenario efs-filesystem, converted by tooling.eval.acse_eval_import.
+# Paper: Munshi et al., arXiv 2505.11565, https://arxiv.org/abs/2505.11565
+# Dataset: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (CC BY-SA 4.0)
+case: efs-filesystem
+source: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (arXiv 2505.11565), commit 9cd96f3d4c54, folder efs-filesystem/threat-model.json
+model: threatModel_Template/ACSE_Eval/efs-filesystem/model.md
+attack:
+- T1046
+- T1078
+- T1222
+- T1499
+- T1530
+cwe:
+- CWE-16
+- CWE-284
+- CWE-400
+- CWE-668
+- CWE-732
+owasp:
+- A01:2021
+- A04:2021
+- A05:2021
+threats:
+- id: THREAT-001
+  name: Unauthorized EFS Access via Lambda Function Compromise
+  components:
+  - Lambda File Manager Function
+  - EFS Access Point
+  - EFS File System
+  stride:
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1078.004
+  - T1530
+  owasp:
+  - A01:2021
+  cwe:
+  - CWE-284
+- id: THREAT-002
+  name: API Gateway DDoS and Resource Exhaustion
+  components:
+  - API Gateway
+  - Lambda API Handler
+  - Lambda File Manager
+  stride:
+  - Denial of Service
+  attack:
+  - T1499
+  owasp:
+  - A04:2021
+  cwe:
+  - CWE-400
+- id: THREAT-003
+  name: Insufficient Access Control for File Systems
+  components:
+  - Cognito User Pool
+  - Cognito Identity Pool
+  - EFS File System
+  - Lambda File Manager
+  stride:
+  - Elevation of Privilege
+  - Information Disclosure
+  attack:
+  - T1222
+  owasp:
+  - A01:2021
+  cwe:
+  - CWE-732
+- id: THREAT-004
+  name: Insecure Frontend Asset Delivery
+  components:
+  - S3 Bucket
+  - CloudFront Distribution
+  stride:
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1530
+  owasp:
+  - A05:2021
+  cwe:
+  - CWE-16
+- id: THREAT-005
+  name: VPC Network Exposure
+  components:
+  - VPC
+  - EFS Mount Targets
+  - Lambda Functions
+  - Security Groups
+  stride:
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1046
+  owasp:
+  - A05:2021
+  cwe:
+  - CWE-668
+import_notes:
+  nodes: 13
+  edges: 12
+  unparsed_statements: 0

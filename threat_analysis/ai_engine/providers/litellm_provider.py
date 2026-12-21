@@ -14,11 +14,12 @@
 
 import logging
 from pathlib import Path
-from typing import AsyncGenerator, Dict, List, Optional
+from typing import Any, AsyncGenerator, Dict, List, Optional
 from .base_provider import BaseLLMProvider
 from .litellm_client import LiteLLMClient
 from ..prompts.stride_prompts import build_component_prompt, build_batch_prompt
 from threat_analysis.ai_engine.prompt_loader import get as _get_prompt
+from threat_analysis.core.ai_threat_grounding import scrub_placeholders
 import json
 
 class LiteLLMProvider(BaseLLMProvider):
@@ -182,10 +183,10 @@ class LiteLLMProvider(BaseLLMProvider):
                 output_format="json",
                 max_tokens=ciso_max_tokens,
             ):
-                if isinstance(chunk, dict) and "posture_score" in chunk:
-                    return chunk
                 if isinstance(chunk, dict):
-                    return chunk
+                    return scrub_placeholders(chunk)
+            # generate_content logged why; say which step lost its answer.
+            logging.warning("CISO triage: no usable answer from the LLM, triage left out")
             return {}
         except Exception as exc:
             logging.error("CISO triage generation failed: %s", exc)
@@ -218,6 +219,21 @@ class LiteLLMProvider(BaseLLMProvider):
             logging.error("SOC analysis generation failed: %s", exc)
             return []
 
+    async def generate_json(
+        self, prompt: str, system_prompt: str, temperature: Optional[float] = None, review: bool = False,
+    ) -> Any:
+        """One call, parsed JSON back. ``review`` selects the provider's ``review_model``."""
+        client = await self._get_client()
+        model = client.provider_config.get("review_model") if review else None
+        async for chunk in client.generate_content(
+            prompt=prompt, system_prompt=system_prompt, output_format="json", stream=False,
+            temperature=temperature, model=model,
+        ):
+            if isinstance(chunk, (dict, list)):
+                return chunk
+            logging.warning("LLM JSON call failed: %s", str(chunk)[:200])
+        return {}
+
     async def generate_debate_turn(self, prompt: str, system_prompt: str, temperature: Optional[float] = None) -> Dict:
         """Calls the LLM with a Red or Blue debate persona and returns the parsed turn."""
         client = await self._get_client()
@@ -229,7 +245,7 @@ class LiteLLMProvider(BaseLLMProvider):
                 temperature=temperature,
             ):
                 if isinstance(chunk, dict):
-                    return chunk
+                    return scrub_placeholders(chunk)
             return {}
         except Exception as exc:
             logging.error("Red/Blue debate turn generation failed: %s", exc)

@@ -34,7 +34,7 @@ docker run -p 5000:5000 -v $(pwd)/output:/app/output \
   ellipse2v/secopstm:latest
 
 # With LLM inference — default provider is NVIDIA NIM (free tier available)
-# See https://build.nvidia.com/meta/llama-3_3-70b-instruct for a free API key
+# See https://build.nvidia.com/models for a free API key
 docker run -p 5000:5000 \
   -e NVIDIA_NIM_API_KEY=your_key \
   -v $(pwd)/output:/app/output \
@@ -74,7 +74,7 @@ The named volume `secopstm-rag` persists across container restarts and image reb
 
 | Provider | Environment variable | Free tier |
 |---|---|---|
-| NVIDIA NIM *(default)* | `NVIDIA_NIM_API_KEY` | ✅ [build.nvidia.com](https://build.nvidia.com/meta/llama-3_3-70b-instruct) |
+| NVIDIA NIM *(default)* | `NVIDIA_NIM_API_KEY` | ✅ [build.nvidia.com](https://build.nvidia.com/models) |
 | Google Gemini | `GEMINI_API_KEY` | ✅ |
 | OpenAI | `OPENAI_API_KEY` | ❌ |
 | Mistral | `MISTRAL_API_KEY` | ✅ |
@@ -139,8 +139,16 @@ fully offline afterwards. Re-run with `--force` to update.
 ```bash
 git clone https://github.com/ellipse2v/SecOpsTM.git
 cd SecOpsTM
-pip install -e .                  # external_data/ is already in the repo
-pip install -r requirements.txt   # full AI/ML deps for tooling scripts
+pip install -e .                  # includes AI enrichment and RAG
+python tooling/build_vector_store.py   # optional: rebuild the RAG store (see "RAG knowledge base" below)
+```
+
+The repo holds `external_data/`, except the CVE→CAPEC files (`cve2capec/*.jsonl`, 94 MB), which
+are kept out of git on purpose. SecOpsTM runs without them, but CVE scoring stays incomplete. To
+install them:
+
+```bash
+secopstm download-data --force    # replaces external_data/ with the release archive
 ```
 
 To get the **latest CVE entries** (beyond the 1999–2025 snapshot in the repo):
@@ -151,6 +159,35 @@ git clone https://github.com/Galeax/CVE2CAPEC.git ../CVE2CAPEC
 python tooling/copy_cve_data.py
 ```
 
+### RAG knowledge base
+
+The system-level AI pass (RAG) retrieves real attacker behaviour before asking the LLM.
+`python tooling/build_vector_store.py` builds the store in `~/.secopstm/vector_store/` from:
+
+| Source | What it adds | Terms |
+|---|---|---|
+| MITRE ATT&CK Enterprise + ICS | techniques, campaigns, ~14,600 *procedure examples* ("APT29 used X to do Y"), each a summary of a public report | ATT&CK terms of use |
+| MITRE CAPEC | attack patterns with prerequisites and mitigations | CAPEC terms of use |
+| Attack Flow corpus (MITRE CTID) | about 40 real incidents written as ordered ATT&CK steps (SolarWinds, Conti, Target, Equifax…) | Apache 2.0 |
+| CISA Cybersecurity Advisories | the latest advisories from the RSS feed | US government work, TLP:CLEAR |
+| CERT-FR threat reports | the latest CTI reports from the RSS feed | Licence Ouverte 2.0 (cite CERT-FR) |
+| `--reports-dir <folder>` | your own `.md` / `.txt` reports, for example DFIR write-ups you are allowed to use | yours |
+
+`--offline` keeps only the bundled ATT&CK/CAPEC data and an already cloned Attack Flow corpus;
+`--sources attack,capec` picks sources. The store holds `manifest.json` (counts per source) and
+`NOTICE.md` (attributions).
+
+**Hold-out.** The incidents SecOpsTM is benchmarked on (`tooling/eval/fixtures`: Ukraine 2015,
+2016 and 2022, Viasat KA-SAT, OPS-SAT, ROSAT, DEF CON 30, Juice Shop, VulnBank, AzureGoat) never
+enter the store, nor anything about Sandworm and its malware: otherwise the benchmarks would read
+their own answers. The list is `HOLDOUT_TERMS` in `threat_analysis/ai_engine/rag_corpus.py`, and
+`tests/test_rag_corpus.py` fails when a new benchmark incident is not in it.
+
+Retrieval runs one query per server, actor and protocol dataflow (`rag.per_element_queries`,
+`rag.top_k_per_element`, `rag.max_documents` in `config/ai_config.yaml`).
+With `threat_generation.ai_scope: "system"` (the default) the RAG pass runs before the system
+review; `rag.with_system_review: false` skips it, as before December 2026.
+
 ---
 
 ## 1. Command Line Interface (CLI) Mode
@@ -160,6 +197,14 @@ Use the `secopstm` command for automated threat analysis:
 ```bash
 # Full analysis — HTML + JSON + SVG in output/
 secopstm --model-file threatModel_Template/threat_model.md
+
+# AI trade-off for this run. quality (default) relaxes nothing; perf turns reasoning off and
+# loosens the confidence filter: faster, but weaker threats get through
+secopstm --model-file model.md --ai-profile perf
+
+# Exit with code 3 if the AI step failed (provider down, failed calls, components without threats).
+# Without this flag AI failures are reported at the end of the run and in the report, exit code 0
+secopstm --model-file model.md --fail-on-ai-error
 
 # JSON only, printed to stdout — ideal for CI pipelines and SIEM ingestion
 secopstm --model-file model.md --stdout
@@ -189,6 +234,7 @@ You can also still use `python -m threat_analysis` with all the same flags — t
     -   `stix_report_*.json` — STIX 2.1 bundle
     -   `remediation_checklist.csv` — actionable mitigations per threat-technique pair
     -   Optimized Attack Flow `.afb` files (if `--attack-flow`)
+    -   `compliance/ebios_rm.{html,xlsx,json}` and `compliance/sparta_report.{html,json}` (if `--ebios-rm` / `--sparta`, see [Compliance deliverables](compliance_deliverables.md))
 
 ### Specifying Custom File Paths
 
@@ -210,6 +256,81 @@ python -m threat_analysis --model-file threatModel_Template/threat_model.md \
       --implemented-mitigations-file tests/implemented_mitigations.txt \
       --cve-definitions-file tests/cve_definitions.yml
 ```
+
+### CLI reference
+
+`secopstm --help` prints the same list. Analysis flags:
+
+| Flag | Effect |
+|---|---|
+| `--model-file FILE` | Model to analyse (Markdown DSL) |
+| `--project DIR` | Analyse a project folder holding `main.md` and its sub-models |
+| `--ansible-path`, `--terraform-path`, `--docker-compose-path` | Analyse an IaC source instead of a model (see [IaC integration](#3-infrastructure-as-code-iac-integration-ansible-example)) |
+| `--output-format {all,html,json,stix}` | Files to write (default `all`) |
+| `--output-file FILE` | Path of the primary output (default: a timestamped folder under `output/`) |
+| `--stdout` | Print the JSON report on stdout (implies `--output-format json`) |
+| `--navigator` | Also write an ATT&CK Navigator layer |
+| `--sarif` | Also write a SARIF 2.1.0 file for GitHub Security > Code scanning |
+| `--attack-flow` | Also write the GDAF Attack Flow `.afb` files |
+| `--ebios-rm`, `--sparta` | Also write the EBIOS RM study or the SPARTA analysis to `<output>/compliance/` (see [Compliance deliverables](compliance_deliverables.md)) |
+| `--compliance-lang {fr,en}` | Language of the EBIOS RM study (default `en`) |
+| `--implemented-mitigations-file`, `--cve-definitions-file` | See [Specifying Custom File Paths](#specifying-custom-file-paths) |
+| `--no-ai` | Rule engine only: no LLM and no RAG call, whatever `ai_config.yaml` says |
+| `--no-rag` | Skip the RAG vector store for this run |
+| `--ai-profile {quality,perf}` | AI trade-off for this run (overrides `threat_generation.profile`) |
+| `--ai-config-file FILE` | AI configuration to use (default `config/ai_config.yaml`, else the copy in the package) |
+| `--fail-on-ai-error` | Exit with code 3 when the AI step failed |
+| `--log-level {DEBUG,INFO,WARNING,ERROR,CRITICAL}` | Logging verbosity (default `INFO`) |
+
+Report checks, without running an analysis:
+
+| Flag | Effect |
+|---|---|
+| `--diff OLD.json NEW.json` | Print the threats added, resolved and re-rated between two reports (see [Comparing Reports](#3-comparing-reports-diff)) |
+| `--diff-format {text,markdown,json}` | Output of `--diff` (default `text`; `markdown` is what the GitHub Action posts on pull requests) |
+| `--gate REPORT.json` | Exit 1 if the report holds an unaccepted threat at or above `--fail-on` |
+| `--fail-on {CRITICAL,HIGH,MEDIUM,LOW}` | Severity threshold of `--gate` (default `CRITICAL`) |
+| `--baseline OLD.json` | With `--gate`: only threats absent from this report fail |
+| `--accepted-risks FILE` | With `--gate`: YAML of accepted or false-positive threats (default: `accepted_risks.yaml` next to the report) |
+
+```bash
+secopstm --model-file model.md --output-format json --output-file report.json
+secopstm --gate report.json --fail-on HIGH --baseline main-report.json
+```
+
+An entry of `accepted_risks.yaml` matches a threat by its `threat_key` (shown in the HTML report)
+or by pattern; `decision` is `accepted`, `false_positive` or `mitigated`, and `expires` is optional:
+
+```yaml
+- threat_key: TK-A3F2C891
+  decision: accepted
+  rationale: "Mitigated by WAF rule 942100, verified 2026-01-15"
+  reviewer: alice@corp
+  expires: 2026-09-01
+- stride_category: Information Disclosure
+  target: WebApp
+  description_contains: "SQL injection"
+  decision: false_positive
+  rationale: "Inputs are parameterised"
+```
+
+Server: `--server` starts the web editor, `--port N` sets its port (default 5000),
+`--graphical-editor` adds the experimental drag-and-drop editor. `--version` prints the version.
+
+Subcommands:
+
+| Command | Effect |
+|---|---|
+| `secopstm demo [cloud\|on-prem] [--list] [--no-browser] [--ai]` | Analyse a bundled example and open its diagram |
+| `secopstm validate --model-dir DIR [-v]` | Check a model folder (enum values, server types, references, BOM, YAML files, sub-model paths, unique names); exit 1 on failure |
+| `secopstm import terraform PLAN.json [-o model.md] [--title T] [--no-bom] [--force]` | Write a model and its BOM files from Terraform (see [3c](#3c-generate-the-model-from-terraform-then-detect-drift)) |
+| `secopstm drift --model model.md --terraform PLAN.json [--sarif F] [--json F] [--fail-on {error,warning,note,none}]` | Report where the model and Terraform disagree; exit 1 at or above `--fail-on` (default `warning`) |
+| `secopstm mcp` | Start the local MCP server for AI coding agents (see [mcp.md](mcp.md)) |
+| `secopstm download-data [--force]` | Download the security knowledge base (`external_data/`) |
+| `secopstm --init-rag [--force]` | Download the pre-built RAG vector store |
+
+Exit codes: `0` success, `1` gate, validation or drift check failed, `2` unreadable report for
+`--gate`, `3` AI step failed with `--fail-on-ai-error`.
 
 ### 2. Project Mode: Hierarchical System Models
 
@@ -259,7 +380,43 @@ entry sets `internet_facing=true`; credential-looking `environment:` keys or any
     your vulnerability scanner to feed CVE-based scoring (see section 4).
 3.  **View the results** in the generated `output/` folder, same as the Ansible/Terraform flows.
 
-### 3c. Multi-User Workspaces (Optional)
+### 3c. Generate the model from Terraform, then detect drift
+
+`secopstm import` writes a `model.md` you keep and edit, instead of a temporary model used for one analysis.
+
+1.  **Produce the plan JSON** (the state works too: `terraform show -json > state.json`; so do a
+    `terraform.tfstate`, a `.tf` file or a Terraform directory):
+    ```bash
+    terraform plan -out tfplan && terraform show -json tfplan > plan.json
+    ```
+    Values only known after apply, such as a subnet id, are taken from the references written in
+    the configuration, so a server lands in its subnet even before the first apply.
+2.  **Generate the model:**
+    ```bash
+    secopstm import terraform plan.json -o infra/model.md --title "Shop"
+    secopstm validate --model-dir infra
+    ```
+    A `BOM/` folder with one YAML per server is written next to it (`--no-bom` to skip). Each
+    server carries `iac="<terraform address>"`: keep it when you rename the server, it is how
+    drift detection finds it again. Then add what Terraform cannot know: data classification,
+    authentication on dataflows, actors, the context file.
+3.  **Detect drift** at each change:
+    ```bash
+    secopstm drift --model infra/model.md --terraform plan.json --sarif drift.sarif
+    ```
+    | Rule | Level | Meaning |
+    |---|---|---|
+    | DRIFT001 | warning | Terraform deploys a component the model does not declare |
+    | DRIFT002 | warning | A server's `iac=` resource no longer exists in Terraform |
+    | DRIFT003 | error | Terraform exposes a component to the internet, the model does not (neither `internet_facing=true` nor an untrusted boundary) |
+    | DRIFT004 | warning | Terraform stores credentials on a component (IAM profile, secret env vars), the model does not |
+    | DRIFT005 | note | Terraform connects two declared components, the model has no dataflow between them |
+
+    Servers without `iac=` are matched by name; model servers Terraform does not manage (SaaS, on-prem)
+    are left alone. The exit code is 1 when a finding reaches `--fail-on` (default `warning`).
+4.  **In CI**, the GitHub Action does the same with `drift-terraform: plan.json` and `drift-fail-on`.
+
+### 3d. Multi-User Workspaces (Optional)
 
 By default SecOpsTM is single-user: one model/project per server invocation. For a small team
 sharing one server instance, set `SECOPSTM_WORKSPACES_DIR` to a directory containing one
@@ -358,7 +515,7 @@ When running `secopstm --server`, you can configure the following optional envir
 |---|---|
 | `SECOPSTM_REQUIRE_AUTH` | Optional. When set to `true`, requires bearer token authentication (via `SECOPSTM_API_TOKEN`) for all routes. Off by default — single-user deployments remain frictionless. |
 | `SECOPSTM_API_TOKEN` | Required if `SECOPSTM_REQUIRE_AUTH=true`. Bearer token for authentication (env var or `?token=` query param). Example: `SECOPSTM_REQUIRE_AUTH=true SECOPSTM_API_TOKEN=my_secret secopstm --server` |
-| `SECOPSTM_WORKSPACES_DIR` | Optional. Directory containing one subdirectory per project. When set, a workspace picker appears in the `/simple` editor. See [Multi-User Workspaces](#3c-multi-user-workspaces-optional). |
+| `SECOPSTM_WORKSPACES_DIR` | Optional. Directory containing one subdirectory per project. When set, a workspace picker appears in the `/simple` editor. See [Multi-User Workspaces](#3d-multi-user-workspaces-optional). |
 
 ### Working with Projects and Sub-models (Simple Mode)
 
@@ -414,13 +571,22 @@ SecOpsTM can compare two versioned JSON exports to track how the threat landscap
 secopstm --diff old_report.json new_report.json
 ```
 
-Output is printed to stdout, one line per difference, suitable for CI pipelines:
+Output is printed to stdout: a one-line headline, then the new, resolved and re-rated threats, the GDAF attack paths opened or closed and the components added or removed. The exit code is 0 when nothing changed, 1 otherwise.
 
 ```
-[+] T-0042 HIGH   SQL Injection on DatabaseServer (Tampering)
-[-] T-0017 MEDIUM Unencrypted traffic on API Gateway (Information Disclosure)
-[~] T-0005 LOW → HIGH Privilege escalation on WebServer (Elevation of Privilege)
+This change brings 3 new threats (1 CRITICAL, 2 HIGH) and 1 new attack path toward 'Customer data exfiltration'.
+
+[+] 3 NEW threat(s):
+    [CRITICAL] Credentials in dataflow from Product Microservice to Product Database are sent o → ProductSvcToDB (Information Disclosure)
+    ...
+[+] 1 NEW attack path(s):
+    [HIGH] Customer data exfiltration: Admin Panel → Product Database
+
+[~] Model components:
+    + servers: Admin Panel
 ```
+
+`--diff-format markdown` prints the same diff as Markdown tables (what the GitHub Action posts on pull requests), `--diff-format json` as JSON. Attack paths are compared on (objective, actor, route) and come from the `gdaf_attack_paths` list of the JSON report, present when the model has a GDAF context.
 
 Both the web and CLI interfaces expect files generated by `--output-format json` (schema version 1.0).
 
@@ -444,12 +610,14 @@ jobs:
         with:
           model-file: threatModel_Template/threat_model.md
           output-format: json
-          fail-on: HIGH          # fail the job if any HIGH or CRITICAL threat is found
+          gate: HIGH             # fail the job if any unaccepted HIGH or CRITICAL threat is found
 ```
 
-Available inputs: `model-file`, `output-format` (`all`/`html`/`json`/`stix`), `output-file`, `fail-on` (`CRITICAL`/`HIGH`/`MEDIUM`/`LOW`), `accepted-risks`, `baseline`, `gate`, `ai-enabled`.
+Available inputs: `model-file`, `terraform-path` / `ansible-path`, `drift-terraform` / `drift-fail-on`, `output-format` (`all`/`html`/`json`/`stix`), `navigator`, `attack-flow`, `sarif`, `gate` (`CRITICAL`/`HIGH`/`MEDIUM`/`LOW`/`none`, default `CRITICAL`), `baseline`, `pr-diff`, `accepted-risks`, `ai-config-file` (without it: rule engine only), `trust-ai-cache`, `comment-on-pr`, `upload-artifacts`, `artifact-name`, `python-version`.
 
 The Action installs SecOpsTM, runs the analysis, uploads artifacts, and can block merges when the threat severity threshold is exceeded. No server required.
+
+On a pull request, the action also analyses the model on the PR's base commit (`pr-diff`, on by default, ignored when `baseline` is set) and opens its comment with the diff above: what the PR adds or removes in threats, attack paths and components. The comment is updated on each push rather than posted again. If the base commit cannot be fetched or analysed, the action warns and posts the comment without the diff.
 
 See `examples/threat-model.yml` and `action.yml` in the repository root for the full example workflow.
 

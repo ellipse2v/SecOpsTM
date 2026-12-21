@@ -1,0 +1,134 @@
+# Expert threat model of ACSE-Eval scenario workflow-management, converted by tooling.eval.acse_eval_import.
+# Paper: Munshi et al., arXiv 2505.11565, https://arxiv.org/abs/2505.11565
+# Dataset: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (CC BY-SA 4.0)
+case: workflow-management
+source: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (arXiv 2505.11565), commit 9cd96f3d4c54, folder workflow-management/threat-model.json
+model: threatModel_Template/ACSE_Eval/workflow-management/model.md
+attack:
+- T1078
+- T1499
+- T1530
+- T1548
+- T1552
+- T1562
+cwe:
+- CWE-20
+- CWE-223
+- CWE-272
+- CWE-306
+- CWE-311
+- CWE-312
+- CWE-400
+owasp:
+- A01:2021
+- A02:2021
+- A03:2021
+- A04:2021
+- A09:2021
+threats:
+- id: THREAT-001
+  name: Unauthorized Workflow Access via API Gateway
+  components:
+  - API Gateway
+  - Step Functions
+  - IAM
+  stride:
+  - Elevation of Privilege
+  - Spoofing
+  attack:
+  - T1078
+  - T1552
+  owasp:
+  - A01:2021
+  cwe:
+  - CWE-306
+- id: THREAT-002
+  name: Sensitive Data Exposure in State Store
+  components:
+  - DynamoDB
+  - Lambda Task Processor
+  stride:
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1552.001
+  owasp:
+  - A02:2021
+  cwe:
+  - CWE-312
+- id: THREAT-003
+  name: Insufficient Input Validation in Task Processor
+  components:
+  - Lambda Task Processor
+  - Step Functions
+  - S3 Bucket
+  stride:
+  - Denial of Service
+  - Tampering
+  attack:
+  - T1499
+  owasp:
+  - A03:2021
+  cwe:
+  - CWE-20
+- id: THREAT-004
+  name: Excessive Lambda Permissions
+  components:
+  - Lambda Task Processor
+  - IAM
+  - S3 Bucket
+  - DynamoDB
+  stride:
+  - Elevation of Privilege
+  attack:
+  - T1548
+  owasp:
+  - A01:2021
+  cwe:
+  - CWE-272
+- id: THREAT-005
+  name: Denial of Service via API Gateway
+  components:
+  - API Gateway
+  - Step Functions
+  stride:
+  - Denial of Service
+  attack:
+  - T1499
+  owasp:
+  - A04:2021
+  cwe:
+  - CWE-400
+- id: THREAT-006
+  name: Insecure Data Storage in S3
+  components:
+  - S3 Bucket
+  - Lambda Task Processor
+  stride:
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1530
+  owasp:
+  - A02:2021
+  cwe:
+  - CWE-311
+- id: THREAT-007
+  name: Insufficient Monitoring and Incident Detection
+  components:
+  - CloudWatch
+  - Lambda Task Processor
+  - Step Functions
+  - API Gateway
+  stride:
+  - Repudiation
+  attack:
+  - T1562
+  owasp:
+  - A09:2021
+  cwe:
+  - CWE-223
+import_notes:
+  nodes: 9
+  edges: 10
+  unparsed_statements: 0

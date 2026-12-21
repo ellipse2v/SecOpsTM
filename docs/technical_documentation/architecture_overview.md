@@ -128,7 +128,7 @@ are deduplicated and scored into a single unified output.
      - `has_cve_match` → +0.5 (confirmed exploitability evidence for this target/category)
      - `cwe_high_risk` → +0.3 (CWE class in `_HIGH_RISK_CWES`: injection, memory corruption, hardcoded creds…)
      - `network_exposed` → +0.7 (Dataflow without auth/encryption, or element in untrusted boundary)
-     - `has_d3fend_mitigations` → −0.5 (active defensive controls reduce residual risk)
+     - `has_d3fend_mitigations` → −0.5 (a mitigation in place, from `implemented_mitigations.txt` or a fixed CVE)
    - **Why CWE instead of CVSS**: The CVE JSONL files carry only `CWE`, `CAPEC`, and `TECHNIQUES`
      keys — no CVSS scores. CWE class is used as an offline exploitability proxy.
 

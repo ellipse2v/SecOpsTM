@@ -100,7 +100,7 @@ Open <http://localhost:5000>. Reports land in `$(pwd)/output/<timestamp>/`.
 
 #### With AI enrichment (LLM + RAG)
 
-**Default provider: NVIDIA NIM** (Llama 3.3 70B) — free API key at https://build.nvidia.com/meta/llama-3_3-70b-instruct
+**Default provider: NVIDIA NIM** (Nemotron 3.5 Super, and Nemotron 3 Ultra for the system review) — free API key at https://build.nvidia.com/models
 
 ```bash
 # Step 1 — Download RAG vector store (one-time, ~200 MB)
@@ -170,7 +170,7 @@ secopstm --server
 
 ### In CI: the GitHub Action
 
-Threat-model every pull request: the action analyses your model, posts a summary comment on the PR, uploads the reports as an artifact and fails the job when threats at or above `gate` are found.
+Threat-model every pull request: the action analyses your model, posts a comment on the PR, uploads the reports as an artifact and fails the job when threats at or above `gate` are found. The comment opens with what the PR changes in the threat model, computed against the PR's base commit: "This change brings 3 new threats (1 CRITICAL) and 1 new attack path toward 'Customer data exfiltration'", then the new and resolved threats, the attack paths opened or closed and the components added or removed. It is one comment, updated on each push.
 
 ```yaml
 # .github/workflows/threat-model.yml
@@ -192,7 +192,31 @@ jobs:
           # sarif: 'true'                  # Security > Code scanning (needs security-events: write)
 ```
 
-Other inputs: `terraform-path` / `ansible-path` (analyse IaC instead of a model), `navigator`, `attack-flow`, `accepted-risks`, `ai-config-file`. Outputs: `output-dir`, `report-json`, `report-html`, `total-threats`, `critical-threats`... See [`action.yml`](action.yml) for the full list. Without `ai-config-file` the action uses the rule engine only: no API key, nothing leaves the runner.
+Other inputs: `terraform-path` / `ansible-path` (analyse IaC instead of a model), `drift-terraform` (fail when the committed model no longer matches your Terraform, see below), `pr-diff` (`'false'` to skip the analysis of the PR base), `navigator`, `attack-flow`, `accepted-risks`, `ai-config-file`. Outputs: `output-dir`, `report-json`, `report-html`, `threat-diff`, `total-threats`, `critical-threats`... See [`action.yml`](action.yml) for the full list. Without `ai-config-file` the action uses the rule engine only: no API key, nothing leaves the runner.
+
+### Start from Terraform, and keep the model honest
+
+Generate a first `model.md` from your Terraform instead of writing it by hand, then let CI tell you when the infrastructure and the model drift apart:
+
+```bash
+terraform plan -out tfplan && terraform show -json tfplan > plan.json
+secopstm import terraform plan.json -o threat_model.md   # model.md + BOM/, passes `secopstm validate`
+secopstm drift --model threat_model.md --terraform plan.json
+```
+
+`drift` reports, among others, a database that Terraform makes publicly accessible while the model says it is not exposed (`DRIFT003`, error), a resource missing from the model (`DRIFT001`), a model server whose `iac="..."` resource was removed (`DRIFT002`), and credentials or connections the model does not declare. In the action, set `drift-terraform: plan.json` (and optionally `drift-fail-on: error`): the findings go to the job summary, the PR comment and, with `sarif: 'true'`, the Security tab. Everything runs in your runner.
+
+### In your AI coding agent: the MCP server
+
+`secopstm mcp` is a local MCP server (stdio, nothing hosted) for Claude Code, Cursor, Copilot and other MCP clients. The agent can read the DSL reference, write and validate a `model.md`, analyse it, diff it against `main` and explain any ATT&CK, SPARTA or CAPEC technique.
+
+```bash
+claude mcp add secopstm -- secopstm mcp
+# or, in any client's JSON config:
+# {"mcpServers": {"secopstm": {"command": "secopstm", "args": ["mcp"]}}}
+```
+
+See [docs/mcp.md](docs/mcp.md) for the tools, Docker and example prompts.
 
 ---
 
@@ -209,8 +233,8 @@ An honest comparison with the open-source tools you are most likely to consider:
 |---|---|---|---|---|
 | Model written as | Markdown DSL (or web editor) | Python code | Diagram drawn in a GUI (stored as JSON) | YAML |
 | Methodology | STRIDE | STRIDE-style threat library | STRIDE, LINDDUN, CIA, DIE, PLOT4ai | Built-in risk rules |
-| Threats found by | Rule engine + optional LLM / RAG | Rule engine (threat library) | Per-element suggestions, then manual editing | Rule engine |
-| ATT&CK / CAPEC / D3FEND / CVE mapping | All four, per threat | CAPEC / CWE references | Not built in | CWE references |
+| Threats found by | Rule engine + optional LLM review of the whole architecture (at most 3 extra threats by default) | Rule engine (threat library) | Per-element suggestions, then manual editing | Rule engine |
+| ATT&CK / CAPEC / D3FEND / CVE mapping | All four, plus ATT&CK for ICS (OT) and SPARTA (space) | CAPEC / CWE references | Not built in | CWE references |
 | Attack paths across dataflows | Yes | No | No | No |
 | Output | Interactive HTML diagram + report, JSON, SARIF, STIX, ATT&CK Navigator | DFD, sequence diagram, templated report | In-app diagram, PDF report | PDF report, Excel, diagrams, JSON |
 | CI gate | GitHub Action with PR comment and baseline | Scriptable CLI | Not designed for it | CLI / Docker |
@@ -225,7 +249,9 @@ An honest comparison with the open-source tools you are most likely to consider:
 
 **Pick SecOpsTM if** you want threat models reviewed like code, threats that come with
 ATT&CK techniques and countermeasures rather than a generic list, a gate in CI, and a
-report your developers will open. AI is optional: everything above works offline with the
+report your developers will open. It also has rules or templates for OT, space, drones, radar
+and air traffic control, and it is [tested against published threat models and real
+attacks](docs/evaluations), misses included. AI is optional: everything above works offline with the
 rule engine, and AI-generated threats are labelled as such so you can review them.
 
 ---
@@ -238,12 +264,18 @@ rule engine, and AI-generated threats are labelled as such so you can review the
 - Context-aware severity: base scores, target multipliers, protocol, network exposure,
   CVE / CWE signals and implemented D3FEND mitigations. [Customizable](docs/customizing_scoring.md).
 - Attack chains: multi-step paths that chain threats across dataflows, plus
-  [Goal-Driven Attack Flows](docs/gdaf.md) towards the assets you care about.
+  [Goal-Driven Attack Flows](docs/gdaf.md) towards the assets you care about. The attacker
+  carries a state along each path, and declared controls (encryption, MFA) block the
+  techniques they defeat.
+- Remediation plan: the three corrections that cut the most attack paths, verified by
+  running the path search again, first in the report's executive summary.
 - VEX support: fixed CVEs lower the severity without manual edits.
 
 **AI (optional)**
-- Hybrid mode: pytm rules, a per-component LLM pass and a cross-model RAG pipeline
-  (local ChromaDB), deduplicated into one list.
+- Hybrid mode: the rule engine, then one LLM review of the whole system that keeps at most
+  5 threats the rules missed (`max_system_threats`), plus up to 4 physical, supplier or
+  people threats from a wider round. The former per-component LLM and RAG passes are available
+  with `ai_scope: "component"`.
 - Any LiteLLM provider: NVIDIA NIM, Gemini, OpenAI, Mistral, Groq, xAI, or Ollama fully
   offline. Configured in `config/ai_config.yaml`.
 - SOC detection rules, CISO briefing, attack path narratives and an opt-in Red/Blue
@@ -255,6 +287,10 @@ rule engine, and AI-generated threats are labelled as such so you can review the
   heat map, protocol filter, sub-model drill-down.
 - HTML and versioned JSON reports, SARIF, STIX 2.1, ATT&CK Navigator layers, Attack Flow
   diagrams, report diff.
+- Compliance deliverables built on the attack paths: an EBIOS RM study in five workshops
+  (`--ebios-rm`, HTML + Excel, French or English) and a SPARTA analysis of space systems
+  (`--sparta`). For EBIOS RM, SecOpsTM computes workshops 3 to 5 from the model; workshop 1
+  (business values, feared events) still has to be held with the business owners. See [docs/compliance_deliverables.md](docs/compliance_deliverables.md).
 
 **Workflow**
 - `secopstm` CLI and a [GitHub Action](action.yml) for CI.

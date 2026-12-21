@@ -1,0 +1,109 @@
+# Expert threat model of ACSE-Eval scenario cryptocurrency, converted by tooling.eval.acse_eval_import.
+# Paper: Munshi et al., arXiv 2505.11565, https://arxiv.org/abs/2505.11565
+# Dataset: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (CC BY-SA 4.0)
+case: cryptocurrency
+source: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (arXiv 2505.11565), commit 9cd96f3d4c54, folder cryptocurrency/threat-model.json
+model: threatModel_Template/ACSE_Eval/cryptocurrency/model.md
+attack:
+- T1078
+- T1498
+- T1548
+- T1552
+- T1562
+cwe:
+- CWE-223
+- CWE-250
+- CWE-308
+- CWE-320
+- CWE-841
+owasp:
+- A01:2021
+- A02:2021
+- A04:2021
+- A07:2021
+- A09:2021
+threats:
+- id: THREAT-001
+  name: Insufficient Authentication Controls for Critical Operations
+  components:
+  - APIGateway
+  - WalletService
+  - KeyStore
+  - WalletDB
+  stride:
+  - Elevation of Privilege
+  - Spoofing
+  attack:
+  - T1078
+  owasp:
+  - A07:2021
+  cwe:
+  - CWE-308
+- id: THREAT-002
+  name: Insufficient Logging and Monitoring Coverage
+  components:
+  - All Components
+  - CloudWatch
+  - APIGateway
+  - Lambda
+  - ECS
+  - ManagedBlockchain
+  stride:
+  - Repudiation
+  attack:
+  - T1562
+  owasp:
+  - A09:2021
+  cwe:
+  - CWE-223
+- id: THREAT-003
+  name: Privileged Account Misuse and Backdoor Risk
+  components:
+  - WalletService
+  - TransactionProcessors
+  - WalletDB
+  - BlockchainNetwork
+  stride:
+  - Elevation of Privilege
+  - Tampering
+  attack:
+  - T1548
+  owasp:
+  - A01:2021
+  cwe:
+  - CWE-250
+- id: THREAT-004
+  name: Blockchain-Specific Attack Vectors
+  components:
+  - ManagedBlockchain
+  - MiningNodes
+  - TransactionProcessors
+  - BlockchainNetwork
+  stride:
+  - Denial of Service
+  - Tampering
+  attack:
+  - T1498
+  owasp:
+  - A04:2021
+  cwe:
+  - CWE-841
+- id: THREAT-005
+  name: Insufficient Key Management Controls
+  components:
+  - KMS
+  - SecretsManager
+  - WalletService
+  - KeyStore
+  stride:
+  - Information Disclosure
+  attack:
+  - T1552
+  owasp:
+  - A02:2021
+  cwe:
+  - CWE-320
+import_notes:
+  nodes: 22
+  edges: 26
+  unparsed_statements: 0

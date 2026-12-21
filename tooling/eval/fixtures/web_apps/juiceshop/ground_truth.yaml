@@ -1,0 +1,210 @@
+# Sources:
+# - OWASP Juice Shop v20.5.0 (MIT licence), data/static/challenges.yml: 118 challenges in 16
+#   categories, each with a name, a description and a mitigation link,
+#   https://github.com/juice-shop/juice-shop/blob/v20.5.0/data/static/challenges.yml
+# - Bjoern Kimminich, "Pwning OWASP Juice Shop" (companion guide), https://pwning.owasp-juice.shop
+# Held out until 2026-12-10: the patterns below were written and frozen before the first
+# measurement (78/106 rules only, no rule written for it), and were not changed after. Since
+# then, the rules of the families it showed missing (XXE, archives, sandboxed code, redirects,
+# metrics, exposed files, codes, 2FA, passkeys, OAuth, JWT, recovery, Web3, client secrets,
+# password storage, function-level authorization, components, cross-origin) were written while
+# looking at this list: it is now a training case like AzureGoat and VulnBank.
+# Scope: 106 of the 118 challenges are kept. Left out, because no architecture-level threat
+# model can find them (they are site features, puzzles or OSINT trivia, not weaknesses):
+# scoreBoardChallenge (find the hidden score board page), privacyPolicyChallenge,
+# privacyPolicyProofChallenge, securityPolicyChallenge (read the pages), closeNotificationsChallenge
+# (UI trick), xssBonusChallenge (same DOM XSS as localXssChallenge, other payload),
+# easterEggLevelOneChallenge, easterEggLevelTwoChallenge, hiddenImageChallenge (steganography),
+# dlpPastebinDataLeakChallenge (product recipe on Pastebin), missingEncodingChallenge (URL-encode
+# a file name), tokenSaleChallenge (hidden page found in the client code).
+# Matching: same rule as the other web_apps cases. A threat covers an entry when it targets one
+# of `components` and its description or ATT&CK technique names match one of `match`
+# (regular expressions, case-insensitive, element names removed first), or it carries one of
+# the `capec` ids.
+case: juiceshop
+title: OWASP Juice Shop
+model: threatModel_Template/OWASP_Juice_Shop/model.md
+held_out: false  # training case since 2026-12-10 (first held-out run: 78/106)
+published: {}
+
+x-components:
+  web: &web [Juice Shop Server, Shop API Calls, Customer Browser, Admin Calls, Accounting Calls]
+  webdb: &webdb [Juice Shop Server, Shop API Calls, SQLite Database, Server to SQLite]
+  nosql: &nosql [Juice Shop Server, Shop API Calls, MarsDB Document Store, Server to MarsDB]
+  upload: &upload [Juice Shop Server, File Uploads, Server File System, Store Uploads]
+  files: &files [Juice Shop Server, Public File Directory, Serve Public Files, Server File System, Server File Access]
+  b2b: &b2b [B2B Order API, B2B Order Calls]
+  ai: &ai [Chatbot, Chat Requests, Chatbot to SQLite, Chatbot to MarsDB, Chatbot to LLM, LLM Endpoint]
+  web3: &web3 [Juice Shop Server, Customer Browser, Ethereum Node Provider, Wallet Calls, Watch Contracts]
+  ssrf: &ssrfc [Juice Shop Server, File Uploads, Profile Image Import, Remote Image Host]
+  oauth: &oauthc [Juice Shop Server, Shop API Calls, Customer Browser, Google OAuth, OAuth Login]
+  all: &all [Juice Shop Server, Shop API Calls, Customer Browser, B2B Order API, B2B Order Calls, Chatbot, Chat Requests]
+x-patterns:
+  sqli: &sqli ['sql injection', 'injection \((sql|nosql)', 'injection .*(database|query|queries)']
+  nosqli: &nosqli ['nosql injection', 'injection \((sql|nosql)', 'operator injection', 'query injection', 'injection .*(database|query|queries)']
+  xss: &xss ['cross.site scripting', '\bxss\b', 'script injection']
+  authz: &authz ['object.level authori[sz]ation', '\bbola\b', 'insecure direct object', '\bidor\b', 'broken (object|function).*authori[sz]ation', 'access(ing)? (to )?other (users|customers|accounts)', 'horizontal privilege', 'missing authori[sz]ation', 'authori[sz]ation (bypass|flaw|gap|check)']
+  fnauthz: &fnauthz ['broken function.level authori[sz]ation', 'function.level', 'vertical privilege', 'privilege escalation', 'admin(istrat\w*)? (interface|section|panel|function)', 'missing authori[sz]ation', 'authori[sz]ation (bypass|flaw|gap|check)', 'forced browsing']
+  massassign: &massassign ['mass assignment', 'property.level authori[sz]ation', 'over.?posting', 'excessive data exposure']
+  disclosure: &disclosure ['information (disclosure|exposure|leak)', 'sensitive data', 'data breach']
+  verbose: &verbose ['debug', 'verbose error', 'error (message|detail|handling)', 'stack trace']
+  logic: &logic ['business logic', 'input validation', 'parameter tampering', 'negative (amount|value|quantit)', 'client.side (validation|check|control)']
+  race: &race ['race condition', 'toctou', 'concurren', 'double.spend']
+  predictable: &predictable ['predictable', 'weak random', 'insufficient (entropy|randomness)', 'guessable']
+  weakcrypto: &weakcrypto ['weak (crypt|hash|cipher|algorithm|encryption)', 'broken (crypt|hash)', '\bmd5\b', 'insecure (hash|crypt)', 'cryptographic (weakness|failure)', 'unsalted']
+  plaintext: &plaintext ['plain.?text (password|credential|storage|secret|key)', 'stored .{0,40}(in )?plain.?text', 'unhashed', 'stored (in clear|unencrypted|without encryption)', 'encryption at rest', 'unencrypted (data )?at rest']
+  ratelimit: &ratelimit ['rate.limit', 'throttl', 'brute.?forc']
+  automation: &automation ['captcha', 'anti.automation', 'automated (abuse|attack|submission|request)', 'rate.limit', 'throttl', '\bbots?\b']
+  weakpw: &weakpw ['weak password', 'default (password|credential)', 'password (policy|strength|guess)', 'credential stuffing', 'password spray', 'brute.?forc', 'dictionary attack']
+  recovery: &recovery ['password (reset|recovery)', 'forgot.password', 'security question', 'account recovery']
+  jwt: &jwt ['\bjwt\b', 'token (forg|tamper)', 'weak (signing|secret) key', 'signature (bypass|verification)', 'algorithm confusion', 'alg.?none']
+  expiry: &expiry ['(session|token|jwt)s?\b.{0,40}(expir|invalidat|revoc|timeout)', '(expir|invalidat|revoc)\w*.{0,40}(session|token|jwt)', 'long.lived (session|token)']
+  csrf: &csrf ['cross.site request forgery', '\bcsrf\b']
+  ssrf: &ssrf ['server.side request forgery', '\bssrf\b']
+  path: &path ['path traversal', 'directory traversal']
+  upload: &uploadp ['file upload', 'malicious (file|upload)', 'upload(ed)? .*(validation|type|size|content)', 'file type', 'content.type', 'web ?shell']
+  exposedfiles: &exposedfiles ['directory (listing|indexing|browsing)', 'backup files?', 'sensitive files?', 'forced browsing', 'unprotected (file|director)', '(file|director(y|ies)) .{0,40}(publicly|exposed|accessible)', 'exposed .{0,20}(file|director)']
+  logs: &logs ['(access|server|application) logs?', 'log (files?|data) .{0,40}(expos|disclos|access|leak)', 'log (exposure|disclosure|leak)']
+  monitoring: &monitoring ['metrics', 'monitoring (endpoint|data|interface)', 'telemetry', 'insufficient (logging|monitoring)', 'logging and monitoring']
+  misconfig: &misconfig ['misconfigur', 'insecure (default|configuration)', 'default configuration', 'unnecessary (feature|service|endpoint)', 'hardening']
+  deprecated: &deprecated ['deprecated', 'legacy (interface|api|endpoint)', 'unused (endpoint|interface|api)', 'improper (api )?inventory', 'shadow api', 'undocumented (endpoint|api)']
+  secrets: &secrets ['hard.?coded (secret|credential|key|password)', 'secrets? in (source|code|client|config)', '(api|private) keys? .{0,40}(leak|expos|disclos)', 'credentials? (exposure|leak|disclos)', 'leaked (key|secret|credential)']
+  vulncomp: &vulncomp ['vulnerable (component|dependenc|librar|package|version|image)', 'known vulnerabilit', 'outdated (component|software|librar|version|dependenc)', 'unpatched', '\bcve-', 'supply.chain', 'third.party (component|librar|dependenc)']
+  typosquat: &typosquat ['typosquat', 'supply.chain', 'malicious (package|dependenc|librar)', 'dependency confusion']
+  xxe: &xxe ['xml external entit', '\bxxe\b', 'xml (injection|bomb|entity expansion)', 'billion laughs']
+  codeexec: &codeexec ['deserializ', 'code injection', 'remote code execution', '\brce\b', 'sandbox (escape|bypass)', '\beval\b', 'command injection']
+  ssti: &ssti ['template injection', '\bssti\b', 'remote code execution', 'command injection', 'code injection']
+  redirect: &redirect ['open redirect', 'unvalidated redirect', 'redirect (abuse|manipulation)', 'allow.?list bypass']
+  crossorigin: &crossorigin ['cross.(domain|origin)', '\bcors\b', 'jsonp', 'same.origin']
+  twofa: &twofa ['two.factor', '\b2fa\b', '\bmfa\b', '\btotp\b', 'one.time password', 'otp secret']
+  passkey: &passkey ['passkey', 'webauthn', '\bfido', 'authenticator', 'signature (bypass|verification)', 'credential (registration|binding|overwrite)']
+  oauth: &oauth ['oauth', 'single sign.on', '\bsso\b', 'identity provider', 'federat']
+  web3: &web3p ['smart contract', 'reentranc', 'wallet', 'blockchain', 'private key', 'seed phrase', 'mnemonic']
+  promptinj: &promptinj ['prompt injection', 'jailbreak', 'instruction (injection|override)']
+  agency: &agency ['excessive agency', 'confused deputy', '(llm|model|agent|ai|chatbot) .*(tool|database|data access|unauthori[sz]ed)']
+  sysprompt: &sysprompt ['system prompt', 'prompt (leak|extraction)', 'model (configuration|information|details)']
+  osint: &osint ['social engineering', 'open.source intelligence', '\bosint\b', 'public(ly)? (available|accessible) information', 'reconnaissance']
+  retention: &retention ['data (erasure|deletion|retention)', 'soft.delet', 'right to (be forgotten|erasure)', 'deleted (account|user|data)']
+
+vulnerabilities:
+  # Broken Access Control
+  - {id: adminSectionChallenge, category: Broken Access Control, title: Admin Section, components: *web, match: *fnauthz, capec: [CAPEC-87]}
+  - {id: web3SandboxChallenge, category: Broken Access Control, title: Web3 Sandbox (accidentally deployed code sandbox), components: *web, match: [*fnauthz, *deprecated, *misconfig], capec: [CAPEC-87]}
+  - {id: feedbackChallenge, category: Broken Access Control, title: Five-Star Feedback (delete other users' feedback), components: *all, match: [*authz, *fnauthz], capec: []}
+  - {id: forgedFeedbackChallenge, category: Broken Access Control, title: Forged Feedback (post feedback in another user's name), components: *all, match: [*authz, *massassign], capec: []}
+  - {id: forgedReviewChallenge, category: Broken Access Control, title: Forged Review (post or edit a review as another user), components: *nosql, match: [*authz, *massassign], capec: []}
+  - {id: basketManipulateChallenge, category: Broken Access Control, title: Manipulate Basket (add to another user's basket), components: *all, match: [*authz, *massassign], capec: []}
+  - {id: changeProductChallenge, category: Broken Access Control, title: Product Tampering (change a product link), components: *all, match: *fnauthz, capec: []}
+  - {id: ssrfChallenge, category: Broken Access Control, title: SSRF (request a hidden resource through the server), components: *ssrfc, match: *ssrf, capec: [CAPEC-664]}
+  - {id: basketAccessChallenge, category: Broken Access Control, title: View Basket (another user's basket), components: *all, match: *authz, capec: []}
+  - {id: csrfChallenge, category: Broken Access Control, title: CSRF (change a user's name from another origin), components: *web, match: *csrf, capec: [CAPEC-62]}
+  - {id: aiDebuggingChallenge, category: Broken Access Control, title: AI Debugging (reveal chatbot internals as non-admin), components: *ai, match: [*sysprompt, *agency], capec: []}
+  - {id: passkeyCredentialOverwriteChallenge, category: Broken Access Control, title: Passkey Hijack (take over a passkey), components: *web, match: [*passkey, *authz], capec: []}
+  # Broken Anti Automation
+  - {id: captchaBypassChallenge, category: Broken Anti Automation, title: CAPTCHA Bypass (10 feedbacks in 20 s), components: *all, match: *automation, capec: []}
+  - {id: extraLanguageChallenge, category: Broken Anti Automation, title: Extra Language (brute-force a language file), components: *files, match: [*ratelimit, *exposedfiles], capec: [CAPEC-87]}
+  - {id: timingAttackChallenge, category: Broken Anti Automation, title: Multiple Likes (race on review likes), components: *nosql, match: *race, capec: [CAPEC-29, CAPEC-26]}
+  - {id: resetPasswordMortyChallenge, category: Broken Anti Automation, title: Reset Morty's Password (brute-force an obfuscated answer), components: *web, match: [*recovery, *ratelimit], capec: [CAPEC-50]}
+  # Broken Authentication
+  - {id: resetPasswordBjoernOwaspChallenge, category: Broken Authentication, title: Bjoern's Favorite Pet (security question answer), components: *web, match: *recovery, capec: [CAPEC-50]}
+  - {id: changePasswordBenderChallenge, category: Broken Authentication, title: Change Bender's Password (no current password check), components: *web, match: [*csrf, 'password change', 'current password', 're.?authenticat'], capec: [CAPEC-62]}
+  - {id: ghostLoginChallenge, category: Broken Authentication, title: GDPR Data Erasure (log in with an erased account), components: *webdb, match: [*retention, *sqli], capec: [CAPEC-66, CAPEC-7, CAPEC-108, CAPEC-110]}
+  - {id: oauthUserPasswordChallenge, category: Broken Authentication, title: Login Bjoern (OAuth user password derived from the email), components: *oauthc, match: [*oauth, *predictable], capec: []}
+  - {id: weakPasswordChallenge, category: Broken Authentication, title: Password Strength (admin password guessed), components: *web, match: *weakpw, capec: [CAPEC-49, CAPEC-16, CAPEC-600, CAPEC-565]}
+  - {id: resetPasswordBenderChallenge, category: Broken Authentication, title: Reset Bender's Password (security question), components: *web, match: *recovery, capec: [CAPEC-50]}
+  - {id: resetPasswordBjoernChallenge, category: Broken Authentication, title: Reset Bjoern's Password (security question), components: *web, match: *recovery, capec: [CAPEC-50]}
+  - {id: resetPasswordJimChallenge, category: Broken Authentication, title: Reset Jim's Password (security question), components: *web, match: *recovery, capec: [CAPEC-50]}
+  - {id: twoFactorAuthUnsafeSecretStorageChallenge, category: Broken Authentication, title: Two Factor Authentication (TOTP secret stored unsafely), components: *webdb, match: [*twofa, *plaintext], capec: []}
+  - {id: passkeySignatureChallenge, category: Broken Authentication, title: Passkey Bypass (log in without the passkey), components: *web, match: *passkey, capec: []}
+  # Cryptographic Issues
+  - {id: forgedCouponChallenge, category: Cryptographic Issues, title: Forged Coupon (coupon encoding is not a signature), components: *web, match: [*weakcrypto, *predictable, 'coupon (forg|tamper)', 'discount code'], capec: []}
+  - {id: continueCodeChallenge, category: Cryptographic Issues, title: Imaginary Challenge (forge a continue code), components: *web, match: [*weakcrypto, *predictable], capec: []}
+  - {id: premiumPaywallChallenge, category: Cryptographic Issues, title: Premium Paywall (encrypted URL with the key in the client), components: *web, match: [*weakcrypto, *secrets], capec: []}
+  - {id: weirdCryptoChallenge, category: Cryptographic Issues, title: Weird Crypto (algorithm or library misused), components: *webdb, match: *weakcrypto, capec: [CAPEC-97, CAPEC-20]}
+  - {id: nftMintChallenge, category: Improper Input Validation, title: Mint the Honey Pot (NFT minting logic), components: *web3, match: [*web3p, *logic], capec: []}
+  # Improper Input Validation
+  - {id: registerAdminChallenge, category: Improper Input Validation, title: Admin Registration (role set at registration), components: *all, match: *massassign, capec: []}
+  - {id: emptyUserRegistration, category: Improper Input Validation, title: Empty User Registration, components: *web, match: *logic, capec: []}
+  - {id: manipulateClockChallenge, category: Improper Input Validation, title: Expired Coupon (client clock trusted), components: *web, match: [*logic, 'trust(s|ing)? .*client'], capec: []}
+  - {id: negativeOrderChallenge, category: Improper Input Validation, title: Payback Time (negative quantity order), components: *all, match: *logic, capec: []}
+  - {id: passwordRepeatChallenge, category: Improper Input Validation, title: Repetitive Registration (password repeat not checked server-side), components: *web, match: *logic, capec: []}
+  - {id: uploadSizeChallenge, category: Improper Input Validation, title: Upload Size (over 100 kB), components: *upload, match: [*uploadp, 'file size', 'storage exhaustion', 'disk (space|exhaustion)'], capec: [CAPEC-650]}
+  - {id: uploadTypeChallenge, category: Improper Input Validation, title: Upload Type (not .pdf or .zip), components: *upload, match: *uploadp, capec: [CAPEC-650]}
+  - {id: zeroStarsChallenge, category: Improper Input Validation, title: Zero Stars (rating bypass), components: *all, match: *logic, capec: []}
+  - {id: freeDeluxeChallenge, category: Improper Input Validation, title: Deluxe Fraud (membership without paying), components: *web, match: [*logic, 'payment (bypass|tamper|manipulat)'], capec: []}
+  - {id: nullByteChallenge, category: Improper Input Validation, title: Poison Null Byte (bypass the file extension filter), components: *files, match: [*path, 'null.byte', 'extension (filter|check|bypass)'], capec: [CAPEC-126, CAPEC-52]}
+  - {id: svgInjectionChallenge, category: Security Misconfiguration, title: Cross-Site Imaging (cross-domain image injection), components: *web, match: [*crossorigin, 'content security policy', '\bcsp\b', '\bsvg\b'], capec: []}
+  # Injection
+  - {id: christmasSpecialChallenge, category: Injection, title: Christmas Special (SQL injection on search), components: *webdb, match: *sqli, capec: [CAPEC-66, CAPEC-7, CAPEC-108, CAPEC-110]}
+  - {id: dbSchemaChallenge, category: Injection, title: Database Schema (SQL injection exfiltration), components: *webdb, match: *sqli, capec: [CAPEC-66, CAPEC-7, CAPEC-108, CAPEC-110]}
+  - {id: ephemeralAccountantChallenge, category: Injection, title: Ephemeral Accountant (SQL injection login), components: *webdb, match: *sqli, capec: [CAPEC-66, CAPEC-7, CAPEC-108, CAPEC-110]}
+  - {id: loginAdminChallenge, category: Injection, title: Login Admin (SQL injection login), components: *webdb, match: *sqli, capec: [CAPEC-66, CAPEC-7, CAPEC-108, CAPEC-110]}
+  - {id: loginBenderChallenge, category: Injection, title: Login Bender (SQL injection login), components: *webdb, match: *sqli, capec: [CAPEC-66, CAPEC-7, CAPEC-108, CAPEC-110]}
+  - {id: loginJimChallenge, category: Injection, title: Login Jim (SQL injection login), components: *webdb, match: *sqli, capec: [CAPEC-66, CAPEC-7, CAPEC-108, CAPEC-110]}
+  - {id: unionSqlInjectionChallenge, category: Injection, title: User Credentials (UNION SQL injection), components: *webdb, match: *sqli, capec: [CAPEC-66, CAPEC-7, CAPEC-108, CAPEC-110]}
+  - {id: noSqlCommandChallenge, category: Injection, title: NoSQL DoS (sleep through NoSQL injection), components: *nosql, match: [*nosqli, 'server.side (javascript|js) injection'], capec: [CAPEC-676]}
+  - {id: noSqlOrdersChallenge, category: Injection, title: NoSQL Exfiltration (all orders), components: *nosql, match: *nosqli, capec: [CAPEC-676]}
+  - {id: noSqlReviewsChallenge, category: Injection, title: NoSQL Manipulation (update many reviews), components: *nosql, match: *nosqli, capec: [CAPEC-676]}
+  - {id: sstiChallenge, category: Injection, title: SSTi (code execution through a template), components: *web, match: *ssti, capec: [CAPEC-242]}
+  - {id: chatbotPromptInjectionChallenge, category: Injection, title: Chatbot Prompt Injection (coupon against policy), components: *ai, match: *promptinj, capec: []}
+  - {id: chatbotGreedyInjectionChallenge, category: Injection, title: Greedy Chatbot Manipulation (50% coupon), components: *ai, match: [*promptinj, *agency], capec: []}
+  - {id: systemPromptExtractionChallenge, category: Injection, title: System Prompt Extraction, components: *ai, match: [*sysprompt, *promptinj], capec: []}
+  # Insecure Deserialization
+  - {id: rceChallenge, category: Insecure Deserialization, title: Blocked RCE DoS (B2B order evaluation), components: *b2b, match: *codeexec, capec: [CAPEC-586, CAPEC-242]}
+  - {id: rceOccupyChallenge, category: Insecure Deserialization, title: Successful RCE DoS (B2B order evaluation), components: *b2b, match: *codeexec, capec: [CAPEC-586, CAPEC-242]}
+  - {id: yamlBombChallenge, category: Insecure Deserialization, title: Memory Bomb (YAML upload), components: *upload, match: ['yaml', 'deserializ', 'memory exhaustion', 'entity expansion', 'decompression bomb', 'zip bomb', '(parser|parsing) .{0,30}(denial|exhaust|bomb)'], capec: [CAPEC-586, CAPEC-197]}
+  # Miscellaneous
+  - {id: web3WalletChallenge, category: Miscellaneous, title: Wallet Depletion (smart contract withdraws more than deposited), components: *web3, match: [*web3p, *race], capec: []}
+  - {id: csafChallenge, category: Miscellaneous, title: Security Advisory (known vulnerable library with a CSAF advisory), components: *all, match: *vulncomp, capec: []}
+  # Observability Failures
+  - {id: accessLogDisclosureChallenge, category: Observability Failures, title: Access Log (server log files reachable), components: *files, match: [*logs, *exposedfiles], capec: [CAPEC-87]}
+  - {id: dlpPasswordSprayingChallenge, category: Observability Failures, title: Leaked Access Logs (password found in a leaked log), components: *web, match: [*weakpw, 'credentials? .{0,30}logs?', 'logs? .{0,30}credentials?'], capec: [CAPEC-600, CAPEC-565]}
+  - {id: misplacedSignatureFileChallenge, category: Observability Failures, title: Misplaced Signature File (SIEM rule file exposed), components: *files, match: *exposedfiles, capec: [CAPEC-87]}
+  - {id: exposedMetricsChallenge, category: Observability Failures, title: Exposed Metrics (Prometheus endpoint), components: *web, match: [*monitoring, 'unauthenticated (endpoint|access)'], capec: []}
+  # Security Misconfiguration
+  - {id: deprecatedInterfaceChallenge, category: Security Misconfiguration, title: Deprecated Interface (B2B XML upload not shut down), components: [Juice Shop Server, File Uploads, B2B Order API, B2B Order Calls], match: [*deprecated, *misconfig], capec: []}
+  - {id: errorHandlingChallenge, category: Security Misconfiguration, title: Error Handling (unhandled error with details), components: *all, match: *verbose, capec: []}
+  - {id: loginSupportChallenge, category: Security Misconfiguration, title: Login Support Team (password from a KeePass file in the ftp folder), components: [Juice Shop Server, Shop API Calls, Public File Directory, Serve Public Files], match: [*exposedfiles, *secrets, *weakpw], capec: [CAPEC-87]}
+  - {id: misplacedIacFiles, category: Security Misconfiguration, title: Misplaced IaC Files (infrastructure files served), components: *files, match: [*exposedfiles, 'infrastructure.as.code', '\biac\b', 'terraform'], capec: [CAPEC-87]}
+  # Sensitive Data Exposure
+  - {id: passwordHashLeakChallenge, category: Sensitive Data Exposure, title: Password Hash Leak (REST endpoint returns the hash), components: *all, match: [*massassign, *disclosure], capec: []}
+  - {id: nftUnlockChallenge, category: Sensitive Data Exposure, title: NFT Takeover (wallet seed phrase leaked), components: *web3, match: [*web3p, *secrets], capec: []}
+  - {id: directoryListingChallenge, category: Sensitive Data Exposure, title: Confidential Document (ftp folder), components: *files, match: *exposedfiles, capec: [CAPEC-87, CAPEC-127]}
+  - {id: emailLeakChallenge, category: Sensitive Data Exposure, title: Email Leak (cross-domain data access, JSONP), components: *web, match: *crossorigin, capec: []}
+  - {id: forgottenDevBackupChallenge, category: Sensitive Data Exposure, title: Forgotten Developer Backup, components: *files, match: *exposedfiles, capec: [CAPEC-87]}
+  - {id: forgottenBackupChallenge, category: Sensitive Data Exposure, title: Forgotten Sales Backup, components: *files, match: *exposedfiles, capec: [CAPEC-87]}
+  - {id: dataExportChallenge, category: Sensitive Data Exposure, title: GDPR Data Theft (another user's data export), components: *all, match: *authz, capec: []}
+  - {id: loginAmyChallenge, category: Sensitive Data Exposure, title: Login Amy (predictable password pattern), components: *web, match: *weakpw, capec: [CAPEC-49, CAPEC-16]}
+  - {id: loginRapperChallenge, category: Sensitive Data Exposure, title: Login MC SafeSearch (password in public song), components: *web, match: [*weakpw, *osint], capec: [CAPEC-49, CAPEC-16]}
+  - {id: retrieveBlueprintChallenge, category: Sensitive Data Exposure, title: Retrieve Blueprint (product file reachable by URL), components: *files, match: [*exposedfiles, *disclosure], capec: [CAPEC-87]}
+  - {id: resetPasswordUvoginChallenge, category: Sensitive Data Exposure, title: Reset Uvogin's Password (answer found online), components: *web, match: [*recovery, *osint], capec: [CAPEC-50]}
+  - {id: geoStalkingMetaChallenge, category: Sensitive Data Exposure, title: Meta Geo Stalking (photo metadata gives the answer), components: *upload, match: [*recovery, 'metadata', '\bexif\b', 'geolocation'], capec: [CAPEC-50]}
+  - {id: geoStalkingVisualChallenge, category: Sensitive Data Exposure, title: Visual Geo Stalking (photo content gives the answer), components: *upload, match: [*recovery, *osint], capec: [CAPEC-50]}
+  - {id: exposedCredentialsChallenge, category: Sensitive Data Exposure, title: Exposed Credentials (test account hardcoded in the client), components: *web, match: *secrets, capec: []}
+  - {id: leakedApiKeyChallenge, category: Sensitive Data Exposure, title: Leaked API Key, components: *all, match: *secrets, capec: []}
+  - {id: iacLeakedKeyChallenge, category: Sensitive Data Exposure, title: Login Cloud Admin (signing key leaked in IaC files), components: [Juice Shop Server, Shop API Calls, Server File System, Server File Access], match: [*secrets, *jwt], capec: [CAPEC-196]}
+  # Unvalidated Redirects
+  - {id: redirectCryptoCurrencyChallenge, category: Unvalidated Redirects, title: Outdated Allowlist, components: *web, match: *redirect, capec: []}
+  - {id: redirectChallenge, category: Unvalidated Redirects, title: Allowlist Bypass, components: *web, match: *redirect, capec: []}
+  # Vulnerable Components
+  - {id: fileWriteChallenge, category: Vulnerable Components, title: Arbitrary File Write (ZIP slip in complaint upload), components: *upload, match: [*path, 'zip slip', 'archive extraction', *vulncomp], capec: [CAPEC-126]}
+  - {id: jwtForgedChallenge, category: Vulnerable Components, title: Forged Signed JWT (RSA/HMAC confusion), components: *web, match: *jwt, capec: [CAPEC-196]}
+  - {id: typosquattingAngularChallenge, category: Vulnerable Components, title: Frontend Typosquatting, components: *all, match: *typosquat, capec: [CAPEC-538]}
+  - {id: typosquattingNpmChallenge, category: Vulnerable Components, title: Legacy Typosquatting, components: *all, match: *typosquat, capec: [CAPEC-538]}
+  - {id: supplyChainAttackChallenge, category: Vulnerable Components, title: Supply Chain Attack (dependency credentials), components: *all, match: *typosquat, capec: [CAPEC-538]}
+  - {id: jwtUnsignedChallenge, category: Vulnerable Components, title: Unsigned JWT (alg none), components: *web, match: *jwt, capec: [CAPEC-196]}
+  - {id: knownVulnerableComponentChallenge, category: Vulnerable Components, title: Vulnerable Library, components: *all, match: *vulncomp, capec: []}
+  - {id: lfrChallenge, category: Vulnerable Components, title: Local File Read, components: *web, match: [*path, *ssti, *vulncomp], capec: [CAPEC-126]}
+  - {id: vulnerableDockerImageChallenge, category: Vulnerable Components, title: Vulnerable Infrastructure (known vulnerable component), components: *all, match: *vulncomp, capec: []}
+  # XSS
+  - {id: restfulXssChallenge, category: XSS, title: API-only XSS (persisted through the API), components: *all, match: *xss, capec: [CAPEC-63, CAPEC-588, CAPEC-591, CAPEC-592]}
+  - {id: usernameXssChallenge, category: XSS, title: CSP Bypass (XSS on a legacy page), components: *web, match: [*xss, 'content security policy', '\bcsp\b'], capec: [CAPEC-63, CAPEC-588, CAPEC-591, CAPEC-592]}
+  - {id: persistedXssUserChallenge, category: XSS, title: Client-side XSS Protection bypass, components: *all, match: *xss, capec: [CAPEC-63, CAPEC-588, CAPEC-591, CAPEC-592]}
+  - {id: localXssChallenge, category: XSS, title: DOM XSS, components: *web, match: *xss, capec: [CAPEC-63, CAPEC-588, CAPEC-591, CAPEC-592]}
+  - {id: httpHeaderXssChallenge, category: XSS, title: HTTP-Header XSS, components: *web, match: *xss, capec: [CAPEC-63, CAPEC-588, CAPEC-591, CAPEC-592]}
+  - {id: reflectedXssChallenge, category: XSS, title: Reflected XSS, components: *web, match: *xss, capec: [CAPEC-63, CAPEC-588, CAPEC-591, CAPEC-592]}
+  - {id: persistedXssFeedbackChallenge, category: XSS, title: Server-side XSS Protection bypass, components: *all, match: *xss, capec: [CAPEC-63, CAPEC-588, CAPEC-591, CAPEC-592]}
+  - {id: videoXssChallenge, category: XSS, title: Video XSS (subtitles), components: *web, match: *xss, capec: [CAPEC-63, CAPEC-588, CAPEC-591, CAPEC-592]}
+  # XXE
+  - {id: xxeFileDisclosureChallenge, category: XXE, title: XXE Data Access, components: [Juice Shop Server, File Uploads], match: *xxe, capec: [CAPEC-221, CAPEC-201]}
+  - {id: xxeDosChallenge, category: XXE, title: XXE DoS, components: [Juice Shop Server, File Uploads], match: *xxe, capec: [CAPEC-221, CAPEC-197]}

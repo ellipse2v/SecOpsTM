@@ -6,10 +6,18 @@
 # Fields:
 #   tactic_boost  : kebab-case tactic IDs boosted when this protocol is exposed on an asset
 #   key_techniques: technique IDs always boosted when this protocol service is present
+#   encrypted     : true when the protocol always encrypts traffic. A dataflow without an
+#                   explicit is_encrypted takes it from its protocol (protocol_is_encrypted())
+#   security_layer: true for layers that encrypt whatever runs over them, so a composite
+#                   protocol such as "PostgreSQL/TLS" counts as encrypted
+#
+# Keys are lowercase. Lookup ignores case, so protocol="HTTPS" or "gRPC" in a model
+# matches the https / grpc entry.
 
 protocols:
 
   ssh:
+    encrypted: true
     tactic_boost: [initial-access, lateral-movement]
     key_techniques: [T1021.004, T1098.004]
 
@@ -34,6 +42,7 @@ protocols:
     key_techniques: []
 
   https:
+    encrypted: true
     tactic_boost: [initial-access]
     key_techniques: []
 
@@ -57,11 +66,58 @@ protocols:
     tactic_boost: [initial-access, collection]
     key_techniques: [T1566, T1114]
 
+  # OT protocols. ics_key_techniques: ATT&CK for ICS ids boosted on OT assets that
+  # expose the protocol (see ics_assets in asset_types_community.yaml).
   modbus:
     tactic_boost: [execution, impact]
     key_techniques: [T1565.001, T1498]
+    ics_key_techniques: [T0855, T0836, T0830]
+
+  dnp3:
+    tactic_boost: [execution, impact]
+    key_techniques: [T1565.001]
+    ics_key_techniques: [T0855, T0830, T0856]
+
+  iec-104:
+    tactic_boost: [execution, impact]
+    key_techniques: [T1565.001]
+    ics_key_techniques: [T0855, T0831, T0846]
+
+  iec-101:
+    tactic_boost: [execution, impact]
+    key_techniques: [T1565.001]
+    ics_key_techniques: [T0855, T0831, T0805]
+
+  iec-61850:
+    tactic_boost: [execution, impact]
+    key_techniques: [T1565.001, T1499]
+    ics_key_techniques: [T0855, T0814, T0838]
+
+  opc-da:
+    tactic_boost: [execution, collection]
+    key_techniques: [T1021.003]
+    ics_key_techniques: [T0855, T0861, T0802]
+
+  # OPC UA: clients browse the address space and read or write tags (Write, Call).
+  opc-ua:
+    tactic_boost: [collection, impact]
+    key_techniques: [T1565.001]
+    ics_key_techniques: [T0855, T0861, T0801]
+
+  # S7comm (Siemens S7, ISO-TSAP on 102/tcp): program upload/download and CPU
+  # run/stop; the classic protocol carries no message authentication.
+  s7comm:
+    tactic_boost: [execution, impact]
+    key_techniques: [T1565.001]
+    ics_key_techniques: [T0843, T0858, T0845]
+
+  serial:
+    tactic_boost: [impact]
+    key_techniques: [T1495]
+    ics_key_techniques: [T0805, T0855]
 
   ipsec:
+    encrypted: true
     tactic_boost: [initial-access]
     key_techniques: []
 
@@ -102,3 +158,38 @@ protocols:
   zwave:
     tactic_boost: [initial-access, lateral-movement]
     key_techniques: [T1190, T1021]
+
+  # ── Messaging & RPC protocols ───────────────────────────────────────────────
+
+  grpc:
+    tactic_boost: [initial-access, command-and-control]
+    key_techniques: [T1071.001, T1190]
+
+  graphql:
+    tactic_boost: [initial-access, collection]
+    key_techniques: [T1190, T1213]
+
+  amqp:
+    tactic_boost: [initial-access, collection]
+    key_techniques: [T1190, T1557]
+
+  websocket:
+    tactic_boost: [initial-access, command-and-control]
+    key_techniques: [T1071.001, T1190]
+
+  wss:
+    encrypted: true
+    tactic_boost: [initial-access, command-and-control]
+    key_techniques: [T1071.001, T1190]
+
+  tls:
+    encrypted: true
+    security_layer: true
+    tactic_boost: []
+    key_techniques: []
+
+  mtls:
+    encrypted: true
+    security_layer: true
+    tactic_boost: []
+    key_techniques: []

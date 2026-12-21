@@ -19,11 +19,12 @@ ScoringMixin._get_all_threats_with_mitre_info (mixed into ReportGenerator).
 """
 import logging
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, Iterable, List, Optional
 
 from threat_analysis.core.threat_ranker import rank_and_trim
 from threat_analysis.core.accepted_risks import AcceptedRiskLoader, compute_threat_key
 from threat_analysis.core.threat_consolidator import ThreatConsolidator
+from threat_analysis.core.cve_service import cve_supports_techniques
 from threat_analysis.core.models_module import ThreatModel
 from threat_analysis.severity_calculator_module import RiskContext
 from threat_analysis.utils import resolve_model_relative_path
@@ -192,6 +193,24 @@ def _warn_bom_mismatches(bom_loader: Any, threat_model: Any) -> None:
         )
 
 
+def _mitigations(stated: Any, mitre_techniques: List[Dict[str, Any]]) -> List[str]:
+    """The mitigations stated by the rule or the LLM, else the MITRE ones of the techniques.
+
+    The fallback covers plain pytm threats, and LLM threats cached before the prompts asked
+    for mitigations.
+    """
+    if isinstance(stated, str):
+        stated = [stated]
+    if isinstance(stated, (list, tuple)) and stated:
+        return [str(m) for m in stated if m]
+    return sorted({
+        m["name"]
+        for tech in mitre_techniques
+        for m in tech.get("mitre_mitigations", [])
+        if m.get("name")
+    })
+
+
 def _is_network_exposed(target: Any) -> bool:
     """Return True when the target is reachable without authentication or encryption.
 
@@ -233,6 +252,9 @@ def score_threat(
     impact: Optional[int] = None,
     likelihood: Optional[int] = None,
     classification: Optional[str] = None,
+    attack_ids: Optional[List[str]] = None,
+    attack_ids_reviewed: bool = False,
+    implemented_mitigations: Iterable[str] = (),
 ) -> Dict[str, Any]:
     """Runs the MITRE + CVE/CWE + network exposure + D3FEND + severity scoring
     pipeline for one threat.
@@ -240,6 +262,10 @@ def score_threat(
     ``target_name`` is the single name used for the severity call and the report's
     "target" field; ``cve_lookup_names`` is the (possibly larger — e.g. both
     endpoints of a dataflow) set of component names checked for matching CVEs.
+
+    ``implemented_mitigations`` holds the ATT&CK (M1041) or D3FEND (D3-MFA) ids of the
+    measures in place, from implemented_mitigations.txt. Only those lower the score: a
+    measure that exists in D3FEND but is not deployed protects nothing.
 
     Returns ``{severity, mitre_techniques, capecs, cve, risk_signals}``. This is
     the single scoring path used for both pytm-derived and AI-derived threats in
@@ -250,6 +276,8 @@ def score_threat(
         "description": description,
         "stride_category": stride_category,
         "capec_ids": capec_ids,
+        "attack_ids": attack_ids or [],
+        "attack_ids_reviewed": attack_ids_reviewed,
         "source": source,
     }
     mapping_results = mitre_mapping.map_threat_to_mitre(threat_dict)
@@ -259,19 +287,33 @@ def score_threat(
     cve_ids_for_threat: set = set()
     cwe_ids_for_threat: List[str] = []
     threat_capecs = {c['capec_id'] for c in capecs}
+    threat_technique_ids = {t.get('id') for t in mitre_techniques if t.get('id')}
+    get_ctid = getattr(cve_service, "get_attack_mapping_for_cve", None)
     for name in cve_lookup_names:
         equipment_cves = _resolve_active_cves(name, vex_loader, bom_loader, cve_service)
         for cve_id in equipment_cves:
-            cve_capecs = cve_service.get_capecs_for_cve(cve_id.upper())
-            if threat_capecs.intersection(cve_capecs):
+            # A CVE that MITRE CTID mapped to ATT&CK supports the threat when it realises
+            # one of the threat's techniques. Only an unmapped CVE falls back to the
+            # CVE→CAPEC overlap, a much noisier signal.
+            ctid = get_ctid(cve_id.upper()) if callable(get_ctid) else {}
+            if isinstance(ctid, dict) and ctid:
+                matched = cve_supports_techniques(ctid, threat_technique_ids)
+            else:
+                matched = bool(threat_capecs.intersection(cve_service.get_capecs_for_cve(cve_id.upper())))
+            if matched:
                 cve_ids_for_threat.add(cve_id)
                 cwe_ids_for_threat.extend(cve_service.get_cwes_for_cve(cve_id.upper()))
 
     network_exposed = _is_network_exposed(network_exposure_subject)
 
-    has_d3fend = any(tech.get('defend_mitigations') for tech in mitre_techniques)
-    if not has_d3fend:
-        has_d3fend = any(
+    in_place = set(implemented_mitigations)
+    has_control = any(
+        m.get('id') in in_place
+        for tech in mitre_techniques
+        for m in [*(tech.get('mitre_mitigations') or []), *(tech.get('defend_mitigations') or [])]
+    )
+    if not has_control:
+        has_control = any(
             _resolve_has_fixed_cves(n, vex_loader, bom_loader) for n in cve_lookup_names
         )
 
@@ -279,7 +321,7 @@ def score_threat(
         has_cve_match=bool(cve_ids_for_threat),
         cwe_ids=list(set(cwe_ids_for_threat)),
         network_exposed=network_exposed,
-        has_d3fend_mitigations=has_d3fend,
+        has_d3fend_mitigations=has_control,
     )
     severity_info = severity_calculator.get_severity_info(
         stride_category, target_name,
@@ -389,6 +431,7 @@ class ScoringMixin:
                     description=threat_description,
                     stride_category=stride_category,
                     capec_ids=getattr(threat, 'capec_ids', []),
+                    attack_ids=getattr(threat, 'attack_ids', []),
                     source=threat_source,
                     target_name=target_name,
                     cve_lookup_names=target_names_to_check,
@@ -398,6 +441,7 @@ class ScoringMixin:
                     impact=threat_impact,
                     likelihood=threat_likelihood,
                     classification=data_classification,
+                    implemented_mitigations=self.implemented_mitigations,
                 )
 
                 pytm_threat_dicts.append({
@@ -413,6 +457,9 @@ class ScoringMixin:
                     "confidence": getattr(threat, 'confidence', 1.0),
                     "source": threat_source,
                     "risk_signals": score_result["risk_signals"],
+                    "mitigations": _mitigations(
+                        getattr(threat, "mitigations", None), score_result["mitre_techniques"]
+                    ),
                 })
 
         # Collect component-level AI threats (added by AIService._enrich_with_ai_threats)
@@ -450,6 +497,8 @@ class ScoringMixin:
                     description=threat_description,
                     stride_category=stride_category,
                     capec_ids=getattr(et, 'capec_ids', []),
+                    attack_ids=getattr(et, 'attack_ids', []),
+                    attack_ids_reviewed=getattr(et, 'attack_ids_reviewed', False) is True,
                     source="AI",
                     target_name=target_name,
                     cve_lookup_names=[target_name],
@@ -458,6 +507,7 @@ class ScoringMixin:
                     bom_loader=_bom_loader,
                     impact=getattr(et, 'impact', None),
                     likelihood=getattr(et, 'likelihood_score', None),
+                    implemented_mitigations=self.implemented_mitigations,
                 )
 
                 ai_element_threat_dicts.append({
@@ -474,6 +524,9 @@ class ScoringMixin:
                     "source": "AI",
                     "risk_signals": score_result["risk_signals"],
                     "grounding_flags": list(getattr(et, "grounding_flags", []) or []),
+                    "mitigations": _mitigations(
+                        (getattr(et, "ai_details", {}) or {}).get("mitigations"), score_result["mitre_techniques"]
+                    ),
                     "soc_analysis": (getattr(et, "ai_details", {}) or {}).get("soc_analysis"),
                 })
 
@@ -505,6 +558,7 @@ class ScoringMixin:
                     "description": threat_description,
                     "stride_category": stride_category,
                     "capec_ids": getattr(threat, 'capec_ids', []),
+                    "attack_ids": getattr(threat, 'attack_ids', []),
                     "source": threat_source
                 }
                 mapping_results = self.mitre_mapping.map_threat_to_mitre(threat_dict)
@@ -521,7 +575,8 @@ class ScoringMixin:
                     "capecs": capecs,
                     "cve": [], # RAG threats don't have CVEs by default
                     "confidence": getattr(threat, 'confidence', 0.75),
-                    "source": threat_source
+                    "source": threat_source,
+                    "mitigations": _mitigations(ai_details.get("mitigations"), mitre_techniques),
                 })
 
         # Rank by composite score and trim to configured maximum

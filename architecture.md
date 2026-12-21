@@ -49,6 +49,8 @@ threatModelBypyTm/
 │   │   └── report_serializer.py  ReportSerializer — stable versioned dict, IDs T-NNNN
 │   │
 │   ├── ai_engine/                AI inference layer
+│   │   ├── ai_runtime.py         select_provider(), resolve_profile(), thinking_params(), run_stats —
+│   │   │                         shared by LiteLLMClient, RAGThreatGenerator and ReportGenerator
 │   │   ├── embedding_factory.py  get_embeddings() — provider-agnostic factory
 │   │   ├── prompt_loader.py      Loads threat_analysis/config/prompts.yaml sections for each AI role
 │   │   ├── rag_service.py        RAGThreatGenerator — ChromaDB + LangChain RAG chain
@@ -117,7 +119,8 @@ threatModelBypyTm/
 │   │   ├── cis_to_mitre_mapping.json
 │   │   ├── nist800-53-r5-mappings.xlsx
 │   │   ├── CIS_Controls_v8_to_Enterprise_ATTCK_v82_Master_Mapping__5262021.xlsx
-│   │   └── cve2capec/            CVE-XXXX.jsonl files (1999-2025, ~26 files)
+│   │   └── cve2capec/            CVE-XXXX.jsonl files (1999-2025, ~26 files), NOT in git:
+│   │                             see "CVE2CAPEC data stays out of git" below
 │   │
 │   ├── vector_store/             ChromaDB persistent directory (built offline)
 │   │   └── chroma.sqlite3 + UUID collection dir
@@ -192,6 +195,15 @@ Markdown file
 ```
 
 ### 2. AI Enrichment Pipeline
+
+Generation profile (`threat_generation.profile`, `--ai-profile`, `SECOPSTM_AI_PROFILE`):
+`quality` is the default and relaxes nothing. `perf` turns reasoning off where the provider
+has a toggle and caps `confidence_threshold` at 0.7 (two grounding signals instead of three).
+
+Failure handling: an empty LLM result is never cached, a timeout is never retried (the batch
+fallback retries it as smaller calls), and `run_stats` feeds the end-of-run summary, the report
+banner and `--fail-on-ai-error` (exit code 3). Placeholder identifiers such as `CVE-2023-XXXX`
+drop the threat, the SIEM rule or the narrative, in both profiles.
 
 ```
 AIService.init_ai()
@@ -374,7 +386,7 @@ ReportGenerator._get_all_threats_with_mitre_info()
         → MitreMapping.analyze_pytm_threats_list()   (STRIDE → CAPEC → ATT&CK → D3FEND)
         → _resolve_active_cves() + CVEService.get_cwes_for_cve()
         → _is_network_exposed(target)                (Dataflow auth/encryption, Boundary trust)
-        → has_fixed_cves → treated as D3FEND-equivalent mitigation signal
+        → mitigation in place: implemented_mitigations.txt id, or a fixed CVE
         → RiskContext(has_cve_match, cwe_ids, network_exposed, has_d3fend_mitigations)
         → SeverityCalculator.calculate_score(..., risk_context)
 
@@ -483,12 +495,18 @@ ReportGenerator._compute_severity_map(threat_model)
 ### 6. RAG Vector Store Build (offline)
 
 ```
-tooling/build_vector_store.py
-    → load external_data/ (CSV, JSON, JSONL, XML, XLSX)
-    → RecursiveCharacterTextSplitter
-    → HuggingFaceEmbeddings(all-MiniLM-L6-v2)
-    → Chroma.from_documents() → threat_analysis/vector_store/
+tooling/build_vector_store.py  (no langchain)
+    → rag_corpus: ATT&CK techniques, campaigns and procedure examples (Enterprise + ICS),
+      CAPEC, Attack Flow corpus (git clone), CISA advisories and CERT-FR reports (RSS),
+      optional --reports-dir
+    → filter_holdout: drop the benchmark incidents (HOLDOUT_TERMS, Sandworm and its campaigns)
+    → embedding_factory.get_embeddings (all-MiniLM-L6-v2 by default)
+    → chromadb collection "langchain" in ~/.secopstm/vector_store/ + manifest.json + NOTICE.md
 ```
+
+At generation time `AIService.rag_queries` makes one query per server, actor and protocol
+dataflow, and `RAGThreatGenerator.retrieve` merges the passages (best distance first, at most
+`rag.max_documents`).
 
 ### 7. CI/CD Gate + SARIF (GitHub Action)
 
@@ -514,6 +532,20 @@ severity fields in the JSON report are {score, level, formatted_score} objects,
 never plain strings — see run_gate_check/diff_threat_reports/compare_threat_reports
 in __main__.py / utils.py.
 ```
+
+### CVE2CAPEC data stays out of git
+
+Deliberate decision, note for humans and AI agents working on this repo: the
+`threat_analysis/external_data/cve2capec/*.jsonl` files (94 MB) are **not committed and must
+stay that way**. `.gitignore` excludes them through its `*.jsonl` rule. Do not add them, do not
+un-ignore them, and do not read their absence from a clone as a bug.
+
+- A fresh clone has none of them. Everything still runs: `CVEService` logs a warning and the
+  CVE→CAPEC and CVE→CWE maps stay empty, so CVE-based scoring is incomplete.
+- Install them with `secopstm download-data --force`, the release archive holds them. `--force`
+  is needed because `external_data/` is not empty on a clone, and it replaces that whole
+  directory's content with the archive's. Use `tooling/copy_cve_data.py` for the newest entries.
+- Code and tests must not assume they exist.
 
 ## External Dependencies and Rationale
 
@@ -557,10 +589,11 @@ in __main__.py / utils.py.
 
 7. **`requirements.txt` vs `pyproject.toml` diverge** — `pyproject.toml`'s base `dependencies`
    already include `litellm`, `chromadb`, `sentence-transformers` (core AI/RAG works via
-   `pip install -e .` alone). `requirements.txt` adds the heavier full RAG stack on top
-   (`langchain*`, `jq`, `unstructured[all]`) — use it only if you need those. There is no
-   `[project.optional-dependencies]` group in `pyproject.toml` (removed at some point;
-   `pip install -e ".[ai]"` no longer applies).
+   `pip install -e .` alone). The `[ai]` extra adds only what `tooling/build_vector_store.py`
+   imports (`langchain-*`, `jq`, `unstructured[xlsx]`): `pip install -e ".[ai]"`. The Dockerfile
+   reads `[project.dependencies]` only, so the extra never reaches the image.
+   `requirements.txt` is the full, heavier list; it also names packages no code imports
+   (`langchain`, `langchain-litellm`, `langchain-huggingface`).
 
 8. **`package-lock.json` at root** — Present on disk but already gitignored (no `package.json`
    exists). Harmless local artifact, not tracked; safe to delete locally if it bothers you.

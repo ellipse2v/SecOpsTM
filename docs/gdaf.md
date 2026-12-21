@@ -25,16 +25,26 @@ GDAF reads a YAML file that defines `attack_objectives`, `threat_actors`, and `r
 
 `GDAFEngine._build_graph()` creates a node for every actor and server defined in the system model. Dataflows become directed edges carrying metadata (protocol, encryption, authentication). In project mode, the graph is unified across the main model and all sub-models.
 
+Two kinds of edges are added that the model does not draw, so that a path can steal credentials instead of assuming them:
+
+- **Credential reuse.** When an actor logs in to a server G (authenticated flow) and also uses one of their own devices W (type `workstation`, `engineering-workstation`, `client-browser` or `mobile-application`), GDAF adds W → G. An attacker who controls W captures the credentials (keylogging, T1056.001, shown as an enabler of the hop) and logs in to G as that user.
+- **Phishing.** When such a device holds a login to another server and no external actor can reach it in the model (no mail server or web proxy drawn), each external actor gets an edge to it: mail and web reach every user.
+
+With them, the Ukrainian grid attack of 2015 shows as phishing → office workstation → VPN with the stolen credentials → SCADA, the way it happened, next to the shorter "VPN with valid accounts" path.
+
 ### Step 3 — Identify entry points
 
 For each threat actor, entry points are selected based on the actor's `entry_preference`:
 - `internet-facing` — actors in untrusted boundaries, or fallback to untrusted servers (VPN gateways, edge routers)
 - `insider` — trusted actors with outbound edges
-- `supply-chain` — treated as internet-facing (same selection logic)
+- `internal` — a foothold already inside: any actor or server of a trusted boundary with outbound edges
+- `supply-chain` — build and distribution servers (type containing `cicd`, `pipeline`, `build`, `repository`, `registry`, `package`, `artifact`); falls back to internet-facing when the model has none
 
 ### Step 4 — BFS path traversal
 
 `GDAFEngine._bfs_paths()` performs breadth-first search from each entry point to each target asset that matches the objective's `target_asset_names` or `target_types`. The search is bounded by `max_hops` (default 7) and collects up to 20 raw paths per (entry, target) pair before pruning.
+
+Short paths that log in "with valid accounts" always score higher than the longer one that first steals the credentials on a user device. GDAF keeps the best `max_paths_per_objective` paths, plus the best credential-stealing path when none of them is one (`credential_chain: true` on the scenario, "credentials stolen on the way" in the EBIOS RM deliverable).
 
 ### Step 5 — Assign MITRE techniques per hop
 
@@ -44,6 +54,12 @@ For every node along a discovered path, `AssetTechniqueMapper.get_techniques()` 
 - Hop position (entry / intermediate / target)
 - Actor's known TTPs (boosted score)
 - Vulnerability signals on the dataflow or asset (no authentication, no encryption, no MFA, legacy tags)
+
+### Step 5b — Attacker state and controls
+
+The attacker carries a state along the path (`core/technique_states.py`, table in `config/technique_states.yaml`): an account, an interception position, collected data, and a foothold or admin rights per node. A hop's lead technique is chosen with that state in mind; a missing precondition is first obtained by an *enabler* technique (shown before the hop in the `.afb`).
+
+Controls declared in the model take techniques away (`control_gates` in the same YAML): no Adversary-in-the-Middle or sniffing on an encrypted dataflow, no brute force on a server that enforces MFA (servers default to `mfa_enabled=True`). When every candidate technique of a hop is blocked, or a precondition cannot be obtained, the route is **not an attack path** and is dropped (`GDAFEngine.infeasible_paths` counts them).
 
 ### Step 6 — Score and classify scenarios
 
@@ -55,6 +71,23 @@ Each hop gets a `hop_score` based on the average technique score multiplied by a
 | HIGH | ≥ 2.8 |
 | MEDIUM | ≥ 1.8 |
 | LOW | < 1.8 |
+
+These thresholds alone saturated (IoT gave 28 CRITICAL scenarios out of 28), so the level is then
+capped by rank among the model's scenarios: only the top 10 % can stay CRITICAL, the top 35 % HIGH,
+the top 75 % MEDIUM, the rest is LOW. A level is never raised. Several actors walking the same route
+to the same objective give one scenario, the most severe.
+
+### Step 6b — The corrections that cut the most paths
+
+`core/remediation.py` turns the scenarios into a remediation plan, shown first in the HTML report's Executive Summary and exported as `gdaf_remediation` in the JSON report:
+
+1. **Candidates**: the controls missing on the scenarios' routes: enforce MFA on a server, authenticate or encrypt a dataflow (never the adversary actor's own flow), patch the known CVEs of a server's BOM, raise a server's detection to high.
+2. **Paths that matter**: scenarios above `acceptable_risk_score`; if there is none, those at HIGH or above; if there is none, all of them.
+3. **Effect of each correction**: each candidate is applied to a copy of the graph and the scenarios it touches are rebuilt by the stateful engine. A path is **cut** when a hop can no longer get its lead technique's preconditions, or when its score falls under the threshold of step 2.
+4. **Choice**: three corrections, picked greedily (most new paths cut, then most risk removed on the remaining paths).
+5. **Verification**: the whole path search runs again with the three corrections applied. A hardened route can push the attacker to another one: the report gives the verified share, the routes the attacker switches to, and the objectives no longer reached.
+
+The choke points (nodes or dataflows most paths go through, `core/choke_points.py`) stay in the GDAF section: they say where to look, the plan says what to change.
 
 ### Step 7 — Output
 
@@ -129,7 +162,8 @@ wasteful; the point is to stress-test the ones already flagged as most dangerous
 **Outcome:** the final viability is mapped to a `debate_factor` in
 `[debate.debate_factor_min, debate.debate_factor_max]` (default `[0.5, 1.5]`) and applied
 directly to the scenario: `scenario.path_score = round(path_score × debate_factor, 2)`, then
-`risk_level` is recomputed from the same CRITICAL/HIGH/MEDIUM/LOW thresholds GDAF itself uses.
+`risk_level` is recomputed from the same CRITICAL/HIGH/MEDIUM/LOW thresholds GDAF itself uses,
+then capped again by rank across all scenarios.
 A scenario Blue fully shuts down score *lower* than GDAF's original estimate; one Red can push
 through despite Blue's controls scores *higher*. The debate never creates new threats or
 scenarios — it only adjusts the score/risk_level of the ones GDAF already produced, and the
@@ -167,6 +201,10 @@ attack_objectives: []    # list of AttackObjective dicts
 threat_actors: []        # list of ThreatActor dicts
 risk_criteria: {}        # engine tuning parameters
 ```
+
+Optional keys read only by `--ebios-rm` (see [compliance_deliverables.md](compliance_deliverables.md)):
+`feared_events` (id, name, business value, impacts, severity G1 to G4), `feared_event` on each
+attack objective, `stakeholders` and `ebios_rm.risk_thresholds`.
 
 ### `attack_objectives`
 
@@ -210,7 +248,8 @@ threat_actors:
 **`entry_preference` values:**
 - `internet-facing` — selects actors in untrusted boundaries (or untrusted servers as fallback)
 - `insider` — selects trusted actors with outgoing dataflows
-- `supply-chain` — same selection as `internet-facing`
+- `internal` — selects any actor or server of a trusted boundary with outgoing dataflows
+- `supply-chain` — selects CI/CD, repository, registry and other build servers (`internet-facing` selection if there is none)
 
 **`sophistication` values:** `low`, `medium`, `high`, `nation-state`. Currently used as informational metadata in output; does not alter graph traversal but is preserved in each `AttackScenario` for reporting.
 
@@ -392,20 +431,74 @@ A JSON array of all `AttackScenario` objects:
 
 ### `.afb` files
 
-One Attack Flow `.afb` file per scenario, written to `output/gdaf/<objective_id>/<actor_id>_<scenario_id>.afb`. These files are valid Attack Flow JSON that can be opened in the [Attack Flow Builder](https://center-for-threat-informed-defense.github.io/attack-flow/ui/) web application.
+One Attack Flow `.afb` file per scenario, written to `output/gdaf/<objective_id>/<actor_id>_<scenario_id>.afb`. These files follow the **Attack Flow v4.0** Builder format (CTID, November 2026) and open in the [Attack Flow Builder](https://center-for-threat-informed-defense.github.io/attack-flow/ui/) web application:
+
+- each action's TTP holds the ATT&CK tactic ID (`TA0001`; ICS techniques use the ICS matrix, e.g. `TA0106`) and technique ID;
+- blocks carry exactly the properties and anchors of the Builder templates (`generation/afb_format.py`); a `condition` (what the attacker gains) continues on its **True** branch;
+- each action links to its top 2 **MITRE D3FEND countermeasures** (v4 `countermeasure` blocks, below the action). `AttackFlowBuilder(..., countermeasures_per_action=0)` turns them off.
+
+The STIX export (`*_stix_attack_flow.json`) validates against `attack-flow-schema-2.0.0.json` (still the STIX extension version in Attack Flow v4) and adds the D3FEND countermeasures as `course-of-action` objects (`mitre-d3fend` external reference) linked by `mitigates` relationships. `tests/test_attack_flow_v4_conformance.py` checks both formats.
+
+### MITRE D3FEND countermeasures
+
+`external_data/d3fend_attack_mapping.json` holds the official ATT&CK → D3FEND links (489 techniques, 271 countermeasures), built by `tooling/build_d3fend_attack_mapping.py` from the D3FEND data that the Attack Flow Builder v4 bundles (d3fend.mitre.org itself is not always reachable). `core/d3fend_mapping.py` ranks a technique's countermeasures: links that D3FEND makes both directly and through one of the technique's ATT&CK mitigations first, then the most specific ones, mixing Harden / Isolate / Detect / Evict when the list is cut. The HTML report shows them per threat (D3FEND column, up to 6 per technique), per GDAF hop and per discovered attack path, plus the countermeasures that counter a step of the most GDAF scenarios.
+
+### `opengraph.json` (BloodHound CE)
+
+`output/<run>/gdaf/opengraph.json` holds the same graph and paths in the [BloodHound OpenGraph](https://bloodhound.specterops.io/opengraph/developer/graph-data) format (BloodHound CE v8+, *Administration → File Ingest*). Node kinds: `STMServer`, `STMActor` (model actors), `STMThreatActor`, `STMObjective`. Edge kinds: `STMDataflow` (model dataflows), `STMEntersAt`, `STMAttackStep` (one GDAF hop, aggregated over scenarios: `scenarios`, `techniques`, `success_probability`, `max_risk_score`) and `STMReachesObjective`. Servers carry `choke_point` and `kev_cves`. Example Cypher query:
+
+```cypher
+MATCH p=(:STMThreatActor)-[:STMEntersAt|STMAttackStep*1..8]->(:STMServer)-[:STMReachesObjective]->(:STMObjective)
+RETURN p
+```
+
+The export is a one-way view for exploration; a MAL (Meta Attack Language) export is not implemented.
+
+---
+
+## SPARTA view of space attack paths
+
+[SPARTA](https://sparta.aerospace.org) is the ATT&CK-like matrix of space attacks. GDAF
+ranks SPARTA techniques directly only on space elements (satellite, on-board computer, TT&C
+link). The ground and user hops of a space attack path would then carry ATT&CK only, and the
+steps that exist because the target is a spacecraft would appear nowhere.
+
+A model is a **space system** when it holds an element whose asset type has
+`category: space` and `segment: space` (see
+[CONTRIBUTING_ASSET_TYPES.md](../CONTRIBUTING_ASSET_TYPES.md)). After the paths are built and
+scored, `threat_analysis/core/sparta_crosswalk.py` then adds SPARTA techniques to the hops of
+every path that reaches the space segment, or a ground element that sends dataflows to it.
+Path choice and scores are unchanged; each added technique says why in its rationale
+(`SPARTA view: ...`) and appears with the hop's other techniques in the report, the JSON and
+the `.afb` files.
+
+Three sources, all in `threat_analysis/config/sparta_crosswalk.yaml`:
+
+| Section | What it adds |
+|---|---|
+| `attack_to_sparta` | The SPARTA equivalent of the ATT&CK techniques shown on a hop (e.g. T1078 valid accounts → PER-0005, DE-0011, LM-0007). Chosen by hand, because the SPARTA STIX bundle has no ATT&CK references; a sub-technique entry wins over its family |
+| `execution_to_impact` | On the last space hop of a path whose objective ends in impact, the SPARTA v4 impact effect (IMP-0007 to IMP-0014) of the execution technique used there |
+| `context_rules` | Steps that follow from the architecture: a compromised ground element commanding the spacecraft (RD-0002.01, the mission's own TT&C access), an unauthenticated space link (REC-0005.04, IA-0008.01), an encrypted one (EX-0006), a spacecraft computer (EX-0012.03), an entry element that serves outside users (IA-0009.03), a space target (REC-0003.02, plus REC-0001.09 for impact) |
+
+The rules read architecture properties only, never a benchmark case. Measured on the SpaceSec
+2026 cases in [evaluations/2026-12-12-spacesec26-benchmark.md](evaluations/2026-12-12-spacesec26-benchmark.md).
+Non-space models are not touched.
 
 ---
 
 ## Integration with Project Mode (Sub-model Bridging)
 
-In project mode (multiple markdown files), `GDAFEngine` accepts an `extra_models` parameter. The attack graph is unified across all models: actors and servers from each sub-model are added as nodes (first definition wins on name conflict), and their dataflows become edges.
+In project mode (multiple markdown files), `GDAFEngine` accepts an `extra_models` parameter. The attack graph is unified across all models: actors and servers from each sub-model are added as nodes, and their dataflows become edges. An actor repeated in a sub-model is the same node (inherited copies). A **server** name declared by two models is two hosts: the second one gets a qualified node name, e.g. `LoadBalancer (api_gateway)`, so a path never jumps from one to the other's peers. Each node takes the BOM of the model that declares it, then the main model's. Objectives and threat actors from a sub-model's own `context/` file are added to the main context (main wins on the same id); if only a sub-model has a context, it is used.
 
-When a server in any model has a `_submodel_tm` reference (set by `_recursively_generate_reports()` for servers with `submodel=` in the DSL), GDAF adds **bridging edges**:
+A server with a `_submodel_tm` reference (set by `_recursively_generate_reports()` for servers with `submodel=` in the DSL) is a **box**, not a host. GDAF replaces it by its components:
 
-1. **Entry bridge** — `parent_server` → `sub_root_servers`: represents internal access after the parent component is compromised. Root servers are those that are not the sink of any sub-model dataflow.
-2. **Exit bridge** — `sub_leaf_servers` → `original_targets`: sub-model leaf servers inherit the parent's outgoing edges, so attack paths can exit through the component's internal structure.
+1. **Into the box** — an edge to the box goes to the component the dataflow names (`to_component=`, `"A/B"` going down several levels), otherwise to the sub-model's entry components (`entry_point=True`, else the servers no other sub-model server sends to). It keeps the real flow's protocol, encryption and authentication.
+2. **Out of the box** — an edge from the box leaves from the named component (`from_component=`), otherwise from the sub-model's exit components (servers that send to no other sub-model server).
+3. The box keeps no edge and is never an entry point or an objective target. Dataflows copied from parent actors into a sub-model (`inherited_from`) are not graph edges.
 
-This enables GDAF to trace an attack path that starts in the external network, enters a monolithic server node, "drills into" its internal sub-model architecture, and exits toward the final target.
+A path therefore crosses the firewalls and gateways modelled inside a box instead of hopping over it, and an objective is reached on the database inside a `type=database` box, not on the box.
+
+A sub-model file referenced by two boxes is analysed once; the second box points to the same sub-model.
 
 ---
 
@@ -666,6 +759,9 @@ The `data_value` adds `data_value × 0.3` to the hop's `hop_weight`. A dataflow 
 | `threat_analysis/core/gdaf_engine.py` | `GDAFEngine` — main engine: context loading, graph construction, BFS, scenario assembly |
 | `threat_analysis/core/asset_technique_mapper.py` | `AssetTechniqueMapper`, `ScoredTechnique` — maps asset type + attributes to ranked MITRE techniques |
 | `threat_analysis/generation/attack_flow_builder.py` | `AttackFlowBuilder` — serializes `AttackScenario` objects to `.afb` Attack Flow files |
+| `threat_analysis/generation/opengraph_export.py` | BloodHound OpenGraph export of the GDAF graph and paths |
+| `threat_analysis/core/choke_points.py` | Choke points: greedy fixes and minimum node cut over the scenarios |
+| `threat_analysis/core/sparta_crosswalk.py`, `threat_analysis/config/sparta_crosswalk.yaml` | SPARTA view of the paths of a space system |
 | `config/context.yaml` | Default context file (edit to define your objectives and actors) |
 | `threatModel_Template/On-Prem_Enterprise_Network/context/enterprise_onprem_context.yaml` | Example context for on-premises enterprise networks |
 | `threat_analysis/external_data/enterprise-attack.json` | MITRE ATT&CK Enterprise dataset (loaded once, class-level cache) |

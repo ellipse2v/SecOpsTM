@@ -353,15 +353,14 @@ The web UI provides:
 **Severity scores** are computed from:
 - Base STRIDE score per category
 - CIA modifiers from server attributes
-- CVE match (+0.5), high-risk CWE (+0.3), network exposure (+0.7), D3FEND mitigation (−0.5)
+- CVE match (+0.5), high-risk CWE (+0.3), network exposure (+0.7), a mitigation in place (−0.5)
 - Custom severity multipliers (per-component, defined in `## Severity Multipliers`)
 
 **VOC badges** in the threat table indicate which risk signals fired:
 - `CVE` — a CVE matched this threat's CAPEC
 - `CWE⚠` — a high-risk CWE class detected
 - `NET` — component is network-exposed without full auth/encryption
-- `D3F` — D3FEND mitigations exist (reduces score)
-- `⛔D3F` — CVE is fixed (BOM/VEX state = `fixed`)
+- `CTRL` — a mitigation is in place (reduces score): its ATT&CK or D3FEND id is in `implemented_mitigations.txt`, or a CVE of the component is marked `fixed` in the BOM/VEX
 
 ---
 

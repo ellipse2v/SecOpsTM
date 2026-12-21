@@ -1,0 +1,117 @@
+# Expert threat model of ACSE-Eval scenario distributed-storage, converted by tooling.eval.acse_eval_import.
+# Paper: Munshi et al., arXiv 2505.11565, https://arxiv.org/abs/2505.11565
+# Dataset: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (CC BY-SA 4.0)
+case: distributed-storage
+source: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (arXiv 2505.11565), commit 9cd96f3d4c54, folder distributed-storage/threat-model.json
+model: threatModel_Template/ACSE_Eval/distributed-storage/model.md
+attack:
+- T1040
+- T1499
+- T1530
+- T1562
+- T1565
+- T1578
+cwe:
+- CWE-272
+- CWE-284
+- CWE-319
+- CWE-362
+- CWE-475
+- CWE-778
+owasp:
+- A01:2021
+- A02:2021
+- A04:2021
+- A05:2021
+- A09:2021
+threats:
+- id: THREAT-001
+  name: Unauthorized S3 Bucket Access via Misconfigured IAM Policies
+  components:
+  - S3 Primary Storage Bucket
+  - S3 Backup Storage Bucket
+  - Lambda Functions
+  - IAM Roles
+  stride:
+  - Elevation of Privilege
+  - Information Disclosure
+  attack:
+  - T1530
+  owasp:
+  - A01:2021
+  cwe:
+  - CWE-284
+- id: THREAT-002
+  name: Insecure API Communications Due to Missing TLS
+  components:
+  - API Gateway
+  - Client Communications
+  stride:
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1040
+  owasp:
+  - A02:2021
+  cwe:
+  - CWE-319
+- id: THREAT-003
+  name: Race Conditions in File Operations
+  components:
+  - File Upload/Download Handler Lambda
+  - S3 Buckets
+  - DynamoDB Metadata Store
+  stride:
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1565
+  owasp:
+  - A01:2021
+  cwe:
+  - CWE-362
+- id: THREAT-004
+  name: Insufficient Logging and Monitoring
+  components:
+  - S3 Buckets
+  - API Gateway
+  - Lambda Functions
+  stride:
+  - Repudiation
+  attack:
+  - T1530
+  - T1562.008
+  owasp:
+  - A09:2021
+  cwe:
+  - CWE-778
+- id: THREAT-005
+  name: Single Region Availability Risk
+  components:
+  - All System Components
+  stride:
+  - Denial of Service
+  attack:
+  - T1499
+  owasp:
+  - A04:2021
+  cwe:
+  - CWE-475
+- id: THREAT-006
+  name: Extraneous Component Security Risk
+  components:
+  - File Metadata Manager Lambda
+  - DynamoDB Metadata Store
+  stride:
+  - Elevation of Privilege
+  - Information Disclosure
+  attack:
+  - T1578
+  owasp:
+  - A05:2021
+  cwe:
+  - CWE-272
+import_notes:
+  nodes: 13
+  edges: 17
+  unparsed_statements: 0

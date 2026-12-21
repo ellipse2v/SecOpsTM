@@ -27,7 +27,43 @@ from threat_analysis.custom_threats import get_custom_threats
 from threat_analysis import data_loader
 from threat_analysis.mitigation_suggestions import MitigationStixMapper, get_framework_mitigation_suggestions
 from threat_analysis.core.mitre_static_maps import ATTACK_D3FEND_MAPPING
+from threat_analysis.core.d3fend_mapping import countermeasures_for as d3fend_countermeasures_for
 
+# D3FEND countermeasures listed per ATT&CK technique in reports (most specific
+# first, mixing Harden / Isolate / Detect / Evict).
+D3FEND_PER_TECHNIQUE = 6
+
+
+
+# ATT&CK tactics that can realise each STRIDE category. A technique fits when at least
+# one of its tactics is listed.
+_STRIDE_TACTICS: Dict[str, frozenset] = {
+    "Spoofing": frozenset({
+        "Credential Access", "Defense Evasion", "Initial Access", "Lateral Movement",
+        "Persistence", "Privilege Escalation", "Reconnaissance", "Resource Development",
+        "Collection", "Evasion", "Impair Process Control",
+    }),
+    "Tampering": frozenset({
+        "Initial Access", "Execution", "Persistence", "Privilege Escalation", "Defense Evasion",
+        "Credential Access", "Lateral Movement", "Collection", "Command And Control",
+        "Resource Development", "Impact",
+        "Evasion", "Impair Process Control", "Inhibit Response Function",
+    }),
+    "Repudiation": frozenset({"Defense Evasion", "Evasion"}),
+    "Information Disclosure": frozenset({
+        "Reconnaissance", "Discovery", "Collection", "Credential Access", "Exfiltration",
+        "Command And Control",
+    }),
+    "Denial of Service": frozenset({"Impact", "Inhibit Response Function", "Impair Process Control"}),
+    "Elevation of Privilege": frozenset({
+        "Initial Access", "Execution", "Persistence", "Privilege Escalation", "Defense Evasion",
+        "Credential Access", "Lateral Movement", "Collection", "Evasion",
+    }),
+}
+# ATT&CK for ICS tactics (Evasion, Impair Process Control, Inhibit Response Function) are
+# listed next to their Enterprise counterparts so ICS techniques of OT rules survive.
+# Impact also serves Tampering, but these two only ever describe a denial of service.
+_DOS_ONLY_TECHNIQUES = ("T1498", "T1499")
 
 
 class MitreMapping:
@@ -198,6 +234,69 @@ class MitreMapping:
         top = [c for score, c in scored[:max_results] if score > 0]
         return top if top else capec_list[:max_results]
 
+    @staticmethod
+    def _coherent_techniques(techniques: Dict[str, Dict[str, Any]], stride_category: str) -> Dict[str, Dict[str, Any]]:
+        """Keeps the techniques whose tactics fit the STRIDE category.
+
+        An id that exists is not an id that fits: the CAPEC to ATT&CK mapping put T1027
+        (obfuscation) on a Denial of Service and T1498 on an insider threat, and ID
+        validation cannot see that. An unknown category is left unfiltered.
+        """
+        allowed = _STRIDE_TACTICS.get(stride_category)
+        if allowed is None:
+            return techniques
+        return {
+            tech_id: tech for tech_id, tech in techniques.items()
+            if allowed.intersection(tech.get('tactics') or [])
+            and (stride_category == "Denial of Service" or not tech_id.startswith(_DOS_ONLY_TECHNIQUES))
+        }
+
+    def _d3fend_for_technique(self, tech_id: str, mitre_mitigations: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+        """D3FEND countermeasures for one ATT&CK technique.
+
+        Uses the technique-level D3FEND links (core/d3fend_mapping.py), ranked and
+        capped at D3FEND_PER_TECHNIQUE. Falls back to the coarser
+        ATT&CK-mitigation mapping when D3FEND has no link for the technique.
+
+        None for ATT&CK for ICS techniques: D3FEND links them only through generic digital
+        artifacts ("Web Session Access Mediation" for a jammed radio link), and no second
+        source confirms them. Their official ATT&CK for ICS mitigations are used instead.
+        """
+        if tech_id.startswith("T0"):
+            return []
+        result = []
+        for cm in d3fend_countermeasures_for(tech_id, limit=D3FEND_PER_TECHNIQUE):
+            details = self.d3fend_details.get(cm['id'], {})
+            result.append({
+                "id": cm['id'],
+                "name": cm['name'],
+                "tactic": cm['tactic'],
+                "description": details.get('description') or "",
+                "url_friendly_name": cm['url_friendly_name'],
+                "source": "d3fend-attack",
+            })
+        if result:
+            return result
+        for mitre_mitigation in mitre_mitigations:
+            mitigation_id = mitre_mitigation.get('id')
+            if mitigation_id:
+                result.extend(self._get_d3fend_mitigations_for_mitre_id(mitigation_id))
+        return result
+
+    def _technique_details(self, tech_id: str, from_mitre: str = 'yes') -> Dict[str, Any]:
+        """ATT&CK technique data with its MITRE, D3FEND and framework mitigations."""
+        technique_data = self.all_attack_techniques[tech_id].copy()
+        technique_data['fromMitre'] = from_mitre
+        technique_data['mitre_mitigations'] = self.technique_to_mitigation_map.get(tech_id, [])
+        technique_data['defend_mitigations'] = self._d3fend_for_technique(
+            tech_id, technique_data['mitre_mitigations']
+        )
+        framework_mitigations = get_framework_mitigation_suggestions([tech_id])
+        technique_data['owasp_mitigations'] = [m for m in framework_mitigations if m.get('framework') == 'OWASP ASVS']
+        technique_data['nist_mitigations'] = [m for m in framework_mitigations if m.get('framework') == 'NIST']
+        technique_data['cis_mitigations'] = [m for m in framework_mitigations if m.get('framework') == 'CIS']
+        return technique_data
+
     def map_threat_to_mitre(self, threat: Dict[str, Any]) -> Dict[str, List[Dict[str, Any]]]:
         """
         Maps a threat to MITRE ATT&CK techniques and CAPEC patterns.
@@ -208,7 +307,15 @@ class MitreMapping:
         stride_category = threat.get("stride_category", "")
 
         explicit_capec_ids = threat.get("capec_ids", [])
-        if not explicit_capec_ids:
+        explicit_attack_ids = threat.get("attack_ids") or []
+        if threat.get("attack_ids_reviewed") and not explicit_attack_ids:
+            # A reviewer found that no technique fits: guessing one through CAPEC adds noise.
+            return {"techniques": [], "capecs": []}
+        if explicit_attack_ids and not explicit_capec_ids:
+            # The threat names its techniques and no CAPEC: the word-overlap ranking below would
+            # only add unrelated patterns (GNSS spoofing got "Counterfeit Websites").
+            direct_capec_ids = []
+        elif not explicit_capec_ids:
             # No CAPEC IDs provided — derive from STRIDE category, narrowed to the patterns
             # relevant to this specific threat (see _rank_capecs_by_relevance).
             capec_list = self._rank_capecs_by_relevance(
@@ -239,30 +346,25 @@ class MitreMapping:
                 # now shared across all MitreMapping instances (see data_loader.py).
                 found_capecs[capec_id] = {**found_capecs[capec_id], 'source': 'manual'}
 
+            if explicit_attack_ids:
+                continue  # the rule names its techniques; CAPECs are kept for CVE matching
             for tech_info in techniques_from_capec:
                 tech_id = tech_info.get('id')
                 if tech_id and tech_id in self.all_attack_techniques and tech_id not in found_techniques:
-                    technique_data = self.all_attack_techniques[tech_id].copy()
-                    technique_data['fromMitre'] = tech_info.get('fromMitre', 'yes')
-                    
-                    technique_data['mitre_mitigations'] = self.technique_to_mitigation_map.get(tech_id, [])
-                    d3fend_list = []
-                    for mitre_mitigation in technique_data['mitre_mitigations']:
-                        mitigation_id = mitre_mitigation.get('id')
-                        if mitigation_id:
-                            d3fend_list.extend(self._get_d3fend_mitigations_for_mitre_id(mitigation_id))
-                    technique_data['defend_mitigations'] = d3fend_list
+                    found_techniques[tech_id] = self._technique_details(tech_id, tech_info.get('fromMitre', 'yes'))
 
-                    framework_mitigations = get_framework_mitigation_suggestions([tech_id])
-                    technique_data['owasp_mitigations'] = [m for m in framework_mitigations if m.get('framework') == 'OWASP ASVS']
-                    technique_data['nist_mitigations'] = [m for m in framework_mitigations if m.get('framework') == 'NIST']
-                    technique_data['cis_mitigations'] = [m for m in framework_mitigations if m.get('framework') == 'CIS']
+        # Explicit ATT&CK IDs (THREAT_RULES attack_ids) win over the CAPEC word-overlap path,
+        # which put T1195 Supply Chain Compromise on SQL injection.
+        for tech_id in explicit_attack_ids:
+            if tech_id in self.all_attack_techniques and tech_id not in found_techniques:
+                found_techniques[tech_id] = self._technique_details(tech_id)
 
-                    found_techniques[tech_id] = technique_data
-        
+        found_techniques = self._coherent_techniques(found_techniques, stride_category)
+
         # Fallback: if explicit CAPEC IDs were provided but none mapped to ATT&CK techniques,
         # fall back to the stride_category lookup so reports are never empty.
-        if explicit_capec_ids and not found_techniques and stride_category:
+        # Not when the threat names its techniques: none is better than unrelated ones.
+        if explicit_capec_ids and not explicit_attack_ids and not found_techniques and stride_category:
             capec_list = self._rank_capecs_by_relevance(
                 threat.get("description", ""), self.stride_to_capec.get(stride_category, [])
             )
@@ -273,19 +375,8 @@ class MitreMapping:
                 for tech_info in self.capec_to_mitre_map.get(cid, []):
                     tech_id = tech_info.get('id')
                     if tech_id and tech_id in self.all_attack_techniques and tech_id not in found_techniques:
-                        technique_data = self.all_attack_techniques[tech_id].copy()
-                        technique_data['fromMitre'] = tech_info.get('fromMitre', 'yes')
-                        technique_data['mitre_mitigations'] = self.technique_to_mitigation_map.get(tech_id, [])
-                        d3fend_list = []
-                        for mm in technique_data['mitre_mitigations']:
-                            if mm.get('id'):
-                                d3fend_list.extend(self._get_d3fend_mitigations_for_mitre_id(mm['id']))
-                        technique_data['defend_mitigations'] = d3fend_list
-                        framework_mitigations = get_framework_mitigation_suggestions([tech_id])
-                        technique_data['owasp_mitigations'] = [m for m in framework_mitigations if m.get('framework') == 'OWASP ASVS']
-                        technique_data['nist_mitigations'] = [m for m in framework_mitigations if m.get('framework') == 'NIST']
-                        technique_data['cis_mitigations'] = [m for m in framework_mitigations if m.get('framework') == 'CIS']
-                        found_techniques[tech_id] = technique_data
+                        found_techniques[tech_id] = self._technique_details(tech_id, tech_info.get('fromMitre', 'yes'))
+            found_techniques = self._coherent_techniques(found_techniques, stride_category)
 
         return {
             "techniques": list(found_techniques.values()),
@@ -312,7 +403,8 @@ class MitreMapping:
             threat_dict = {
                 "description": threat_description,
                 "stride_category": stride_category,
-                "capec_ids": getattr(threat, 'capec_ids', [])
+                "capec_ids": getattr(threat, 'capec_ids', []),
+                "attack_ids": getattr(threat, 'attack_ids', []),
             }
             mapping_results = self.map_threat_to_mitre(threat_dict)
 

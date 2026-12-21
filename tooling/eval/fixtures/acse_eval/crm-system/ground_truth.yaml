@@ -1,0 +1,156 @@
+# Expert threat model of ACSE-Eval scenario crm-system, converted by tooling.eval.acse_eval_import.
+# Paper: Munshi et al., arXiv 2505.11565, https://arxiv.org/abs/2505.11565
+# Dataset: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (CC BY-SA 4.0)
+case: crm-system
+source: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (arXiv 2505.11565), commit 9cd96f3d4c54, folder crm-system/threat-model.json
+model: threatModel_Template/ACSE_Eval/crm-system/model.md
+attack:
+- T1040
+- T1071
+- T1078
+- T1499
+- T1530
+- T1550
+- T1552
+- T1562
+cwe:
+- CWE-284
+- CWE-295
+- CWE-306
+- CWE-350
+- CWE-639
+- CWE-670
+- CWE-770
+- CWE-778
+owasp:
+- A01:2021
+- A02:2021
+- A04:2021
+- A05:2021
+- A09:2021
+threats:
+- id: THREAT-001
+  name: Unauthorized Access to Admin Interface
+  components:
+  - Cognito User Pools
+  - API Gateway
+  - Lambda Functions
+  - ECS Containers
+  stride:
+  - Elevation of Privilege
+  - Spoofing
+  attack:
+  - T1078
+  - T1550
+  owasp:
+  - A01:2021
+  cwe:
+  - CWE-284
+- id: THREAT-002
+  name: API Rate Limiting Bypass
+  components:
+  - API Gateway
+  - Lambda Functions
+  - ECS Containers
+  - RDS Instance
+  - DynamoDB Table
+  stride:
+  - Denial of Service
+  attack:
+  - T1499
+  owasp:
+  - A04:2021
+  cwe:
+  - CWE-770
+- id: THREAT-003
+  name: Container Scaling Security Issues
+  components:
+  - ECS Containers
+  - Application Load Balancer
+  stride:
+  - Denial of Service
+  - Information Disclosure
+  attack:
+  - T1499.004
+  owasp:
+  - A05:2021
+  cwe:
+  - CWE-670
+- id: THREAT-004
+  name: Analytics Pipeline Data Access Control Issues
+  components:
+  - Kinesis Data Streams
+  - Glue ETL
+  - Redshift
+  - QuickSight
+  stride:
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1530
+  owasp:
+  - A01:2021
+  - A02:2021
+  cwe:
+  - CWE-306
+- id: THREAT-005
+  name: TLS Configuration Vulnerabilities
+  components:
+  - CloudFront
+  - API Gateway
+  - Application Load Balancer
+  stride:
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1040
+  owasp:
+  - A02:2021
+  cwe:
+  - CWE-295
+- id: THREAT-006
+  name: DNS-Level Attacks
+  components:
+  - CloudFront
+  - API Gateway
+  stride:
+  - Spoofing
+  - Tampering
+  attack:
+  - T1071.004
+  owasp:
+  - A05:2021
+  cwe:
+  - CWE-350
+- id: THREAT-007
+  name: Insecure Direct Object References in API
+  components:
+  - API Gateway
+  - Lambda Functions
+  - DynamoDB Table
+  - RDS Instance
+  stride:
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1552
+  owasp:
+  - A01:2021
+  cwe:
+  - CWE-639
+- id: THREAT-008
+  name: Insufficient Logging and Monitoring
+  components:
+  - All Components
+  stride:
+  - Repudiation
+  attack:
+  - T1562
+  owasp:
+  - A09:2021
+  cwe:
+  - CWE-778
+import_notes:
+  nodes: 15
+  edges: 19
+  unparsed_statements: 0

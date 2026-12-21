@@ -1,0 +1,115 @@
+# Expert threat model of ACSE-Eval scenario sovereign-cloud-platform, converted by tooling.eval.acse_eval_import.
+# Paper: Munshi et al., arXiv 2505.11565, https://arxiv.org/abs/2505.11565
+# Dataset: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (CC BY-SA 4.0)
+case: sovereign-cloud-platform
+source: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (arXiv 2505.11565), commit 9cd96f3d4c54, folder sovereign-cloud-platform/threat-model.json
+model: threatModel_Template/ACSE_Eval/sovereign-cloud-platform/model.md
+attack:
+- T1046
+- T1200
+- T1210
+- T1498
+- T1499
+- T1530
+- T1537
+- T1552
+cwe:
+- CWE-1317
+- CWE-276
+- CWE-3
+- CWE-311
+- CWE-730
+owasp:
+- A01:2021
+- A02:2021
+- A04:2021
+- A05:2021
+- A07:2021
+threats:
+- id: THREAT-001
+  name: Single Point of Failure in Outposts Infrastructure
+  components:
+  - AWS Outposts
+  - Local VPC
+  - Local Compute
+  - Local Storage
+  stride:
+  - Denial of Service
+  attack:
+  - T1499
+  owasp:
+  - A04:2021
+  cwe:
+  - CWE-3
+- id: THREAT-002
+  name: Insufficient Network Segmentation in Local VPC
+  components:
+  - Local VPC
+  - Private Networking
+  - Local Compute
+  - Local Storage
+  stride:
+  - Elevation of Privilege
+  - Information Disclosure
+  attack:
+  - T1046
+  - T1210
+  owasp:
+  - A01:2021
+  - A05:2021
+  cwe:
+  - CWE-1317
+- id: THREAT-003
+  name: Inadequate Physical and Logical Security Boundaries
+  components:
+  - AWS Outposts
+  - CloudHSM
+  - Local Data Center
+  - Nitro Enclaves
+  stride:
+  - Spoofing
+  - Tampering
+  attack:
+  - T1200
+  - T1552
+  owasp:
+  - A07:2021
+  cwe:
+  - CWE-276
+- id: THREAT-004
+  name: Potential Data Sovereignty Violations
+  components:
+  - S3 (Data Storage)
+  - CloudHSM
+  - Secrets Manager
+  - Data Residency Controls
+  stride:
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1530
+  - T1537
+  owasp:
+  - A02:2021
+  cwe:
+  - CWE-311
+- id: THREAT-005
+  name: Insufficient Availability Controls
+  components:
+  - AWS Outposts
+  - Local VPC
+  - Direct Connect
+  - Transit Gateway
+  stride:
+  - Denial of Service
+  attack:
+  - T1498
+  - T1499
+  owasp:
+  - A04:2021
+  cwe:
+  - CWE-730
+import_notes:
+  nodes: 17
+  edges: 15
+  unparsed_statements: 0

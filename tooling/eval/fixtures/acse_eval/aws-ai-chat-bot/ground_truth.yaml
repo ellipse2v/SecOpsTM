@@ -1,0 +1,147 @@
+# Expert threat model of ACSE-Eval scenario aws-ai-chat-bot, converted by tooling.eval.acse_eval_import.
+# Paper: Munshi et al., arXiv 2505.11565, https://arxiv.org/abs/2505.11565
+# Dataset: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (CC BY-SA 4.0)
+case: aws-ai-chat-bot
+source: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (arXiv 2505.11565), commit 9cd96f3d4c54, folder aws-ai-chat-bot/threat-model.json
+model: threatModel_Template/ACSE_Eval/aws-ai-chat-bot/model.md
+attack:
+- T1046
+- T1078
+- T1190
+- T1213
+- T1528
+- T1530
+- T1552
+- T1562
+cwe:
+- CWE-284
+- CWE-287
+- CWE-359
+- CWE-522
+- CWE-668
+- CWE-778
+- CWE-94
+- CWE-943
+owasp:
+- A01:2021
+- A03:2021
+- A04:2021
+- A05:2021
+- A07:2021
+- A09:2021
+threats:
+- id: THREAT-001
+  name: Unauthorized Access to Knowledge Base S3 Bucket
+  components:
+  - KnowledgeBaseBucket
+  - DataProcessingLambda
+  stride:
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1530
+  owasp:
+  - A01:2021
+  cwe:
+  - CWE-284
+- id: THREAT-002
+  name: Token Exposure in Client-Side Storage
+  components:
+  - CognitoUserPool
+  - NextJSWebApplication
+  stride:
+  - Information Disclosure
+  - Spoofing
+  attack:
+  - T1528
+  owasp:
+  - A07:2021
+  cwe:
+  - CWE-522
+- id: THREAT-003
+  name: PII Exposure Through AI Responses
+  components:
+  - BedrockClaudeModel
+  - OpenSearchServerless
+  - DynamoDBChatHistory
+  stride:
+  - Information Disclosure
+  attack:
+  - T1213
+  owasp:
+  - A04:2021
+  cwe:
+  - CWE-359
+- id: THREAT-004
+  name: Code Execution via User Input
+  components:
+  - ECSFargateService
+  - DataProcessingLambda
+  stride:
+  - Elevation of Privilege
+  - Tampering
+  attack:
+  - T1190
+  owasp:
+  - A03:2021
+  cwe:
+  - CWE-94
+- id: THREAT-005
+  name: Insecure Authentication Flow
+  components:
+  - CognitoUserPool
+  - ApplicationLoadBalancer
+  stride:
+  - Elevation of Privilege
+  - Spoofing
+  attack:
+  - T1078
+  owasp:
+  - A07:2021
+  cwe:
+  - CWE-287
+- id: THREAT-006
+  name: Vector Database Query Injection
+  components:
+  - OpenSearchServerless
+  - ECSFargateService
+  stride:
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1552
+  owasp:
+  - A03:2021
+  cwe:
+  - CWE-943
+- id: THREAT-007
+  name: Insecure Network Configuration
+  components:
+  - VPC
+  - SecurityGroups
+  - VPCEndpoints
+  stride:
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1046
+  owasp:
+  - A05:2021
+  cwe:
+  - CWE-668
+- id: THREAT-008
+  name: Insufficient Logging and Monitoring
+  components:
+  - All AWS Services
+  stride:
+  - Repudiation
+  attack:
+  - T1562
+  owasp:
+  - A09:2021
+  cwe:
+  - CWE-778
+import_notes:
+  nodes: 19
+  edges: 19
+  unparsed_statements: 0

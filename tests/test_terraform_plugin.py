@@ -411,6 +411,26 @@ class TestGenerateThreatModelComponents:
             iac_data = plugin.parse_iac_config(str(p))
             return plugin.generate_threat_model_components(iac_data)
 
+    def test_generated_model_passes_validation(self):
+        # The subnet used to stay unassigned (servers only matched vpc_id) and was
+        # rejected as "Boundary 'Public' is defined but not used" once nested
+        # boundaries were parsed: `--terraform-path` exited 1 on its own output.
+        from unittest.mock import MagicMock
+        from threat_analysis.core.cve_service import CVEService
+        from threat_analysis.core.model_factory import create_threat_model
+
+        tf = SIMPLE_TF + LAMBDA_TF + DB_TF + ACTOR_TF + (
+            'resource "aws_subnet" "unused" {\n  vpc_id = "aws_vpc.main.id"\n}\n'
+        )
+        md = self._parse_and_generate(tf)
+        assert 'boundary="Public"' in md       # instance placed in its subnet
+        assert "**Unused**" not in md          # empty subnet dropped
+        model = create_threat_model(
+            markdown_content=md, model_name="tf", model_description="",
+            cve_service=MagicMock(spec=CVEService), validate=True,
+        )
+        assert model is not None
+
     def test_servers_section(self):
         md = self._parse_and_generate(SIMPLE_TF + LAMBDA_TF)
         assert "## Servers" in md
@@ -467,10 +487,67 @@ resource "aws_subnet" "pub" {
   vpc_id     = "aws_vpc.main.id"
   cidr_block = "10.0.1.0/24"
 }
+resource "aws_instance" "web" {
+  ami       = "ami-123"
+  subnet_id = aws_subnet.pub.id
+}
 """
         md = self._parse_and_generate(tf)
         assert "## Boundaries" in md
-        assert "Pub" in md
+        assert "  - **Pub**" in md
+        assert 'boundary="Pub"' in md
+
+    def test_server_placed_in_most_specific_boundary(self):
+        """subnet_id / vpc_security_group_ids place the server; aws_db_instance is a database."""
+        tf = """
+resource "aws_vpc" "main" {
+  cidr_block = "10.0.0.0/16"
+}
+resource "aws_subnet" "app" {
+  vpc_id     = aws_vpc.main.id
+  cidr_block = "10.0.1.0/24"
+}
+resource "aws_security_group" "db" {
+  vpc_id = aws_vpc.main.id
+}
+resource "aws_instance" "web" {
+  ami       = "ami-123"
+  subnet_id = aws_subnet.app.id
+}
+resource "aws_db_instance" "pg" {
+  engine                 = "postgres"
+  vpc_security_group_ids = [aws_security_group.db.id]
+}
+"""
+        md = self._parse_and_generate(tf)
+        assert '**Web**: type=server, boundary="App"' in md
+        assert '**Pg**: type=database, boundary="Db"' in md
+
+    def test_unused_boundaries_omitted_and_model_valid(self):
+        """A subnet or security group nothing is placed in must not make the generated model invalid."""
+        from threat_analysis.core.model_factory import create_threat_model
+        from threat_analysis.core.model_validator import ModelValidator
+        tf = """
+resource "aws_vpc" "main" {
+  cidr_block = "10.0.0.0/16"
+}
+resource "aws_subnet" "unused" {
+  vpc_id     = aws_vpc.main.id
+  cidr_block = "10.0.9.0/24"
+}
+resource "aws_security_group" "unused_sg" {
+  vpc_id = aws_vpc.main.id
+}
+resource "aws_instance" "web" {
+  ami    = "ami-123"
+  vpc_id = aws_vpc.main.id
+}
+"""
+        md = self._parse_and_generate(tf)
+        assert "Unused" not in md
+        tm = create_threat_model(markdown_content=md, model_name="tf", model_description="",
+                                 cve_service=None, validate=False)
+        assert ModelValidator(tm).validate() == []
 
     def test_no_top_level_boundary_only_nested(self):
         tf = """
@@ -1148,3 +1225,80 @@ class TestBomGeneration:
         # Filename should be lowercase with underscores
         assert bom_files[0].name == bom_files[0].name.lower()
         assert " " not in bom_files[0].name
+
+
+# ---------------------------------------------------------------------------
+# Fixes made for `secopstm import terraform`
+# ---------------------------------------------------------------------------
+
+class TestImportFixes:
+    def _md(self, resources, **kw):
+        return TerraformPlugin().generate_threat_model_components({"resources": resources}, **kw)
+
+    def test_tfstate_booleans_are_detected(self, tmp_path):
+        # str(True) == "True" used to miss associate_public_ip_address = true.
+        p = tmp_path / "terraform.tfstate"
+        p.write_text(json.dumps({"version": 4, "resources": [{
+            "mode": "managed", "type": "aws_instance", "name": "web",
+            "instances": [{"attributes": {"associate_public_ip_address": True}}]}]}))
+        md = self._md(_parse_tfstate(p))
+        assert "internet_facing=true" in md
+
+    def test_lambda_environment_variables_carry_credentials(self):
+        attrs = {"environment": json.dumps([{"variables": {"DB_PASSWORD": "x"}}])}
+        assert _infer_credentials_stored(attrs) is True
+        assert _infer_credentials_stored({"environment": json.dumps([{"variables": {"LOG": "1"}}])}) is False
+
+    def test_types_are_registry_types(self):
+        md = self._md([
+            {"resource_type": "aws_lambda_function", "name": "fn", "attributes": {}},
+            {"resource_type": "aws_s3_bucket", "name": "b", "attributes": {}},
+            {"resource_type": "aws_lb", "name": "lb", "attributes": {}},
+            {"resource_type": "aws_eks_cluster", "name": "k", "attributes": {}},
+            {"resource_type": "aws_sqs_queue", "name": "q", "attributes": {}},
+            {"resource_type": "azurerm_redis_cache", "name": "c", "attributes": {}},
+        ])
+        for expected in ("type=faas", "machine=serverless", "type=object-storage",
+                         "type=load-balancer", "type=kubernetes-cluster",
+                         "type=message-broker", "type=cache"):
+            assert expected in md
+
+    def test_name_collisions_get_the_resource_kind(self):
+        md = self._md([
+            {"resource_type": "aws_vpc", "name": "main", "attributes": {}},
+            {"resource_type": "aws_instance", "name": "main", "attributes": {"vpc_id": "aws_vpc.main"}},
+            {"resource_type": "aws_db_instance", "name": "main", "attributes": {}},
+            {"resource_type": "aws_rds_cluster", "name": "main", "attributes": {}},
+        ])
+        assert "- **Main**:" in md
+        assert "- **Main Instance**:" in md
+        assert "- **Main Db Instance**:" in md
+
+    def test_unique_name_numbering(self):
+        from threat_analysis.iac_plugins.terraform_plugin import _unique_name
+        used = set()
+        assert _unique_name("Web", "aws_instance", used) == "Web"
+        assert _unique_name("Web", "aws_instance", used) == "Web Instance"
+        assert _unique_name("Web", "aws_instance", used) == "Web Instance 2"
+
+    def test_internet_facing_servers_get_an_external_flow(self):
+        md = self._md([
+            {"resource_type": "aws_iam_role", "name": "ops", "attributes": {}},
+            {"resource_type": "aws_instance", "name": "web",
+             "attributes": {"associate_public_ip_address": "true"}},
+        ])
+        assert "- **External User**:" in md
+        assert '- **External User To Web**: from="External User", to="Web"' in md
+
+    def test_dataflow_data_is_declared(self):
+        md = self._md([
+            {"resource_type": "aws_instance", "name": "web",
+             "attributes": {"associate_public_ip_address": "true"}},
+        ])
+        assert "## Data\n- **ApplicationData**:" in md
+
+    def test_iac_address_only_on_request(self):
+        res = [{"resource_type": "aws_instance", "name": "web", "address": "module.a.aws_instance.web",
+                "attributes": {}}]
+        assert "iac=" not in self._md(res)
+        assert 'iac="module.a.aws_instance.web"' in self._md(res, include_iac_address=True)

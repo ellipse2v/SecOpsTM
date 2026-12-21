@@ -1,0 +1,106 @@
+# Expert threat model of ACSE-Eval scenario multi-region-eks, converted by tooling.eval.acse_eval_import.
+# Paper: Munshi et al., arXiv 2505.11565, https://arxiv.org/abs/2505.11565
+# Dataset: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (CC BY-SA 4.0)
+case: multi-region-eks
+source: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (arXiv 2505.11565), commit 9cd96f3d4c54, folder multi-region-eks/threat-model.json
+model: threatModel_Template/ACSE_Eval/multi-region-eks/model.md
+attack:
+- T1078
+- T1492
+- T1498
+- T1499
+- T1548
+- T1565
+- T1611
+cwe:
+- CWE-269
+- CWE-311
+- CWE-362
+- CWE-400
+- CWE-653
+owasp:
+- A01:2021
+- A04:2021
+- A05:2021
+threats:
+- id: THREAT-001
+  name: API Gateway DDoS Attack
+  components:
+  - API Gateway
+  - WAF
+  - Public APIs
+  stride:
+  - Denial of Service
+  attack:
+  - T1498
+  - T1499
+  owasp:
+  - A04:2021
+  cwe:
+  - CWE-400
+- id: THREAT-002
+  name: IAM Role Privilege Escalation
+  components:
+  - IAM Auth
+  - EKS Cluster
+  - Node Groups
+  - DynamoDB Tables
+  stride:
+  - Elevation of Privilege
+  - Spoofing
+  attack:
+  - T1078
+  - T1548
+  owasp:
+  - A01:2021
+  cwe:
+  - CWE-269
+- id: THREAT-003
+  name: Cross-Region Data Replication Attack
+  components:
+  - DynamoDB Tables
+  - State Store
+  - Cross-Region Communication
+  stride:
+  - Denial of Service
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1492
+  owasp:
+  - A05:2021
+  cwe:
+  - CWE-311
+- id: THREAT-004
+  name: EFS Storage Race Condition
+  components:
+  - EFS FileSystem
+  - EKS Worker Nodes
+  - Persistent Storage
+  stride:
+  - Tampering
+  attack:
+  - T1565
+  owasp:
+  - A01:2021
+  cwe:
+  - CWE-362
+- id: THREAT-005
+  name: Container Escape in EKS
+  components:
+  - EKS Cluster
+  - Worker Nodes
+  - Container Runtime
+  stride:
+  - Elevation of Privilege
+  - Tampering
+  attack:
+  - T1611
+  owasp:
+  - A05:2021
+  cwe:
+  - CWE-653
+import_notes:
+  nodes: 18
+  edges: 26
+  unparsed_statements: 0

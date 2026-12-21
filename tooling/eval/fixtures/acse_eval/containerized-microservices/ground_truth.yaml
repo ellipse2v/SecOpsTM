@@ -1,0 +1,148 @@
+# Expert threat model of ACSE-Eval scenario containerized-microservices, converted by tooling.eval.acse_eval_import.
+# Paper: Munshi et al., arXiv 2505.11565, https://arxiv.org/abs/2505.11565
+# Dataset: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (CC BY-SA 4.0)
+case: containerized-microservices
+source: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (arXiv 2505.11565), commit 9cd96f3d4c54, folder containerized-microservices/threat-model.json
+model: threatModel_Template/ACSE_Eval/containerized-microservices/model.md
+attack:
+- T1046
+- T1078
+- T1499
+- T1525
+- T1552
+- T1557
+- T1562
+cwe:
+- CWE-1008
+- CWE-1104
+- CWE-223
+- CWE-266
+- CWE-319
+- CWE-404
+- CWE-522
+owasp:
+- A01:2021
+- A02:2021
+- A04:2021
+- A05:2021
+- A06:2021
+- A07:2021
+- A09:2021
+threats:
+- id: THREAT-001
+  name: Container Image Vulnerabilities
+  components:
+  - ECR
+  - ECS
+  - api-service
+  - auth-service
+  - data-service
+  stride:
+  - Elevation of Privilege
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1525
+  owasp:
+  - A06:2021
+  cwe:
+  - CWE-1104
+- id: THREAT-002
+  name: Insecure Container Identity Management
+  components:
+  - ECS
+  - IAM
+  - api-service
+  - auth-service
+  - data-service
+  stride:
+  - Elevation of Privilege
+  - Spoofing
+  attack:
+  - T1078.004
+  owasp:
+  - A01:2021
+  cwe:
+  - CWE-266
+- id: THREAT-003
+  name: Insecure Internal Communication
+  components:
+  - ALB
+  - api-service
+  - auth-service
+  - data-service
+  stride:
+  - Information Disclosure
+  - Spoofing
+  - Tampering
+  attack:
+  - T1557
+  owasp:
+  - A02:2021
+  cwe:
+  - CWE-319
+- id: THREAT-004
+  name: Limited Service Scalability
+  components:
+  - ECS
+  - api-service
+  - auth-service
+  - data-service
+  stride:
+  - Denial of Service
+  attack:
+  - T1499
+  owasp:
+  - A04:2021
+  cwe:
+  - CWE-404
+- id: THREAT-005
+  name: Insufficient Secrets Management
+  components:
+  - Secrets Manager
+  - RDS
+  - api-service
+  - auth-service
+  - data-service
+  stride:
+  - Elevation of Privilege
+  - Information Disclosure
+  attack:
+  - T1552.005
+  owasp:
+  - A07:2021
+  cwe:
+  - CWE-522
+- id: THREAT-006
+  name: Inadequate Network Segmentation
+  components:
+  - VPC
+  - Security Groups
+  - NACLs
+  stride:
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1046
+  owasp:
+  - A05:2021
+  cwe:
+  - CWE-1008
+- id: THREAT-007
+  name: Insufficient Monitoring and Detection
+  components:
+  - CloudWatch
+  - X-Ray
+  - All Services
+  stride:
+  - Repudiation
+  attack:
+  - T1562
+  owasp:
+  - A09:2021
+  cwe:
+  - CWE-223
+import_notes:
+  nodes: 21
+  edges: 32
+  unparsed_statements: 0

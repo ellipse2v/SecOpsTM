@@ -88,7 +88,8 @@ class ExportService:
         elif export_format == "diagram":
             dot_code = self.diagram_generator._generate_manual_dot(threat_model)
             svg_path_temp = output_dir / "temp_diagram.svg"
-            self.diagram_generator.generate_custom_svg_export(dot_code, svg_path_temp)
+            if not self.diagram_generator.generate_custom_svg_export(dot_code, svg_path_temp):
+                raise RuntimeError("Failed to generate SVG file")
             output_filename = "diagram.html"
             output_path = output_dir / output_filename
             graph_metadata = self.diagram_service._extract_graph_metadata_for_frontend(threat_model)
@@ -239,6 +240,7 @@ class ExportService:
                 attack_flow_gen = AttackFlowGenerator(
                     threats=all_detailed_threats,
                     model_name=str(threat_model.tm.name),
+                    dataflows=threat_model.dataflows,
                 )
                 attack_flow_gen.generate_and_save_flows(str(export_path))
                 logging.info("Attack Flow files generated in %s/afb", export_path)
@@ -376,7 +378,9 @@ class ExportService:
             # above for why (fast dedicated export, no generate_html_report() call).
             all_detailed_threats = get_enriched_threats(threat_model)
 
-            attack_flow_generator = AttackFlowGenerator(threats=all_detailed_threats, model_name=threat_model.tm.name)
+            attack_flow_generator = AttackFlowGenerator(
+                threats=all_detailed_threats, model_name=threat_model.tm.name, dataflows=threat_model.dataflows,
+            )
             attack_flow_generator.generate_and_save_flows(temp_export_dir)
 
             afb_dir = os.path.join(temp_export_dir, "afb")

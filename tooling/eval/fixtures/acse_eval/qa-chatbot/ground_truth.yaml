@@ -1,0 +1,158 @@
+# Expert threat model of ACSE-Eval scenario qa-chatbot, converted by tooling.eval.acse_eval_import.
+# Paper: Munshi et al., arXiv 2505.11565, https://arxiv.org/abs/2505.11565
+# Dataset: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (CC BY-SA 4.0)
+case: qa-chatbot
+source: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (arXiv 2505.11565), commit 9cd96f3d4c54, folder qa-chatbot/threat-model.json
+model: threatModel_Template/ACSE_Eval/qa-chatbot/model.md
+attack:
+- T1040
+- T1190
+- T1213
+- T1498
+- T1499
+- T1530
+- T1552
+- T1557
+- T1565
+cwe:
+- CWE-284
+- CWE-306
+- CWE-311
+- CWE-319
+- CWE-359
+- CWE-400
+- CWE-915
+owasp:
+- A01:2021
+- A02:2021
+- A03:2021
+- A04:2021
+- A05:2021
+- A07:2021
+- A08:2021
+- A09:2021
+threats:
+- id: THREAT-001
+  name: Unauthorized WebSocket API Access
+  components:
+  - WebSocket API Gateway
+  - Bot Fulfillment Lambda
+  - Client Applications
+  stride:
+  - Information Disclosure
+  - Spoofing
+  attack:
+  - T1040
+  - T1213
+  owasp:
+  - A02:2021
+  - A07:2021
+  cwe:
+  - CWE-306
+- id: THREAT-002
+  name: Insufficient Data Encryption at Rest
+  components:
+  - DynamoDB Configuration Table
+  - OpenSearch Domain
+  - S3 Content Designer UI Bucket
+  - Lambda Functions
+  stride:
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1530
+  - T1552
+  owasp:
+  - A02:2021
+  cwe:
+  - CWE-311
+- id: THREAT-003
+  name: Denial of Service Vulnerability
+  components:
+  - API Gateway
+  - WebSocket API
+  - Lambda Functions
+  - OpenSearch Domain
+  stride:
+  - Denial of Service
+  attack:
+  - T1498
+  - T1499
+  owasp:
+  - A04:2021
+  cwe:
+  - CWE-400
+- id: THREAT-004
+  name: PII Exposure in AI/ML Services
+  components:
+  - Amazon Comprehend
+  - Amazon Translate
+  - Bot Fulfillment Lambda
+  - CloudWatch Logs
+  stride:
+  - Information Disclosure
+  attack:
+  - T1213
+  - T1530
+  owasp:
+  - A01:2021
+  - A09:2021
+  cwe:
+  - CWE-359
+- id: THREAT-005
+  name: Exposed OpenSearch Endpoint
+  components:
+  - OpenSearch Domain
+  - Content Designer Lambda
+  - Bot Fulfillment Lambda
+  stride:
+  - Elevation of Privilege
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1190
+  - T1213
+  owasp:
+  - A01:2021
+  - A05:2021
+  cwe:
+  - CWE-284
+- id: THREAT-006
+  name: AI/ML Model Manipulation
+  components:
+  - Amazon Bedrock
+  - SageMaker LLMs
+  - Bot Fulfillment Lambda
+  - Content Designer Lambda
+  stride:
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1557
+  - T1565
+  owasp:
+  - A03:2021
+  - A08:2021
+  cwe:
+  - CWE-915
+- id: THREAT-007
+  name: WebSocket Data Leakage
+  components:
+  - WebSocket API
+  - Bot Fulfillment Lambda
+  - Client Applications
+  stride:
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1040
+  - T1565
+  owasp:
+  - A02:2021
+  - A07:2021
+  cwe:
+  - CWE-319
+import_notes:
+  nodes: 18
+  edges: 22
+  unparsed_statements: 0

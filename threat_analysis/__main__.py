@@ -30,6 +30,8 @@ import importlib.util
 import inspect
 import traceback
 
+import yaml
+
 from threat_analysis import config # Re-add config import
 from threat_analysis.utils import (
     resolve_path, _validate_path_within_project, compare_threat_reports,
@@ -45,6 +47,10 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
+
+_DEFAULT_AI_CONFIG = "config/ai_config.yaml"
+# 1 is a failed analysis or a failed gate: a CI job must be able to tell them apart.
+EXIT_AI_FAILED = 3
 
 _VECTOR_STORE_RELEASE_URL = (
     "https://github.com/ellipse2v/SecOpsTM/releases/download/"
@@ -181,8 +187,16 @@ def download_data(args=None, package_dir=None):
                 print(f"Aborting: unsafe entry in tarball: {exc}")
                 sys.exit(1)
 
-        extracted_dir = tmp_dir / "external_data"
-        if not extracted_dir.exists():
+        # The release archive holds external_data/ at its root. Archives built
+        # before the workflow used `tar -C threat_analysis` nest it one level
+        # deeper, under threat_analysis/external_data/: accept both.
+        extracted_dir = next(
+            (d for d in (tmp_dir / "external_data",
+                         tmp_dir / "threat_analysis" / "external_data")
+             if d.is_dir()),
+            None,
+        )
+        if extracted_dir is None:
             print("Error: tarball did not contain an external_data/ directory.")
             sys.exit(1)
 
@@ -551,7 +565,8 @@ def generate_and_save_attack_flow(threat_model: 'ThreatModel', output_dir: Path,
 
         flow_generator = AttackFlowGenerator(
             threats=raw_threats,
-            model_name=model_name
+            model_name=model_name,
+            dataflows=threat_model.dataflows,
         )
         flow_generator.generate_and_save_flows(output_dir)
         logging.info(f"✅ Attack Flow generation process completed for {model_name}.")
@@ -623,6 +638,9 @@ class CustomArgumentParser:
                 "  secopstm --server                        # launch web editor\n"
                 "  secopstm --diff old.json new.json        # compare two reports\n"
                 "  secopstm validate --model-dir .          # validate DSL syntax and references\n"
+                "  secopstm import terraform plan.json -o model.md  # model from Terraform\n"
+                "  secopstm drift --model model.md --terraform plan.json  # model vs Terraform\n"
+                "  secopstm mcp                             # MCP server (stdio) for AI coding agents\n"
             ),
             formatter_class=argparse.RawTextHelpFormatter,
         )
@@ -660,6 +678,23 @@ class CustomArgumentParser:
             dest="no_ai",
             help="Rule engine only: skip every LLM and RAG call for this run, even if\n"
                  "ai_config.yaml enables a provider (implies --no-rag).",
+        )
+        common.add_argument(
+            "--ai-profile",
+            choices=["quality", "perf"],
+            default=None,
+            dest="ai_profile",
+            help="AI trade-off for this run, overriding threat_generation.profile.\n"
+                 "quality: strict filter, reasoning as configured.\n"
+                 "perf: reasoning off, looser filter: faster, but weaker threats get through.",
+        )
+        common.add_argument(
+            "--fail-on-ai-error",
+            action="store_true",
+            dest="fail_on_ai_error",
+            help=f"Exit with code {EXIT_AI_FAILED} when the AI step failed: provider unreachable,\n"
+                 "failed calls or components without AI threats. Without it AI failures\n"
+                 "are only reported, because the rule engine result stays valid.",
         )
         common.add_argument(
             "--server",
@@ -710,7 +745,14 @@ class CustomArgumentParser:
             "--diff",
             nargs=2,
             metavar=("OLD_REPORT", "NEW_REPORT"),
-            help="Compare two JSON reports: print added/resolved/changed-severity threats.",
+            help="Compare two JSON reports: threats added/resolved/changed, components,\n"
+                 "attack paths opened/closed and newly reachable objectives.",
+        )
+        common.add_argument(
+            "--diff-format",
+            choices=["text", "markdown", "json"],
+            default="text",
+            help="Output of --diff: text (default), markdown (PR comment) or json.",
         )
 
         # ── CI/CD gate ────────────────────────────────────────────────────────
@@ -757,6 +799,26 @@ class CustomArgumentParser:
             help="Also generate a SARIF 2.1.0 file for GitHub Security > Code scanning.",
         )
         adv.add_argument(
+            "--ebios-rm",
+            action="store_true",
+            dest="ebios_rm",
+            help="Also write the EBIOS RM deliverable (five workshops, HTML + XLSX + JSON)\n"
+                 "to <output>/compliance/. Needs a GDAF context YAML.",
+        )
+        adv.add_argument(
+            "--sparta",
+            action="store_true",
+            help="Also write the SPARTA deliverable of a space system (matrix, per-element\n"
+                 "techniques, path chains, countermeasures) to <output>/compliance/.",
+        )
+        adv.add_argument(
+            "--compliance-lang",
+            choices=["fr", "en"],
+            default="en",
+            dest="compliance_lang",
+            help="Language of the EBIOS RM deliverable (default: en; fr for the French ANSSI vocabulary).",
+        )
+        adv.add_argument(
             "--log-level",
             type=str,
             default=None,
@@ -766,8 +828,8 @@ class CustomArgumentParser:
         adv.add_argument(
             "--ai-config-file",
             type=str,
-            default="config/ai_config.yaml",
-            help="Path to AI configuration file (default: config/ai_config.yaml).",
+            default=_DEFAULT_AI_CONFIG,
+            help=f"Path to AI configuration file (default: {_DEFAULT_AI_CONFIG}, else the copy in the package).",
         )
         adv.add_argument(
             "--implemented-mitigations-file",
@@ -806,13 +868,16 @@ class CustomArgumentParser:
         self._add_version_argument()
         return self.parser.parse_known_args()
 
-def diff_threat_reports(old_path: str, new_path: str) -> int:
-    """Compare two versioned JSON threat reports and print a human-readable diff.
+def diff_threat_reports(old_path: str, new_path: str, output_format: str = "text") -> int:
+    """Compare two versioned JSON threat reports and print the diff.
 
-    Delegates comparison logic to ``compare_threat_reports`` in ``threat_analysis.utils``.
+    Delegates to ``threat_analysis.core.model_diff``: threats (via
+    ``utils.compare_threat_reports``), components, GDAF attack paths and objectives.
+    ``output_format`` is ``text``, ``markdown`` (pull request comment) or ``json``.
     Returns exit code: 0 if no differences, 1 if differences were found, 2 on I/O error.
     """
     import json as _json
+    from threat_analysis.core import model_diff
 
     try:
         with open(old_path, "r", encoding="utf-8") as f:
@@ -823,39 +888,14 @@ def diff_threat_reports(old_path: str, new_path: str) -> int:
         logging.error("--diff: failed to load reports: %s", exc)
         return 2
 
-    result = compare_threat_reports(old_report, new_report)
-    added = result["added"]
-    resolved = result["resolved"]
-    changed_pairs = result["changed"]
-
-    if not (added or resolved or changed_pairs):
-        print("No threat differences between the two reports.")
-        return 0
-
-    def _sev_level(t: dict) -> str:
-        # severity is {score, level, formatted_score} per ReportSerializer/the
-        # v1 schema, not a plain string.
-        return (t.get("severity") or {}).get("level", "?")
-
-    if added:
-        print(f"\n[+] {len(added)} NEW threat(s):")
-        for t in added:
-            print(f"    [{_sev_level(t)}] {t.get('name','')} → {t.get('target','')} ({t.get('stride_category','')})")
-
-    if resolved:
-        print(f"\n[-] {len(resolved)} RESOLVED threat(s):")
-        for t in resolved:
-            print(f"    [{_sev_level(t)}] {t.get('name','')} → {t.get('target','')} ({t.get('stride_category','')})")
-
-    if changed_pairs:
-        print(f"\n[~] {len(changed_pairs)} SEVERITY CHANGE(s):")
-        for entry in changed_pairs:
-            old_t = entry["old"]
-            new_t = entry["new"]
-            print(f"    {old_t.get('name','')} → {old_t.get('target','')}: "
-                  f"{_sev_level(old_t)} → {_sev_level(new_t)}")
-
-    return 1
+    diff = model_diff.diff_reports(old_report, new_report)
+    if output_format == "json":
+        print(_json.dumps(diff, indent=2, ensure_ascii=False))
+    elif output_format == "markdown":
+        print(model_diff.render_markdown(diff), end="")
+    else:
+        print(model_diff.render_text(diff))
+    return 1 if diff["has_changes"] else 0
 
 
 # Severity order for threshold comparisons
@@ -1034,7 +1074,11 @@ def run_single_analysis(args: argparse.Namespace, loaded_iac_plugins: Dict[str, 
 
     if not iac_plugin_used:
         # If no IaC plugin was used, read from the specified model file
-        original_model_path = _validate_path_within_project(args.model_file)
+        try:
+            original_model_path = _validate_path_within_project(args.model_file)
+        except ValueError as exc:
+            logging.error(f"❌ --model-file: {exc}")
+            sys.exit(1)
         with open(original_model_path, "r", encoding="utf-8") as f:
             markdown_content_for_analysis = f.read()
         
@@ -1063,31 +1107,40 @@ def run_single_analysis(args: argparse.Namespace, loaded_iac_plugins: Dict[str, 
         PROJECT_ROOT, cve_definitions_path, is_cve_path_explicit
     )
 
-    _ai_config_rel = args.ai_config_file if hasattr(args, "ai_config_file") else "config/ai_config.yaml"
-    ai_config_path = Path(_ai_config_rel) if Path(_ai_config_rel).is_absolute() else Path.cwd() / _ai_config_rel
+    ai_config_path = _resolve_ai_config_path(args)
     _no_ai = getattr(args, "no_ai", False)
     if _no_ai:
         ai_config_path = None  # ReportGenerator then builds no AI provider and no AIService
 
     from threat_analysis.server.server import get_model_name  # noqa: PLC0415
 
-    framework = SecOpsTMFramework(
-        markdown_content=markdown_content_for_analysis,
-        model_name=get_model_name(markdown_content_for_analysis), # Derive from content
-        model_description="Threat model generated from markdown file", # Derive or default
-        model_file_path=str(base_model_filepath),
-        original_model_path=str(original_model_path) if not iac_plugin_used else None,
-        implemented_mitigations_path=str(implemented_mitigations_path) if implemented_mitigations_path else None,
-        cve_service=cve_service,
-        ai_config_path=ai_config_path,
-        cve_definitions_path=cve_definitions_path,
-        disable_rag=getattr(args, "no_rag", False) or _no_ai,
-    )
+    try:
+        framework = SecOpsTMFramework(
+            markdown_content=markdown_content_for_analysis,
+            model_name=get_model_name(markdown_content_for_analysis), # Derive from content
+            model_description="Threat model generated from markdown file", # Derive or default
+            model_file_path=str(base_model_filepath),
+            original_model_path=str(original_model_path) if not iac_plugin_used else None,
+            implemented_mitigations_path=str(implemented_mitigations_path) if implemented_mitigations_path else None,
+            cve_service=cve_service,
+            ai_config_path=ai_config_path,
+            cve_definitions_path=cve_definitions_path,
+            disable_rag=getattr(args, "no_rag", False) or _no_ai,
+        )
+    except RuntimeError:
+        # The validation errors were already logged one per line by
+        # create_threat_model; a traceback would only bury them.
+        logging.error(
+            "❌ The threat model is invalid: fix the errors listed above, "
+            "then run the analysis again."
+        )
+        sys.exit(1)
 
     threats = framework.run_analysis()
 
     if not threats:
         logging.error("Threat analysis failed. Please check the logs for validation errors.")
+        from threat_analysis.core.model_validator import ModelValidator  # noqa: PLC0415
         validator = ModelValidator(framework.threat_model)
         errors = validator.validate()
         for error in errors:
@@ -1121,6 +1174,13 @@ def run_single_analysis(args: argparse.Namespace, loaded_iac_plugins: Dict[str, 
 
     if args.sarif:
         framework.generate_sarif_report()
+
+    _frameworks = [name for name, wanted in (("ebios-rm", getattr(args, "ebios_rm", False)),
+                                             ("sparta", getattr(args, "sparta", False))) if wanted]
+    if _frameworks:
+        from threat_analysis.generation.compliance_report import write_compliance  # noqa: PLC0415
+        write_compliance(framework.threat_model, Path(framework.output_base_dir), _frameworks,
+                         lang=getattr(args, "compliance_lang", "en"))
 
     if args.attack_flow:
         generate_and_save_attack_flow(
@@ -1197,9 +1257,53 @@ class ColoredFormatter(logging.Formatter):
 _JSON_STDOUT = None
 
 
+def _resolve_ai_config_path(args: argparse.Namespace) -> Path:
+    """Return the ai_config.yaml of this run.
+
+    The default falls back to the copy shipped in the package, so that AI works after
+    a pip install outside the repository. An explicit path never falls back: the user
+    chose that file, and another one could send prompts and keys somewhere else.
+    """
+    relative = getattr(args, "ai_config_file", _DEFAULT_AI_CONFIG)
+    path = Path(relative) if Path(relative).is_absolute() else Path.cwd() / relative
+    if relative == _DEFAULT_AI_CONFIG and not path.exists():
+        return Path(__file__).resolve().parent / "config" / "ai_config.yaml"
+    return path
+
+
+def _finish_ai_run(args: argparse.Namespace, mark: Dict[str, Any]) -> None:
+    """Report what the AI step did, and fail the run if the user asked for that."""
+    if getattr(args, "no_ai", False):
+        return
+    from threat_analysis.ai_engine.ai_runtime import run_stats, select_provider  # noqa: PLC0415
+
+    strict = getattr(args, "fail_on_ai_error", False)
+    path = _resolve_ai_config_path(args)
+    expected = False
+    if path.exists():
+        with open(path, "r", encoding="utf-8") as f:
+            expected = select_provider(yaml.safe_load(f) or {})[0] is not None
+    if not expected and not strict:
+        return  # no AI configured: the offline, rule-engine-only path is a normal run
+
+    if expected:
+        problems = run_stats.problems(since=mark)
+        print(f"AI run: {run_stats.summary(since=mark)}", file=sys.stderr)
+    else:
+        problems = ["--fail-on-ai-error is set but no AI provider is configured."]
+    for problem in problems:
+        print(f"AI problem: {problem}", file=sys.stderr)
+    if strict and problems:
+        sys.exit(EXIT_AI_FAILED)
+
+
 def main():
     """Entry point for the `secopstm` CLI command."""
     global _JSON_STDOUT
+    # A redirected stream on Windows is cp1252, which cannot encode the emojis we print.
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(errors="backslashreplace")
     if "--stdout" in sys.argv[1:]:
         import contextlib
         _JSON_STDOUT = sys.stdout
@@ -1217,6 +1321,15 @@ def _main():
     if len(sys.argv) > 1 and sys.argv[1] == "validate":
         from threat_analysis.validate import main as _validate_main
         sys.exit(_validate_main(sys.argv[2:]))
+    if len(sys.argv) > 1 and sys.argv[1] == "import":
+        from threat_analysis.iac_import import main as _import_main
+        sys.exit(_import_main(sys.argv[2:]))
+    if len(sys.argv) > 1 and sys.argv[1] == "drift":
+        from threat_analysis.iac_drift import main as _drift_main
+        sys.exit(_drift_main(sys.argv[2:]))
+    if len(sys.argv) > 1 and sys.argv[1] == "mcp":
+        from threat_analysis.mcp_server import main as _mcp_main
+        sys.exit(_mcp_main(sys.argv[2:]))
     if len(sys.argv) > 1 and sys.argv[1] == "demo":
         from threat_analysis.demo import main as _demo_main
         sys.exit(_demo_main(sys.argv[2:]))
@@ -1226,13 +1339,26 @@ def _main():
         force = "--force" in sys.argv
         sys.exit(init_rag(force=force))
 
-    from threat_analysis.server.server import run_server, get_model_name
-
-    print("\n🚀 SecOpsTM Framework is starting...")
+    if not {"--diff", "--gate"} & set(sys.argv[1:]):
+        # --diff writes a PR comment / --gate a verdict on stdout: keep them clean.
+        print("\n🚀 SecOpsTM Framework is starting...")
     # --- Argument Parsing ---
     loaded_iac_plugins = load_iac_plugins()
     custom_parser = CustomArgumentParser(loaded_iac_plugins)
     args, remaining_argv = custom_parser.parse_args()
+    if args.ai_profile:
+        os.environ["SECOPSTM_AI_PROFILE"] = args.ai_profile
+    if (
+        getattr(args, "ai_config_file", _DEFAULT_AI_CONFIG) != _DEFAULT_AI_CONFIG
+        and not getattr(args, "no_ai", False)
+        and not _resolve_ai_config_path(args).is_file()
+    ):
+        # An explicit path never falls back to another config: a typo would
+        # otherwise run the whole analysis without AI and exit 0.
+        print(f"Error: --ai-config-file: file not found: {args.ai_config_file}", file=sys.stderr)
+        sys.exit(1)
+    from threat_analysis.ai_engine.ai_runtime import run_stats  # noqa: PLC0415
+    ai_run_mark = run_stats.mark()
 
     # --- Logger Configuration ---
     logging.info(f"[{time.time() - _start_time_main:.4f}s] Configuring logger...")
@@ -1268,7 +1394,7 @@ def _main():
 
     if getattr(args, "diff", None):
         old_path, new_path = args.diff
-        sys.exit(diff_threat_reports(old_path, new_path))
+        sys.exit(diff_threat_reports(old_path, new_path, getattr(args, "diff_format", "text")))
 
     if getattr(args, "gate", None):
         sys.exit(run_gate_check(
@@ -1277,6 +1403,10 @@ def _main():
             baseline_path=getattr(args, "baseline", None),
             accepted_risks_path=getattr(args, "accepted_risks", None),
         ))
+
+    # Imported only now: importing the server module regenerates config.js and
+    # prints to stdout, which --diff (a PR comment) and --gate must not carry.
+    from threat_analysis.server.server import run_server  # noqa: PLC0415
 
     if args.server:
         if getattr(args, "port", None):
@@ -1295,15 +1425,39 @@ def _main():
             sys.exit(1)
     elif args.project:
 
-        project_path = _validate_path_within_project(args.project)
-        output_dir = Path(config.OUTPUT_BASE_DIR) / project_path.name
-        output_dir.mkdir(parents=True, exist_ok=True)
-
+        try:
+            project_path = _validate_path_within_project(args.project)
+        except ValueError as exc:
+            logging.error(f"❌ --project: {exc}")
+            sys.exit(1)
         # Resolve root model file: main.md (multi-model project) or model.md (single-model directory)
         _root_model_file = project_path / "main.md"
         if not _root_model_file.exists() and (project_path / "model.md").exists():
             _root_model_file = project_path / "model.md"
             logging.info("Project mode: using model.md (single-model directory with data)")
+        if not _root_model_file.exists():
+            # Checked before creating the output directory: generate_project_reports()
+            # would log "Aborting" after copying static/ into output/, and exit 0.
+            logging.error(f"❌ --project: no main.md or model.md in {project_path}")
+            sys.exit(1)
+
+        output_dir = Path(config.OUTPUT_BASE_DIR) / project_path.name
+        output_dir.mkdir(parents=True, exist_ok=True)
+
+        # Project mode writes its fixed set of reports; say so instead of
+        # silently ignoring the single-model output options.
+        _ignored = [
+            flag for flag, on in (
+                ("--sarif", getattr(args, "sarif", False)),
+                ("--stdout", getattr(args, "stdout", False)),
+                ("--output-format", getattr(args, "output_format", "all") != "all"),
+            ) if on
+        ]
+        if _ignored:
+            logging.warning(
+                f"⚠️ {', '.join(_ignored)} not supported with --project: "
+                "ignored, the project reports are written to the output directory."
+            )
 
         implemented_mitigations_path, _ = resolve_path(
             args.implemented_mitigations_file, project_path, "implemented_mitigations.txt"
@@ -1336,8 +1490,7 @@ def _main():
         MitreMapping = mitre_mapping_module.MitreMapping
         mitre_mapping = MitreMapping(threat_model_path=str(_root_model_file))
 
-        _ai_config_rel = args.ai_config_file if hasattr(args, 'ai_config_file') else "config/ai_config.yaml"
-        ai_config_path = Path(_ai_config_rel) if Path(_ai_config_rel).is_absolute() else Path.cwd() / _ai_config_rel
+        ai_config_path = _resolve_ai_config_path(args)
         _no_ai = getattr(args, "no_ai", False)
         if _no_ai:
             ai_config_path = None
@@ -1364,6 +1517,27 @@ def _main():
         ai_service = None if _no_ai else _build_project_ai_service(ai_config_path, force_disable_rag=_disable_rag)
 
         project_threat_model = report_generator.generate_project_reports(project_path, output_dir, ai_service=ai_service)
+        if project_threat_model is None:
+            # generate_project_reports() returns None when the main model cannot be
+            # built; the run produced no report, so it must not exit 0.
+            logging.error("❌ Project analysis failed: no report was generated (see the errors above).")
+            sys.exit(1)
+
+        _explicit_output = getattr(args, "output_file", None)
+        import shutil  # noqa: PLC0415
+        if _explicit_output:
+            _dest = Path(_explicit_output).expanduser()
+            _root_stem = _root_model_file.stem
+            _source = (
+                output_dir / f"{_root_stem}.json" if _dest.suffix.lower() == ".json"
+                else output_dir / "global_threat_report.html"
+            )
+            if _source.exists():
+                _dest.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(_source, _dest)
+                logging.info(f"Output copied to {_dest}")
+            else:
+                logging.error(f"❌ --output-file: {_source.name} was not generated, nothing copied to {_dest}")
 
         if args.navigator and project_threat_model:
             logging.info("🗺️ Generating ATT&CK Navigator layer for project...")
@@ -1393,6 +1567,9 @@ def _main():
 
     else:
         run_single_analysis(args, loaded_iac_plugins)
+
+    if not args.server:
+        _finish_ai_run(args, ai_run_mark)
 
         # if "html" in reports and reports["html"]:
         #     framework.open_report_in_browser(reports["html"])

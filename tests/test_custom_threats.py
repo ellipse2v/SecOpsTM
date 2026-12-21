@@ -98,6 +98,7 @@ def test_trust_boundary_crossing_unauthenticated():
 
     mock_flow = MagicMock()
     mock_flow.is_authenticated = False
+    mock_flow.authentication = "none"
     mock_flow.source = mock_source
     mock_flow.sink = mock_sink
     mock_flow.data = []

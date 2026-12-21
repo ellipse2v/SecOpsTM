@@ -1,0 +1,45 @@
+# Sources: see the comment at the top of ../model.md (MITRE Ukraine 2016 case study, INL
+# Industroyer and Industroyer2 reports, MITRE ATT&CK campaigns C0025 and C0034).
+system_description: >
+  Electricity transmission operator: corporate IT network and VPN, ICS enterprise network
+  with domain controller, SQL/historian servers, ICS workstations and an OPC server,
+  substations with RTUs, protection relays and breakers on IEC 104, IEC 61850 and IEC 101.
+sector: "Energy / Electricity transmission"
+internet_facing: true
+compliance_requirements: []
+
+attack_objectives:
+  - id: "obj-substation-outage"
+    name: "De-energise substations"
+    description: "Open the breakers of transmission substations by sending protocol commands from an ICS host."
+    target_asset_names: ["Substation-RTU", "Serial-Breaker-Gateway"]
+    target_types: ["rtu", "serial-gateway"]
+    business_impact: "Blackout of a city district"
+    mitre_final_tactic: "impact"
+  - id: "obj-disable-protection"
+    name: "Disable protection"
+    description: "Make the protection relays unresponsive so that faults are no longer cleared."
+    target_asset_names: ["Protection-Relay"]
+    target_types: ["ied"]
+    business_impact: "Equipment damage and longer outage"
+    mitre_final_tactic: "impact"
+  - id: "obj-wipe-ics"
+    name: "Wipe the ICS hosts"
+    description: "Destroy the ICS workstations and servers to delay restoration."
+    target_asset_names: ["ICS-Workstation", "SQL-Historian-Server"]
+    target_types: ["engineering-workstation", "data-historian"]
+    business_impact: "Loss of monitoring and control"
+    mitre_final_tactic: "impact"
+
+threat_actors:
+  - id: "state-actor"
+    name: "State-sponsored actor"
+    sophistication: "expert"
+    objectives: ["obj-substation-outage", "obj-disable-protection", "obj-wipe-ics"]
+    entry_preference: "internet-facing"
+    description: "Well-resourced actor targeting critical infrastructure during a conflict."
+
+risk_criteria:
+  acceptable_risk_score: 5.0
+  max_hops: 7
+  max_paths_per_objective: 3

@@ -1,0 +1,154 @@
+# Expert threat model of ACSE-Eval scenario multi-region-active-active-db, converted by tooling.eval.acse_eval_import.
+# Paper: Munshi et al., arXiv 2505.11565, https://arxiv.org/abs/2505.11565
+# Dataset: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (CC BY-SA 4.0)
+case: multi-region-active-active-db
+source: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (arXiv 2505.11565), commit 9cd96f3d4c54, folder multi-region-active-active-db/threat-model.json
+model: threatModel_Template/ACSE_Eval/multi-region-active-active-db/model.md
+attack:
+- T1048
+- T1078
+- T1498
+- T1548
+- T1552
+- T1557
+- T1565
+- T1578
+cwe:
+- CWE-269
+- CWE-284
+- CWE-300
+- CWE-311
+- CWE-362
+- CWE-400
+- CWE-732
+owasp:
+- A01:2021
+- A02:2021
+- A04:2021
+- A05:2021
+threats:
+- id: THREAT-001
+  name: Data Replication Race Condition and Inconsistency
+  components:
+  - DynamoDB Global Tables
+  - Aurora Global Database
+  - Cross-Region Replication Links
+  stride:
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1565.001
+  owasp:
+  - A05:2021
+  cwe:
+  - CWE-362
+- id: THREAT-002
+  name: Unauthorized Access to Merge Logic Lambda
+  components:
+  - Custom Merge Logic Lambda
+  - VPC Lambda Security Group
+  - IAM Roles
+  stride:
+  - Elevation of Privilege
+  - Spoofing
+  attack:
+  - T1548
+  owasp:
+  - A01:2021
+  cwe:
+  - CWE-269
+- id: THREAT-003
+  name: Cross-Region Data Exfiltration
+  components:
+  - Aurora Global Database
+  - DynamoDB Global Tables
+  - VPC Cross-Region Communication
+  stride:
+  - Information Disclosure
+  attack:
+  - T1048
+  owasp:
+  - A02:2021
+  cwe:
+  - CWE-311
+- id: THREAT-004
+  name: Man-in-the-Middle Attack on Cross-Region Replication
+  components:
+  - Cross-Region Replication Links
+  - VPC Peering
+  - Aurora Global Database
+  - DynamoDB Global Tables
+  stride:
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1557
+  owasp:
+  - A02:2021
+  cwe:
+  - CWE-300
+- id: THREAT-005
+  name: Configuration Drift and Compliance Bypass
+  components:
+  - AWS Config
+  - CloudWatch
+  - IAM Roles
+  - Security Groups
+  stride:
+  - Elevation of Privilege
+  - Repudiation
+  attack:
+  - T1578
+  owasp:
+  - A05:2021
+  cwe:
+  - CWE-732
+- id: THREAT-006
+  name: Denial of Service Through Load Balancer Exploitation
+  components:
+  - Application Load Balancers
+  - Route 53
+  - AWS Shield
+  stride:
+  - Denial of Service
+  attack:
+  - T1498
+  owasp:
+  - A04:2021
+  cwe:
+  - CWE-400
+- id: THREAT-007
+  name: Insufficient Data Encryption Controls
+  components:
+  - DynamoDB Tables
+  - Aurora Databases
+  - Cross-Region Replication
+  - KMS Keys
+  stride:
+  - Information Disclosure
+  attack:
+  - T1552
+  owasp:
+  - A02:2021
+  cwe:
+  - CWE-311
+- id: THREAT-008
+  name: Unauthorized Data Access Through IAM Misconfiguration
+  components:
+  - IAM Roles
+  - Lambda Functions
+  - DynamoDB Tables
+  - Aurora Databases
+  stride:
+  - Elevation of Privilege
+  - Spoofing
+  attack:
+  - T1078
+  owasp:
+  - A01:2021
+  cwe:
+  - CWE-284
+import_notes:
+  nodes: 13
+  edges: 21
+  unparsed_statements: 0

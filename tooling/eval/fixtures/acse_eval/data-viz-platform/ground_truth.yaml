@@ -1,0 +1,118 @@
+# Expert threat model of ACSE-Eval scenario data-viz-platform, converted by tooling.eval.acse_eval_import.
+# Paper: Munshi et al., arXiv 2505.11565, https://arxiv.org/abs/2505.11565
+# Dataset: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (CC BY-SA 4.0)
+case: data-viz-platform
+source: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (arXiv 2505.11565), commit 9cd96f3d4c54, folder data-viz-platform/threat-model.json
+model: threatModel_Template/ACSE_Eval/data-viz-platform/model.md
+attack:
+- T1078
+- T1190
+- T1213
+- T1530
+- T1550
+- T1552
+- T1562
+- T1565
+cwe:
+- CWE-284
+- CWE-306
+- CWE-311
+- CWE-778
+- CWE-915
+owasp:
+- A01:2021
+- A02:2021
+- A03:2021
+- A05:2021
+- A07:2021
+- A09:2021
+threats:
+- id: THREAT-001
+  name: Unauthorized S3 Bucket Access via Misconfigured Public Access
+  components:
+  - StaticWebsiteBucket
+  - CloudFront Distribution
+  stride:
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1530
+  owasp:
+  - A01:2021
+  cwe:
+  - CWE-284
+- id: THREAT-002
+  name: Insecure Data Processing Pipeline
+  components:
+  - UploadHandler Lambda
+  - DataProcessor Lambda
+  - Raw Data Bucket
+  - Processed Data Bucket
+  - SQS Processing Queue
+  stride:
+  - Information Disclosure
+  - Repudiation
+  - Tampering
+  attack:
+  - T1190
+  - T1565
+  owasp:
+  - A03:2021
+  - A05:2021
+  cwe:
+  - CWE-915
+- id: THREAT-003
+  name: Insufficient API Security Controls
+  components:
+  - API Gateway
+  - CloudFront Distribution
+  - Lambda Functions
+  stride:
+  - Elevation of Privilege
+  - Information Disclosure
+  - Spoofing
+  attack:
+  - T1550
+  - T1552
+  owasp:
+  - A01:2021
+  - A07:2021
+  cwe:
+  - CWE-306
+- id: THREAT-004
+  name: Insecure Data Storage Configuration
+  components:
+  - DynamoDB Metadata Store
+  - Raw Data Bucket
+  - Processed Data Bucket
+  stride:
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1213
+  - T1530
+  owasp:
+  - A02:2021
+  cwe:
+  - CWE-311
+- id: THREAT-005
+  name: Insufficient Monitoring and Incident Response
+  components:
+  - CloudWatch
+  - Lambda Functions
+  - API Gateway
+  - S3 Buckets
+  - DynamoDB Table
+  stride:
+  - Repudiation
+  attack:
+  - T1078
+  - T1562
+  owasp:
+  - A09:2021
+  cwe:
+  - CWE-778
+import_notes:
+  nodes: 20
+  edges: 29
+  unparsed_statements: 0

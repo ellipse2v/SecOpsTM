@@ -70,7 +70,7 @@ class RiskContext:
         has_cve_match          +0.5   confirmed exploitability evidence
         cwe_high_risk          +0.3   easily weaponisable vulnerability class
         network_exposed        +0.7   reachable without authentication or encryption
-        has_d3fend_mitigations −0.5   active defensive controls reduce residual risk
+        has_d3fend_mitigations −0.5   a measure in place (or a fixed CVE) reduces residual risk
     """
     has_cve_match: bool = False
     """A known CVE mapping exists for this target and threat category."""
@@ -82,7 +82,8 @@ class RiskContext:
     """Target is reachable by an unauthenticated/unencrypted path."""
 
     has_d3fend_mitigations: bool = False
-    """At least one D3FEND defensive technique counters this threat."""
+    """A mitigation of this threat is in place: listed in implemented_mitigations.txt, or a CVE
+    of the target is marked fixed. One that merely exists in D3FEND does not count."""
 
     @property
     def cwe_high_risk(self) -> bool:
@@ -119,6 +120,8 @@ class SeverityCalculator:
         })
 
         self.target_multipliers = self._load_severity_multipliers_from_markdown(markdown_file_path, markdown_content)
+
+        self.impact_likelihood_weight = float(stride_cfg.get("impact_likelihood_weight", 0.5))
 
         self.protocol_adjustments = stride_cfg.get("protocol_adjustments", {
             "SSH": 0.5,
@@ -217,10 +220,16 @@ class SeverityCalculator:
         static scoring so existing call sites continue to work unchanged.
         """
         # --- Stage 1: base score ---
-        score = self.base_scores.get(threat_type, 5.0)
+        # Report categories are spelled "Elevation of Privilege", the config keys
+        # "ElevationOfPrivilege": without this, those categories scored the 5.0 default.
+        category = threat_type.replace(" ", "").lower()
+        score = next((v for k, v in self.base_scores.items() if k.lower() == category), 5.0)
 
         if impact is not None and likelihood is not None:
-            score += (impact * likelihood) / 5.0
+            # Weighted mean of category and risk, both on a 0-10 scale. Adding the two
+            # saturated the score: most threats landed at CRITICAL and could not be sorted.
+            weight = self.impact_likelihood_weight
+            score = score * (1.0 - weight) + (impact * likelihood) / 25.0 * 10.0 * weight
 
         for target_key, multiplier in self.target_multipliers.items():
             if target_key in target_name:
@@ -248,11 +257,18 @@ class SeverityCalculator:
         return min(10.0, max(1.0, score))
     
     def get_severity_level(self, score: float) -> Tuple[str, str]:
-        """Converts the numeric score to a severity level"""
-        for level_name, (min_score, max_score, css_class) in self.severity_levels.items():
-            if min_score <= score <= max_score:
-                return level_name, css_class
-        return "INFORMATIONAL", "info"
+        """Converts the numeric score to a severity level.
+
+        The level is the highest one whose lower bound the score reaches, after rounding to
+        the decimal shown in reports. Upper bounds are not used: 8.94 sits between HIGH
+        (up to 8.9) and CRITICAL (from 9.0) and used to come out as INFORMATIONAL.
+        """
+        shown = round(score, 1)
+        reached = [(low, name, css) for name, (low, _high, css) in self.severity_levels.items() if low <= shown]
+        if not reached:
+            return "INFORMATIONAL", "info"
+        _low, level_name, css_class = max(reached)
+        return level_name, css_class
     
     def get_severity_info(
         self,
@@ -298,7 +314,8 @@ class SeverityCalculator:
             "Threat severity is calculated on a scale of 1.0 to 10.0 using the following factors:\n\n"
             f"1.  **Base Score**: Each STRIDE threat category has a predefined base score "
             f"({base_lines}).\n"
-            "2.  **Impact and Likelihood**: If provided (scale 1–5), their product is normalised and added.\n"
+            f"2.  **Impact and Likelihood**: If provided (scale 1–5), their product is normalised to 0–10 and "
+            f"averaged with the base score ({self.impact_likelihood_weight:.0%} weight).\n"
             "3.  **Target Multipliers**: Per-element multipliers from the '## Severity Multipliers' section of the model.\n"
             f"4.  **Protocol Adjustments**: "
             + ", ".join(f"{p} {'+' if v >= 0 else ''}{v}" for p, v in self.protocol_adjustments.items())
@@ -310,7 +327,7 @@ class SeverityCalculator:
             f"    - Known CVE match for this target: {'+' if voc.get('cve_match', 0.5) >= 0 else ''}{voc.get('cve_match', 0.5)}\n"
             f"    - High-risk CWE class (injection, buffer overflow, hardcoded creds…): {'+' if voc.get('cwe_high_risk', 0.3) >= 0 else ''}{voc.get('cwe_high_risk', 0.3)}\n"
             f"    - Network-exposed without authentication or encryption: {'+' if voc.get('network_exposed', 0.7) >= 0 else ''}{voc.get('network_exposed', 0.7)}\n"
-            f"    - Active D3FEND defensive controls in place: {voc.get('d3fend_mitigations', -0.5)}\n\n"
+            f"    - Mitigation in place (implemented_mitigations.txt or fixed CVE): {voc.get('d3fend_mitigations', -0.5)}\n\n"
             "The final score is clamped to [1.0, 10.0] and mapped to "
             "INFORMATIONAL / LOW / MEDIUM / HIGH / CRITICAL."
         )

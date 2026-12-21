@@ -1,0 +1,140 @@
+# Expert threat model of ACSE-Eval scenario budgeting-application, converted by tooling.eval.acse_eval_import.
+# Paper: Munshi et al., arXiv 2505.11565, https://arxiv.org/abs/2505.11565
+# Dataset: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (CC BY-SA 4.0)
+case: budgeting-application
+source: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (arXiv 2505.11565), commit 9cd96f3d4c54, folder budgeting-application/threat-model.json
+model: threatModel_Template/ACSE_Eval/budgeting-application/model.md
+attack:
+- T1040
+- T1069
+- T1078
+- T1090
+- T1498
+- T1499
+- T1530
+- T1550
+- T1557
+- T1565
+cwe:
+- CWE-287
+- CWE-319
+- CWE-400
+- CWE-406
+- CWE-444
+- CWE-732
+owasp:
+- A01:2021
+- A02:2021
+- A03:2021
+- A04:2021
+- A05:2021
+- A07:2021
+threats:
+- id: THREAT-001
+  name: Cognito Authentication Bypass
+  components:
+  - Cognito
+  - API Gateway
+  - Mobile App
+  - Web App
+  stride:
+  - Elevation of Privilege
+  - Spoofing
+  attack:
+  - T1078
+  - T1550
+  owasp:
+  - A07:2021
+  cwe:
+  - CWE-287
+- id: THREAT-002
+  name: Transaction Data Interception
+  components:
+  - CloudFront
+  - API Gateway
+  - ALB
+  - Transaction Processor
+  - Mobile App
+  - Web App
+  stride:
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1040
+  - T1557
+  owasp:
+  - A02:2021
+  cwe:
+  - CWE-319
+- id: THREAT-003
+  name: SQS Queue Message Injection
+  components:
+  - SQS
+  - Transaction Queue
+  - Notification Queue
+  - Transaction Processor
+  - Budget Analyzer
+  stride:
+  - Denial of Service
+  - Tampering
+  attack:
+  - T1499
+  - T1565
+  owasp:
+  - A03:2021
+  cwe:
+  - CWE-406
+- id: THREAT-004
+  name: Privileged Data Access Abuse
+  components:
+  - RDS
+  - Redshift
+  - DynamoDB
+  - EMR
+  stride:
+  - Elevation of Privilege
+  - Information Disclosure
+  attack:
+  - T1069
+  - T1530
+  owasp:
+  - A01:2021
+  cwe:
+  - CWE-732
+- id: THREAT-005
+  name: DDoS and Resource Exhaustion
+  components:
+  - CloudFront
+  - API Gateway
+  - ALB
+  - Lambda
+  - ECS
+  stride:
+  - Denial of Service
+  attack:
+  - T1498
+  - T1499
+  owasp:
+  - A04:2021
+  cwe:
+  - CWE-400
+- id: THREAT-006
+  name: HTTP Request Smuggling
+  components:
+  - CloudFront
+  - ALB
+  - API Gateway
+  stride:
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1090
+  - T1565.001
+  owasp:
+  - A05:2021
+  cwe:
+  - CWE-444
+import_notes:
+  nodes: 25
+  edges: 29
+  unparsed_statements: 0

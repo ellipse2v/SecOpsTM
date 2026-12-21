@@ -1,0 +1,141 @@
+# Expert threat model of ACSE-Eval scenario pki-private-ca, converted by tooling.eval.acse_eval_import.
+# Paper: Munshi et al., arXiv 2505.11565, https://arxiv.org/abs/2505.11565
+# Dataset: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (CC BY-SA 4.0)
+case: pki-private-ca
+source: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (arXiv 2505.11565), commit 9cd96f3d4c54, folder pki-private-ca/threat-model.json
+model: threatModel_Template/ACSE_Eval/pki-private-ca/model.md
+attack:
+- T1046
+- T1078
+- T1485
+- T1552
+- T1553
+cwe:
+- CWE-299
+- CWE-306
+- CWE-320
+- CWE-522
+- CWE-668
+- CWE-778
+- CWE-912
+owasp:
+- A01:2021
+- A02:2021
+- A04:2021
+- A05:2021
+- A07:2021
+- A09:2021
+threats:
+- id: THREAT-001
+  name: Private Key Exfiltration Due to Insufficient Key Protection
+  components:
+  - Private Certificate Authority
+  - KMS Key
+  - Certificate Storage
+  stride:
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1552
+  - T1552.001
+  owasp:
+  - A02:2021
+  cwe:
+  - CWE-320
+- id: THREAT-002
+  name: Certificate Status Verification Bypass
+  components:
+  - Private Certificate Authority
+  - Certificate Storage Bucket
+  - Certificate Validation Lambda
+  stride:
+  - Elevation of Privilege
+  - Spoofing
+  attack:
+  - T1553.003
+  owasp:
+  - A07:2021
+  cwe:
+  - CWE-299
+- id: THREAT-003
+  name: Unauthorized Certificate Operations
+  components:
+  - Certificate Issuance Lambda
+  - Certificate Revocation Lambda
+  - API Gateway
+  - IAM Roles
+  stride:
+  - Elevation of Privilege
+  - Repudiation
+  attack:
+  - T1078
+  - T1552.005
+  owasp:
+  - A09:2021
+  cwe:
+  - CWE-778
+- id: THREAT-004
+  name: Unauthorized Certificate Renewal
+  components:
+  - Certificate Renewal Lambda
+  - EventBridge Rule
+  - IAM Roles
+  stride:
+  - Elevation of Privilege
+  - Repudiation
+  attack:
+  - T1078.004
+  owasp:
+  - A01:2021
+  cwe:
+  - CWE-306
+- id: THREAT-005
+  name: Systems Manager Information Disclosure
+  components:
+  - Systems Manager Parameters
+  - IAM Roles
+  - Lambda Functions
+  stride:
+  - Elevation of Privilege
+  - Information Disclosure
+  attack:
+  - T1552.005
+  - T1552.006
+  owasp:
+  - A01:2021
+  cwe:
+  - CWE-522
+- id: THREAT-006
+  name: CA Infrastructure Network Exposure
+  components:
+  - Private Certificate Authority
+  - Lambda Functions
+  - API Gateway
+  - S3 Bucket
+  stride:
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1046
+  owasp:
+  - A05:2021
+  cwe:
+  - CWE-668
+- id: THREAT-007
+  name: CA Disaster Recovery Failure
+  components:
+  - Private Certificate Authority
+  - Certificate Storage Bucket
+  - KMS Keys
+  stride:
+  - Denial of Service
+  attack:
+  - T1485
+  owasp:
+  - A04:2021
+  cwe:
+  - CWE-912
+import_notes:
+  nodes: 14
+  edges: 27
+  unparsed_statements: 0

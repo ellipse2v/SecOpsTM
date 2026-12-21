@@ -28,6 +28,7 @@ import os
 from pathlib import Path
 from threat_analysis.utils import resolve_gdaf_context
 from threat_analysis.mitigation_suggestions import get_framework_mitigation_suggestions
+from threat_analysis.ai_engine.ai_runtime import run_stats, select_provider
 from threat_analysis.core.cve_service import CVEService
 import yaml
 import asyncio
@@ -45,10 +46,14 @@ from threat_analysis.generation.attack_flow_generator import AttackFlowGenerator
 from threat_analysis.core.models_module import ThreatModel
 from threat_analysis.core.stride_constants import STRIDE_CATEGORIES as _STRIDE_CATEGORIES_CONST
 from threat_analysis.core.mitre_mapping_module import MitreMapping
+from threat_analysis.core.d3fend_mapping import (
+    countermeasures_for as _d3fend_for,
+    rank_for_paths as _d3fend_rank_for_paths,
+)
 from threat_analysis.core.attack_chain import AttackChainAnalyzer
 from threat_analysis.core.model_completeness import score_model as _score_model_completeness
 from threat_analysis.core.attack_id_validator import AttackIdValidator
-from threat_analysis.core.report_serializer import ReportSerializer
+from threat_analysis.core.report_serializer import ReportSerializer, attack_paths as serialize_attack_paths
 
 from .report_scoring import (
     ScoringMixin,
@@ -111,19 +116,17 @@ class ReportGenerator(ScoringMixin, AIAnalysisMixin, ProjectReportMixin):
                 ai_config = yaml.safe_load(f)
 
             # Look for enabled provider (lazy imports to avoid ~64s cold start in CLI)
-            providers = ai_config.get("ai_providers", {})
-            for provider_name, provider_config in providers.items():
-                if provider_config.get("enabled"):
-                    logging.info(f"AI Provider '{provider_name}' enabled for report enrichment.")
-                    if provider_name in ["ollama", "mistral_local"]:
-                        from threat_analysis.ai_engine.providers.ollama_provider import OllamaProvider  # noqa: PLC0415
-                        self.ai_provider = OllamaProvider(provider_config)
-                    else:
-                        logging.info(f"Initializing LiteLLMProvider for '{provider_name}'")
-                        from threat_analysis.ai_engine.providers.litellm_provider import LiteLLMProvider  # noqa: PLC0415
-                        self.ai_provider = LiteLLMProvider(provider_config, config_path=ai_config_path)
-                    break
-            
+            provider_name, provider_config = select_provider(ai_config)
+            if provider_name:
+                logging.info(f"AI Provider '{provider_name}' enabled for report enrichment.")
+                if provider_name in ["ollama", "mistral_local"]:
+                    from threat_analysis.ai_engine.providers.ollama_provider import OllamaProvider  # noqa: PLC0415
+                    self.ai_provider = OllamaProvider(provider_config)
+                else:
+                    logging.info(f"Initializing LiteLLMProvider for '{provider_name}'")
+                    from threat_analysis.ai_engine.providers.litellm_provider import LiteLLMProvider  # noqa: PLC0415
+                    self.ai_provider = LiteLLMProvider(provider_config, config_path=ai_config_path)
+
             if self.ai_provider:
                 # ai_context is built lazily from threat_model.context_config when
                 # _enrich_threats_with_ai() is called (context is not available at init time).
@@ -151,6 +154,7 @@ class ReportGenerator(ScoringMixin, AIAnalysisMixin, ProjectReportMixin):
         # Temporarily set threat_model_ref for _get_all_threats_with_mitre_info
         original_threat_model_ref = self.threat_model_ref
         self.threat_model_ref = threat_model # Set the current threat_model
+        ai_run_mark = run_stats.mark()
 
         try:
             total_threats_analyzed = threat_model.mitre_analysis_results.get('total_threats', 0)
@@ -160,7 +164,10 @@ class ReportGenerator(ScoringMixin, AIAnalysisMixin, ProjectReportMixin):
             # threat_model in place (element.threats, tm.global_threats_llm), and that
             # method's own collectors are what turn those mutations into AI/LLM entries
             # in all_detailed_threats below.
-            if self.ai_provider:
+            # A caller that passes all_detailed_threats (the global project report) hands
+            # over threats its models already enriched. Its model has no components, so a
+            # review of it can only drop every proposal and waste the LLM calls.
+            if self.ai_provider and all_detailed_threats is None:
                 asyncio.run(self._run_ai_enrichment(threat_model, progress_callback=progress_callback))
 
             if all_detailed_threats is None:
@@ -253,6 +260,8 @@ class ReportGenerator(ScoringMixin, AIAnalysisMixin, ProjectReportMixin):
                     logging.warning("CISO triage failed: %s", exc)
             # Cache on the model so generate_json_export can include it without re-running.
             threat_model._ciso_triage = ciso_triage if ciso_triage else None
+            ai_sections_missing = self._missing_ai_sections(threat_model, all_detailed_threats,
+                                                            ciso_triage, debate_results)
 
             # Build a serialised summary of GDAF scenarios for the HTML template.
             # Uses getattr for safety — works even if gdaf_scenarios was never populated.
@@ -280,6 +289,13 @@ class ReportGenerator(ScoringMixin, AIAnalysisMixin, ProjectReportMixin):
                             f"{tid} — {tname}"
                             for tid, tname in zip(tech_ids, tech_names)
                         ],
+                        "enablers": list(getattr(hop, 'enablers', []) or []),
+                        "grants": list(getattr(hop, 'grants', []) or []),
+                        "success_probability": getattr(hop, 'success_probability', 0.0),
+                        "kev_cves": list(getattr(hop, 'kev_cves', []) or []),
+                        "d3fend": (
+                            _d3fend_for(tech_ids[0], limit=3) if tech_ids else []
+                        ),
                     })
                 gdaf_data.append({
                     "scenario_id": getattr(scenario, 'scenario_id', ''),
@@ -297,11 +313,42 @@ class ReportGenerator(ScoringMixin, AIAnalysisMixin, ProjectReportMixin):
                         if getattr(scenario, 'path_score_pre_debate', None) is not None else None
                     ),
                     "risk_level": getattr(scenario, 'risk_level', 'LOW'),
+                    "path_probability": float(getattr(scenario, 'path_probability', 0.0) or 0.0),
                     "hop_count": len(hops_summary),
                     "hops": hops_summary,
                     "detection_coverage": round(float(getattr(scenario, 'detection_coverage', 0.0)), 2),
                     "unacceptable_risk": bool(getattr(scenario, 'unacceptable_risk', False)),
                 })
+
+            # D3FEND countermeasures that counter a step of the most GDAF scenarios.
+            gdaf_d3fend = None
+            if getattr(threat_model, 'gdaf_scenarios', None):
+                gdaf_d3fend = _d3fend_rank_for_paths(
+                    [
+                        [t.id for h in getattr(s, 'hops', []) for t in getattr(h, 'techniques', [])[:1]]
+                        + [e for h in getattr(s, 'hops', []) for e in (getattr(h, 'enablers', []) or [])]
+                        for s in threat_model.gdaf_scenarios
+                    ],
+                    limit=5,
+                ) or None
+            threat_model._gdaf_d3fend = gdaf_d3fend
+
+            # Choke points: the few nodes/dataflows whose fix cuts the most scenarios
+            # (core/choke_points.py). Computed on every scenario, not only the top 10.
+            choke_points = None
+            if getattr(threat_model, 'gdaf_scenarios', None):
+                try:
+                    from threat_analysis.core.choke_points import analyze as _choke_analyze
+                    choke_points = _choke_analyze(threat_model.gdaf_scenarios)
+                except Exception as exc:
+                    logging.warning("Choke point analysis failed: %s", exc)
+            threat_model._choke_points = choke_points
+
+            # The corrections that cut the most paths, measured by the stateful
+            # engine (core/remediation.py, computed in run_gdaf_engine).
+            gdaf_remediation = getattr(threat_model, 'gdaf_remediation', None)
+            if not (isinstance(gdaf_remediation, dict) and gdaf_remediation.get('fixes')):
+                gdaf_remediation = None
 
             # Build a serialised summary of debate results for the HTML template.
             debate_data = []
@@ -346,6 +393,11 @@ class ReportGenerator(ScoringMixin, AIAnalysisMixin, ProjectReportMixin):
                         for g in result.residual_detection_gaps
                     ],
                     "red_failed_attempts": result.red_failed_attempts,
+                    "step_verdicts": [
+                        {"hop": v.hop, "technique": v.technique, "accepted": v.accepted,
+                         "reason": v.reason, "why": v.why}
+                        for v in (getattr(result, "step_verdicts", None) or [])
+                    ],
                     "round_count": result.round_count,
                     "convergence_delta": result.convergence_delta,
                     "converged": result.converged,
@@ -375,6 +427,7 @@ class ReportGenerator(ScoringMixin, AIAnalysisMixin, ProjectReportMixin):
                     discovered_attack_paths = AttackFlowGenerator(
                         all_detailed_threats, model_name=str(threat_model.tm.name),
                         allowed_categories=self._attack_flows_config.get("generate_for_categories"),
+                        dataflows=threat_model.dataflows,
                     ).get_paths_summary()
                 except Exception as exc:
                     logging.warning("Discovered attack path summary failed (non-fatal): %s", exc)
@@ -401,9 +454,14 @@ class ReportGenerator(ScoringMixin, AIAnalysisMixin, ProjectReportMixin):
                 implemented_mitigation_ids=self.implemented_mitigations,
                 attack_chains=attack_chains,
                 gdaf_scenarios=gdaf_data,
+                choke_points=choke_points,
+                gdaf_remediation=gdaf_remediation,
+                gdaf_d3fend=gdaf_d3fend,
                 debate_results=debate_data,
                 discovered_attack_paths=discovered_attack_paths,
                 ciso_triage=ciso_triage,
+                ai_sections_missing=ai_sections_missing,
+                ai_run_problems=run_stats.problems(since=ai_run_mark) if self.ai_provider else [],
                 completeness=completeness,
                 attack_id_validation=attack_id_validation,
                 threat_graph=threat_graph,
@@ -416,6 +474,35 @@ class ReportGenerator(ScoringMixin, AIAnalysisMixin, ProjectReportMixin):
             self.threat_model_ref = original_threat_model_ref # Reset
         
         return output_file
+
+    def _missing_ai_sections(self, threat_model, threats, ciso_triage, debate_results) -> List[Dict[str, str]]:
+        """Why the CISO briefing or the adversarial review is not in this report.
+
+        Both need an LLM, and the review also needs GDAF attack paths: say which is
+        missing instead of leaving the reader to wonder where the sections went.
+        """
+        no_llm = "no LLM for this run (--no-ai, or no provider in ai_config.yaml)"
+        missing = []
+        if not (ciso_triage and ciso_triage.get("posture_score") is not None):
+            if not self.ai_provider:
+                reason = no_llm
+            elif not threats:
+                reason = "no threats to brief on"
+            else:
+                reason = "the LLM returned no briefing (offline or failed call, see the log)"
+            missing.append({"section": "CISO Risk Briefing", "reason": reason})
+        if not debate_results:
+            if not self._debate_config.get("enabled"):
+                reason = "disabled (debate.enabled: false in ai_config.yaml)"
+            elif not self.ai_provider:
+                reason = no_llm
+            elif not getattr(threat_model, "gdaf_scenarios", None):
+                reason = ("no GDAF attack paths to review (add a context YAML with attack_objectives "
+                          "and threat_actors next to the model)")
+            else:
+                reason = "the LLM returned no review (offline or failed calls, see the log)"
+            missing.append({"section": "Adversarial Review (Red/Blue debate)", "reason": reason})
+        return missing
 
     def generate_json_export(self, threat_model, grouped_threats: Dict[str, List],
                              output_file: Path = Path("mitre_analysis.json")) -> Path:
@@ -438,6 +525,25 @@ class ReportGenerator(ScoringMixin, AIAnalysisMixin, ProjectReportMixin):
             cached_triage = getattr(threat_model, "_ciso_triage", None)
             if isinstance(cached_triage, dict) and cached_triage:
                 export_data["ciso_triage"] = cached_triage
+
+            cached_choke = getattr(threat_model, "_choke_points", None)
+            _scenarios = getattr(threat_model, "gdaf_scenarios", None)
+            if not isinstance(cached_choke, dict) and isinstance(_scenarios, list) and _scenarios:
+                from threat_analysis.core.choke_points import analyze as _choke_analyze
+                cached_choke = _choke_analyze(_scenarios)
+            if isinstance(cached_choke, dict) and cached_choke.get("scenarios"):
+                export_data["gdaf_choke_points"] = cached_choke
+            attack_paths = serialize_attack_paths(_scenarios if isinstance(_scenarios, list) else [])
+            if attack_paths:
+                export_data["gdaf_attack_paths"] = attack_paths
+
+            remediation = getattr(threat_model, "gdaf_remediation", None)
+            if isinstance(remediation, dict) and remediation.get("fixes"):
+                export_data["gdaf_remediation"] = remediation
+
+            cached_d3fend = getattr(threat_model, "_gdaf_d3fend", None)
+            if isinstance(cached_d3fend, list) and cached_d3fend:
+                export_data["gdaf_d3fend_countermeasures"] = cached_d3fend
 
             # Include model completeness (compute fresh if not cached)
             # Include ATT&CK ID validation if cached
@@ -529,7 +635,7 @@ class ReportGenerator(ScoringMixin, AIAnalysisMixin, ProjectReportMixin):
                 "ID", "Component", "Trust Boundary", "STRIDE Category",
                 "Severity", "Score", "Source", "Description",
                 "MITRE Techniques", "CAPEC IDs", "CVE IDs", "D3FEND Mitigations",
-                "Confidence", "Status",
+                "Confidence", "Status", "Recommended Measures",
             ])
             for i, t in enumerate(all_threats, start=1):
                 target = t.get("target", "")
@@ -560,6 +666,7 @@ class ReportGenerator(ScoringMixin, AIAnalysisMixin, ProjectReportMixin):
                     defend,
                     f"{t.get('confidence', 1.0):.2f}",
                     "TODO",
+                    "; ".join(t.get("mitigations") or []),
                 ])
         logging.info(f"Remediation checklist: {output_file} ({len(all_threats)} threats)")
         return output_file
@@ -973,13 +1080,15 @@ class ReportGenerator(ScoringMixin, AIAnalysisMixin, ProjectReportMixin):
 
         return result
 
-    def generate_diagram_html(self, threat_model: ThreatModel, output_dir: Path, breadcrumb: List[tuple[str, str]], project_protocols: set, project_protocol_styles: dict, external_connections: Optional[List[Dict]] = None):
+    def generate_diagram_html(self, threat_model: ThreatModel, output_dir: Path, breadcrumb: List[tuple[str, str]], project_protocols: set, project_protocol_styles: dict, external_connections: Optional[List[Dict]] = None, file_stem: Optional[str] = None):
         """
         Generates an HTML file containing just the diagram for navigation.
         external_connections: stubs from parent model (incoming/outgoing) rendered as ghost nodes.
+        file_stem: base name of the files written (defaults to the model name); project
+        mode passes the model file's stem, which the breadcrumb links point to.
         """
         diagram_generator = DiagramGenerator()
-        model_name = threat_model.tm.name
+        model_name = file_stem or threat_model.tm.name
 
         dot_code = diagram_generator.generate_dot_file_from_model(threat_model, str(output_dir / f"{model_name}.dot"), project_protocol_styles, external_connections=external_connections)
         if not dot_code:
@@ -1031,7 +1140,7 @@ class ReportGenerator(ScoringMixin, AIAnalysisMixin, ProjectReportMixin):
         # Report file lives in the same output_dir; use a relative link
         report_url = f"{model_name}_threat_report.html"
         html = template.render(
-            title=f"Diagram - {model_name}",
+            title=f"Diagram - {threat_model.tm.name}",
             svg_content=svg_content,
             breadcrumb=processed_breadcrumb,
             parent_link=parent_link,

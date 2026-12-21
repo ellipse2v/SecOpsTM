@@ -383,3 +383,20 @@ def test_d3fend_mitigations_have_descriptions(report_generator):
     assert len(d3fend_mitigations) == 1
     assert 'description' in d3fend_mitigations[0]
     assert d3fend_mitigations[0]['description'] == 'A Decoy Object is created and deployed for the purposes of deceiving attackers.'
+
+@pytest.mark.parametrize("detailed, enriched", [([], False), (None, True)])
+@patch('threat_analysis.generation.report_generator.get_framework_mitigation_suggestions', return_value=[])
+def test_ai_enrichment_skipped_when_the_threats_are_handed_over(_mitigations, report_generator, detailed, enriched):
+    """The global project report hands over threats each model already enriched, on a
+    model without components: reviewing it dropped every proposal (control tower run)."""
+    threat_model = MagicMock()
+    threat_model.mitre_analysis_results = {'total_threats': 0, 'mitre_techniques_count': 0,
+                                           'stride_distribution': {}}
+    threat_model.tm.name = "Global Project"
+    threat_model.gdaf_scenarios = []
+    report_generator.ai_provider = MagicMock()
+    with patch.object(report_generator, '_run_ai_enrichment') as enrichment, \
+            patch.object(report_generator.env, 'get_template'), \
+            patch("threat_analysis.generation.report_generator.open", mock_open(), create=True):
+        report_generator.generate_html_report(threat_model, {}, "global.html", all_detailed_threats=detailed)
+    assert enrichment.called is enriched

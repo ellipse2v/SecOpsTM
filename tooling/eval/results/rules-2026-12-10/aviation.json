@@ -1,0 +1,901 @@
+[
+  {
+    "case": "air_traffic",
+    "variant": "flat model",
+    "title": "Air traffic and aircraft systems",
+    "threats": 100,
+    "useful": 37,
+    "found": 37,
+    "expected": 49,
+    "entries": [
+      {
+        "id": "T01",
+        "name": "Aircraft reconnaissance: receive and collect ADS-B messages to track aircraft",
+        "covered": true,
+        "by": "ADS-B-to-ATC [Information Disclosure]: Cleartext ASTERIX traffic from ADS-B-Ground-Station to ATC-Centre is read to follow what the radar s"
+      },
+      {
+        "id": "T02",
+        "name": "Aircraft flood denial: interference on 1090 MHz makes the view lost",
+        "covered": true,
+        "by": "ADS-B-Out [Denial of Service]: The radio link between Mode-S-Transponder and ADS-B-Ground-Station is jammed or saturated with false"
+      },
+      {
+        "id": "T03",
+        "name": "Ghost aircraft injection with messages that mirror legitimate traffic",
+        "covered": true,
+        "by": "ADS-B-to-ATC [Spoofing]: Any host of the network injects forged ASTERIX messages in the name of ADS-B-Ground-Station: ATC-Cen"
+      },
+      {
+        "id": "T04",
+        "name": "Virtual trajectory modification by overshadowing or flipping bits of ADS-B messages",
+        "covered": false,
+        "by": null
+      },
+      {
+        "id": "T05",
+        "name": "Aircraft disappearance: interference removes the messages of one aircraft",
+        "covered": true,
+        "by": "ADS-B-Out [Denial of Service]: The radio link between Mode-S-Transponder and ADS-B-Ground-Station is jammed or saturated with false"
+      },
+      {
+        "id": "T06",
+        "name": "Loss of synchronization of the MLAT receivers by blocking their GPS signals",
+        "covered": true,
+        "by": "MLAT-to-ATC [Spoofing]: Any host of the network injects forged ASTERIX messages in the name of MLAT-Sensors: ATC-Centre show"
+      },
+      {
+        "id": "T07",
+        "name": "Spoofed locations by sending false GPS signals",
+        "covered": true,
+        "by": "MLAT-to-ATC [Spoofing]: Any host of the network injects forged ASTERIX messages in the name of MLAT-Sensors: ATC-Centre show"
+      },
+      {
+        "id": "T08",
+        "name": "Interrogation overload: flood of interrogations on 1030 MHz",
+        "covered": true,
+        "by": "SSR-Interrogation [Denial of Service]: The radio link between SSR-Radar and Mode-S-Transponder is jammed or saturated with false messages, "
+      },
+      {
+        "id": "T09",
+        "name": "Blocked or deleted SSR transmissions",
+        "covered": true,
+        "by": "SSR-to-ATC [Spoofing]: Any host of the network injects forged ASTERIX messages in the name of SSR-Radar: ATC-Centre shows f"
+      },
+      {
+        "id": "T10",
+        "name": "Ghost aircraft with fake SSR replies",
+        "covered": false,
+        "by": null
+      },
+      {
+        "id": "T11",
+        "name": "Altered, blocked or injected Mode A, C or S messages with an SDR",
+        "covered": false,
+        "by": null
+      },
+      {
+        "id": "T12",
+        "name": "Overshadowing: stronger crafted ILS signals replace the legitimate ones",
+        "covered": true,
+        "by": "ILS-Signal [Spoofing]: A nearby transmitter sends forged or replayed messages that Navigation-Receivers accepts as coming f"
+      },
+      {
+        "id": "T13",
+        "name": "Single tone attack deflects the course deviation indicator",
+        "covered": true,
+        "by": "ILS-Signal [Spoofing]: A nearby transmitter sends forged or replayed messages that Navigation-Receivers accepts as coming f"
+      },
+      {
+        "id": "T14",
+        "name": "Aircraft reconnaissance from VOR signals",
+        "covered": false,
+        "by": null
+      },
+      {
+        "id": "T15",
+        "name": "Landing approach disrupted by spoofed GNSS and augmentation signals",
+        "covered": true,
+        "by": "GNSS-Signal [Denial of Service]: Satellite navigation signals received by Navigation-Receivers are jammed: position or time is lost"
+      },
+      {
+        "id": "T16",
+        "name": "GPS receiver deceived by a slightly stronger signal",
+        "covered": true,
+        "by": "GNSS-Signal [Denial of Service]: Satellite navigation signals received by Navigation-Receivers are jammed: position or time is lost"
+      },
+      {
+        "id": "T17",
+        "name": "Interference makes the displayed FMS position unreliable",
+        "covered": false,
+        "by": null
+      },
+      {
+        "id": "T18",
+        "name": "Aircraft reconnaissance from DME signals",
+        "covered": false,
+        "by": null
+      },
+      {
+        "id": "T19",
+        "name": "Aircraft reconnaissance: collect ACARS messages with a radio receiver",
+        "covered": true,
+        "by": "Airline-to-ACARS-Provider [Information Disclosure]: Data interception on an unencrypted channel from Airline-Operations-Centre to ACARS-Service-Provider"
+      },
+      {
+        "id": "T20",
+        "name": "Bogus flight plan update sent over ACARS",
+        "covered": true,
+        "by": "ACARS-Uplink [Spoofing]: A nearby transmitter sends forged or replayed messages that Communication-Management-Unit accepts as"
+      },
+      {
+        "id": "T21",
+        "name": "Weight and balance data manipulated through ACARS",
+        "covered": true,
+        "by": "ACARS-Uplink [Spoofing]: A nearby transmitter sends forged or replayed messages that Communication-Management-Unit accepts as"
+      },
+      {
+        "id": "T22",
+        "name": "Malicious ACARS requests to obtain passenger information",
+        "covered": true,
+        "by": "ACARS-Uplink [Spoofing]: A nearby transmitter sends forged or replayed messages that Communication-Management-Unit accepts as"
+      },
+      {
+        "id": "T23",
+        "name": "Distorted weather information sent over ACARS",
+        "covered": true,
+        "by": "ACARS-Uplink [Spoofing]: A nearby transmitter sends forged or replayed messages that Communication-Management-Unit accepts as"
+      },
+      {
+        "id": "T24",
+        "name": "Read and collect controller-pilot messages",
+        "covered": true,
+        "by": "ATC-to-CPDLC [Information Disclosure]: Data interception on an unencrypted channel from ATC-Centre to CPDLC-Ground-System (Man-in-the-Middl"
+      },
+      {
+        "id": "T25",
+        "name": "Impersonate air traffic control with injected CPDLC messages",
+        "covered": true,
+        "by": "CPDLC-Uplink [Spoofing]: A nearby transmitter sends forged or replayed messages that Communication-Management-Unit accepts as"
+      },
+      {
+        "id": "T26",
+        "name": "Disrupt an ongoing connection handover between aircraft and ATS unit",
+        "covered": true,
+        "by": "ATC-to-CPDLC [Tampering]: (Chained) An attacker in the middle of ATC-to-CPDLC (Data interception on an unencrypted channel fro"
+      },
+      {
+        "id": "T27",
+        "name": "Selective jamming of the session termination message",
+        "covered": true,
+        "by": "CPDLC-Uplink [Denial of Service]: The radio link between CPDLC-Ground-System and Communication-Management-Unit is jammed or saturated "
+      },
+      {
+        "id": "T28",
+        "name": "CPDLC channel filled with noise so that the aircraft is isolated",
+        "covered": true,
+        "by": "CPDLC-Uplink [Denial of Service]: The radio link between CPDLC-Ground-System and Communication-Management-Unit is jammed or saturated "
+      },
+      {
+        "id": "T29",
+        "name": "Ghost aircraft messaging: unauthorized CPDLC messages sent as an aircraft",
+        "covered": true,
+        "by": "CPDLC-Uplink [Spoofing]: A nearby transmitter sends forged or replayed messages that Communication-Management-Unit accepts as"
+      },
+      {
+        "id": "T30",
+        "name": "Incorrect commands issued through unauthorized CPDLC messages",
+        "covered": true,
+        "by": "CPDLC-Uplink [Spoofing]: A nearby transmitter sends forged or replayed messages that Communication-Management-Unit accepts as"
+      },
+      {
+        "id": "T31",
+        "name": "In-flight Wi-Fi disrupted, intercepted or modified at the SATCOM router",
+        "covered": true,
+        "by": "SATCOM-Link [Denial of Service]: The radio link between SATCOM-Satellite and SATCOM-Data-Unit is jammed or saturated with false messa"
+      },
+      {
+        "id": "T32",
+        "name": "Content injected into crew and passenger devices through SATCOM",
+        "covered": true,
+        "by": "SATCOM-Link [Denial of Service]: The radio link between SATCOM-Satellite and SATCOM-Data-Unit is jammed or saturated with false messa"
+      },
+      {
+        "id": "T33",
+        "name": "Aircraft SATCOM traffic blocked with destructive interference",
+        "covered": true,
+        "by": "SATCOM-Link [Denial of Service]: The radio link between SATCOM-Satellite and SATCOM-Data-Unit is jammed or saturated with false messa"
+      },
+      {
+        "id": "T34",
+        "name": "False data injected into the FMS through loaded configuration",
+        "covered": true,
+        "by": "Database-Loading [Tampering]: (Chained) An attacker in the middle of Database-Loading (Data interception on an unencrypted channel"
+      },
+      {
+        "id": "T35",
+        "name": "Flight management computer updated with corrupted navigation data",
+        "covered": true,
+        "by": "Database-Loading [Tampering]: (Chained) An attacker in the middle of Database-Loading (Data interception on an unencrypted channel"
+      },
+      {
+        "id": "T36",
+        "name": "Malicious airline modifiable information loaded remotely",
+        "covered": true,
+        "by": "Database-Loading [Tampering]: (Chained) An attacker in the middle of Database-Loading (Data interception on an unencrypted channel"
+      },
+      {
+        "id": "T37",
+        "name": "Aircraft reconnaissance from TCAS messages",
+        "covered": false,
+        "by": null
+      },
+      {
+        "id": "T38",
+        "name": "Ghost aircraft: answer interrogations to keep a false track and declare a threat",
+        "covered": true,
+        "by": "TCAS-Interrogation [Spoofing]: A nearby transmitter sends forged or replayed messages that Intruder-Transponder accepts as coming f"
+      },
+      {
+        "id": "T39",
+        "name": "Alpha-beta drop: corrupted replies on behalf of a target aircraft",
+        "covered": true,
+        "by": "TCAS-Interrogation [Denial of Service]: The radio link between TCAS and Intruder-Transponder is jammed or saturated with false messages, so "
+      },
+      {
+        "id": "T40",
+        "name": "Address flooding with many unique ICAO addresses",
+        "covered": true,
+        "by": "TCAS-Interrogation [Spoofing]: A nearby transmitter sends forged or replayed messages that Intruder-Transponder accepts as coming f"
+      },
+      {
+        "id": "T41",
+        "name": "Malicious engine alerting messages injected",
+        "covered": false,
+        "by": null
+      },
+      {
+        "id": "T42",
+        "name": "Messages displayed on passenger panels after taking control of the display system",
+        "covered": true,
+        "by": "Passenger [Tampering]: Untrusted actor Passenger may attempt to inject malicious data or exploit vulnerabilities in connect"
+      },
+      {
+        "id": "T43",
+        "name": "Cabin lighting controlled through the cabin attendant panel",
+        "covered": true,
+        "by": "In-Flight-Entertainment [Elevation of Privilege]: Unpatched software or weak configuration on exposed server In-Flight-Entertainment exploited from ou"
+      },
+      {
+        "id": "T44",
+        "name": "Passenger credit card details collected from IFEC servers",
+        "covered": true,
+        "by": "Passenger-to-IFE [Information Disclosure]: Sensitive data transmitted in cleartext from Passenger to In-Flight-Entertainment, leading to critic"
+      },
+      {
+        "id": "T45",
+        "name": "Remote control of the EFB through Bluetooth, Wi-Fi or cellular",
+        "covered": false,
+        "by": null
+      },
+      {
+        "id": "T46",
+        "name": "Manuals and technical logs stolen from the EFB",
+        "covered": false,
+        "by": null
+      },
+      {
+        "id": "T47",
+        "name": "Flight planning and navigation data modified by hacking EFB applications",
+        "covered": true,
+        "by": "Electronic-Flight-Bag [Elevation of Privilege]: Unpatched software or weak configuration on Electronic-Flight-Bag exploited to take control of it"
+      },
+      {
+        "id": "T48",
+        "name": "Malicious application installed through removable media or social engineering",
+        "covered": false,
+        "by": null
+      },
+      {
+        "id": "T49",
+        "name": "Cabin lighting controlled by abusing EFB applications",
+        "covered": false,
+        "by": null
+      }
+    ],
+    "recall": 0.7551020408163265,
+    "useful_share": 0.37
+  },
+  {
+    "case": "air_traffic",
+    "variant": "3-level project",
+    "title": "Air traffic and aircraft systems",
+    "threats": 126,
+    "useful": 40,
+    "found": 37,
+    "expected": 49,
+    "entries": [
+      {
+        "id": "T01",
+        "name": "Aircraft reconnaissance: receive and collect ADS-B messages to track aircraft",
+        "covered": true,
+        "by": "ADS-B-to-ATC [Information Disclosure]: Cleartext ASTERIX traffic from ADS-B-Ground-Station to ATC-Centre is read to follow what the radar s"
+      },
+      {
+        "id": "T02",
+        "name": "Aircraft flood denial: interference on 1090 MHz makes the view lost",
+        "covered": true,
+        "by": "ADS-B-to-ATC [Denial of Service]: ATC-Centre is made unusable by ASTERIX messages that flood it or fill its picture with false echoes"
+      },
+      {
+        "id": "T03",
+        "name": "Ghost aircraft injection with messages that mirror legitimate traffic",
+        "covered": true,
+        "by": "ADS-B-to-ATC [Spoofing]: Any host of the network injects forged ASTERIX messages in the name of ADS-B-Ground-Station: ATC-Cen"
+      },
+      {
+        "id": "T04",
+        "name": "Virtual trajectory modification by overshadowing or flipping bits of ADS-B messages",
+        "covered": false,
+        "by": null
+      },
+      {
+        "id": "T05",
+        "name": "Aircraft disappearance: interference removes the messages of one aircraft",
+        "covered": true,
+        "by": "ADS-B-to-ATC [Denial of Service]: ATC-Centre is made unusable by ASTERIX messages that flood it or fill its picture with false echoes"
+      },
+      {
+        "id": "T06",
+        "name": "Loss of synchronization of the MLAT receivers by blocking their GPS signals",
+        "covered": true,
+        "by": "MLAT-to-ATC [Spoofing]: Any host of the network injects forged ASTERIX messages in the name of MLAT-Sensors: ATC-Centre show"
+      },
+      {
+        "id": "T07",
+        "name": "Spoofed locations by sending false GPS signals",
+        "covered": true,
+        "by": "MLAT-to-ATC [Spoofing]: Any host of the network injects forged ASTERIX messages in the name of MLAT-Sensors: ATC-Centre show"
+      },
+      {
+        "id": "T08",
+        "name": "Interrogation overload: flood of interrogations on 1030 MHz",
+        "covered": true,
+        "by": "SSR-to-ATC [Denial of Service]: ATC-Centre is made unusable by ASTERIX messages that flood it or fill its picture with false echoes"
+      },
+      {
+        "id": "T09",
+        "name": "Blocked or deleted SSR transmissions",
+        "covered": true,
+        "by": "SSR-to-ATC [Spoofing]: Any host of the network injects forged ASTERIX messages in the name of SSR-Radar: ATC-Centre shows f"
+      },
+      {
+        "id": "T10",
+        "name": "Ghost aircraft with fake SSR replies",
+        "covered": false,
+        "by": null
+      },
+      {
+        "id": "T11",
+        "name": "Altered, blocked or injected Mode A, C or S messages with an SDR",
+        "covered": false,
+        "by": null
+      },
+      {
+        "id": "T12",
+        "name": "Overshadowing: stronger crafted ILS signals replace the legitimate ones",
+        "covered": true,
+        "by": "ILS-Signal [Spoofing]: A nearby transmitter sends forged or replayed messages that Navigation-Receivers (Aircraft) accepts "
+      },
+      {
+        "id": "T13",
+        "name": "Single tone attack deflects the course deviation indicator",
+        "covered": true,
+        "by": "ILS-Signal [Spoofing]: A nearby transmitter sends forged or replayed messages that Navigation-Receivers (Aircraft) accepts "
+      },
+      {
+        "id": "T14",
+        "name": "Aircraft reconnaissance from VOR signals",
+        "covered": false,
+        "by": null
+      },
+      {
+        "id": "T15",
+        "name": "Landing approach disrupted by spoofed GNSS and augmentation signals",
+        "covered": true,
+        "by": "GNSS-Signal [Denial of Service]: Satellite navigation signals received by Navigation-Receivers (Aircraft) are jammed: position or tim"
+      },
+      {
+        "id": "T16",
+        "name": "GPS receiver deceived by a slightly stronger signal",
+        "covered": true,
+        "by": "GNSS-Signal [Denial of Service]: Satellite navigation signals received by Navigation-Receivers (Aircraft) are jammed: position or tim"
+      },
+      {
+        "id": "T17",
+        "name": "Interference makes the displayed FMS position unreliable",
+        "covered": false,
+        "by": null
+      },
+      {
+        "id": "T18",
+        "name": "Aircraft reconnaissance from DME signals",
+        "covered": false,
+        "by": null
+      },
+      {
+        "id": "T19",
+        "name": "Aircraft reconnaissance: collect ACARS messages with a radio receiver",
+        "covered": true,
+        "by": "Airline-to-ACARS-Provider [Information Disclosure]: Data interception on an unencrypted channel from Airline-Operations-Centre to ACARS-Service-Provider"
+      },
+      {
+        "id": "T20",
+        "name": "Bogus flight plan update sent over ACARS",
+        "covered": true,
+        "by": "ACARS-Uplink [Spoofing]: A nearby transmitter sends forged or replayed messages that Communication-Management-Unit (Aircraft)"
+      },
+      {
+        "id": "T21",
+        "name": "Weight and balance data manipulated through ACARS",
+        "covered": true,
+        "by": "ACARS-Uplink [Spoofing]: A nearby transmitter sends forged or replayed messages that Communication-Management-Unit (Aircraft)"
+      },
+      {
+        "id": "T22",
+        "name": "Malicious ACARS requests to obtain passenger information",
+        "covered": true,
+        "by": "ACARS-Uplink [Spoofing]: A nearby transmitter sends forged or replayed messages that Communication-Management-Unit (Aircraft)"
+      },
+      {
+        "id": "T23",
+        "name": "Distorted weather information sent over ACARS",
+        "covered": true,
+        "by": "ACARS-Uplink [Spoofing]: A nearby transmitter sends forged or replayed messages that Communication-Management-Unit (Aircraft)"
+      },
+      {
+        "id": "T24",
+        "name": "Read and collect controller-pilot messages",
+        "covered": true,
+        "by": "ATC-to-CPDLC [Information Disclosure]: Data interception on an unencrypted channel from ATC-Centre to CPDLC-Ground-System (Man-in-the-Middl"
+      },
+      {
+        "id": "T25",
+        "name": "Impersonate air traffic control with injected CPDLC messages",
+        "covered": true,
+        "by": "CPDLC-Uplink [Spoofing]: A nearby transmitter sends forged or replayed messages that Communication-Management-Unit (Aircraft)"
+      },
+      {
+        "id": "T26",
+        "name": "Disrupt an ongoing connection handover between aircraft and ATS unit",
+        "covered": true,
+        "by": "ATC-to-CPDLC [Tampering]: (Chained) An attacker in the middle of ATC-to-CPDLC (Data interception on an unencrypted channel fro"
+      },
+      {
+        "id": "T27",
+        "name": "Selective jamming of the session termination message",
+        "covered": true,
+        "by": "CPDLC-Uplink [Denial of Service]: The radio link between CPDLC-Ground-System (ATC-Ground-Segment) and Communication-Management-Unit (A"
+      },
+      {
+        "id": "T28",
+        "name": "CPDLC channel filled with noise so that the aircraft is isolated",
+        "covered": true,
+        "by": "CPDLC-Uplink [Denial of Service]: The radio link between CPDLC-Ground-System (ATC-Ground-Segment) and Communication-Management-Unit (A"
+      },
+      {
+        "id": "T29",
+        "name": "Ghost aircraft messaging: unauthorized CPDLC messages sent as an aircraft",
+        "covered": true,
+        "by": "CPDLC-Uplink [Spoofing]: A nearby transmitter sends forged or replayed messages that Communication-Management-Unit (Aircraft)"
+      },
+      {
+        "id": "T30",
+        "name": "Incorrect commands issued through unauthorized CPDLC messages",
+        "covered": true,
+        "by": "CPDLC-Uplink [Spoofing]: A nearby transmitter sends forged or replayed messages that Communication-Management-Unit (Aircraft)"
+      },
+      {
+        "id": "T31",
+        "name": "In-flight Wi-Fi disrupted, intercepted or modified at the SATCOM router",
+        "covered": true,
+        "by": "SATCOM-Link [Denial of Service]: The radio link between SATCOM-Satellite and SATCOM-Data-Unit (Aircraft) is jammed or saturated with "
+      },
+      {
+        "id": "T32",
+        "name": "Content injected into crew and passenger devices through SATCOM",
+        "covered": true,
+        "by": "SATCOM-Link [Denial of Service]: The radio link between SATCOM-Satellite and SATCOM-Data-Unit (Aircraft) is jammed or saturated with "
+      },
+      {
+        "id": "T33",
+        "name": "Aircraft SATCOM traffic blocked with destructive interference",
+        "covered": true,
+        "by": "SATCOM-Link [Denial of Service]: The radio link between SATCOM-Satellite and SATCOM-Data-Unit (Aircraft) is jammed or saturated with "
+      },
+      {
+        "id": "T34",
+        "name": "False data injected into the FMS through loaded configuration",
+        "covered": true,
+        "by": "FSM-Data-Load [Tampering]: (Chained) An attacker in the middle of FSM-Data-Load (Data interception on an unencrypted channel fr"
+      },
+      {
+        "id": "T35",
+        "name": "Flight management computer updated with corrupted navigation data",
+        "covered": true,
+        "by": "FSM-Data-Load [Tampering]: (Chained) An attacker in the middle of FSM-Data-Load (Data interception on an unencrypted channel fr"
+      },
+      {
+        "id": "T36",
+        "name": "Malicious airline modifiable information loaded remotely",
+        "covered": true,
+        "by": "FSM-Data-Load [Tampering]: (Chained) An attacker in the middle of FSM-Data-Load (Data interception on an unencrypted channel fr"
+      },
+      {
+        "id": "T37",
+        "name": "Aircraft reconnaissance from TCAS messages",
+        "covered": false,
+        "by": null
+      },
+      {
+        "id": "T38",
+        "name": "Ghost aircraft: answer interrogations to keep a false track and declare a threat",
+        "covered": true,
+        "by": "TCAS-Interrogation [Spoofing]: A nearby transmitter sends forged or replayed messages that Intruder-Transponder accepts as coming f"
+      },
+      {
+        "id": "T39",
+        "name": "Alpha-beta drop: corrupted replies on behalf of a target aircraft",
+        "covered": true,
+        "by": "TCAS-Interrogation [Denial of Service]: The radio link between TCAS (Aircraft) and Intruder-Transponder is jammed or saturated with false me"
+      },
+      {
+        "id": "T40",
+        "name": "Address flooding with many unique ICAO addresses",
+        "covered": true,
+        "by": "TCAS-Interrogation [Spoofing]: A nearby transmitter sends forged or replayed messages that Intruder-Transponder accepts as coming f"
+      },
+      {
+        "id": "T41",
+        "name": "Malicious engine alerting messages injected",
+        "covered": false,
+        "by": null
+      },
+      {
+        "id": "T42",
+        "name": "Messages displayed on passenger panels after taking control of the display system",
+        "covered": true,
+        "by": "IFE-to-Cabinet [Tampering]: (Chained) An attacker in the middle of IFE-to-Cabinet (Sensitive data transmitted in cleartext from "
+      },
+      {
+        "id": "T43",
+        "name": "Cabin lighting controlled through the cabin attendant panel",
+        "covered": true,
+        "by": "In-Flight-Entertainment [Elevation of Privilege]: Unpatched software or weak configuration on exposed server In-Flight-Entertainment exploited from ou"
+      },
+      {
+        "id": "T44",
+        "name": "Passenger credit card details collected from IFEC servers",
+        "covered": true,
+        "by": "IFE-to-Cabinet [Information Disclosure]: Sensitive data transmitted in cleartext from In-Flight-Entertainment to Ethernet-Gateway-Module (Cor"
+      },
+      {
+        "id": "T45",
+        "name": "Remote control of the EFB through Bluetooth, Wi-Fi or cellular",
+        "covered": false,
+        "by": null
+      },
+      {
+        "id": "T46",
+        "name": "Manuals and technical logs stolen from the EFB",
+        "covered": false,
+        "by": null
+      },
+      {
+        "id": "T47",
+        "name": "Flight planning and navigation data modified by hacking EFB applications",
+        "covered": true,
+        "by": "Electronic-Flight-Bag [Elevation of Privilege]: Unpatched software or weak configuration on Electronic-Flight-Bag exploited to take control of it"
+      },
+      {
+        "id": "T48",
+        "name": "Malicious application installed through removable media or social engineering",
+        "covered": false,
+        "by": null
+      },
+      {
+        "id": "T49",
+        "name": "Cabin lighting controlled by abusing EFB applications",
+        "covered": false,
+        "by": null
+      }
+    ],
+    "recall": 0.7551020408163265,
+    "useful_share": 0.31746031746031744
+  },
+  {
+    "case": "px4_drone",
+    "variant": "flat model",
+    "title": "PX4 drone system",
+    "threats": 47,
+    "useful": 25,
+    "found": 22,
+    "expected": 28,
+    "entries": [
+      {
+        "id": "T01",
+        "name": "Jamming of the control link",
+        "covered": true,
+        "by": "RC-Link [Denial of Service]: The radio link between Remote-Controller and Flight-Control-Board is jammed or saturated with false "
+      },
+      {
+        "id": "T02",
+        "name": "Deauthentication frames disconnect the Wi-Fi control link",
+        "covered": true,
+        "by": "RC-Link [Spoofing]: A nearby transmitter sends forged or replayed messages that Flight-Control-Board accepts as coming f"
+      },
+      {
+        "id": "T03",
+        "name": "Fabrication: forged commands or messages sent while posing as the controller",
+        "covered": true,
+        "by": "RC-Link [Spoofing]: A nearby transmitter sends forged or replayed messages that Flight-Control-Board accepts as coming f"
+      },
+      {
+        "id": "T04",
+        "name": "Modification of messages in transit",
+        "covered": false,
+        "by": null
+      },
+      {
+        "id": "T05",
+        "name": "Replay of captured control messages",
+        "covered": true,
+        "by": "RC-Link [Spoofing]: A nearby transmitter sends forged or replayed messages that Flight-Control-Board accepts as coming f"
+      },
+      {
+        "id": "T06",
+        "name": "Sniffing of telemetry, video or commands",
+        "covered": true,
+        "by": "RC-Link [Information Disclosure]: Anyone in radio range reads the unencrypted messages between Remote-Controller and Flight-Control-Bo"
+      },
+      {
+        "id": "T07",
+        "name": "Flooding overwhelms the drone with traffic",
+        "covered": true,
+        "by": "RC-Link [Denial of Service]: The radio link between Remote-Controller and Flight-Control-Board is jammed or saturated with false "
+      },
+      {
+        "id": "T08",
+        "name": "GPS jamming",
+        "covered": true,
+        "by": "GPS-to-FCB [Denial of Service]: Commands or reports on the GPS-Receiver to Flight-Control-Board link blocked so the process can no l"
+      },
+      {
+        "id": "T09",
+        "name": "GPS spoofing: forged satellite signals",
+        "covered": true,
+        "by": "GPS-to-FCB [Spoofing]: Spoofed Serial status reports on the GPS-Receiver to Flight-Control-Board link hide the attack from "
+      },
+      {
+        "id": "T10",
+        "name": "Jamming of sensors such as the gyroscope, by sound or signal",
+        "covered": false,
+        "by": null
+      },
+      {
+        "id": "T11",
+        "name": "Forged sensor input",
+        "covered": false,
+        "by": null
+      },
+      {
+        "id": "T12",
+        "name": "Unauthorized firmware modification",
+        "covered": true,
+        "by": "Firmware-Install [Information Disclosure]: Data interception on an unencrypted channel from Laptop-GCS to Flight-Control-Board (Man-in-the-Midd"
+      },
+      {
+        "id": "T13",
+        "name": "Reverse engineering of the firmware to extract keys or secrets",
+        "covered": true,
+        "by": "Firmware-Install [Information Disclosure]: Data interception on an unencrypted channel from Laptop-GCS to Flight-Control-Board (Man-in-the-Midd"
+      },
+      {
+        "id": "T14",
+        "name": "Buffer overflow in the firmware through an external interface",
+        "covered": true,
+        "by": "Firmware-Install [Tampering]: (Chained) An attacker in the middle of Firmware-Install (Data interception on an unencrypted channel"
+      },
+      {
+        "id": "T15",
+        "name": "Weak or default password brute-forced to access the drone",
+        "covered": true,
+        "by": "Firmware-Install [Information Disclosure]: Data interception on an unencrypted channel from Laptop-GCS to Flight-Control-Board (Man-in-the-Midd"
+      },
+      {
+        "id": "T16",
+        "name": "Malware inserted into the drone",
+        "covered": true,
+        "by": "Firmware-Install [Tampering]: (Chained) An attacker in the middle of Firmware-Install (Data interception on an unencrypted channel"
+      },
+      {
+        "id": "T17",
+        "name": "Password or pairing secret of the remote controller guessed",
+        "covered": true,
+        "by": "Remote-Controller [Elevation of Privilege]: Unpatched software or weak configuration on Remote-Controller exploited to take control of it"
+      },
+      {
+        "id": "T18",
+        "name": "Forged messages sent to the smartphone",
+        "covered": true,
+        "by": "Smartphone-Commands [Spoofing]: A nearby transmitter sends forged or replayed messages that Flight-Control-Board accepts as coming f"
+      },
+      {
+        "id": "T19",
+        "name": "GPS of the smartphone jammed",
+        "covered": true,
+        "by": "Smartphone-Commands [Denial of Service]: The radio link between Smartphone-GCS and Flight-Control-Board is jammed or saturated with false mes"
+      },
+      {
+        "id": "T20",
+        "name": "GPS of the smartphone spoofed",
+        "covered": true,
+        "by": "Smartphone-Commands [Spoofing]: A nearby transmitter sends forged or replayed messages that Flight-Control-Board accepts as coming f"
+      },
+      {
+        "id": "T21",
+        "name": "Ground control application modified",
+        "covered": false,
+        "by": null
+      },
+      {
+        "id": "T22",
+        "name": "Ground control application reverse engineered",
+        "covered": true,
+        "by": "Smartphone-Commands [Information Disclosure]: Anyone in radio range reads the unencrypted messages between Smartphone-GCS and Flight-Control-Board"
+      },
+      {
+        "id": "T23",
+        "name": "Malware on the smartphone",
+        "covered": true,
+        "by": "Smartphone-Commands [Spoofing]: A nearby transmitter sends forged or replayed messages that Flight-Control-Board accepts as coming f"
+      },
+      {
+        "id": "T24",
+        "name": "Forged messages sent to the laptop",
+        "covered": true,
+        "by": "Laptop-Commands [Spoofing]: A nearby transmitter sends forged or replayed messages that Flight-Control-Board accepts as coming f"
+      },
+      {
+        "id": "T25",
+        "name": "Forged input to the ground control software",
+        "covered": true,
+        "by": "Laptop-Commands [Spoofing]: A nearby transmitter sends forged or replayed messages that Flight-Control-Board accepts as coming f"
+      },
+      {
+        "id": "T26",
+        "name": "Malware on the laptop",
+        "covered": true,
+        "by": "Laptop-Commands [Information Disclosure]: Anyone in radio range reads the unencrypted messages between Laptop-GCS and Flight-Control-Board"
+      },
+      {
+        "id": "T27",
+        "name": "Reverse engineering of firmware from the update server",
+        "covered": false,
+        "by": null
+      },
+      {
+        "id": "T28",
+        "name": "Social engineering of developers or users",
+        "covered": false,
+        "by": null
+      }
+    ],
+    "recall": 0.7857142857142857,
+    "useful_share": 0.5319148936170213
+  },
+  {
+    "case": "radar_network",
+    "variant": "flat model",
+    "title": "Centralized radar network",
+    "threats": 19,
+    "useful": 10,
+    "found": 4,
+    "expected": 6,
+    "entries": [
+      {
+        "id": "T01",
+        "name": "Man-in-the-middle on the link between a radar site and the fusion centre intercepts or modifies the data",
+        "covered": true,
+        "by": "Fixed-Plots [Information Disclosure]: Data interception on an unencrypted channel from Fixed-Radar to Fusion-Centre (Man-in-the-Middle att"
+      },
+      {
+        "id": "T02",
+        "name": "False data injection: false plots or tracks sent to the fusion centre",
+        "covered": false,
+        "by": null
+      },
+      {
+        "id": "T03",
+        "name": "Channel between radar sites and fusion centre flooded with traffic",
+        "covered": true,
+        "by": "Mobile-Plots [Denial of Service]: The radio link between Mobile-Radar and Fusion-Centre is jammed or saturated with false messages, so"
+      },
+      {
+        "id": "T04",
+        "name": "Backdoor or malicious firmware embedded during the supply chain",
+        "covered": false,
+        "by": null
+      },
+      {
+        "id": "T05",
+        "name": "Unpatched firmware or software vulnerability or default credentials exploited to gain control",
+        "covered": true,
+        "by": "Fixed-Radar [Elevation of Privilege]: Unpatched software or weak configuration on Fixed-Radar exploited to take control of it"
+      },
+      {
+        "id": "T06",
+        "name": "Trojan inserted through a maintenance interface or remote update channel",
+        "covered": true,
+        "by": "Radar-Maintenance [Tampering]: (Chained) An attacker in the middle of Radar-Maintenance (Data interception on an unencrypted channe"
+      }
+    ],
+    "recall": 0.6666666666666666,
+    "useful_share": 0.5263157894736842
+  },
+  {
+    "case": "ship_radar",
+    "variant": "flat model",
+    "title": "Ship navigation network and radar",
+    "threats": 40,
+    "useful": 19,
+    "found": 6,
+    "expected": 7,
+    "entries": [
+      {
+        "id": "T01",
+        "name": "Malware installed on a navigation host during maintenance or through the supply chain",
+        "covered": true,
+        "by": "ECDIS-Update [Tampering]: (Chained) An attacker in the middle of ECDIS-Update (Data interception on an unencrypted channel fro"
+      },
+      {
+        "id": "T02",
+        "name": "Cleartext NMEA and ASTERIX traffic overheard to follow the state of the ship and the radar picture",
+        "covered": true,
+        "by": "Workstation-Network [Information Disclosure]: Data interception on an unencrypted channel from Bridge-Workstation to ECDIS (Man-in-the-Middle atta"
+      },
+      {
+        "id": "T03",
+        "name": "Sensor impersonated: fake NMEA values injected for compass or other sensors",
+        "covered": true,
+        "by": "Sensor-Broadcast-to-Radar [Spoofing]: Forged NMEA sentences sent in the name of Serial-Ethernet-Converter give Radar-Display a false posit"
+      },
+      {
+        "id": "T04",
+        "name": "Fake AIS targets injected in NMEA messages on the navigation network",
+        "covered": true,
+        "by": "AIS-Messages [Spoofing]: Forged NMEA sentences sent in the name of AIS-Transponder give Serial-Ethernet-Converter a false pos"
+      },
+      {
+        "id": "T05",
+        "name": "Fake echoes added to the radar picture with injected ASTERIX packets",
+        "covered": true,
+        "by": "Radar-Video [Spoofing]: Any host of the network injects forged ASTERIX messages in the name of Radar-Antenna: Radar-Display "
+      },
+      {
+        "id": "T06",
+        "name": "Real echoes deleted from the radar picture with crafted ASTERIX packets",
+        "covered": false,
+        "by": null
+      },
+      {
+        "id": "T07",
+        "name": "Radar display made unusable by filling it with echoes",
+        "covered": true,
+        "by": "Radar-Video [Denial of Service]: Radar-Display is made unusable by ASTERIX messages that flood it or fill its picture with false echo"
+      }
+    ],
+    "recall": 0.8571428571428571,
+    "useful_share": 0.475
+  }
+]

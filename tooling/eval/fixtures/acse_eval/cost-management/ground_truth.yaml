@@ -1,0 +1,111 @@
+# Expert threat model of ACSE-Eval scenario cost-management, converted by tooling.eval.acse_eval_import.
+# Paper: Munshi et al., arXiv 2505.11565, https://arxiv.org/abs/2505.11565
+# Dataset: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (CC BY-SA 4.0)
+case: cost-management
+source: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (arXiv 2505.11565), commit 9cd96f3d4c54, folder cost-management/threat-model.json
+model: threatModel_Template/ACSE_Eval/cost-management/model.md
+attack:
+- T1078
+- T1190
+- T1526
+- T1530
+- T1552
+- T1565
+cwe:
+- CWE-200
+- CWE-284
+- CWE-287
+- CWE-522
+- CWE-922
+owasp:
+- A01:2021
+- A02:2021
+- A04:2021
+- A05:2021
+- A07:2021
+threats:
+- id: THREAT-001
+  name: Unauthorized Access to Cloud Credentials
+  components:
+  - SecretsManager
+  - Lambda-CostCollector
+  - CloudCredentials
+  stride:
+  - Elevation of Privilege
+  - Information Disclosure
+  - Spoofing
+  attack:
+  - T1078
+  - T1552
+  owasp:
+  - A07:2021
+  cwe:
+  - CWE-522
+- id: THREAT-002
+  name: Sensitive Cost Data Exposure via S3
+  components:
+  - S3-RawCostData
+  - S3-ProcessedData
+  - Lambda-CostProcessor
+  stride:
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1530
+  owasp:
+  - A01:2021
+  - A05:2021
+  cwe:
+  - CWE-200
+- id: THREAT-003
+  name: API Gateway Authentication Bypass
+  components:
+  - APIGateway
+  - IAM-Authentication
+  - Lambda-CostAnalyzer
+  stride:
+  - Elevation of Privilege
+  - Spoofing
+  attack:
+  - T1190
+  owasp:
+  - A02:2021
+  - A07:2021
+  cwe:
+  - CWE-287
+- id: THREAT-004
+  name: DynamoDB Data Manipulation
+  components:
+  - DynamoDB-CostDatabase
+  - Lambda-CostProcessor
+  - Lambda-CostAnalyzer
+  stride:
+  - Information Disclosure
+  - Repudiation
+  - Tampering
+  attack:
+  - T1565
+  owasp:
+  - A01:2021
+  - A04:2021
+  cwe:
+  - CWE-922
+- id: THREAT-005
+  name: EventBridge Rule Manipulation
+  components:
+  - EventBridge-Scheduler
+  - Lambda-CostCollector
+  - Lambda-CostProcessor
+  stride:
+  - Denial of Service
+  - Tampering
+  attack:
+  - T1526
+  owasp:
+  - A05:2021
+  cwe:
+  - CWE-284
+import_notes:
+  nodes: 16
+  edges: 17
+  unparsed_statements: 0

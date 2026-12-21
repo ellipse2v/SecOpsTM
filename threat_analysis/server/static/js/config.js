@@ -1,5 +1,5 @@
 // Threat Model Configuration - Web UI
-// Generated on: 2026-11-05 10:15:09
+// Generated on: 2026-12-06 21:06:50
 // This file contains configuration for the threat model web interface
 
 const ThreatModelConfig = {
@@ -44,6 +44,8 @@ const ThreatModelConfig = {
         "onboardcomputer": "/static/resources/icons/onboard-computer.svg",
         "app_server": "/static/resources/icons/server.svg",
         "appserver": "/static/resources/icons/server.svg",
+        "llm_app": "/static/resources/icons/server.svg",
+        "llmapp": "/static/resources/icons/server.svg",
         "waf": "/static/resources/icons/firewall.svg"
     },
     "DEFAULT_PROPERTIES": {

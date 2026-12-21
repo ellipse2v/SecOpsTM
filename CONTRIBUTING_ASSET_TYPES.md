@@ -20,6 +20,20 @@ Add an entry to `threat_analysis/config/asset_types_community.yaml` under the `a
     icon_url: ""                # reserved for future use — leave empty
 ```
 
+### Space types (`category: space`)
+
+Space types rank SPARTA techniques instead of ATT&CK ones. They list their SPARTA ids in
+`sparta_key_techniques`, and say which segment they belong to:
+
+```yaml
+    category: space
+    segment: space              # space (spacecraft, payload, TT&C link) | ground (ground station)
+    sparta_key_techniques: [EX-0009.01, PER-0001]
+```
+
+A model with at least one `segment: space` element is a space system: GDAF then adds the
+SPARTA view of each attack path (`threat_analysis/config/sparta_crosswalk.yaml`).
+
 ### Valid `platforms` values (exact case required)
 
 `Windows`, `Linux`, `macOS`, `Network Devices`, `Embedded`, `Office Suite`, `IaaS`, `Containers`
@@ -55,6 +69,9 @@ Add an entry to `threat_analysis/config/protocols_community.yaml` under the `pro
     tactic_boost: [lateral-movement]  # tactics boosted when this protocol is exposed
     key_techniques: [T1021.001]       # technique IDs always boosted for this protocol
 ```
+
+Write the key in lowercase. The lookup ignores case, so a dataflow with
+`protocol="HTTPS"` or `protocol="gRPC"` matches the `https` or `grpc` entry.
 
 ## Submitting a PR
 

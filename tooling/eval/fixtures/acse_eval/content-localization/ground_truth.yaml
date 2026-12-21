@@ -1,0 +1,134 @@
+# Expert threat model of ACSE-Eval scenario content-localization, converted by tooling.eval.acse_eval_import.
+# Paper: Munshi et al., arXiv 2505.11565, https://arxiv.org/abs/2505.11565
+# Dataset: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (CC BY-SA 4.0)
+case: content-localization
+source: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (arXiv 2505.11565), commit 9cd96f3d4c54, folder content-localization/threat-model.json
+model: threatModel_Template/ACSE_Eval/content-localization/model.md
+attack:
+- T1078
+- T1190
+- T1213
+- T1499
+- T1530
+- T1550
+- T1552
+- T1565
+cwe:
+- CWE-223
+- CWE-269
+- CWE-284
+- CWE-404
+- CWE-434
+- CWE-942
+owasp:
+- A01:2021
+- A03:2021
+- A04:2021
+- A05:2021
+- A07:2021
+- A09:2021
+- A10:2021
+threats:
+- id: THREAT-001
+  name: Insufficient Role Segregation in Cognito User Pool
+  components:
+  - Cognito UserPool
+  - IAM Roles
+  - API Gateway
+  stride:
+  - Elevation of Privilege
+  - Spoofing
+  attack:
+  - T1078
+  - T1550
+  owasp:
+  - A01:2021
+  cwe:
+  - CWE-269
+- id: THREAT-002
+  name: Insecure CORS Configuration in API Gateway and S3
+  components:
+  - API Gateway
+  - S3 Dataplane Bucket
+  - CloudFront Distribution
+  stride:
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1530
+  - T1552
+  owasp:
+  - A05:2021
+  - A07:2021
+  cwe:
+  - CWE-942
+- id: THREAT-003
+  name: Workflow Processing System Availability Risk
+  components:
+  - Workflow Processor Lambda
+  - SQS Queue
+  - Source Media Bucket
+  stride:
+  - Denial of Service
+  attack:
+  - T1499
+  owasp:
+  - A04:2021
+  cwe:
+  - CWE-404
+- id: THREAT-004
+  name: Insufficient Monitoring and Logging of AI/ML Service Usage
+  components:
+  - Operator Lambda
+  - AI/ML Services
+  - CloudWatch Logs
+  stride:
+  - Information Disclosure
+  - Repudiation
+  attack:
+  - T1213
+  - T1530
+  owasp:
+  - A09:2021
+  cwe:
+  - CWE-223
+- id: THREAT-005
+  name: Insecure OpenSearch Domain Configuration
+  components:
+  - OpenSearch Domain
+  - Analytics Lambda
+  - Kinesis Stream
+  stride:
+  - Elevation of Privilege
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1190
+  - T1552
+  owasp:
+  - A05:2021
+  - A07:2021
+  cwe:
+  - CWE-284
+- id: THREAT-006
+  name: Insufficient Protection Against Media File-Based Attacks
+  components:
+  - Source Media Bucket
+  - Workflow Processor Lambda
+  - Operator Lambda
+  - AI/ML Services
+  stride:
+  - Denial of Service
+  - Tampering
+  attack:
+  - T1499
+  - T1565
+  owasp:
+  - A03:2021
+  - A10:2021
+  cwe:
+  - CWE-434
+import_notes:
+  nodes: 19
+  edges: 20
+  unparsed_statements: 0

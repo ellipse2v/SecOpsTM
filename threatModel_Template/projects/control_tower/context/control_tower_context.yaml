@@ -1,0 +1,138 @@
+# GDAF and LLM context of threatModel_Template/projects/control_tower.
+# Feared events come from the SESAR remote tower security risk assessment (data feed integrity is
+# its primary concern; malware on lighting and PTZ; laser on cameras; electromagnetic interference
+# on the aerodrome network) and from the attacks on unauthenticated air-ground links described by
+# Strohmeier et al. (arXiv:1602.08777). See ../main.md for the sources.
+
+system_description: >
+  Air traffic services of a medium European aerodrome: a conventional control tower (runway,
+  ground and clearance delivery positions, A-SMGCS, ED-137 voice communication system, ATIS,
+  airfield ground lighting control) and a SESAR single remote tower centre that takes over the
+  same aerodrome in contingency, fed by cameras, a visual tracking unit and a radio gateway at the
+  aerodrome over a wide-area network. Air-ground voice (VHF AM), Mode S, ADS-B and ATIS are not
+  authenticated. The vendor maintains the tower systems through an IPsec VPN.
+sector: "Aviation / Air navigation service provider (critical infrastructure)"
+data_sensitivity: "high"
+internet_facing: false
+compliance_requirements:
+  - "EU 2017/373 (ATM/ANS common requirements)"
+  - "EU 2023/203 Part-IS (information security in aviation)"
+  - "NIS2 Directive"
+  - "EUROCAE ED-205 (ATM/ANS security process)"
+deployment_environment: "on-premises, two sites linked by a wide-area network"
+
+attack_objectives:
+  - id: "OBJ-TWR-001"
+    name: "Runway incursion through false stop bars or lighting"
+    description: >
+      Attacker switches off stop bars, lights a closed taxiway or shuts down approach lighting,
+      through the AGL control server, the A-SMGCS follow-the-greens link or the remote tower
+      protocol converters, so that an aircraft enters an occupied runway.
+    target_asset_names:
+      - "Airfield-Lighting-System"
+      - "AGL-Control-Server"
+      - "Specific-Protocol-Converters"
+    target_types: ["airfield-lighting"]
+    attacker_intent: "impact"
+    business_impact: "Runway collision risk; aerodrome closed until the lighting is trusted again"
+    mitre_final_tactic: "impact"
+    min_severity_score: 9.0
+
+  - id: "OBJ-TWR-002"
+    name: "Loss or hijack of controller-pilot voice"
+    description: >
+      Attacker takes over or silences the tower and ground frequencies: rogue VHF transmissions,
+      SIP/RTP injection on the ED-137 radio gateway, or denial of service on the VCS core switch,
+      so that pilots receive false clearances or none.
+    target_asset_names:
+      - "VHF-Radio-Site"
+      - "Radio-Gateway"
+      - "VCS-Core-Switch"
+      - "Radio-Gateway-APT"
+    target_types: ["radio-transceiver", "voice-switch"]
+    attacker_intent: "impact"
+    business_impact: "Separation lost on the frequency; traffic stopped, possible accident"
+    mitre_final_tactic: "impact"
+    min_severity_score: 9.0
+
+  - id: "OBJ-TWR-003"
+    name: "False surface picture (ghost or hidden targets)"
+    description: >
+      Attacker injects ADS-B or MLAT ghosts, or manipulates ASTERIX feeds into the A-SMGCS server
+      or the remote tower central tracking unit, so that runway incursion alerts are missed or
+      raised for aircraft that do not exist.
+    target_asset_names:
+      - "A-SMGCS-Server"
+      - "Central-Tracking-Unit"
+      - "MLAT-Receivers"
+      - "ADS-B-Ground-Station"
+    target_types: []
+    attacker_intent: "impact"
+    business_impact: "Controllers lose trust in surface surveillance; capacity drops in low visibility"
+    mitre_final_tactic: "impact"
+    min_severity_score: 8.0
+
+  - id: "OBJ-TWR-004"
+    name: "Manipulated or frozen out-the-window view of the remote tower"
+    description: >
+      Attacker replays, freezes or alters the camera streams on the wide-area network or on the
+      visualisation servers, or blinds the cameras, so that the remote controller sees an empty
+      runway that is occupied.
+    target_asset_names:
+      - "A-D-Visualisation-Camera-N"
+      - "PTZ-Unit"
+      - "Servers-for-Visualization"
+      - "Wide-Area-Network-Link"
+    target_types: ["ip-camera", "ptz-camera"]
+    attacker_intent: "impact"
+    business_impact: "Remote tower service suspended; contingency capacity lost"
+    mitre_final_tactic: "impact"
+    min_severity_score: 8.5
+
+  - id: "OBJ-TWR-005"
+    name: "Tampered flight data and clearances"
+    description: >
+      Attacker alters flight plans, departure clearances or the runway in use in the flight data
+      server, the AMHS feed or the A-CDM interface, so that wrong clearances and a wrong ATIS are
+      issued.
+    target_asset_names:
+      - "Flight-Data-Server"
+      - "ATIS-Server"
+      - "A-CDM-Interface"
+    target_types: []
+    attacker_intent: "impact"
+    business_impact: "Wrong clearances and ATIS; departures held; incident reports"
+    mitre_final_tactic: "impact"
+    min_severity_score: 7.5
+
+threat_actors:
+  - id: "TA-TWR-01"
+    name: "State-sponsored group"
+    sophistication: "nation-state"
+    objectives: ["OBJ-TWR-001", "OBJ-TWR-002", "OBJ-TWR-003", "OBJ-TWR-004", "OBJ-TWR-005"]
+    entry_preference: "supply-chain"
+    known_ttps: ["T1195", "T1133", "T1078", "T0855", "T0831"]
+
+  - id: "TA-TWR-02"
+    name: "Radio hobbyist or pirate transmitter"
+    sophistication: "low"
+    objectives: ["OBJ-TWR-002", "OBJ-TWR-003"]
+    entry_preference: "internet-facing"
+    known_ttps: ["T0830", "T0856", "T0814"]
+
+  - id: "TA-TWR-03"
+    name: "Malicious insider technician"
+    sophistication: "medium"
+    objectives: ["OBJ-TWR-001", "OBJ-TWR-004", "OBJ-TWR-005"]
+    entry_preference: "insider"
+    known_ttps: ["T1078", "T1485", "T1565"]
+
+risk_criteria:
+  acceptable_risk_score: 4.0
+  max_hops: 7
+  max_paths_per_objective: 3
+
+business_goals_to_protect:
+  - "Safe separation of aircraft and vehicles on the manoeuvring area"
+  - "Continuity of aerodrome control service (tower or remote tower)"
+  - "Integrity of clearances, ATIS and lighting"

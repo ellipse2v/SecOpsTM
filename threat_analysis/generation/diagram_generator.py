@@ -709,6 +709,16 @@ class DiagramGenerator:
             root_servers = [n for n in all_server_names if n not in child_sinks] or all_server_names[:1]
             leaf_servers = [n for n in all_server_names if n not in child_sources] or all_server_names[-1:]
 
+        # A parent flow may name the component it reaches (to_component=) or leaves from
+        # (from_component=): its ghost is wired there instead of to every entry component.
+        server_by_lower = {n.lower(): n for n in all_server_names}
+
+        def _internals(conn: Dict) -> List[str]:
+            named = server_by_lower.get(str(conn.get("inner") or "").strip().lower())
+            if named:
+                return [named]
+            return root_servers if conn["direction"] == "incoming" else leaf_servers
+
         # Group connections by peer so that a reverse-proxy pattern (same peer appears
         # as both incoming and outgoing) produces a single ghost node, not two duplicates.
         peer_info: Dict[str, Dict] = {}
@@ -720,8 +730,12 @@ class DiagramGenerator:
                     "protocols": [],
                     "is_encrypted": False,
                     "is_authenticated": False,
+                    "internals": {"incoming": [], "outgoing": []},
                 }
             peer_info[peer]["directions"].add(conn["direction"])
+            for internal in _internals(conn):
+                if internal not in peer_info[peer]["internals"][conn["direction"]]:
+                    peer_info[peer]["internals"][conn["direction"]].append(internal)
             proto = conn.get("protocol", "") or ""
             if proto and proto not in peer_info[peer]["protocols"]:
                 peer_info[peer]["protocols"].append(proto)
@@ -736,43 +750,17 @@ class DiagramGenerator:
             badges = " ".join(filter(None, [enc, auth]))
             node_label = f"{peer}{chr(10)}{badges}".strip()
             protocol = ", ".join(info["protocols"])
-            directions = info["directions"]
-
-            if "incoming" in directions and "outgoing" in directions:
-                # Bidirectional peer: appears in BOTH the "in" cluster and the "out" cluster.
-                # "What enters the sub-model" and "what exits it" are distinct architectural
-                # concepts — a bidirectional flow creates both, shown separately.
-                for internal in root_servers:
+            # A peer that is both incoming and outgoing (bidirectional) appears in BOTH
+            # the "in" cluster and the "out" cluster: "what enters the sub-model" and
+            # "what exits it" are distinct architectural concepts, shown separately.
+            for direction in ("incoming", "outgoing"):
+                if direction not in info["directions"]:
+                    continue
+                for internal in info["internals"][direction]:
                     ghost_nodes.append({
                         "node_id": node_id,
                         "node_label": node_label,
-                        "direction": "incoming",
-                        "protocol": protocol,
-                        "internal_node": self._escape_label(internal),
-                    })
-                for internal in leaf_servers:
-                    ghost_nodes.append({
-                        "node_id": node_id,
-                        "node_label": node_label,
-                        "direction": "outgoing",
-                        "protocol": protocol,
-                        "internal_node": self._escape_label(internal),
-                    })
-            elif "incoming" in directions:
-                for internal in root_servers:
-                    ghost_nodes.append({
-                        "node_id": node_id,
-                        "node_label": node_label,
-                        "direction": "incoming",
-                        "protocol": protocol,
-                        "internal_node": self._escape_label(internal),
-                    })
-            else:
-                for internal in leaf_servers:
-                    ghost_nodes.append({
-                        "node_id": node_id,
-                        "node_label": node_label,
-                        "direction": "outgoing",
+                        "direction": direction,
                         "protocol": protocol,
                         "internal_node": self._escape_label(internal),
                     })

@@ -1,0 +1,27 @@
+# Sources:
+# - INL CyOTE, "Case Study: Industroyer2", https://cyote.inl.gov/content/uploads/24/2025/12/CyOTE-Case-Study_Industroyer2.pdf
+# - MITRE ATT&CK campaign C0034, https://attack.mitre.org/campaigns/C0034/
+# Technique lists: the 'uses' relationships of campaign C0034 in the STIX bundles the
+# repository ships (enterprise-attack.json v17.1, ics-attack.json v17.1);
+# tests/test_ukraine_benchmark.py checks they still match.
+case: ukraine_2022
+campaign: C0034
+title: 2022 Ukraine Electric Power Attack (Industroyer2)
+model: threatModel_Template/Power_Transmission_Substation/model.md
+attack:  # ATT&CK Enterprise
+  - T1036.004  # Masquerade Task or Service
+  - T1053.005  # Scheduled Task
+  - T1059.001  # PowerShell
+  - T1095  # Non-Application Layer Protocol
+  - T1484.001  # Group Policy Modification
+  - T1485  # Data Destruction
+  - T1505.003  # Web Shell
+  - T1543.002  # Systemd Service
+  - T1570  # Lateral Tool Transfer
+  - T1572  # Protocol Tunneling
+ics:  # ATT&CK for ICS
+  - T0807  # Command-Line Interface
+  - T0853  # Scripting
+  - T0855  # Unauthorized Command Message
+  - T0894  # System Binary Proxy Execution
+  - T0895  # Autorun Image

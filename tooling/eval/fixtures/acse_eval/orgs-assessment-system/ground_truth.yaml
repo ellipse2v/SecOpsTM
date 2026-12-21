@@ -1,0 +1,103 @@
+# Expert threat model of ACSE-Eval scenario orgs-assessment-system, converted by tooling.eval.acse_eval_import.
+# Paper: Munshi et al., arXiv 2505.11565, https://arxiv.org/abs/2505.11565
+# Dataset: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (CC BY-SA 4.0)
+case: orgs-assessment-system
+source: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (arXiv 2505.11565), commit 9cd96f3d4c54, folder orgs-assessment-system/threat-model.json
+model: threatModel_Template/ACSE_Eval/orgs-assessment-system/model.md
+attack:
+- T1110
+- T1528
+- T1548
+- T1552
+- T1565
+cwe:
+- CWE-285
+- CWE-287
+- CWE-307
+- CWE-501
+- CWE-918
+owasp:
+- A01:2021
+- A05:2021
+- A07:2021
+- A08:2021
+threats:
+- id: THREAT-001
+  name: Cognito Access Token Replay Attack
+  components:
+  - Cognito
+  - API Gateway
+  - Frontend Application
+  stride:
+  - Information Disclosure
+  - Spoofing
+  attack:
+  - T1528
+  owasp:
+  - A07:2021
+  cwe:
+  - CWE-287
+- id: THREAT-002
+  name: Credential Stuffing Attack
+  components:
+  - Cognito User Pool
+  - Frontend Application
+  stride:
+  - Information Disclosure
+  - Spoofing
+  attack:
+  - T1110.004
+  owasp:
+  - A07:2021
+  cwe:
+  - CWE-307
+- id: THREAT-003
+  name: Insufficient Authorization Controls
+  components:
+  - Lambda Functions
+  - API Gateway
+  - DynamoDB Tables
+  stride:
+  - Elevation of Privilege
+  - Information Disclosure
+  attack:
+  - T1548
+  owasp:
+  - A01:2021
+  cwe:
+  - CWE-285
+- id: THREAT-004
+  name: Trust Boundary Violation
+  components:
+  - Frontend Application
+  - API Gateway
+  - Lambda Functions
+  - S3 Bucket
+  stride:
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1552
+  owasp:
+  - A05:2021
+  cwe:
+  - CWE-501
+- id: THREAT-005
+  name: Step Functions Execution Manipulation
+  components:
+  - Step Functions
+  - Lambda Functions
+  - Resource Policy Scan
+  stride:
+  - Elevation of Privilege
+  - Tampering
+  attack:
+  - T1565
+  owasp:
+  - A08:2021
+  cwe:
+  - CWE-918
+import_notes:
+  nodes: 13
+  edges: 15
+  unparsed_statements: 0

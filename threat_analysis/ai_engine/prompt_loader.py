@@ -76,6 +76,11 @@ def get(section: str, key: str, **variables: str) -> str:
     return template
 
 
+def section(name: str) -> Dict[str, Any]:
+    """Every prompt of a section, e.g. to tell when a cached answer was made with other prompts."""
+    return dict(_load().get(name) or {})
+
+
 def reload() -> None:
     """Invalidates the cache so the next call to ``get()`` re-reads the YAML file.
 

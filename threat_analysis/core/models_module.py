@@ -20,6 +20,8 @@ from pytm import TM, Boundary, Actor, Server, Dataflow, Data, Classification, Li
 from collections import defaultdict
 from typing import List, Dict, Any, Optional, Tuple
 import logging
+import os
+import re
 from enum import Enum
 from pathlib import Path
 
@@ -48,12 +50,29 @@ from .model_validator import ModelValidator
 from threat_analysis.custom_threats import get_custom_threats
 from threat_analysis.core.stride_constants import STRIDE_CATEGORIES as _STRIDE_CATEGORIES_CONST
 from .cve_service import CVEService
+from .asset_technique_mapper import protocol_is_encrypted
 
 _PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
+_ADVERSARY_NAME_RE = re.compile(r"attacker|adversary|hacker|intruder|threat[\s_-]*actor", re.IGNORECASE)
+
+
+def is_adversary_actor(actor_props: Dict[str, Any]) -> bool:
+    """True when an actor is the adversary itself: a source of threats, not an asset.
+
+    An explicit ``adversary=True|False`` in the DSL wins; without it, the actor's name
+    decides ("External Attacker", "RF Attacker", "Threat Actor"...).
+    """
+    explicit = actor_props.get("adversary")
+    if explicit is not None:
+        return explicit is True or str(explicit).strip().lower() == "true"
+    return bool(_ADVERSARY_NAME_RE.search(str(actor_props.get("name", ""))))
+
+
 class CustomThreat:
     """A simple class to represent a custom threat."""
-    def __init__(self, name, description, stride_category, impact, likelihood, target, capec_ids=None):
+    def __init__(self, name, description, stride_category, impact, likelihood, target, capec_ids=None, attack_ids=None,
+                 mitigations=None):
         self.name = name
         self.description = description
         self.stride_category = stride_category
@@ -61,6 +80,8 @@ class CustomThreat:
         self.likelihood = likelihood
         self.target = target
         self.capec_ids = capec_ids or []
+        self.attack_ids = attack_ids or []
+        self.mitigations = mitigations or []
         self.severity_info = None # To store calculated severity
 
     def __str__(self):
@@ -138,6 +159,10 @@ class ThreatModel:
         self._model_file_path: Optional[str] = None
         # Populated by ExportService after GDAFEngine.run() — displayed in the HTML report
         self.gdaf_scenarios: List[Any] = []
+        # References the DSL names but that cannot be resolved (unknown boundary,
+        # dataflow endpoint or data object). The parser drops or detaches those
+        # elements, so ModelValidator reports them from here.
+        self.reference_errors: List[str] = []
 
     def add_boundary(self, name: str, color: str = "lightgray", parent_boundary_obj: Optional[Boundary] = None, business_value: Optional[str] = None, **kwargs) -> SecOpsBoundary:
         """Adds a boundary to the model with additional properties, including an optional parent.
@@ -174,6 +199,10 @@ class ThreatModel:
             boundary_obj = self.boundaries[boundary_name.lower()]["boundary"]
         if boundary_obj:
             actor.inBoundary = boundary_obj
+        elif boundary_name:
+            self.reference_errors.append(
+                f"Actor '{name}' refers to a non-existent boundary: '{boundary_name}'."
+            )
         actor_props = {'name': name, 'object': actor, 'boundary': boundary_obj, 'business_value': business_value}
         actor_props.update(kwargs)
         self.actors.append(actor_props)
@@ -189,6 +218,10 @@ class ThreatModel:
         server = Server(name)
         if boundary_obj:
             server.inBoundary = boundary_obj
+        elif boundary_name:
+            self.reference_errors.append(
+                f"Server '{name}' refers to a non-existent boundary: '{boundary_name}'."
+            )
         server_props = {'name': name, 'object': server, 'boundary': boundary_obj, 'business_value': business_value}
         server_props.update(kwargs)
         self.servers.append(server_props)
@@ -218,6 +251,9 @@ class ThreatModel:
                 data_objects.append(data_object)
             else:
                 logging.warning(f"⚠️ Warning: Data object '{data_name}' not found for dataflow '{name}'.")
+                self.reference_errors.append(
+                    f"Dataflow '{name}' refers to non-existent data: '{data_name}'."
+                )
 
         dataflow = Dataflow(
             from_element,
@@ -226,7 +262,8 @@ class ThreatModel:
             protocol=kwargs.get('protocol'),
             data=data_objects,
             is_authenticated=kwargs.get('is_authenticated', False),
-            is_encrypted=kwargs.get('is_encrypted', False)
+            # Not declared: taken from the protocol registry (HTTPS, SSH, .../TLS are encrypted)
+            is_encrypted=kwargs['is_encrypted'] if 'is_encrypted' in kwargs else protocol_is_encrypted(protocol)
         )
 
         # Create a copy to avoid modifying the original dict if it's used elsewhere
@@ -242,6 +279,10 @@ class ThreatModel:
         for key, value in remaining_kwargs.items():
             setattr(dataflow, key, value)
             
+        # What the author stated, as opposed to defaults: "is_encrypted=False" is an answer,
+        # a missing is_encrypted is a gap (see model_completeness.py).
+        dataflow.declared_properties = frozenset(kwargs)
+
         self.dataflows.append(dataflow)
         self._elements_by_name[name.lower()] = dataflow # Add dataflow to elements by name
         return dataflow
@@ -329,10 +370,20 @@ class ThreatModel:
         # Use tm.findings (condition-matched, per-element) rather than tm._threats
         # (raw definitions with unresolved class-tuple targets that produce nonsense entries).
         expanded_pytm_threats: List[Tuple[Any, Any]] = []
+        # pytm >= 1.4's tm.process() only calls resolve() when its own command line asks
+        # for --report, --json or --stale_days, so the pytm threat library (XSS, injection,
+        # CSRF, ...) never produces a finding here. It is opt-in: with no controls declared it
+        # puts the same 15 threats (format string, LDAP injection, 6 XSS variants...) on every
+        # element, about 300 per model, and the rules cover the relevant ones.
+        use_library = os.environ.get("SECOPSTM_PYTM_LIBRARY", "").lower() == "true"
+        if use_library and not getattr(self.tm, 'findings', None):
+            self.tm.resolve()
         findings = getattr(self.tm, 'findings', []) or []
+        # pytm keeps elements at class level: keep findings on this model's own elements only.
+        own_ids = {id(e) for e in self._own_pytm_elements()}
         for finding in findings:
             element = getattr(finding, 'element', None)
-            if element is not None:
+            if element is not None and id(element) in own_ids:
                 expanded_pytm_threats.append((finding, element))
         if expanded_pytm_threats:
             logging.info(f"Loaded {len(expanded_pytm_threats)} pytm findings.")
@@ -346,6 +397,15 @@ class ThreatModel:
         # Combine pytm findings with custom threats
         self.threats_raw = expanded_pytm_threats + custom_threats_tuples
 
+        # Actors and flows inherited from a parent model (sub-model inheritance) only
+        # give context: the parent model already reports the threats on them.
+        inherited_ids = self._inherited_element_ids()
+        if inherited_ids:
+            self.threats_raw = [
+                (threat, target) for threat, target in self.threats_raw
+                if id(target) not in inherited_ids
+            ]
+
         # Normalization and grouping of threats
         self.grouped_threats = self._group_threats()
 
@@ -353,6 +413,26 @@ class ThreatModel:
         self._perform_mitre_analysis()
 
         return self.grouped_threats
+
+    def _inherited_element_ids(self) -> set:
+        """ids of the pytm objects a sub-model inherited from its parent model."""
+        ids = {
+            id(a['object']) for a in self.actors
+            if isinstance(a, dict) and a.get('inherited_from') and a.get('object') is not None
+        }
+        ids.update(id(df) for df in self.dataflows if getattr(df, 'inherited_from', None))
+        for info in (self.boundaries or {}).values():
+            if isinstance(info, dict) and info.get('inherited_from') and info.get('boundary') is not None:
+                ids.add(id(info['boundary']))
+        return ids
+
+    def _own_pytm_elements(self) -> List[Any]:
+        """pytm objects declared by this model (named elements, dataflows, boundaries)."""
+        out: List[Any] = list(self._elements_by_name.values()) + list(self.dataflows)
+        for info in (self.boundaries or {}).values():
+            if isinstance(info, dict) and info.get('boundary') is not None:
+                out.append(info['boundary'])
+        return out
 
     def _apply_custom_threats(self) -> List[Tuple[CustomThreat, Any]]:
         """
@@ -374,7 +454,9 @@ class ThreatModel:
                     impact=threat_dict['impact'],
                     likelihood=threat_dict['likelihood'],
                     target=target_obj,
-                    capec_ids=threat_dict.get('capec_ids')
+                    capec_ids=threat_dict.get('capec_ids'),
+                    attack_ids=threat_dict.get('attack_ids'),
+                    mitigations=threat_dict.get('mitigations'),
                 )
                 
                 # Calculate and store severity for custom threats

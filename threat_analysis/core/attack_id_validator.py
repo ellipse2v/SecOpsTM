@@ -44,6 +44,7 @@ from pathlib import Path
 from typing import Dict, FrozenSet, List, Optional, Set, Tuple
 
 from threat_analysis.core import data_loader
+from threat_analysis.core.d3fend_mapping import known_countermeasure_ids
 
 logger = logging.getLogger(__name__)
 
@@ -51,6 +52,8 @@ logger = logging.getLogger(__name__)
 _ENTERPRISE_ATTACK_PATH = (
     Path(__file__).resolve().parents[1] / "external_data" / "enterprise-attack.json"
 )
+# ATT&CK for ICS ids (T08xx) are valid too: OT threat rules and paths use them.
+_ICS_ATTACK_PATH = Path(__file__).resolve().parents[1] / "external_data" / "ics-attack.json"
 
 # Issue types
 INVALID    = "invalid"
@@ -145,7 +148,7 @@ class AttackIdValidator:
     def _load_d3fend_index(cls) -> FrozenSet[str]:
         """Build (or return cached) set of known D3FEND IDs."""
         if cls._d3fend_index is None:
-            cls._d3fend_index = frozenset(data_loader.load_d3fend_mapping().keys())
+            cls._d3fend_index = frozenset(data_loader.load_d3fend_mapping()) | known_countermeasure_ids()
         return cls._d3fend_index
 
     @classmethod
@@ -172,6 +175,12 @@ class AttackIdValidator:
             logger.error("AttackIdValidator: failed to load STIX bundle: %s", exc)
             cls._index = (frozenset(), frozenset(), frozenset())
             return cls._index
+        if stix_path == _ENTERPRISE_ATTACK_PATH and _ICS_ATTACK_PATH.exists():
+            try:
+                with open(_ICS_ATTACK_PATH, "r", encoding="utf-8") as fh:
+                    bundle = {"objects": bundle.get("objects", []) + json.load(fh).get("objects", [])}
+            except (OSError, ValueError) as exc:
+                logger.error("AttackIdValidator: failed to load the ICS bundle: %s", exc)
 
         valid_ids: Set[str] = set()
         revoked_ids: Set[str] = set()

@@ -1,0 +1,40 @@
+# Sources:
+# - E. Ear, J. L. Castanon Remy, C. Chang, Q. Que, A. Feffer, S. Xu, "Characterizing Cyber
+#   Attacks against Space Infrastructures with Missing Data: Framework and Case Study",
+#   extended version of IEEE CNS 2023, https://arxiv.org/abs/2512.02414 (also arXiv 2309.04878),
+#   case study of attack #79 (RoSat 1998), Figures 4 and 5 (the two USCKCs).
+# - Incident background: ROSAT, https://en.wikipedia.org/wiki/ROSAT. The causal link between
+#   the Goddard intrusion and the satellite failure is disputed (J. McDowell, 2011).
+# Held out: written and frozen before the first SecOpsTM run on the model, and no rule was
+# written for it. The model (threatModel_Template/ROSAT_Ground_Intrusion) was built from the
+# architecture only.
+# Ground truth = union of the techniques of Figures 4 and 5, as published (including the
+# steps the authors mark as extrapolated, flagged below). Sub-techniques count for their
+# parent (T1595.003 -> T1595, T1078.003 -> T1078, T1590.004 -> T1590).
+# SPARTA: PER-0003 was named "Compromise Ground System" in the SPARTA version the authors
+# used; in SPARTA v4 it is "Ground System Presence" (same step, kept as is). IMP-0002
+# (Disruption) and IMP-0005 (Destruction) are deprecated in v4: scored as any current
+# impact technique.
+case: rosat_1998
+model: threatModel_Template/ROSAT_Ground_Intrusion/model.md
+title: ROSAT 1998 Goddard intrusion (held out)
+held_out: true
+source: >
+  Ear et al., "Characterizing Cyber Attacks against Space Infrastructures with Missing Data:
+  Framework and Case Study", https://arxiv.org/abs/2512.02414, attack #79, Figures 4 and 5.
+paper_scores: {}
+attack:
+  - T1598  # Phishing for Information
+  - T1595  # Active Scanning (T1595.003 Wordlist Scanning observed; T1595 extrapolated)
+  - T1078  # Valid Accounts (T1078.003 Local observed; T1078.001 Default extrapolated)
+  - T1211  # Exploitation for Defense Evasion
+  - T1021  # Remote Services
+  - T1590  # Gather Victim Network Information (extrapolated, incl. T1590.004)
+  - T1210  # Exploitation of Remote Services (extrapolated)
+  - T1543  # Create or Modify System Process (extrapolated, Figure 4)
+  - T1098  # Account Manipulation (extrapolated, Figure 5)
+sparta:
+  - PER-0003     # Compromise Ground System / Ground System Presence
+  - EX-0012.08   # Modify On-Board Values: Attitude Determination & Control Subsystem
+  - IMP-0002     # Disruption (deprecated)
+  - IMP-0005     # Destruction (deprecated)

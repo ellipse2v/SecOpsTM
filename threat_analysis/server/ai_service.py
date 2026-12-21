@@ -13,6 +13,7 @@
 # limitations under the License.
 
 import os
+import re
 import yaml
 import logging
 import queue
@@ -23,16 +24,35 @@ from pathlib import Path
 from typing import Optional, List, Dict, Any
 from threat_analysis.utils import extract_json_from_llm_response, resolve_model_relative_path
 from pytm import Threat  # Keep original Threat import for direct pytm usage where needed
-from threat_analysis.core.models_module import ExtendedThreat
+from threat_analysis.core.models_module import ExtendedThreat, is_adversary_actor
 from threat_analysis.core.ai_cache import AIThreatCache
-from threat_analysis.core.ai_threat_grounding import score_grounding
+from threat_analysis.custom_threats import RuleBasedThreatGenerator
+from threat_analysis.core.ai_threat_grounding import contains_placeholder, score_grounding
+from threat_analysis.core.threat_vote import vote as threat_vote
+from threat_analysis.core.asset_technique_mapper import AssetTechniqueMapper
+from threat_analysis.core.attack_candidates import (
+    candidate_techniques, filter_attack_ids, format_candidates,
+)
+from threat_analysis.ai_engine.ai_runtime import (
+    PERF_CONFIDENCE_THRESHOLD,
+    PROFILE_PERF,
+    resolve_profile,
+    run_stats,
+    select_provider,
+)
 from threat_analysis.ai_engine.rag_service import RAGThreatGenerator
+from threat_analysis.ai_engine.prompt_loader import section as _get_prompt_section
+from threat_analysis.core.system_review import review_system
+from threat_analysis.core.threat_knowledge import reference_section
 from threat_analysis.ai_engine.providers.base_provider import BaseLLMProvider
 from threat_analysis.ai_engine.providers.litellm_provider import LiteLLMProvider
 
 
 _RAG_BUILD_CMD = "python tooling/build_vector_store.py"
 _RAG_DEPS_CMD = "pip install -r requirements.txt"
+
+# AI threats with the same STRIDE category and techniques kept across one model.
+_MAX_SAME_AI_THREAT = 2
 
 
 def _log_rag_init_failure(exc: Exception) -> None:
@@ -86,6 +106,7 @@ class AIService:
         self.max_threats_per_component: int = int(self.ai_config.get(
             "threat_generation", {}
         ).get("max_threats_per_component", 0))
+        self.profile: str = resolve_profile(self.ai_config)
         self.confidence_threshold: float = float(self.ai_config.get(
             "threat_generation", {}
         ).get("confidence_threshold", 0.0))
@@ -284,12 +305,7 @@ class AIService:
         logging.info("Initializing AI services...")
 
         # Resolve enabled provider config and instantiate LiteLLMProvider
-        providers = self.ai_config.get("ai_providers", {})
-        enabled_config: Dict[str, Any] = {}
-        for _name, cfg in providers.items():
-            if cfg.get("enabled"):
-                enabled_config = cfg
-                break
+        _, enabled_config = select_provider(self.ai_config)
 
         # Pre-warm RAG in a background thread immediately, in parallel with the AI connection
         # check.  RAGThreatGenerator loads chromadb + embeddings (~26s cold) which is independent
@@ -432,6 +448,42 @@ class AIService:
             count += len(sub.actors) + len(sub.servers)
         return count
 
+    @staticmethod
+    def rag_queries(threat_model, limit: int = 40) -> List[str]:
+        """One retrieval query per server, actor and protocol dataflow of the model and
+        its sub-models, e.g. "vpn-gateway Remote-Access-VPN in Corporate Network:
+        internet_facing, credentials_stored" or "IEC-104 traffic from DMS to RTU"."""
+        skip = {"name", "object", "boundary", "business_value", "type", "description"}
+
+        def _describe(item) -> str:
+            el = item.get("object") if isinstance(item, dict) else item
+            attrs = item if isinstance(item, dict) else {}
+            kind = attrs.get("type") or getattr(el, "stereotype", "") or el.__class__.__name__
+            name = attrs.get("name") or getattr(el, "name", "")
+            boundary = getattr(attrs.get("boundary"), "name", "")
+            desc = attrs.get("description") or getattr(el, "description", "") or ""
+            traits = [k if v is True else f"{k}={v}" for k, v in attrs.items()
+                      if k not in skip and v not in (None, False, "", [], {})
+                      and isinstance(v, (bool, str, int, float))]
+            text = f"{kind} {name}" + (f" in {boundary}" if boundary else "")
+            details = ", ".join(t for t in [str(desc)[:300]] + traits if t)
+            return f"{text}: {details}" if details else text
+
+        queries: List[str] = []
+        for tm in [threat_model] + list(getattr(threat_model, "sub_models", [])):
+            for item in list(tm.servers) + list(tm.actors):
+                if item is not None and not isinstance(item, str):
+                    queries.append(_describe(item))
+            for flow in tm.dataflows:
+                proto = getattr(flow, "protocol", "") or ""
+                if not proto:
+                    continue
+                src = getattr(getattr(flow, "source", None), "name", "")
+                dst = getattr(getattr(flow, "sink", None), "name", "")
+                plain = "" if getattr(flow, "isEncrypted", False) else ", unencrypted"
+                queries.append(f"{proto} traffic from {src} to {dst} ({getattr(flow, 'name', '')}{plain})")
+        return list(dict.fromkeys(q for q in queries if q.strip()))[:limit]
+
     async def _generate_rag_threats(self, threat_model) -> List[ExtendedThreat]: # Return List[ExtendedThreat]
         """
         Generates system-level threats using the RAG service.
@@ -487,8 +539,15 @@ class AIService:
             except Exception as exc:
                 logging.warning("Could not append sub-model to RAG context: %s", exc)
 
-        _top_k = int(self.ai_config.get("rag", {}).get("top_k_examples", 5))
-        rag_generated_threats_json = self.rag_generator.generate_threats(tm_markdown_content, k=_top_k)
+        rag_cfg = self.ai_config.get("rag", {})
+        _top_k = int(rag_cfg.get("top_k_examples", 5))
+        queries = self.rag_queries(threat_model) if rag_cfg.get("per_element_queries", True) else None
+        rag_generated_threats_json = self.rag_generator.generate_threats(
+            tm_markdown_content,
+            k=int(rag_cfg.get("top_k_per_element", 3)) if queries else _top_k,
+            queries=queries,
+            max_documents=int(rag_cfg.get("max_documents", 15)),
+        )
         
         pytm_rag_threats = []
         severity_map = {"critical": 5, "high": 4, "medium": 3, "low": 2, "info": 1}
@@ -497,6 +556,11 @@ class AIService:
         for threat_json in rag_generated_threats_json:
             if not isinstance(threat_json, dict):
                 logging.warning("RAG: skipping non-dict item in threat list: %r", threat_json)
+                continue
+            if contains_placeholder(threat_json):
+                run_stats.add("dropped_placeholder")
+                logging.warning("RAG: dropped '%s' — it cites a placeholder identifier.",
+                                threat_json.get('name', '?'))
                 continue
             try:
                 description = f"(RAG-LLM) {threat_json.get('name', 'N/A')}: {threat_json.get('description', '')}"
@@ -526,8 +590,12 @@ class AIService:
         logging.debug(f"Generated {len(pytm_rag_threats)} system-level RAG threats.")
         return pytm_rag_threats
 
-    async def _enrich_with_ai_threats(self, threat_model, ai_status_event_queue: Optional[queue.Queue] = None):
+    async def _enrich_with_ai_threats(self, threat_model, ai_status_event_queue: Optional[queue.Queue] = None,
+                                      project_threats: Optional[List[str]] = None):
         """Enriches model components with AI-generated threats.
+
+        ``project_threats``: in a project, what the system review reported at the levels
+        already done ("- model | component | category | title"); this level's are appended.
 
         Pipeline:
           1. RAG system-level threats (unchanged)
@@ -541,7 +609,12 @@ class AIService:
         # 1. System-level RAG threats — isolated in its own try/except so a RAG-side bug
         # (e.g. a malformed prompt template) degrades to "no RAG threats" instead of
         # aborting the per-component enrichment below, which is the main value driver.
-        if self.ai_online and self.rag_generator:
+        gen_cfg = self.ai_config.get("threat_generation", {}) or {}
+        system_scope = gen_cfg.get("ai_scope", "component") == "system"
+        # In system scope the RAG pass used to be skipped, so a built vector store was
+        # loaded and never queried. It now runs unless rag.with_system_review is false.
+        rag_in_system = bool(self.ai_config.get("rag", {}).get("with_system_review", True))
+        if self.ai_online and self.rag_generator and (not system_scope or rag_in_system):
             try:
                 system_rag_threats = await self._generate_rag_threats(threat_model)
             except Exception as exc:
@@ -580,17 +653,30 @@ class AIService:
                          model_ctx.get("compliance_requirements", []),
                          len(model_ctx.get("threat_actor_profiles", "").splitlines()))
 
-        # 2a: actors + servers + boundaries only — dataflows excluded
+        # 2a: actors + servers + boundaries only — dataflows excluded. An adversary
+        # actor is where threats come from, not an asset: the attacks it carries out
+        # are analysed on the components its flows reach (their inbound flows name it).
+        adversaries = [a['name'] for a in threat_model.actors if is_adversary_actor(a)]
+        if adversaries:
+            logging.info("AI: skipping adversary actor(s) %s — threat sources, not assets",
+                         ", ".join(adversaries))
         all_elements = (
-            [a['object'] for a in threat_model.actors]
+            [a['object'] for a in threat_model.actors if not is_adversary_actor(a)]
             + [s['object'] for s in threat_model.servers]
         )
-        boundary_objects = [
-            b_info['boundary']
-            for b_info in threat_model.boundaries.values()
-            if b_info.get('boundary') is not None
-        ]
-        all_elements = all_elements + boundary_objects
+        # Boundaries are not analysed: a zone is not an asset, and its threats repeated
+        # those of the components inside it.
+
+        # What the rules already report, so that the LLM adds to it instead of repeating it.
+        rule_engine = RuleBasedThreatGenerator(threat_model)
+        try:
+            rule_threats = rule_engine.generate_threats()
+        except Exception as exc:
+            logging.warning("AI: rule threats unavailable for the prompts (non-fatal): %s", exc)
+            rule_threats = []
+        known_by_component: Dict[str, List[Dict]] = {}
+        for t in rule_threats:
+            known_by_component.setdefault(str(t["component"]), []).append(t)
 
         for element in all_elements:
             if not hasattr(element, 'threats'):
@@ -674,6 +760,8 @@ class AIService:
 
         # ── Inner helpers ──────────────────────────────────────────────────────────
 
+        ai_seen: Dict[Any, int] = {}  # (category, technique families) → AI threats kept
+
         def _build_component_details(element) -> Dict:
             """Extract a component_details dict from a model element."""
             props = (
@@ -683,6 +771,7 @@ class AIService:
                 or {}
             )
             is_boundary_element = element.__class__.__name__ in ("SecOpsBoundary", "Boundary")
+            is_actor = element in _actor_props_map
             if is_boundary_element:
                 trusted = getattr(element, 'isTrusted', False)
                 b_type = props.get('type', '')
@@ -703,29 +792,36 @@ class AIService:
                     or (element.stereotype if getattr(element, 'stereotype', None) else None)
                     or element.__class__.__name__
                 )
+                if is_actor and "actor" not in str(elem_type).lower():
+                    elem_type = f"Actor ({elem_type})"
             machine_type = str(props.get('machine', getattr(element, 'machine', 'unknown')))
-            conf = str(props.get('confidentiality', getattr(element, 'confidentiality', 'unknown')))
-            integ = str(props.get('integrity', getattr(element, 'integrity', 'unknown')))
-            avail = str(props.get('availability', getattr(element, 'availability', 'unknown')))
-            cia_triad = f"Confidentiality: {conf} | Integrity: {integ} | Availability: {avail}"
-            waf = props.get('waf', getattr(element, 'waf', False))
-            ids_ctrl = props.get('ids', getattr(element, 'ids', False))
-            ips_ctrl = props.get('ips', getattr(element, 'ips', False))
-            redundant = props.get('redundant', getattr(element, 'redundant', False))
-            enc_rest = str(props.get('encryption', getattr(element, 'encryption', 'unknown')))
-            auth_proto = str(props.get('auth_protocol', getattr(element, 'auth_protocol', 'N/A')))
-            mfa = props.get('mfa_enabled', getattr(element, 'mfa_enabled', None))
-            controls_parts = [
-                f"WAF: {'Yes' if waf else 'No'}",
-                f"IDS: {'Yes' if ids_ctrl else 'No'}",
-                f"IPS: {'Yes' if ips_ctrl else 'No'}",
-                f"Redundant: {'Yes' if redundant else 'No'}",
-                f"Encryption at rest: {enc_rest}",
-                f"Auth protocol: {auth_proto}",
+
+            def _declared(key: str) -> Any:
+                """The DSL value, or None: a default is not a fact about this component."""
+                value = props.get(key, getattr(element, key, None))
+                return None if value in (None, "", "unknown", "N/A") else value
+
+            cia_parts = [
+                f"{label}: {_declared(key)}"
+                for label, key in (("Confidentiality", "confidentiality"),
+                                   ("Integrity", "integrity"), ("Availability", "availability"))
+                if _declared(key) is not None
             ]
-            if mfa is not None:
-                controls_parts.append(f"MFA: {'Yes' if mfa else 'No'}")
-            security_controls = " | ".join(controls_parts)
+            cia_triad = " | ".join(cia_parts) or "Not specified"
+            controls_parts = []
+            # WAF, IDS and the like protect infrastructure, not a person.
+            if not is_actor:
+                for label, key in (("WAF", "waf"), ("IDS", "ids"), ("IPS", "ips"),
+                                   ("Redundant", "redundant")):
+                    if _declared(key) is not None:
+                        controls_parts.append(f"{label}: {'Yes' if _declared(key) else 'No'}")
+                if _declared('encryption') is not None:
+                    controls_parts.append(f"Encryption at rest: {_declared('encryption')}")
+            if _declared('auth_protocol') is not None:
+                controls_parts.append(f"Auth protocol: {_declared('auth_protocol')}")
+            if _declared('mfa_enabled') is not None:
+                controls_parts.append(f"MFA: {'Yes' if _declared('mfa_enabled') else 'No'}")
+            security_controls = " | ".join(controls_parts) or "None declared in the model"
             raw_tags = props.get('tags', getattr(element, 'tags', None))
             if isinstance(raw_tags, list):
                 technology_tags = ", ".join(str(t) for t in raw_tags) if raw_tags else "N/A"
@@ -746,10 +842,45 @@ class AIService:
             description = (
                 props.get('description', '') or getattr(element, 'description', '') or ""
             )
-            inbound = [_flow_desc(df) for df in threat_model.dataflows
-                       if getattr(df, 'sink', None) is element]
-            outbound = [_flow_desc(df) for df in threat_model.dataflows
-                        if getattr(df, 'source', None) is element]
+            inbound_flows = [df for df in threat_model.dataflows if getattr(df, 'sink', None) is element]
+            outbound_flows = [df for df in threat_model.dataflows if getattr(df, 'source', None) is element]
+            inbound = [_flow_desc(df) for df in inbound_flows]
+            outbound = [_flow_desc(df) for df in outbound_flows]
+
+            # Closed list of ATT&CK IDs the LLM may label this element's threats with
+            # (see core/attack_candidates.py), and the few-shot examples to show.
+            mapper = AssetTechniqueMapper()
+            type_key = "actor" if is_actor else mapper._normalize_type(
+                str(props.get('type') or elem_type or "")
+            )
+            services = sorted({
+                str(getattr(df, 'protocol', '') or '').lower()
+                for df in inbound_flows if getattr(df, 'protocol', None)
+            })
+            candidates = candidate_techniques(
+                type_key,
+                is_actor=is_actor,
+                asset_attrs={
+                    "is_authenticated": any(
+                        str(getattr(df, 'authentication', '') or '').lower() not in ('', 'none')
+                        or getattr(df, 'is_authenticated', False) for df in inbound_flows
+                    ),
+                    "is_encrypted": bool(inbound_flows) and all(
+                        getattr(df, 'is_encrypted', False) for df in inbound_flows
+                    ),
+                    "mfa_enabled": props.get('mfa_enabled', True),
+                    "tags": props.get('tags', []),
+                },
+                services=services,
+                credentials_stored=bool(props.get('credentials_stored', False)),
+                cloud_managed=element in _server_props_map and rule_engine._is_cloud_managed(props),
+            )
+            known = known_by_component.get(str(element.name), [])
+            connected = set()
+            for df in inbound_flows + outbound_flows:
+                other = df.source if df.sink is element else df.sink
+                connected |= {str(getattr(df, 'name', '') or ''), str(other.name)}
+                connected |= {str(d.name) for d in getattr(df, 'data', []) or []}
             return {
                 "name": element.name,
                 "type": elem_type,
@@ -766,6 +897,12 @@ class AIService:
                 "extra_properties": extra_properties,
                 "inbound_flows": "\n".join(f"  - {f}" for f in inbound) if inbound else "  None",
                 "outbound_flows": "\n".join(f"  - {f}" for f in outbound) if outbound else "  None",
+                "attack_candidates": format_candidates(candidates),
+                "attack_candidate_ids": [tid for tid, _ in candidates],
+                "example_type": type_key,
+                "known_threats": "\n".join(f"- {t['stride_category']}: {t['description']}" for t in known) or "- none",
+                "known_attack_ids": sorted({i for t in known for i in t["attack_ids"]}),
+                "connected_names": sorted(connected - {""}),
             }
 
         def _apply_threats_to_element(element, ai_threats_json: List[Dict], details: Dict) -> None:
@@ -779,6 +916,12 @@ class AIService:
             likelihood_map = {"high": 5, "medium": 3, "low": 1}
 
             candidates = [t for t in (ai_threats_json or []) if isinstance(t, dict)]
+            kept = [t for t in candidates if not contains_placeholder(t)]
+            if len(kept) < len(candidates):
+                run_stats.add("dropped_placeholder", len(candidates) - len(kept))
+                logging.warning("AI filter: %s — dropped %d threat(s) citing a placeholder identifier",
+                                details["name"], len(candidates) - len(kept))
+            candidates = kept
             for t in candidates:
                 g = score_grounding(t, details)
                 # keep the LLM's original number once; re-derivation on a cache hit
@@ -787,11 +930,20 @@ class AIService:
                 t["confidence"] = g.confidence
                 t["grounding_flags"] = g.flags
                 t["grounding_signals"] = g.signals
-            if self.confidence_threshold > 0:
-                candidates = [
+            threshold = self.confidence_threshold
+            if self.profile == PROFILE_PERF:
+                threshold = min(threshold, PERF_CONFIDENCE_THRESHOLD)
+            if threshold > 0:
+                kept = [
                     t for t in candidates
-                    if float(t.get("confidence", 1.0) or 1.0) >= self.confidence_threshold
+                    if float(t.get("confidence", 1.0) or 1.0) >= threshold
                 ]
+                if len(kept) < len(candidates):
+                    run_stats.add("dropped_low_confidence", len(candidates) - len(kept))
+                    logging.info("AI filter: %s — dropped %d/%d threat(s) below confidence %.2f (%s profile)",
+                                 details["name"], len(candidates) - len(kept), len(candidates),
+                                 threshold, self.profile)
+                candidates = kept
             if self.max_threats_per_component > 0:
                 candidates = sorted(
                     candidates, key=lambda t: float(t.get("confidence", 0.0) or 0.0), reverse=True
@@ -822,8 +974,35 @@ class AIService:
                 new_threat.likelihood_score = likelihood
                 new_threat.capec_ids = [
                     c for c in threat_json.get('capec_ids', [])
-                    if isinstance(c, str) and c.upper().startswith('CAPEC-')
+                    if isinstance(c, str) and re.fullmatch(r'CAPEC-\d+', c, re.IGNORECASE)
                 ]
+                # ATT&CK IDs must come from the element's candidate list: an ID outside
+                # it is dropped, and so is a threat left with none.
+                attack_ids, off_list = filter_attack_ids(
+                    threat_json.get('attack_ids'), details.get("attack_candidate_ids", [])
+                )
+                if off_list:
+                    run_stats.add("dropped_off_list_attack_id", len(off_list))
+                    logging.info("AI filter: %s — '%s' cited %s outside its candidate list",
+                                 details["name"], title, ", ".join(off_list))
+                if not attack_ids and (off_list or self.confidence_threshold > 0):
+                    # No technique of this component fits: CAPEC would attach unrelated ones.
+                    run_stats.add("dropped_low_confidence")
+                    continue
+                families = {i.split(".")[0] for i in attack_ids}
+                known = {i.split(".")[0] for i in details.get("known_attack_ids", [])}
+                if families and families <= known:
+                    run_stats.add("dropped_duplicate")
+                    logging.info("AI filter: %s — '%s' repeats a rule threat", details["name"], title)
+                    continue
+                # The same idea on every component is a checklist, not an analysis.
+                repeat_key = (threat_json.get('category'), tuple(sorted(families)))
+                if families and ai_seen.get(repeat_key, 0) >= _MAX_SAME_AI_THREAT:
+                    run_stats.add("dropped_duplicate")
+                    logging.info("AI filter: %s — '%s' repeats other AI threats", details["name"], title)
+                    continue
+                ai_seen[repeat_key] = ai_seen.get(repeat_key, 0) + 1
+                new_threat.attack_ids = attack_ids
                 new_threat.ai_details = threat_json
                 new_threat.confidence = float(threat_json.get('confidence', 0.5))
                 new_threat.grounding_flags = list(threat_json.get('grounding_flags', []))
@@ -847,13 +1026,32 @@ class AIService:
                 }
                 ai_status_event_queue.put(f"event: ai_progress\ndata: {json.dumps(data)}\n\n")
 
+        if system_scope:
+            await self._review_system(
+                threat_model, context, [(e, _build_component_details(e)) for e in all_elements],
+                rule_threats, cache, int(gen_cfg.get("max_system_threats", 5)), project_threats,
+            )
+            for element in all_elements:
+                await _update_progress(str(element.name))
+            await self._enrich_with_soc_analysis(threat_model, ai_status_event_queue)
+            return
+
         # ── 3. Build all component details + split cached / uncached ──────────────
+
+        # Self-consistency vote (core/threat_vote.py): N generations per component,
+        # keep threats found in a majority of them. Off (1) by default: N× the calls.
+        vote_runs = max(1, int(gen_cfg.get("vote_runs", 1) or 1))
+        vote_min = gen_cfg.get("vote_min_agreement")
+        vote_min = int(vote_min) if vote_min else None
 
         Prepared = List  # alias for readability
         all_prepared: Prepared = []
         for element in all_elements:
             details = _build_component_details(element)
-            h = AIThreatCache.compute_hash(details)
+            # A voted result is a different artefact from a single generation.
+            h = AIThreatCache.compute_hash(
+                details if vote_runs == 1 else {**details, "_vote": [vote_runs, vote_min]}
+            )
             cached = cache.get(h)
             all_prepared.append((element, details, h, cached))
 
@@ -898,13 +1096,14 @@ class AIService:
 
             # Distribute results back to elements
             for comp_name, threats_json in results.items():
+                # An empty list is an answer: nothing specific applies to this component.
                 if comp_name in elem_by_name:
                     elem, h, det = elem_by_name[comp_name]
-                    cache.put(h, comp_name, provider_name, threats_json or [])
+                    cache.put(h, comp_name, provider_name, threats_json)
                     _apply_threats_to_element(elem, threats_json, det)
                     await _update_progress(det["name"])
                     logging.debug("AI cache MISS %-32s [%s]  → stored %d threats (batch)",
-                                  comp_name, h[:8], len(threats_json or []))
+                                  comp_name, h[:8], len(threats_json))
 
             missing = [(elem, det, h) for elem, det, h in batch if det["name"] not in results]
             if not missing:
@@ -944,13 +1143,45 @@ class AIService:
                 threats_json = await self.provider.generate_threats(det, context)
                 if self.rate_limit_sleep > 0:
                     await asyncio.sleep(self.rate_limit_sleep)
+            if not threats_json:
+                run_stats.component_failed(det["name"])
+                logging.warning("AI enrichment: no threats for '%s' — not cached, next run retries it.",
+                                det["name"])
             cache.put(h, det["name"], provider_name, threats_json or [])
             logging.debug("AI cache MISS %-32s [%s]  → stored %d threats",
                           det["name"], h[:8], len(threats_json or []))
             _apply_threats_to_element(elem, threats_json, det)
             await _update_progress(det["name"])
 
-        if uncached:
+        async def _enrich_one_voted(elem, det: Dict, h: str) -> None:
+            """vote_runs independent generations for one component, then a vote."""
+            runs: List[List[Dict]] = []
+            for _ in range(vote_runs):
+                async with self._ai_semaphore:
+                    out = await self.provider.generate_threats(det, context)
+                    if self.rate_limit_sleep > 0:
+                        await asyncio.sleep(self.rate_limit_sleep)
+                runs.append(out or [])
+            if not any(runs):
+                run_stats.component_failed(det["name"])
+                logging.warning("AI vote: no threats for '%s' in %d run(s) — not cached.",
+                                det["name"], vote_runs)
+                await _update_progress(det["name"])
+                return
+            voted = threat_vote(runs, vote_min)
+            per_run = round(sum(len(r) for r in runs) / len(runs))
+            run_stats.add("dropped_by_vote", max(0, per_run - len(voted)))
+            logging.info("AI vote: %s — %s threat(s) per run, %d kept",
+                         det["name"], [len(r) for r in runs], len(voted))
+            cache.put(h, det["name"], provider_name, voted)
+            _apply_threats_to_element(elem, voted, det)
+            await _update_progress(det["name"])
+
+        if uncached and vote_runs > 1:
+            logging.info("AI enrichment: voting over %d generations per component (%d component(s))",
+                         vote_runs, len(uncached))
+            await asyncio.gather(*[_enrich_one_voted(e, d, h) for e, d, h in uncached])
+        elif uncached:
             if batch_size > 1 and hasattr(self.provider, "generate_threats_batch"):
                 batches = [
                     uncached[i: i + batch_size]
@@ -968,9 +1199,61 @@ class AIService:
         cache.save()
         if cache.hits + cache.misses > 0:
             logging.info("AI cache: %s", cache.summary())
+        logging.info("AI run so far (%s profile): %s", self.profile, run_stats.summary())
 
         # SOC persona pass — runs after component enrichment so all AI threats are available.
         await self._enrich_with_soc_analysis(threat_model, ai_status_event_queue)
+
+    async def _review_system(
+        self, threat_model, context: Dict[str, Any], elements: List, rule_threats: List[Dict],
+        cache: AIThreatCache, limit: int, project_threats: Optional[List[str]] = None,
+    ) -> None:
+        """Attach the threats the rules miss to their components (core/system_review.py).
+
+        ``project_threats`` (other levels of the project) is shown to the review, which
+        leaves out the same events, and receives this level's threats.
+        """
+        details = [d for _, d in elements]
+        name = str(threat_model.tm.name)
+        elsewhere = list(project_threats or [])
+        use_cards = bool((self.ai_config.get("threat_generation") or {}).get("reference_cards", False))
+        # The limit and the prompts change the answer: a cached review made with others is stale.
+        key = AIThreatCache.compute_hash({"system": name, "context": str(context), "components": details,
+                                          "reference_cards": use_cards, "limit": limit,
+                                          "elsewhere": elsewhere,
+                                          "prompts": _get_prompt_section("system_review")})
+        threats = cache.get(key)
+        if threats is None:
+            try:
+                references = await asyncio.to_thread(
+                    reference_section, name, details, self.ai_config) if use_cards else "- none"
+                async with self._ai_semaphore:
+                    threats = await review_system(
+                        self.provider, name, context, details, rule_threats, limit, references, elsewhere)
+            except Exception as exc:
+                logging.warning("AI system review failed (non-fatal): %s", exc)
+                return
+            cache.put(key, name, type(self.provider).__name__, threats)
+            cache.save()
+        if project_threats is not None:
+            project_threats.extend(f"- {name} | {t['component']} | {t['category']} | {t['title']}" for t in threats)
+        by_name = {str(d["name"]): e for e, d in elements}
+        levels = {"critical": 5, "high": 4, "medium": 3, "low": 2}
+        for t in threats:
+            impact = t.get("business_impact")
+            severity = impact.get("severity") if isinstance(impact, dict) else impact
+            threat = ExtendedThreat(
+                SID=str(t["title"]), description=f"(AI) {t['title']}: {t.get('description', '')}",
+                category=t["category"], impact=levels.get(str(severity).lower(), 3), source="AI",
+            )
+            threat.likelihood_score = {"high": 5, "low": 1}.get(str(t.get("likelihood")).lower(), 3)
+            threat.capec_ids = []
+            threat.attack_ids = t["attack_ids"]
+            threat.attack_ids_reviewed = True
+            threat.ai_details = t
+            threat.confidence = t["confidence"]
+            by_name[t["component"]].threats.append(threat)
+        logging.info("AI run so far (%s profile): %s", self.profile, run_stats.summary())
 
     # ------------------------------------------------------------------
     # SOC Analyst enrichment
@@ -1130,8 +1413,10 @@ class AIService:
                     t.ai_details["soc_analysis"] = {
                         "detectability": soc.get("detectability", "unknown"),
                         "missing_logs": soc.get("missing_logs", []),
-                        "siem_rules": soc.get("siem_rules", []),
-                        "iocs": soc.get("iocs", []),
+                        "siem_rules": [
+                            r for r in soc.get("siem_rules", []) if not contains_placeholder(r)
+                        ],
+                        "iocs": [i for i in soc.get("iocs", []) if not contains_placeholder(i)],
                     }
                     logging.debug(
                         "SOC pass: enriched '%s' — detectability=%s",

@@ -1,0 +1,124 @@
+# Expert threat model of ACSE-Eval scenario iot-device-management-system, converted by tooling.eval.acse_eval_import.
+# Paper: Munshi et al., arXiv 2505.11565, https://arxiv.org/abs/2505.11565
+# Dataset: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (CC BY-SA 4.0)
+case: iot-device-management-system
+source: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (arXiv 2505.11565), commit 9cd96f3d4c54, folder iot-device-management-system/threat-model.json
+model: threatModel_Template/ACSE_Eval/iot-device-management-system/model.md
+attack:
+- T1078
+- T1498
+- T1530
+- T1562
+cwe:
+- CWE-223
+- CWE-272
+- CWE-284
+- CWE-287
+- CWE-400
+owasp:
+- A01:2021
+- A04:2021
+- A05:2021
+- A07:2021
+- A09:2021
+threats:
+- id: THREAT-001
+  name: Unauthorized Device Registration
+  components:
+  - IoT Core
+  - IoT Device Management
+  - Certificate Manager
+  - DynamoDB Device Registry Table
+  stride:
+  - Elevation of Privilege
+  - Spoofing
+  attack:
+  - T1078
+  - T1530
+  owasp:
+  - A07:2021
+  cwe:
+  - CWE-287
+- id: THREAT-002
+  name: Insecure Data Storage in S3
+  components:
+  - S3 Bucket (LongTermStorageBucket)
+  - Processing Lambda
+  - QuickSight
+  stride:
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1530
+  owasp:
+  - A01:2021
+  - A05:2021
+  cwe:
+  - CWE-284
+- id: THREAT-003
+  name: Insufficient Monitoring and Alerting
+  components:
+  - CloudWatch
+  - SNS Alerts
+  - IoT Core
+  - Lambda Functions
+  - Kinesis Data Stream
+  stride:
+  - Information Disclosure
+  - Repudiation
+  attack:
+  - T1562
+  owasp:
+  - A09:2021
+  cwe:
+  - CWE-223
+- id: THREAT-004
+  name: Insecure Lambda Function Configuration
+  components:
+  - Processing Lambda
+  - Notification Lambda
+  - Update Lambda
+  - IAM Roles
+  stride:
+  - Elevation of Privilege
+  - Tampering
+  attack:
+  - T1078
+  owasp:
+  - A01:2021
+  - A05:2021
+  cwe:
+  - CWE-272
+- id: THREAT-005
+  name: Denial of Service Through Message Flooding
+  components:
+  - IoT Core
+  - Kinesis Data Stream
+  - Processing Lambda
+  - DynamoDB Tables
+  stride:
+  - Denial of Service
+  attack:
+  - T1498
+  owasp:
+  - A04:2021
+  cwe:
+  - CWE-400
+- id: THREAT-006
+  name: Insufficient Access Control for Data Visualization
+  components:
+  - QuickSight
+  - Timestream
+  - S3 Bucket
+  stride:
+  - Information Disclosure
+  attack:
+  - T1530
+  owasp:
+  - A01:2021
+  cwe:
+  - CWE-284
+import_notes:
+  nodes: 17
+  edges: 21
+  unparsed_statements: 0

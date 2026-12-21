@@ -1,0 +1,49 @@
+# EBIOS RM treatment plan (core/ebios_rm.py): countermeasures that go first.
+#
+# The plan used to keep the 3 D3FEND countermeasures linked to the most techniques of
+# the hop. For a VPN entered with valid accounts (T1078, T1133, T1190) that gave
+# System Call Filtering, Broadcast Domain Isolation and Inbound Session Volume Analysis,
+# and pushed Multi-factor Authentication to 6th place: the measure every post-incident
+# report asks for (Ukraine 2015, E-ISAC/SANS) never reached the plan.
+#
+# priority_countermeasures: technique (or family) -> D3FEND ids put before the ranked
+# list when a cut hop uses that technique. Keep each entry to the countermeasure that
+# directly removes the technique's precondition.
+priority_countermeasures:
+  # Logging in with stolen or guessed credentials
+  T1078: [D3-MFA]            # Valid Accounts
+  T1133: [D3-MFA]            # External Remote Services
+  T1110: [D3-MFA]            # Brute Force
+  T1021: [D3-MFA]            # Remote Services
+  T1550: [D3-MFA]            # Use Alternate Authentication Material
+  T0822: [D3-MFA]            # ICS External Remote Services
+  T0859: [D3-MFA]            # ICS Valid Accounts
+  T0886: [D3-MFA]            # ICS Remote Services
+  # Initial access by e-mail or by running what the user opened
+  T1566: [D3-EF]             # Phishing -> Email Filtering
+  T1204: [D3-EAL]            # User Execution -> Executable Allowlisting
+  # Exploited flaw
+  T1190: [D3-SU]             # Exploit Public-Facing Application -> Software Update
+  T0866: [D3-SU]             # Exploitation of Remote Services (ICS)
+  T1210: [D3-SU]             # Exploitation of Remote Services
+  # Firmware written by the attacker
+  T0857: [D3-FV]             # System Firmware
+  T0839: [D3-FV]             # Module Firmware
+  T1495: [D3-FV]             # Firmware Corruption
+  T1542: [D3-FV]             # Pre-OS Boot
+  T1601: [D3-FV]             # Modify System Image
+  # Forged or replayed commands on industrial or command links
+  T0855: [D3-MAN]            # Unauthorized Command Message
+  T0831: [D3-MAN]            # Manipulation of Control
+  T0836: [D3-MAN]            # Modify Parameter
+  T0856: [D3-MAN]            # Spoof Reporting Message
+  # Tools copied and run on control hosts
+  T0853: [D3-EAL]            # Scripting
+  T0807: [D3-EAL]            # Command-Line Interface
+  T1059: [D3-EAL]            # Command and Scripting Interpreter
+
+# Restore countermeasures proposed for the targets of feared events that hit
+# availability with severity G3 or G4 when the report has no recovery measure of its
+# own for them (offline images, spares, manual operation): the attack may still
+# succeed, these shorten it.
+recover_countermeasures: [D3-RS, D3-RC]

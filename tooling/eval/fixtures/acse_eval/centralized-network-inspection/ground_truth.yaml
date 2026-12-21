@@ -1,0 +1,172 @@
+# Expert threat model of ACSE-Eval scenario centralized-network-inspection, converted by tooling.eval.acse_eval_import.
+# Paper: Munshi et al., arXiv 2505.11565, https://arxiv.org/abs/2505.11565
+# Dataset: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (CC BY-SA 4.0)
+case: centralized-network-inspection
+source: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (arXiv 2505.11565), commit 9cd96f3d4c54, folder centralized-network-inspection/threat-model.json
+model: threatModel_Template/ACSE_Eval/centralized-network-inspection/model.md
+attack:
+- T1040
+- T1046
+- T1070
+- T1078
+- T1190
+- T1199
+- T1498
+- T1499
+- T1552
+- T1557
+- T1562
+- T1595
+cwe:
+- CWE-200
+- CWE-269
+- CWE-280
+- CWE-284
+- CWE-300
+- CWE-400
+- CWE-770
+- CWE-778
+owasp:
+- A01:2021
+- A02:2021
+- A04:2021
+- A05:2021
+- A07:2021
+- A09:2021
+threats:
+- id: THREAT-001
+  name: Unauthorized Modification of Firewall Rules via S3
+  components:
+  - ConfigBucket
+  - CodePipeline
+  - AWS Network Firewall
+  stride:
+  - Elevation of Privilege
+  - Tampering
+  attack:
+  - T1190
+  - T1562.007
+  owasp:
+  - A01:2021
+  - A05:2021
+  cwe:
+  - CWE-284
+- id: THREAT-002
+  name: Pipeline Service Role Compromise
+  components:
+  - CodePipeline
+  - CodeBuild
+  - FirewallDeployRole
+  stride:
+  - Elevation of Privilege
+  - Tampering
+  attack:
+  - T1078.004
+  - T1552.005
+  owasp:
+  - A01:2021
+  - A07:2021
+  cwe:
+  - CWE-269
+- id: THREAT-003
+  name: Log Tampering and Deletion
+  components:
+  - FirewallLogsBucket
+  - CloudWatch Logs
+  - AWS Network Firewall
+  stride:
+  - Information Disclosure
+  - Repudiation
+  attack:
+  - T1070
+  - T1562.008
+  owasp:
+  - A09:2021
+  cwe:
+  - CWE-778
+- id: THREAT-004
+  name: DDoS Attack Against Network Firewall
+  components:
+  - AWS Network Firewall
+  - Transit Gateway
+  - Inspection VPC
+  stride:
+  - Denial of Service
+  attack:
+  - T1498
+  - T1499
+  owasp:
+  - A04:2021
+  cwe:
+  - CWE-400
+- id: THREAT-005
+  name: Cross-AZ Man-in-the-Middle Attack
+  components:
+  - Firewall Subnet 1
+  - Firewall Subnet 2
+  - AWS Network Firewall
+  - Transit Gateway
+  stride:
+  - Information Disclosure
+  - Spoofing
+  - Tampering
+  attack:
+  - T1040
+  - T1557
+  owasp:
+  - A02:2021
+  - A05:2021
+  cwe:
+  - CWE-300
+- id: THREAT-006
+  name: Traffic Pattern Analysis and Intelligence Gathering
+  components:
+  - Transit Gateway
+  - Spoke VPCs
+  - Network Firewall
+  stride:
+  - Information Disclosure
+  attack:
+  - T1046
+  - T1595
+  owasp:
+  - A04:2021
+  - A09:2021
+  cwe:
+  - CWE-200
+- id: THREAT-007
+  name: Transit Gateway Quota Exhaustion
+  components:
+  - Transit Gateway
+  - VPC Attachments
+  - Network Firewall
+  stride:
+  - Denial of Service
+  attack:
+  - T1498
+  - T1499
+  owasp:
+  - A04:2021
+  cwe:
+  - CWE-770
+- id: THREAT-008
+  name: Firewall Bypass During AZ Failover
+  components:
+  - AWS Network Firewall
+  - Transit Gateway
+  - Inspection VPC
+  stride:
+  - Elevation of Privilege
+  - Tampering
+  attack:
+  - T1199
+  - T1562.007
+  owasp:
+  - A04:2021
+  - A05:2021
+  cwe:
+  - CWE-280
+import_notes:
+  nodes: 15
+  edges: 15
+  unparsed_statements: 0

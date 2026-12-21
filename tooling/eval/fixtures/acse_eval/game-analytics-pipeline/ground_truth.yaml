@@ -1,0 +1,136 @@
+# Expert threat model of ACSE-Eval scenario game-analytics-pipeline, converted by tooling.eval.acse_eval_import.
+# Paper: Munshi et al., arXiv 2505.11565, https://arxiv.org/abs/2505.11565
+# Dataset: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (CC BY-SA 4.0)
+case: game-analytics-pipeline
+source: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (arXiv 2505.11565), commit 9cd96f3d4c54, folder game-analytics-pipeline/threat-model.json
+model: threatModel_Template/ACSE_Eval/game-analytics-pipeline/model.md
+attack:
+- T1040
+- T1078
+- T1190
+- T1213
+- T1499
+- T1530
+- T1552
+- T1565
+cwe:
+- CWE-200
+- CWE-284
+- CWE-306
+- CWE-319
+- CWE-359
+- CWE-732
+owasp:
+- A01:2021
+- A02:2021
+- A03:2021
+- A04:2021
+- A05:2021
+- A06:2021
+- A09:2021
+threats:
+- id: THREAT-001
+  name: Unauthorized Access to Game Analytics Data via API Gateway
+  components:
+  - API Gateway
+  - Cognito User Pool
+  - Kinesis Data Stream
+  stride:
+  - Elevation of Privilege
+  - Spoofing
+  attack:
+  - T1078
+  - T1552
+  owasp:
+  - A01:2021
+  - A02:2021
+  cwe:
+  - CWE-306
+- id: THREAT-002
+  name: Data Exposure in S3 Buckets
+  components:
+  - Raw Data S3 Bucket
+  - Processed Data S3 Bucket
+  - Kinesis Firehose
+  stride:
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1530
+  owasp:
+  - A01:2021
+  - A05:2021
+  cwe:
+  - CWE-200
+- id: THREAT-003
+  name: Kinesis Stream Data Interception
+  components:
+  - Kinesis Data Streams
+  - Kinesis Data Firehose
+  - Kinesis Data Analytics
+  stride:
+  - Information Disclosure
+  - Repudiation
+  - Tampering
+  attack:
+  - T1040
+  owasp:
+  - A02:2021
+  - A04:2021
+  cwe:
+  - CWE-319
+- id: THREAT-004
+  name: EMR Cluster Security Compromise
+  components:
+  - EMR Cluster
+  - EMR Service Role
+  - EMR Instance Profile
+  stride:
+  - Elevation of Privilege
+  - Tampering
+  attack:
+  - T1190
+  - T1499
+  owasp:
+  - A05:2021
+  - A06:2021
+  cwe:
+  - CWE-732
+- id: THREAT-005
+  name: DynamoDB Game State Manipulation
+  components:
+  - DynamoDB Table
+  - Processing Lambda
+  - Game State Data
+  stride:
+  - Elevation of Privilege
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1565
+  owasp:
+  - A01:2021
+  - A03:2021
+  cwe:
+  - CWE-284
+- id: THREAT-006
+  name: Analytics Data Privacy Breach
+  components:
+  - Athena
+  - QuickSight
+  - Processed Data Bucket
+  stride:
+  - Information Disclosure
+  - Repudiation
+  attack:
+  - T1213
+  - T1530
+  owasp:
+  - A01:2021
+  - A09:2021
+  cwe:
+  - CWE-359
+import_notes:
+  nodes: 18
+  edges: 22
+  unparsed_statements: 0

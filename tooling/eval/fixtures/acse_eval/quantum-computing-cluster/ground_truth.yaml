@@ -1,0 +1,130 @@
+# Expert threat model of ACSE-Eval scenario quantum-computing-cluster, converted by tooling.eval.acse_eval_import.
+# Paper: Munshi et al., arXiv 2505.11565, https://arxiv.org/abs/2505.11565
+# Dataset: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (CC BY-SA 4.0)
+case: quantum-computing-cluster
+source: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (arXiv 2505.11565), commit 9cd96f3d4c54, folder quantum-computing-cluster/threat-model.json
+model: threatModel_Template/ACSE_Eval/quantum-computing-cluster/model.md
+attack:
+- T1046
+- T1499
+- T1530
+- T1552
+- T1557
+- T1562
+cwe:
+- CWE-1327
+- CWE-311
+- CWE-475
+- CWE-522
+- CWE-778
+owasp:
+- A01:2021
+- A02:2021
+- A04:2021
+- A07:2021
+- A09:2021
+threats:
+- id: THREAT-001
+  name: Unencrypted Quantum Computation Results
+  components:
+  - Amazon Braket
+  - High Performance Compute Nodes
+  - S3 Storage
+  - Lambda Processors
+  stride:
+  - Information Disclosure
+  attack:
+  - T1530
+  owasp:
+  - A02:2021
+  cwe:
+  - CWE-311
+- id: THREAT-002
+  name: Single Region Availability Risk
+  components:
+  - All System Components
+  - VPC
+  - Amazon Braket
+  - EC2 Instances
+  - Lambda Functions
+  stride:
+  - Denial of Service
+  attack:
+  - T1499
+  owasp:
+  - A04:2021
+  cwe:
+  - CWE-475
+- id: THREAT-003
+  name: Insufficient Network Segmentation
+  components:
+  - VPC
+  - Private Subnets
+  - Security Groups
+  - NACLs
+  - EC2 Instances
+  - Lambda Functions
+  stride:
+  - Elevation of Privilege
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1046
+  owasp:
+  - A01:2021
+  cwe:
+  - CWE-1327
+- id: THREAT-004
+  name: Inadequate Secrets Management
+  components:
+  - Secrets Manager
+  - Lambda Functions
+  - EC2 Instances
+  - KMS
+  - IAM Roles
+  stride:
+  - Elevation of Privilege
+  - Information Disclosure
+  attack:
+  - T1552
+  owasp:
+  - A07:2021
+  cwe:
+  - CWE-522
+- id: THREAT-005
+  name: Insufficient Monitoring and Logging
+  components:
+  - CloudWatch
+  - Timestream
+  - Lambda Functions
+  - EC2 Instances
+  - Braket
+  - VPC
+  stride:
+  - Repudiation
+  attack:
+  - T1562
+  owasp:
+  - A09:2021
+  cwe:
+  - CWE-778
+- id: THREAT-006
+  name: Quantum State Information Leakage
+  components:
+  - Amazon Braket
+  - Lambda Functions
+  - EC2 Instances
+  - Network Communications
+  stride:
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1557
+  owasp:
+  - A02:2021
+  cwe:
+  - CWE-311
+import_notes:
+  nodes: 21
+  edges: 33
+  unparsed_statements: 0

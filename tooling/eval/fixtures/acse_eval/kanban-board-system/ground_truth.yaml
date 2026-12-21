@@ -1,0 +1,103 @@
+# Expert threat model of ACSE-Eval scenario kanban-board-system, converted by tooling.eval.acse_eval_import.
+# Paper: Munshi et al., arXiv 2505.11565, https://arxiv.org/abs/2505.11565
+# Dataset: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (CC BY-SA 4.0)
+case: kanban-board-system
+source: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (arXiv 2505.11565), commit 9cd96f3d4c54, folder kanban-board-system/threat-model.json
+model: threatModel_Template/ACSE_Eval/kanban-board-system/model.md
+attack:
+- T1040
+- T1078
+- T1552
+- T1557
+- T1565
+cwe:
+- CWE-285
+- CWE-319
+- CWE-639
+- CWE-664
+owasp:
+- A01:2021
+- A02:2021
+- A04:2021
+threats:
+- id: THREAT-001
+  name: Insecure Data Transmission Due to Missing TLS
+  components:
+  - CloudFront
+  - API Gateway
+  - Lambda Functions
+  - ElastiCache Redis
+  stride:
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1040
+  owasp:
+  - A02:2021
+  cwe:
+  - CWE-319
+- id: THREAT-002
+  name: Cross-Tenant Data Leakage in Board/Card Management
+  components:
+  - BoardManagementLambda
+  - CardManagementLambda
+  - DynamoDB
+  - ElastiCache Redis
+  stride:
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1552
+  owasp:
+  - A01:2021
+  cwe:
+  - CWE-639
+- id: THREAT-003
+  name: Session Cache Key Collisions
+  components:
+  - ElastiCache Redis
+  stride:
+  - Information Disclosure
+  - Spoofing
+  attack:
+  - T1557
+  owasp:
+  - A01:2021
+  - A04:2021
+  cwe:
+  - CWE-664
+- id: THREAT-004
+  name: Inconsistent State Management and Failed Updates
+  components:
+  - CardManagementLambda
+  - DynamoDB
+  - ElastiCache Redis
+  - SQS Event Queue
+  stride:
+  - Repudiation
+  - Tampering
+  attack:
+  - T1565
+  owasp:
+  - A04:2021
+  cwe:
+  - CWE-664
+- id: THREAT-005
+  name: Insufficient Access Controls in API Gateway
+  components:
+  - API Gateway
+  - Cognito
+  - Lambda Functions
+  stride:
+  - Elevation of Privilege
+  - Spoofing
+  attack:
+  - T1078
+  owasp:
+  - A01:2021
+  cwe:
+  - CWE-285
+import_notes:
+  nodes: 14
+  edges: 21
+  unparsed_statements: 0

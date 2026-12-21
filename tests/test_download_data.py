@@ -28,12 +28,12 @@ def _invoke_download_data(args, package_dir):
     return download_data(args=args, package_dir=package_dir)
 
 
-def _make_fake_tarball():
-    """Build a minimal tar.gz with one file inside external_data/."""
+def _make_fake_tarball(member="external_data/capec.json"):
+    """Build a minimal tar.gz with one file (inside external_data/ by default)."""
     buf = io.BytesIO()
     with tarfile.open(fileobj=buf, mode="w:gz") as tf:
         content = b"fake capec data"
-        info = tarfile.TarInfo(name="external_data/capec.json")
+        info = tarfile.TarInfo(name=member)
         info.size = len(content)
         tf.addfile(info, io.BytesIO(content))
     data = buf.getvalue()
@@ -114,3 +114,40 @@ class TestDownloadData:
                 _invoke_download_data(args=[], package_dir=tmp_path)
         assert exc.value.code == 0
         assert (tmp_path / "external_data" / "capec.json").exists()
+
+    @staticmethod
+    def _run_with_tarball(tmp_path, tarball_bytes, sha256_hex):
+        def fake_urlopen(req, *a, **kw):
+            m = MagicMock()
+            url = req if isinstance(req, str) else req.full_url
+            if url.endswith(".sha256"):
+                m.read.return_value = (sha256_hex + "  external_data.tar.gz\n").encode()
+            else:
+                m.read.return_value = tarball_bytes
+            m.__enter__ = lambda s: s
+            m.__exit__ = MagicMock(return_value=False)
+            return m
+
+        with patch("urllib.request.urlopen", side_effect=fake_urlopen):
+            with pytest.raises(SystemExit) as exc:
+                _invoke_download_data(args=["--force"], package_dir=tmp_path)
+        return exc.value.code
+
+    def test_accepts_archive_nested_under_threat_analysis(self, tmp_path):
+        """Archives packed as threat_analysis/external_data/ (the published
+        release asset) must extract, not fail with 'did not contain'."""
+        (tmp_path / "external_data").mkdir()
+        (tmp_path / "external_data" / "old.json").write_text("stale")
+        tarball_bytes, sha256_hex = _make_fake_tarball("threat_analysis/external_data/capec.json")
+        assert self._run_with_tarball(tmp_path, tarball_bytes, sha256_hex) == 0
+        assert (tmp_path / "external_data" / "capec.json").exists()
+        assert not (tmp_path / "external_data" / "old.json").exists()
+        assert not (tmp_path / "threat_analysis").exists()
+
+    def test_rejects_archive_without_external_data(self, tmp_path):
+        """An archive with no external_data/ directory exits 1 and keeps the old data."""
+        (tmp_path / "external_data").mkdir()
+        (tmp_path / "external_data" / "old.json").write_text("kept")
+        tarball_bytes, sha256_hex = _make_fake_tarball("something_else/capec.json")
+        assert self._run_with_tarball(tmp_path, tarball_bytes, sha256_hex) == 1
+        assert (tmp_path / "external_data" / "old.json").exists()

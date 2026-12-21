@@ -27,9 +27,10 @@ For a given asset, returns a ranked list of ScoredTechnique dicts based on:
 
 import json
 import logging
+import re
 import yaml
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Set
+from typing import Any, Dict, Iterable, List, Optional, Set
 from dataclasses import dataclass
 
 logger = logging.getLogger(__name__)
@@ -50,17 +51,16 @@ class ScoredTechnique:
 
 
 SPARTA_TACTIC_IDS: Dict[str, str] = {
+    # Official SPARTA tactics (https://sparta.aerospace.org/tactic/ST0001 ... ST0009).
     "reconnaissance": "ST0001",
     "resource-development": "ST0002",
     "initial-access": "ST0003",
     "execution": "ST0004",
     "persistence": "ST0005",
-    "privilege-escalation": "ST0006",
+    "defense-evasion": "ST0006",
     "lateral-movement": "ST0007",
-    "collection": "ST0008",
+    "exfiltration": "ST0008",
     "impact": "ST0009",
-    "exfiltration": "ST0010",
-    "command-and-control": "ST0011",
 }
 
 
@@ -69,6 +69,7 @@ class AssetTechniqueMapper:
 
     _raw_techniques: Optional[List[Dict]] = None  # class-level cache
     _raw_sparta_techniques: Optional[List[Dict]] = None  # class-level cache for SPARTA
+    _ics_techniques: Optional[List[Dict]] = None  # class-level cache for ATT&CK for ICS
     _asset_types: Optional[Dict] = None
     _protocols: Optional[Dict] = None
     _scoring_config: Optional[Dict] = None
@@ -103,6 +104,8 @@ class AssetTechniqueMapper:
             "service_match": 0.35,
             "key_tech_service": 0.5,
             "credentials_stored": 0.4,
+            "cve_technique": 0.6,
+            "threat_technique": 0.4,
         }
         from_yaml = cls._load_scoring_config().get("technique_mapper", {}).get("boosts", {})
         return {**defaults, **from_yaml}
@@ -145,12 +148,126 @@ class AssetTechniqueMapper:
             cls._raw_sparta_techniques = [
                 obj for obj in data.get("objects", [])
                 if obj.get("type") == "attack-pattern"
+                and not obj.get("x_sparta_deprecated", False)
             ]
             logger.info("AssetTechniqueMapper: loaded %d SPARTA techniques", len(cls._raw_sparta_techniques))
         except Exception as exc:
             logger.error("AssetTechniqueMapper: cannot load sparta-attack.json: %s", exc)
             cls._raw_sparta_techniques = []
         return cls._raw_sparta_techniques
+
+    @classmethod
+    def _load_ics(cls) -> List[Dict]:
+        """Active ATT&CK for ICS techniques: {id, name, url, tactics, assets}.
+
+        ``assets`` holds the names of the ICS assets (x-mitre-asset) the technique
+        targets, from the bundle's "targets" relationships: ICS techniques have no
+        platforms to match on.
+        """
+        if cls._ics_techniques is not None:
+            return cls._ics_techniques
+        ics_path = Path(__file__).resolve().parents[1] / "external_data" / "ics-attack.json"
+        out: List[Dict] = []
+        try:
+            with open(ics_path, "r", encoding="utf-8") as f:
+                objects = json.load(f).get("objects", [])
+            assets = {o["id"]: o.get("name", "") for o in objects if o.get("type") == "x-mitre-asset"}
+            targets: Dict[str, Set[str]] = {}
+            for o in objects:
+                if o.get("type") == "relationship" and o.get("relationship_type") == "targets" \
+                        and o.get("target_ref") in assets:
+                    targets.setdefault(o.get("source_ref"), set()).add(assets[o["target_ref"]])
+            for o in objects:
+                if o.get("type") != "attack-pattern" or o.get("revoked") or o.get("x_mitre_deprecated"):
+                    continue
+                ref = next((r for r in o.get("external_references", [])
+                            if r.get("source_name") == "mitre-attack"), None)
+                if not ref:
+                    continue
+                out.append({
+                    "id": ref["external_id"], "name": o.get("name", ""), "url": ref.get("url", ""),
+                    "tactics": {p["phase_name"] for p in o.get("kill_chain_phases", [])
+                                if p.get("kill_chain_name") == "mitre-ics-attack"},
+                    "assets": targets.get(o["id"], set()),
+                })
+            logger.info("AssetTechniqueMapper: loaded %d ATT&CK for ICS techniques", len(out))
+        except FileNotFoundError:
+            logger.info("AssetTechniqueMapper: no ics-attack.json, OT assets use Enterprise only")
+        except Exception as exc:
+            logger.error("AssetTechniqueMapper: cannot load ics-attack.json: %s", exc)
+        cls._ics_techniques = out
+        return out
+
+    def _get_ics_techniques(
+        self,
+        entry: Dict,
+        hop_position: str,
+        actor_known_ttps: Optional[List[str]],
+        actor_capable_tactics: Optional[List[str]],
+        services: Optional[Set[str]],
+        boosts: Dict[str, float],
+        min_score: float,
+        threat_families: Set[str],
+    ) -> List["ScoredTechnique"]:
+        """Rank the ICS techniques that target this OT asset type's ICS assets."""
+        wanted_assets = set(entry.get("ics_assets") or [])
+        key_techniques = set(entry.get("ics_key_techniques") or [])
+        if not wanted_assets and not key_techniques:
+            return []
+        primary = set((entry.get("ics_tactics") or [])[:3])
+        hop_tactic_boost = {
+            "entry": {"initial-access", "execution"},
+            "intermediate": {"lateral-movement", "discovery", "persistence", "evasion",
+                             "privilege-escalation", "execution"},
+            "target": {"impair-process-control", "inhibit-response-function", "impact", "collection"},
+        }.get(hop_position, set())
+        capable = set(actor_capable_tactics) if actor_capable_tactics else None
+        if capable is not None:
+            # An actor's Enterprise tactics also allow the ICS-only ones they stand for.
+            if "defense-evasion" in capable:
+                capable.add("evasion")
+            if "impact" in capable:
+                capable |= {"impair-process-control", "inhibit-response-function"}
+        known = set(actor_known_ttps or [])
+        protocols = {str(k).lower(): v for k, v in self._load_protocols().items()} if services else {}
+        service_keys: Set[str] = set()
+        for svc in sorted(services or []):
+            service_keys |= set(protocols.get(str(svc).lower(), {}).get("ics_key_techniques", []))
+
+        scored: List[ScoredTechnique] = []
+        for tech in self._load_ics():
+            tactics = tech["tactics"]
+            if capable is not None and not tactics & capable:
+                continue
+            score, reasons = 0.0, []
+            if tech["assets"] & wanted_assets:
+                score += boosts.get("platform_match", 0.5)
+                reasons.append("ICS asset match")
+            if tactics & primary:
+                score += boosts.get("primary_tactic", 0.4)
+                reasons.append("primary tactic")
+            if tactics & hop_tactic_boost:
+                score += boosts.get("hop_position", 0.3)
+                reasons.append("hop position")
+            if tech["id"] in key_techniques:
+                score += boosts.get("key_technique", 0.6)
+                reasons.append("key technique")
+            if tech["id"] in known:
+                score += boosts.get("actor_known_ttp", 0.5)
+                reasons.append("actor TTP")
+            if tech["id"] in service_keys:
+                score += boosts.get("key_tech_service", 0.5)
+                reasons.append("key-tech: OT protocol")
+            if tech["id"] in threat_families:
+                score += boosts.get("threat_technique", 0.4)
+                reasons.append("threat on element")
+            if score < min_score:
+                continue
+            scored.append(ScoredTechnique(
+                id=tech["id"], name=tech["name"], tactics=sorted(tactics),
+                score=round(score, 2), rationale=", ".join(reasons), url=tech["url"],
+            ))
+        return scored
 
     @classmethod
     def _load_asset_types(cls) -> Dict:
@@ -190,9 +307,20 @@ class AssetTechniqueMapper:
         top_k: int = 5,
         services: Optional[Set[str]] = None,
         credentials_stored: bool = False,
+        cve_techniques: Optional[List[str]] = None,
+        threat_techniques: Optional[Iterable[str]] = None,
     ) -> List[ScoredTechnique]:
         """
         Return top_k ranked techniques for the given asset.
+
+        cve_techniques: ATT&CK IDs that MITRE CTID mapped the asset's known CVEs to
+        (exploitation technique or impact). They get the "cve_technique" boost, at the
+        family level (T1003 covers T1003.006).
+
+        threat_techniques: ATT&CK IDs carried by the threats already found on this
+        asset or its incoming dataflow (rule, chained and AI threats). They get the
+        "threat_technique" boost, so the path uses what the threat model says about
+        the element instead of choosing on its own (also family level).
 
         hop_position:
           "entry"        → favor initial-access, execution
@@ -239,11 +367,15 @@ class AssetTechniqueMapper:
 
         capable_tactic_set = set(actor_capable_tactics) if actor_capable_tactics else None
         known_ttp_set = set(actor_known_ttps) if actor_known_ttps else set()
+        cve_families = {str(t).split(".", 1)[0] for t in (cve_techniques or [])}
+        threat_families = {str(t).split(".", 1)[0] for t in (threat_techniques or [])}
 
         scored: List[ScoredTechnique] = []
 
         if services:
-            protocols = self._load_protocols()
+            # Case-insensitive: models write protocol="HTTPS" or "gRPC", registry keys
+            # are lowercase. An exact match left most protocol boosts unapplied.
+            protocols = {str(k).lower(): v for k, v in self._load_protocols().items()}
         else:
             protocols = {}
 
@@ -296,6 +428,16 @@ class AssetTechniqueMapper:
                 score += boosts.get("actor_known_ttp", 0.5)
                 reasons.append("actor TTP")
 
+            # A known CVE of this asset is exploited this way (MITRE CTID mapping)
+            if cve_families and tech_id.split(".", 1)[0] in cve_families:
+                score += boosts.get("cve_technique", 0.6)
+                reasons.append("known CVE")
+
+            # A threat found on this element names this technique
+            if threat_families and tech_id.split(".", 1)[0] in threat_families:
+                score += boosts.get("threat_technique", 0.4)
+                reasons.append("threat on element")
+
             # Vulnerability signal boosts
             if no_auth and tech_tactics.intersection({"initial-access", "lateral-movement"}):
                 score += boosts.get("no_auth", 0.3)
@@ -313,7 +455,7 @@ class AssetTechniqueMapper:
             # Service-specific boosts (protocols exposed by this asset)
             if services:
                 for svc in sorted(services):  # sorted: deterministic across runs
-                    proto_entry = protocols.get(svc, {})
+                    proto_entry = protocols.get(str(svc).lower(), {})
                     tactic_boost = set(proto_entry.get("tactic_boost", []))
                     if tech_tactics.intersection(tactic_boost):
                         score += boosts.get("service_match", 0.35)
@@ -344,6 +486,23 @@ class AssetTechniqueMapper:
 
         # Sort by score descending, ties broken by id → deterministic top_k
         scored.sort(key=lambda t: (-t.score, t.id))
+
+        # OT asset types also rank ATT&CK for ICS techniques (ics_assets in the registry).
+        # Both matrices share the hop: about half of top_k each, the rest by score, so the
+        # ICS techniques do not push the Enterprise ones (VPN, accounts) out of the path.
+        if entry.get("category") == "ot":
+            ics = sorted(self._get_ics_techniques(
+                entry, hop_position, actor_known_ttps, actor_capable_tactics, services,
+                boosts, min_score, threat_families,
+            ), key=lambda t: (-t.score, t.id))
+            if ics:
+                n_ics = min(len(ics), top_k // 2)
+                n_ent = min(len(scored), top_k - n_ics)
+                chosen = ics[:n_ics] + scored[:n_ent]
+                rest = sorted(ics[n_ics:] + scored[n_ent:], key=lambda t: (-t.score, t.id))
+                chosen += rest[: top_k - len(chosen)]
+                chosen.sort(key=lambda t: (-t.score, t.id))
+                return chosen
         return scored[:top_k]
 
     def _get_sparta_techniques(
@@ -366,14 +525,16 @@ class AssetTechniqueMapper:
             return []
 
         primary_tactics = set(entry.get("tactics", []))
-        key_techniques = set(entry.get("key_techniques", []))
+        # Space asset types list their SPARTA key techniques separately: the
+        # ATT&CK ids in key_techniques can never match a SPARTA id.
+        key_techniques = set(entry.get("sparta_key_techniques", []))
         known_ttp_set = set(actor_known_ttps) if actor_known_ttps else set()
         capable_tactic_set = set(actor_capable_tactics) if actor_capable_tactics else None
 
         hop_tactic_boost = {
             "entry": {"initial-access", "execution", "reconnaissance"},
-            "intermediate": {"lateral-movement", "persistence", "execution"},
-            "target": {"impact", "collection", "exfiltration", "command-and-control"},
+            "intermediate": {"lateral-movement", "persistence", "execution", "defense-evasion"},
+            "target": {"impact", "exfiltration"},
         }.get(hop_position, set())
 
         no_auth = not asset_attrs.get("is_authenticated", False) and asset_attrs.get("authentication", "none") in ("none", "", None)
@@ -424,7 +585,7 @@ class AssetTechniqueMapper:
                 score += boosts.get("no_auth", 0.3)
                 reasons.append("no-auth")
 
-            if no_encryption and tech_tactics.intersection({"collection", "exfiltration"}):
+            if no_encryption and tech_tactics.intersection({"exfiltration"}):
                 score += boosts.get("no_encryption", 0.2)
                 reasons.append("cleartext")
 
@@ -470,3 +631,23 @@ class AssetTechniqueMapper:
                 if pattern and pattern in t:
                     return type_key
         return "default"
+
+
+# Separators inside a composite protocol value: "HTTPS/mTLS", "PostgreSQL/TLS", "Encrypted TLS"
+_PROTOCOL_SPLIT = re.compile(r"[\s/,()+]+")
+
+
+def protocol_is_encrypted(protocol: Optional[str]) -> bool:
+    """True when the protocol registry says the dataflow's protocol encrypts traffic.
+
+    A composite value is encrypted when one part is a security layer ("PostgreSQL/TLS")
+    or when every part is an encrypted protocol ("HTTPS/SSH"). A part the registry does not
+    know, or does not mark encrypted, makes it unencrypted ("HTTPS/MQTT", "HTTP/S").
+    """
+    if not protocol:
+        return False
+    registry = {str(k).lower(): v or {} for k, v in AssetTechniqueMapper._load_protocols().items()}
+    entries = [registry.get(token) for token in _PROTOCOL_SPLIT.split(str(protocol).lower()) if token]
+    if any(entry and entry.get("security_layer") for entry in entries):
+        return True
+    return bool(entries) and all(entry and entry.get("encrypted") for entry in entries)

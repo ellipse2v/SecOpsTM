@@ -1,0 +1,125 @@
+# Expert threat model of ACSE-Eval scenario support-ticketing-system, converted by tooling.eval.acse_eval_import.
+# Paper: Munshi et al., arXiv 2505.11565, https://arxiv.org/abs/2505.11565
+# Dataset: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (CC BY-SA 4.0)
+case: support-ticketing-system
+source: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (arXiv 2505.11565), commit 9cd96f3d4c54, folder support-ticketing-system/threat-model.json
+model: threatModel_Template/ACSE_Eval/support-ticketing-system/model.md
+attack:
+- T1070
+- T1078
+- T1189
+- T1550
+- T1552
+- T1557
+- T1562
+- T1590
+cwe:
+- CWE-284
+- CWE-321
+- CWE-434
+- CWE-639
+- CWE-778
+owasp:
+- A01:2021
+- A03:2021
+- A05:2021
+- A09:2021
+threats:
+- id: THREAT-001
+  name: Unauthorized Access via Identity Center Misconfiguration
+  components:
+  - Identity Center
+  - API Gateway
+  - Frontend Service
+  - Backend Service
+  - DynamoDB (Ticket Store)
+  - S3 (Attachments)
+  stride:
+  - Elevation of Privilege
+  - Information Disclosure
+  - Spoofing
+  attack:
+  - T1078
+  - T1550
+  owasp:
+  - A01:2021
+  cwe:
+  - CWE-284
+- id: THREAT-002
+  name: KMS Key Policy Misconfiguration Leading to Unauthorized Data Access
+  components:
+  - KMS
+  - DynamoDB (Ticket Store)
+  - S3 (Attachments)
+  - SQS (Ticket Queue)
+  - SNS (Notifications)
+  - RDS (User Database)
+  stride:
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1552
+  - T1557
+  owasp:
+  - A05:2021
+  cwe:
+  - CWE-321
+- id: THREAT-003
+  name: Insufficient Audit Logging for Security Incidents
+  components:
+  - API Gateway
+  - Lambda Functions
+  - ECS Services
+  - DynamoDB
+  - S3
+  - RDS
+  - Identity Center
+  - CloudWatch
+  stride:
+  - Repudiation
+  attack:
+  - T1070
+  - T1562
+  owasp:
+  - A09:2021
+  cwe:
+  - CWE-778
+- id: THREAT-004
+  name: Insecure Direct Object References in API Endpoints
+  components:
+  - API Gateway
+  - Lambda Functions
+  - Backend Service
+  - DynamoDB
+  - S3
+  stride:
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1552
+  owasp:
+  - A01:2021
+  cwe:
+  - CWE-639
+- id: THREAT-005
+  name: Insecure File Upload Vulnerabilities
+  components:
+  - S3 (Attachments)
+  - Lambda Functions
+  - Backend Service
+  - Frontend Service
+  stride:
+  - Elevation of Privilege
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1189
+  - T1590
+  owasp:
+  - A03:2021
+  cwe:
+  - CWE-434
+import_notes:
+  nodes: 19
+  edges: 21
+  unparsed_statements: 0

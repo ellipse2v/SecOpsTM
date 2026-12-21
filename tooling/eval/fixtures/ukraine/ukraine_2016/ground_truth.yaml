@@ -1,0 +1,39 @@
+# Sources:
+# - MITRE, "Detection Engineering in ICS. Ukraine 2016 Attack" (2022), https://www.mitre.org/sites/default/files/2022-04/pr-22-0094-detection-engineering-in-industrial-control-systems-ukraine-2016-attack-case-study.pdf
+# - MITRE ATT&CK campaign C0025, https://attack.mitre.org/campaigns/C0025/
+# Technique lists: the 'uses' relationships of campaign C0025 in the STIX bundles the
+# repository ships (enterprise-attack.json v17.1, ics-attack.json v17.1);
+# tests/test_ukraine_benchmark.py checks they still match.
+case: ukraine_2016
+campaign: C0025
+title: 2016 Ukraine Electric Power Attack (Industroyer, Ukrenergo)
+model: threatModel_Template/Power_Transmission_Substation/model.md
+attack:  # ATT&CK Enterprise
+  - T1003.001  # LSASS Memory
+  - T1018  # Remote System Discovery
+  - T1021.002  # SMB/Windows Admin Shares
+  - T1027  # Obfuscated Files or Information
+  - T1027.002  # Software Packing
+  - T1036.005  # Match Legitimate Resource Name or Location
+  - T1036.008  # Masquerade File Type
+  - T1036.010  # Masquerade Account Name
+  - T1047  # Windows Management Instrumentation
+  - T1059.001  # PowerShell
+  - T1059.003  # Windows Command Shell
+  - T1059.005  # Visual Basic
+  - T1098  # Account Manipulation
+  - T1110  # Brute Force
+  - T1136  # Create Account
+  - T1136.002  # Domain Account
+  - T1505.001  # SQL Stored Procedures
+  - T1543.003  # Windows Service
+  - T1554  # Compromise Host Software Binary
+  - T1562.002  # Disable Windows Event Logging
+  - T1570  # Lateral Tool Transfer
+ics:  # ATT&CK for ICS
+  - T0807  # Command-Line Interface
+  - T0849  # Masquerading
+  - T0853  # Scripting
+  - T0859  # Valid Accounts
+  - T0867  # Lateral Tool Transfer
+  - T0886  # Remote Services

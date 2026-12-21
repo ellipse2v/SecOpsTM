@@ -1,0 +1,161 @@
+# Expert threat model of ACSE-Eval scenario ev-charging-system, converted by tooling.eval.acse_eval_import.
+# Paper: Munshi et al., arXiv 2505.11565, https://arxiv.org/abs/2505.11565
+# Dataset: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (CC BY-SA 4.0)
+case: ev-charging-system
+source: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (arXiv 2505.11565), commit 9cd96f3d4c54, folder ev-charging-system/threat-model.json
+model: threatModel_Template/ACSE_Eval/ev-charging-system/model.md
+attack:
+- T1040
+- T1078
+- T1098
+- T1136
+- T1499
+- T1530
+- T1550
+- T1552
+- T1557
+- T1565
+- T1584
+cwe:
+- CWE-200
+- CWE-284
+- CWE-287
+- CWE-300
+- CWE-345
+- CWE-350
+- CWE-406
+owasp:
+- A01:2021
+- A02:2021
+- A03:2021
+- A05:2021
+- A07:2021
+- A08:2021
+threats:
+- id: THREAT-001
+  name: Man-in-the-Middle Attack on OCPP Communication
+  components:
+  - EV Charging Station
+  - Network Load Balancer
+  - OCPP Handler (Fargate)
+  - Route53 DNS
+  stride:
+  - Information Disclosure
+  - Spoofing
+  - Tampering
+  attack:
+  - T1040
+  - T1557
+  owasp:
+  - A02:2021
+  cwe:
+  - CWE-300
+- id: THREAT-002
+  name: Unauthorized Charging Station Registration
+  components:
+  - EV Charging Station
+  - OCPP Handler (Fargate)
+  - IoT Core
+  - DynamoDB (Telemetry Store)
+  stride:
+  - Repudiation
+  - Spoofing
+  attack:
+  - T1098
+  - T1136
+  owasp:
+  - A01:2021
+  - A07:2021
+  cwe:
+  - CWE-287
+- id: THREAT-003
+  name: Insecure Administrative Access
+  components:
+  - Admin API (API Gateway)
+  - DynamoDB (Telemetry Store)
+  - S3 (Data Lake)
+  - Lambda Functions
+  stride:
+  - Elevation of Privilege
+  - Spoofing
+  attack:
+  - T1078
+  - T1550
+  owasp:
+  - A01:2021
+  - A05:2021
+  cwe:
+  - CWE-284
+- id: THREAT-004
+  name: Data Lake Information Disclosure
+  components:
+  - S3 (Data Lake)
+  - Step Functions
+  - Lambda Functions
+  - Admin API
+  stride:
+  - Information Disclosure
+  attack:
+  - T1530
+  - T1552
+  owasp:
+  - A02:2021
+  - A05:2021
+  cwe:
+  - CWE-200
+- id: THREAT-005
+  name: IoT Message Queue Manipulation
+  components:
+  - IoT Core
+  - SQS Queue
+  - Step Functions
+  - Lambda Functions
+  stride:
+  - Denial of Service
+  - Tampering
+  attack:
+  - T1499
+  - T1565
+  owasp:
+  - A03:2021
+  - A05:2021
+  cwe:
+  - CWE-406
+- id: THREAT-006
+  name: DNS Hijacking Attack
+  components:
+  - Route53 DNS
+  - Network Load Balancer
+  - EV Charging Station
+  stride:
+  - Spoofing
+  - Tampering
+  attack:
+  - T1557.002
+  - T1584.002
+  owasp:
+  - A05:2021
+  cwe:
+  - CWE-350
+- id: THREAT-007
+  name: Telemetry Data Tampering
+  components:
+  - EV Charging Station
+  - IoT Core
+  - DynamoDB (Telemetry Store)
+  - S3 (Data Lake)
+  stride:
+  - Repudiation
+  - Tampering
+  attack:
+  - T1565.001
+  - T1565.003
+  owasp:
+  - A03:2021
+  - A08:2021
+  cwe:
+  - CWE-345
+import_notes:
+  nodes: 15
+  edges: 20
+  unparsed_statements: 0

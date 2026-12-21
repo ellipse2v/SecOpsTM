@@ -37,11 +37,18 @@ class ModelValidator:
         self.errors = []
         self.element_names = set()
 
+        # Unresolved references recorded while parsing: the elements they point
+        # from were dropped or detached, so the checks below cannot see them.
+        for message in getattr(self.threat_model, "reference_errors", None) or []:
+            if message not in self.errors:
+                self._add_error(message)
+
         self._validate_unique_names()
         self._validate_unique_dataflow_names()
         self._validate_dataflow_references()
         self._validate_element_boundaries()
         self._validate_dataflow_endpoints()
+        self._validate_inner_components()
         self._validate_unused_boundaries()
 
         return self.errors
@@ -115,6 +122,24 @@ class ModelValidator:
                 for data_item in dataflow.data:
                     if data_item.name.lower() not in self.threat_model.data_objects:
                         self._add_error(f"Dataflow '{dataflow.name}' refers to non-existent data: '{data_item.name}'.")
+
+    def _validate_inner_components(self):
+        """
+        to_component= / from_component= name a component inside a sub-model: the
+        dataflow's 'to' / 'from' element must then be a server with submodel=.
+        """
+        submodel_servers = {
+            server_info['name'].lower()
+            for server_info in self.threat_model.servers
+            if server_info.get('submodel')
+        }
+        for dataflow in self.threat_model.dataflows:
+            for end, element in (("to", dataflow.sink), ("from", dataflow.source)):
+                if getattr(dataflow, f"{end}_component", None) and element.name.lower() not in submodel_servers:
+                    self._add_error(
+                        f"Dataflow '{dataflow.name}' sets {end}_component=, but its '{end}' element "
+                        f"'{element.name}' is not a server with submodel=."
+                    )
 
     def _validate_element_boundaries(self):
         """
@@ -202,6 +227,17 @@ class ModelValidator:
 
             if boundary_name:
                 used_boundaries.add(boundary_name.lower())
+
+        # A boundary that encloses a used nested boundary is in use too: a server in
+        # a subnet is also inside the subnet's VPC.
+        for b_lower in list(used_boundaries):
+            b_obj = (self.threat_model.boundaries.get(b_lower) or {}).get("boundary")
+            parent = getattr(b_obj, "inBoundary", None)
+            seen = set()
+            while parent is not None and id(parent) not in seen:
+                seen.add(id(parent))
+                used_boundaries.add(parent.name.lower())
+                parent = getattr(parent, "inBoundary", None)
 
         defined_boundaries_map = {
             b_lower: self.threat_model.boundaries[b_lower].get("original_name", b_lower)

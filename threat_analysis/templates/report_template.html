@@ -359,10 +359,13 @@
         .voc-cwe  { background: #fff3cd; color: #856404; border: 1px solid #ffc107; }
         .voc-net  { background: #fce8ff; color: #7b2fa8; border: 1px solid #d6a0f7; }
         .voc-def  { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .threat-measures { margin-top: 6px; font-size: .85rem; color: var(--text-secondary); }
+        .threat-measures ul { margin: 2px 0 0; padding-left: 1.1rem; }
         .voc-nodef{ background: #f0f0f0; color: #888;    border: 1px solid #ccc; }
 
         /* Accepted risk row styling */
         .accepted-risk-row td { opacity: 0.55; }
+        tr.threat-linked td { background: rgba(255, 193, 7, 0.25) !important; }
         .accepted-risk-row:hover td { opacity: 0.85; }
         .badge-accepted      { background: #e8f4e8; color: #276749; border: 1px solid #9ae6b4; }
         .badge-false-positive{ background: #e8f0fe; color: #1a56db; border: 1px solid #a4cafe; }
@@ -1030,6 +1033,36 @@
                     <div class="kpi-label">Total Threats</div>
                 </div>
             </div>
+            {# REMEDIATION_BOX #}
+            {% if gdaf_remediation %}
+            {% set rem = gdaf_remediation %}
+            {% set ver = rem.verified or {} %}
+            {% set share = ver.cut_share if ver.cut_share is defined else rem.estimated_cut_share %}
+            <div class="gdaf-remediation" id="gdaf-remediation" style="margin:14px 0;padding:12px 16px;border:2px solid #16a34a;border-radius:10px;background:rgba(22,163,74,0.06);">
+                <h3 style="margin:0 0 6px 0;">🛡️ The {{ rem.fixes | length }} correction{{ 's' if rem.fixes | length > 1 }} that cut the most attack paths</h3>
+                <p style="margin:0 0 8px 0;font-size:0.95rem;">
+                {% if share and share > 0 %}
+                    Together they cut <strong>{{ (share * 100) | round | int }}%</strong> of the {{ rem.paths }} attack path{{ 's' if rem.paths != 1 }}
+                    {% if rem.basis == 'unacceptable' %}above your acceptable risk ({{ rem.acceptable_risk_score }})
+                    {% elif rem.basis == 'high' %}at HIGH risk or above{% endif %}
+                    towards your objectives.
+                {% else %}
+                    No single correction closes one of the {{ rem.paths }} attack path{{ 's' if rem.paths != 1 }} outright: these lower their risk the most.
+                {% endif %}
+                </p>
+                <ol style="margin:0 0 6px 18px;padding:0;font-size:0.88rem;">
+                    {% for f in rem.fixes %}
+                    <li><strong>{{ f.label }}</strong>{% if f.new %}: cuts {{ f.paths_cut }} path{{ 's' if f.paths_cut != 1 }} on its own{% if f.new != f.paths_cut %}, {{ f.new }} not already cut above{% endif %}{% elif f.paths_cut %}: its paths are already cut above; it lowers the risk of the others{% else %}: lowers the risk of the paths through it{% endif %}.</li>
+                    {% endfor %}
+                </ol>
+                <div style="font-size:0.78rem;color:var(--text-secondary);">
+                    A path is cut when a hop can no longer get its technique's preconditions (an account, a foothold, clear traffic) or its risk falls under the threshold.
+                    {% if ver %}Checked by re-running the attack path search with the corrections applied: {{ ver.paths_after }} of {{ ver.paths_before }} path{{ 's' if ver.paths_before != 1 }} left{% if ver.new_paths %}, including {{ ver.new_paths }} route{{ 's' if ver.new_paths != 1 }} the attacker switches to{% endif %}.
+                    {% if ver.objectives_closed %}No longer reached: {{ ver.objectives_closed | join(', ') }}.{% endif %}{% endif %}
+                </div>
+            </div>
+            {% endif %}
+            {# /REMEDIATION_BOX #}
             <h3>🔥 Top 5 Threats by Severity</h3>
             <table class="top-threats-table">
                 <thead>
@@ -1141,6 +1174,22 @@
         </details>
         {% endif %}
 
+        {% if ai_run_problems %}
+        <div role="alert" style="margin:1rem 0;padding:.75rem 1rem;border-left:4px solid #c62828;background:var(--bg-secondary, #fdecea);">
+            <strong>⚠️ AI analysis incomplete.</strong> This report does not contain everything the AI step should have produced.
+            <ul style="margin:.5rem 0 0;">
+                {% for problem in ai_run_problems %}<li>{{ problem }}</li>{% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+        {% if ai_sections_missing %}
+        <div class="ai-sections-missing" role="note" style="margin:1rem 0;padding:.75rem 1rem;border-left:4px solid #6b7280;background:var(--bg-secondary, #f3f4f6);font-size:.9rem;">
+            <strong>ℹ️ Not in this report:</strong>
+            <ul style="margin:.4rem 0 0;">
+                {% for m in ai_sections_missing %}<li><strong>{{ m.section }}</strong>: {{ m.reason }}.</li>{% endfor %}
+            </ul>
+        </div>
+        {% endif %}
         {% if ciso_triage and ciso_triage.posture_score is defined %}
         {% set _posture_colors = {"CRITICAL": "#b91c1c", "HIGH": "#c2410c", "ELEVATED": "#b45309", "MODERATE": "#1d4ed8", "LOW": "#166534"} %}
         {% set _posture_label = ciso_triage.posture_label | upper if ciso_triage.posture_label else "UNKNOWN" %}
@@ -1609,6 +1658,46 @@
               Each scenario models a complete adversary journey from entry point to high-value target,
               with MITRE ATT&amp;CK techniques assigned per hop. Sorted by path score (highest risk first).
             </p>
+            {% if gdaf_remediation %}
+            <p style="margin:0 0 10px 0;font-size:0.85rem;">🛡️ The corrections that cut the most of these paths are listed in the <a href="#gdaf-remediation">Executive Summary</a>.</p>
+            {% endif %}
+            {% if choke_points and choke_points.fixes %}
+            <div class="gdaf-choke" style="margin:0 0 14px 0;padding:10px 14px;border:1px solid var(--border-color);border-radius:8px;">
+              <div style="font-weight:600;margin-bottom:6px;">Choke points: fixes that cut the most attack paths</div>
+              <ol style="margin:0 0 6px 18px;padding:0;font-size:0.85rem;">
+                {% for f in choke_points.fixes %}
+                <li>
+                  {% if f.kind == 'node' %}Harden or isolate <strong>{{ f.name }}</strong>{% else %}Authenticate, encrypt or remove dataflow <strong>{{ f.name }}</strong>{% endif %}
+                  : on {{ f.scenarios }} scenario(s), {{ f.new }} not cut by the fixes above.
+                  Together: <strong>{{ (f.cumulative_cut_share * 100) | round | int }}%</strong> of {{ choke_points.scenarios }} scenarios cut.
+                </li>
+                {% endfor %}
+              </ol>
+              <div style="font-size:0.78rem;color:var(--text-secondary);">
+                {% for o in choke_points.per_objective %}
+                <div><strong>{{ o.objective }}</strong>:
+                  {% if o.min_cut %}removing {{ o.min_cut | join(', ') }} disconnects every entry point from the target(s).
+                  {% elif o.direct_routes %}{{ o.direct_routes }} route(s) reach the target directly from the entry point: protect the target itself.
+                  {% else %}no single intermediate node set cuts every route.{% endif %}
+                </div>
+                {% endfor %}
+              </div>
+            </div>
+            {% endif %}
+            {% if gdaf_d3fend %}
+            <div class="gdaf-d3fend" style="margin:0 0 14px 0;padding:10px 14px;border:1px solid var(--border-color);border-radius:8px;">
+              <div style="font-weight:600;margin-bottom:6px;">MITRE D3FEND countermeasures that counter a step of the most attack paths</div>
+              <ol style="margin:0 0 0 18px;padding:0;font-size:0.85rem;">
+                {% for c in gdaf_d3fend %}
+                <li>
+                  <a href="{{ c.url }}" target="_blank" class="mitre-link">{{ c.id }}: {{ c.name }}</a>
+                  {% if c.tactic %}<span style="font-size:.72rem;color:var(--text-secondary);">({{ c.tactic }})</span>{% endif %}
+                  counters a step of {{ c.paths }} of {{ c.total_paths }} scenario(s).
+                </li>
+                {% endfor %}
+              </ol>
+            </div>
+            {% endif %}
             <div style="max-height:480px; overflow-y:auto; overflow-x:auto;">
             <table class="gdaf-table">
               <thead>
@@ -1643,7 +1732,7 @@
                     <div style="font-size:0.75rem;color:var(--text-secondary);">{{ s.actor_sophistication }}</div>
                   </td>
                   <td class="gdaf-path">{{ s.path }}</td>
-                  <td class="gdaf-score-{{ s.risk_level | lower }}"{% if s.pre_debate_score is not none %} title="Adversarial review adjusted this (directional) — pre-review score: {{ s.pre_debate_score }}"{% endif %}>{{ s.score }}{% if s.pre_debate_score is not none %}&nbsp;<a href="#debate-{{ s.scenario_id }}" onclick="event.stopPropagation();" title="Jump to the adversarial review">🥊</a>{% endif %}</td>
+                  <td class="gdaf-score-{{ s.risk_level | lower }}"{% if s.pre_debate_score is not none %} title="Adversarial review adjusted this (directional) — pre-review score: {{ s.pre_debate_score }}"{% endif %}>{{ s.score }}{% if s.pre_debate_score is not none %}&nbsp;<a href="#debate-{{ s.scenario_id }}" onclick="event.stopPropagation();" title="Jump to the adversarial review">🥊</a>{% endif %}{% if s.path_probability %}<div style="font-size:0.72rem;color:var(--text-secondary);font-weight:400;" title="Product of the hops success probabilities">p={{ "%.2f"|format(s.path_probability) }}</div>{% endif %}</td>
                   <td style="text-align:center;">{{ s.hop_count }}</td>
                   <td style="text-align:center;font-size:0.8rem;">{{ "%.0f%%"|format(s.detection_coverage * 100) }}</td>
                 </tr>
@@ -1668,11 +1757,29 @@
                         {% if not hop.is_encrypted %} · <span style="color:#ea580c;">cleartext</span>{% endif %}
                         {% if not hop.is_authenticated %} · <span style="color:#ea580c;">no auth</span>{% endif %}
                         · hop score: {{ hop.hop_score }}
+                        {% if hop.success_probability %}· success p={{ "%.2f"|format(hop.success_probability) }}{% endif %}
+                        {% if hop.kev_cves %}· <span style="color:#dc2626;" title="CISA Known Exploited Vulnerabilities">KEV: {{ hop.kev_cves | join(', ') }}</span>{% endif %}
+                      </div>
+                      {% endif %}
+                      {% if hop.enablers %}
+                      <div class="gdaf-hop-tech">
+                        First obtains preconditions with: {{ hop.enablers | join(', ') }}
                       </div>
                       {% endif %}
                       {% if hop.techniques %}
                       <div class="gdaf-hop-tech">
-                        Techniques: {{ hop.techniques | join(' &nbsp;|&nbsp; ') }}
+                        Techniques: {{ hop.techniques | join('  |  ') }}
+                      </div>
+                      {% endif %}
+                      {% if hop.grants %}
+                      <div class="gdaf-hop-tech">
+                        Attacker gains: {{ hop.grants | join(', ') }}
+                      </div>
+                      {% endif %}
+                      {% if hop.d3fend %}
+                      <div class="gdaf-hop-tech">
+                        D3FEND:
+                        {% for c in hop.d3fend %}<a href="{{ c.url }}" target="_blank" class="mitre-link" title="{{ c.tactic }}">{{ c.id }} {{ c.name }}</a>{% if not loop.last %} &nbsp;|&nbsp; {% endif %}{% endfor %}
                       </div>
                       {% endif %}
                     </div>
@@ -1725,6 +1832,7 @@
                     <div class="gdaf-hop">
                       {{ h.target }}
                       <div class="gdaf-hop-tech">{{ h.technique_id }} — {{ h.technique_name }}{% if h.tactic %} ({{ h.tactic }}){% endif %}</div>
+                      {% if h.d3fend %}<div class="gdaf-hop-tech">D3FEND: {% for c in h.d3fend %}<a href="{{ c.url }}" target="_blank" class="mitre-link" title="{{ c.tactic }}">{{ c.id }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</div>{% endif %}
                     </div>
                     {% endfor %}
                   </td>
@@ -1785,6 +1893,18 @@
                 <ul>
                   {% for technique in d.blocked_paths %}
                   <li>{{ technique }}</li>
+                  {% endfor %}
+                </ul>
+              </div>
+              {% endif %}
+
+              {% if d.step_verdicts %}
+              <div class="debate-block">
+                <div class="debate-block-title">Steps Red proposed, checked by the engine</div>
+                <ul>
+                  {% for v in d.step_verdicts %}
+                  <li>{% if v.accepted %}✅ added{% else %}❌ rejected{% endif %}: {{ v.technique }} on {{ v.hop }}
+                    {% if not v.accepted %}({{ v.reason }}){% endif %}{% if v.why %} — {{ v.why }}{% endif %}</li>
                   {% endfor %}
                 </ul>
               </div>
@@ -1940,7 +2060,7 @@
         </div>
         <div class="tabs">
             {% for category in stride_categories %}
-            <button class="tab-button {% if loop.first %}active{% endif %}" onclick="openTab(event, '{{ category }}')">{{ category }}</button>
+            <button class="tab-button {% if loop.first %}active{% endif %}" data-tab="{{ category }}" onclick="openTab(event, '{{ category }}')">{{ category }}</button>
             {% endfor %}
         </div>
 
@@ -1972,7 +2092,7 @@
                     <tbody>
                         {% for threat in all_threats if threat.stride_category == category %}
                         {% set ar = threat.accepted_risk if threat.accepted_risk is defined else none %}
-                        <tr class="threat-{{ threat.stride_category | lower | replace(' ', '-') }}{% if ar %} accepted-risk-row{% endif %}"
+                        <tr {% if threat.id %}id="{{ threat.id }}" {% endif %}class="threat-{{ threat.stride_category | lower | replace(' ', '-') }}{% if ar %} accepted-risk-row{% endif %}"
                             data-accepted="{{ 'true' if ar else 'false' }}">
                             <td><div class="row-number">{{ loop.index }}</div></td>
                             <td>{{ threat.target }}</td>
@@ -1985,6 +2105,12 @@
                             <td>
                                 <div class="scrollable-cell">
                                     {{ threat.description }}
+                                    {% if threat.mitigations %}
+                                    <div class="threat-measures">
+                                        <strong>Measures</strong>
+                                        <ul>{% for m in threat.mitigations %}<li>{{ m }}</li>{% endfor %}</ul>
+                                    </div>
+                                    {% endif %}
                                     {% if ar %}
                                     <div class="accepted-risk-block">
                                         <span class="voc-badge badge-{{ ar.decision | replace('_', '-') }}"
@@ -2035,7 +2161,7 @@
                                     {% if rs.get('cve_match') %}<span class="voc-badge voc-cve" title="Known CVE for this target">CVE</span>{% endif %}
                                     {% if rs.get('cwe_high_risk') %}<span class="voc-badge voc-cwe" title="High-risk CWE class (injection, memory corruption…)">CWE&#x26A0;</span>{% endif %}
                                     {% if rs.get('network_exposed') %}<span class="voc-badge voc-net" title="Target reachable without auth/encryption">NET</span>{% endif %}
-                                    {% if not rs.get('d3fend_mitigations') %}<span class="voc-badge voc-nodef" title="No D3FEND defensive control mapped">&#x26D4;D3F</span>{% else %}<span class="voc-badge voc-def" title="D3FEND defensive controls present">D3F</span>{% endif %}
+                                    {% if rs.get('d3fend_mitigations') %}<span class="voc-badge voc-def" title="A mitigation of this threat is in place">CTRL</span>{% endif %}
                                 </div>
                             </td>
                             <td>
@@ -2096,7 +2222,7 @@
                                             {% if mitigation.id and mitigation.id not in _seen_d3f %}
                                             {% do _seen_d3f.append(mitigation.id) %}
                                             <li>
-                                              <a href="https://d3fend.mitre.org/technique/d3f:{{ mitigation.url_friendly_name }}" target="_blank" class="mitre-link">{{ mitigation.id }}: {{ mitigation.name }}</a>
+                                              <a href="https://d3fend.mitre.org/technique/d3f:{{ mitigation.url_friendly_name }}/" target="_blank" class="mitre-link">{{ mitigation.id }}: {{ mitigation.name }}</a>{% if mitigation.tactic %} <span style="font-size:.72rem;color:var(--text-secondary);">({{ mitigation.tactic }})</span>{% endif %}
                                               {% if mitigation.description and 'not found' not in mitigation.description %}
                                               <div style="font-size:.8rem;color:var(--text-secondary);margin-top:2px;">{{ mitigation.description }}</div>
                                               {% endif %}
@@ -2398,9 +2524,37 @@
             matrix.innerHTML = html;
         }
 
+        // Links such as report.html#T-0012 (EBIOS RM deliverable) open the threat's
+        // STRIDE tab, clear the filters that would hide it, scroll to it and highlight it.
+        function showThreatFromHash() {
+            var id = decodeURIComponent((window.location.hash || '').slice(1));
+            if (!/^T-\d+$/.test(id)) return;
+            var row = document.getElementById(id);
+            if (!row) return;
+            var tab = row.closest('.tab-content');
+            if (tab) {
+                var btn = document.querySelector('.tab-button[data-tab="' + tab.id + '"]');
+                if (btn) openTab({currentTarget: btn}, tab.id);
+            }
+            var changed = false;
+            ['businessValueFilter', 'targetFilter', 'sourceFilter', 'severityFilter'].forEach(function(fid) {
+                var f = document.getElementById(fid);
+                if (f && f.value !== 'all') { f.value = 'all'; changed = true; }
+            });
+            var hide = document.getElementById('hideAccepted');
+            if (hide && hide.checked) { hide.checked = false; changed = true; }
+            if (changed) filterThreats();
+            row.style.display = '';
+            document.querySelectorAll('tr.threat-linked').forEach(function(r) { r.classList.remove('threat-linked'); });
+            row.classList.add('threat-linked');
+            row.scrollIntoView({block: 'center'});
+        }
+        window.addEventListener('hashchange', showThreatFromHash);
+
         // Initialize on page load
         document.addEventListener('DOMContentLoaded', function() {
             buildRiskMatrix();
+            showThreatFromHash();
             var activeTab = document.querySelector(".tab-button.active");
             if (!activeTab && document.getElementById("businessValueFilter")) {
                 filterThreats();

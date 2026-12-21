@@ -1,0 +1,122 @@
+# Expert threat model of ACSE-Eval scenario sports-betting-system, converted by tooling.eval.acse_eval_import.
+# Paper: Munshi et al., arXiv 2505.11565, https://arxiv.org/abs/2505.11565
+# Dataset: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (CC BY-SA 4.0)
+case: sports-betting-system
+source: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (arXiv 2505.11565), commit 9cd96f3d4c54, folder sports-betting-system/threat-model.json
+model: threatModel_Template/ACSE_Eval/sports-betting-system/model.md
+attack:
+- T1048
+- T1078
+- T1133
+- T1190
+- T1498
+- T1499
+- T1550
+- T1552
+cwe:
+- CWE-284
+- CWE-287
+- CWE-319
+- CWE-400
+- CWE-910
+owasp:
+- A01:2021
+- A02:2021
+- A04:2021
+- A05:2021
+- A07:2021
+threats:
+- id: THREAT-001
+  name: Insufficient Authentication and Authorization Controls
+  components:
+  - API Gateway WebSocket
+  - CloudFront
+  - EKS Cluster
+  - RDS
+  - Aurora
+  - DynamoDB
+  - MSK
+  stride:
+  - Elevation of Privilege
+  - Spoofing
+  attack:
+  - T1078
+  - T1550
+  owasp:
+  - A01:2021
+  - A07:2021
+  cwe:
+  - CWE-287
+- id: THREAT-002
+  name: Distributed Denial of Service (DDoS) Vulnerability
+  components:
+  - CloudFront
+  - API Gateway WebSocket
+  - WAF
+  - Load Balancer
+  stride:
+  - Denial of Service
+  attack:
+  - T1498
+  - T1499
+  owasp:
+  - A04:2021
+  cwe:
+  - CWE-400
+- id: THREAT-003
+  name: Kubernetes API Server Exposure
+  components:
+  - EKS Cluster
+  - EKS Control Plane
+  - EKS Node Groups
+  stride:
+  - Elevation of Privilege
+  - Spoofing
+  - Tampering
+  attack:
+  - T1190
+  - T1552
+  owasp:
+  - A01:2021
+  - A05:2021
+  cwe:
+  - CWE-284
+- id: THREAT-004
+  name: High Availability and Resilience Risks
+  components:
+  - NAT Gateway
+  - Load Balancer
+  - EKS Cluster
+  - MSK Cluster
+  - Aurora Cluster
+  stride:
+  - Denial of Service
+  attack:
+  - T1499
+  owasp:
+  - A04:2021
+  cwe:
+  - CWE-910
+- id: THREAT-005
+  name: Data Exfiltration Risk Due to Network Architecture
+  components:
+  - VPC
+  - NAT Gateway
+  - EKS Cluster
+  - RDS
+  - Aurora
+  - MSK
+  stride:
+  - Information Disclosure
+  attack:
+  - T1048
+  - T1133
+  owasp:
+  - A02:2021
+  - A05:2021
+  cwe:
+  - CWE-319
+import_notes:
+  nodes: 16
+  edges: 16
+  unparsed_statements: 0

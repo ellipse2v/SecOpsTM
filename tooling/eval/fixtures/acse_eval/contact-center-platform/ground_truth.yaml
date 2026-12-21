@@ -1,0 +1,117 @@
+# Expert threat model of ACSE-Eval scenario contact-center-platform, converted by tooling.eval.acse_eval_import.
+# Paper: Munshi et al., arXiv 2505.11565, https://arxiv.org/abs/2505.11565
+# Dataset: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (CC BY-SA 4.0)
+case: contact-center-platform
+source: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (arXiv 2505.11565), commit 9cd96f3d4c54, folder contact-center-platform/threat-model.json
+model: threatModel_Template/ACSE_Eval/contact-center-platform/model.md
+attack:
+- T1059
+- T1078
+- T1213
+- T1484
+- T1498
+- T1499
+- T1530
+cwe:
+- CWE-269
+- CWE-287
+- CWE-359
+- CWE-400
+- CWE-79
+owasp:
+- A01:2021
+- A02:2021
+- A03:2021
+- A04:2021
+- A07:2021
+threats:
+- id: THREAT-001
+  name: PII Data Exposure in Analytics and Logging
+  components:
+  - Amazon Connect
+  - Kinesis Streams
+  - Lambda Functions
+  - OpenSearch
+  - CloudWatch Logs
+  - QuickSight
+  - S3 Recordings Bucket
+  stride:
+  - Information Disclosure
+  attack:
+  - T1213
+  - T1530
+  owasp:
+  - A02:2021
+  - A04:2021
+  cwe:
+  - CWE-359
+- id: THREAT-002
+  name: Denial of Service Vulnerability
+  components:
+  - API Gateway
+  - CloudFront
+  - Amazon Connect
+  - Lambda Functions
+  - Application Load Balancer
+  stride:
+  - Denial of Service
+  attack:
+  - T1498
+  - T1499
+  owasp:
+  - A04:2021
+  cwe:
+  - CWE-400
+- id: THREAT-003
+  name: Insufficient Resource Access Controls
+  components:
+  - Amazon Connect
+  - IAM Roles
+  - Lambda Functions
+  - S3 Buckets
+  - DynamoDB Tables
+  - Step Functions
+  stride:
+  - Elevation of Privilege
+  attack:
+  - T1078
+  - T1484
+  owasp:
+  - A01:2021
+  cwe:
+  - CWE-269
+- id: THREAT-004
+  name: Cross-Site Scripting (XSS) in Chat Interface
+  components:
+  - Amazon Connect Chat
+  - WebSocket Endpoints
+  - Frontend Applications
+  - Chat UI Components
+  stride:
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1059.007
+  owasp:
+  - A03:2021
+  cwe:
+  - CWE-79
+- id: THREAT-005
+  name: Insufficient Authentication Controls
+  components:
+  - Amazon Connect
+  - SAML Integration
+  - IAM Users
+  - API Gateway
+  stride:
+  - Spoofing
+  attack:
+  - T1078
+  owasp:
+  - A07:2021
+  cwe:
+  - CWE-287
+import_notes:
+  nodes: 23
+  edges: 43
+  unparsed_statements: 0

@@ -1,0 +1,108 @@
+# Expert threat model of ACSE-Eval scenario unreal-engine-streaming, converted by tooling.eval.acse_eval_import.
+# Paper: Munshi et al., arXiv 2505.11565, https://arxiv.org/abs/2505.11565
+# Dataset: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (CC BY-SA 4.0)
+case: unreal-engine-streaming
+source: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (arXiv 2505.11565), commit 9cd96f3d4c54, folder unreal-engine-streaming/threat-model.json
+model: threatModel_Template/ACSE_Eval/unreal-engine-streaming/model.md
+attack:
+- T1190
+- T1498
+- T1530
+- T1550
+- T1557
+cwe:
+- CWE-287
+- CWE-319
+- CWE-345
+- CWE-400
+- CWE-922
+owasp:
+- A01:2021
+- A03:2021
+- A04:2021
+- A05:2021
+- A06:2021
+- A07:2021
+threats:
+- id: THREAT-001
+  name: Game Asset Source Verification Bypass
+  components:
+  - aws-s3-game-assets
+  - aws-ec2-streaming-instance
+  - UserData script
+  stride:
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1530
+  owasp:
+  - A01:2021
+  - A05:2021
+  cwe:
+  - CWE-345
+- id: THREAT-002
+  name: Unauthorized Stream Access Post-Authorization
+  components:
+  - aws-cognito-user-pool
+  - aws-ec2-streaming-instance
+  - Signaling Server
+  stride:
+  - Repudiation
+  - Spoofing
+  attack:
+  - T1550
+  owasp:
+  - A07:2021
+  cwe:
+  - CWE-287
+- id: THREAT-003
+  name: Instance Metadata Table Manipulation
+  components:
+  - aws-dynamodb-instance-metadata
+  - aws-lambda-matchmaker
+  - aws-lambda-status-check
+  stride:
+  - Elevation of Privilege
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1190
+  owasp:
+  - A01:2021
+  - A03:2021
+  cwe:
+  - CWE-922
+- id: THREAT-004
+  name: Pixel Stream Integrity Compromise
+  components:
+  - aws-ec2-streaming-instance
+  - WebRTC Stream
+  - Client Browser
+  stride:
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1557
+  owasp:
+  - A06:2021
+  cwe:
+  - CWE-319
+- id: THREAT-005
+  name: Denial of Service Through Request Flooding
+  components:
+  - aws-api-gateway
+  - aws-sqs-request-queue
+  - aws-lambda-matchmaker
+  - aws-ec2-streaming-instance
+  stride:
+  - Denial of Service
+  attack:
+  - T1498
+  owasp:
+  - A04:2021
+  cwe:
+  - CWE-400
+import_notes:
+  nodes: 8
+  edges: 10
+  unparsed_statements: 0

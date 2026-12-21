@@ -143,6 +143,39 @@ def compare_threat_reports(old: dict, new: dict) -> dict:
     }
 
 
+_MAX_PATH_SUGGESTIONS = 5
+
+
+def _missing_path_message(input_path: str, path_obj: Path, base_dir: Path) -> str:
+    """Short "does not exist" message with a few nearby candidates.
+
+    It used to embed an ``os.walk`` listing of the whole base directory: thousands
+    of lines on a repository checkout, which buried the error and printed the
+    server's directory layout.
+    """
+    resolved = path_obj if path_obj.is_absolute() else (base_dir / path_obj)
+    message = f"Path does not exist: {input_path} (resolved to {resolved})"
+    parent = resolved.parent
+    if not parent.is_dir():
+        return f"{message}. Directory {parent} does not exist either."
+    suffix = path_obj.suffix
+    try:
+        candidates = sorted(
+            entry.name for entry in parent.iterdir()
+            if not entry.name.startswith(".")
+            and (entry.is_dir() or not suffix or entry.suffix == suffix)
+        )
+    except OSError:
+        return message
+    if not candidates:
+        return message
+    shown = ", ".join(candidates[:_MAX_PATH_SUGGESTIONS])
+    more = len(candidates) - _MAX_PATH_SUGGESTIONS
+    if more > 0:
+        shown += f" (+{more} more)"
+    return f"{message}. In {parent}: {shown}"
+
+
 def _validate_path_within_project(input_path: str, base_dir: Optional[Path] = None) -> Path:
     """
     Validates an input path and, for relative paths, ensures it stays within base_dir.
@@ -158,16 +191,7 @@ def _validate_path_within_project(input_path: str, base_dir: Optional[Path] = No
         base_dir = Path.cwd()
     path_obj = Path(input_path)
     if not path_obj.exists():
-        listing = []
-        for root, dirs, files in os.walk(base_dir):
-            level = str(Path(root).relative_to(base_dir)).count(os.sep) if Path(root) != base_dir else 0
-            indent = ' ' * 4 * level
-            listing.append(f'{indent}{os.path.basename(root)}/')
-            subindent = ' ' * 4 * (level + 1)
-            for f in files:
-                listing.append(f'{subindent}{f}')
-        dir_listing = "\n".join(listing)
-        raise ValueError(f"Path does not exist: {input_path}. Project directory structure:\n{dir_listing}")
+        raise ValueError(_missing_path_message(input_path, path_obj, base_dir))
 
     # Absolute paths are explicit user inputs — no base_dir restriction applied.
     if path_obj.is_absolute():
@@ -354,6 +378,12 @@ def run_gdaf_engine(threat_model, export_path=None, progress_callback=None):
         
         _context_path = resolve_gdaf_context(threat_model)
         if not _context_path:
+            # Project mode: a sub-model may hold the only context file.
+            for _sub in getattr(threat_model, "sub_models", []) or []:
+                _context_path = resolve_gdaf_context(_sub)
+                if _context_path:
+                    break
+        if not _context_path:
             logging.debug("GDAF: no context file found, skipping.")
             return []
         
@@ -365,14 +395,35 @@ def run_gdaf_engine(threat_model, export_path=None, progress_callback=None):
         
         _gdaf = GDAFEngine(threat_model, _context_path, extra_models=_extra, bom_directory=_bom_dir)
         _scenarios = _gdaf.run()
+        # Kept for the compliance deliverables (EBIOS RM feared events, risk origins).
+        threat_model.gdaf_context = _gdaf.context
         
         if _scenarios:
             threat_model.gdaf_scenarios = _scenarios
-            
+            # The 3 corrections that cut the most paths, verified by a second
+            # search with them applied (core/remediation.py).
+            try:
+                from threat_analysis.core.remediation import plan as _remediation_plan
+                threat_model.gdaf_remediation = _remediation_plan(_gdaf, _scenarios)
+            except Exception as exc:  # the plan must never break the run
+                logging.warning("GDAF: remediation plan failed: %s", exc)
+                threat_model.gdaf_remediation = None
+
             # Generate Attack Flow files if export_path provided
             if export_path:
                 _builder = AttackFlowBuilder(_scenarios, model_name=str(threat_model.tm.name))
                 _builder.generate_and_save(str(export_path))
+                # BloodHound CE OpenGraph export of the same graph and paths
+                try:
+                    from threat_analysis.core.choke_points import analyze as _choke
+                    from threat_analysis.generation.opengraph_export import build_opengraph, write_opengraph
+                    write_opengraph(
+                        Path(export_path) / "gdaf" / "opengraph.json",
+                        build_opengraph(_gdaf._build_graph(), _scenarios, _choke(_scenarios),
+                                        model_name=str(threat_model.tm.name)),
+                    )
+                except Exception as exc:  # an export must never break the run
+                    logging.warning("GDAF: OpenGraph export failed: %s", exc)
             
             logging.info("GDAF: generated %d attack scenarios", len(_scenarios))
         else:

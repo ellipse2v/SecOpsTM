@@ -454,3 +454,35 @@ ai_providers:
             assert client.model_name == "openai/gpt-4"
 
     asyncio.run(_run())
+
+
+@pytest.mark.parametrize("content, error", [
+    ("", "no content"),
+    ("no json at all", "No valid JSON"),
+    (RuntimeError("upstream 503"), "RuntimeError: upstream 503"),
+])
+def test_a_failed_call_logs_its_model_and_cause(caplog, content, error):
+    """The "AI run:" line only counts failed calls: the log must say which one failed and why."""
+    async def _run():
+        client = LiteLLMClient()
+        client.ai_online = True
+        client.model_name = "openai/test"
+        client.provider_config = {}
+        client.ai_config = {}
+        client._litellm_module = MagicMock()
+        if isinstance(content, Exception):
+            client._litellm_module.acompletion = AsyncMock(side_effect=content)
+        else:
+            response = MagicMock()
+            response.choices[0].message.content = content
+            response.choices[0].finish_reason = "stop"
+            client._litellm_module.acompletion = AsyncMock(return_value=response)
+        with patch("threat_analysis.ai_engine.providers.litellm_client.extract_json_from_llm_response",
+                   return_value=None):
+            return [c async for c in client.generate_content("p", "s", stream=False, output_format="json",
+                                                             model="openai/review")]
+
+    with caplog.at_level("WARNING"):
+        chunks = asyncio.run(_run())
+    assert len(chunks) == 1 and chunks[0].startswith("Error:") and error in chunks[0]
+    assert any("openai/review" in r.getMessage() and error in r.getMessage() for r in caplog.records)

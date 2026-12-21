@@ -1,0 +1,121 @@
+# Expert threat model of ACSE-Eval scenario distributed-graph-processing, converted by tooling.eval.acse_eval_import.
+# Paper: Munshi et al., arXiv 2505.11565, https://arxiv.org/abs/2505.11565
+# Dataset: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (CC BY-SA 4.0)
+case: distributed-graph-processing
+source: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (arXiv 2505.11565), commit 9cd96f3d4c54, folder distributed-graph-processing/threat-model.json
+model: threatModel_Template/ACSE_Eval/distributed-graph-processing/model.md
+attack:
+- T1040
+- T1078
+- T1133
+- T1190
+- T1498
+- T1499
+- T1548
+- T1552
+- T1555
+cwe:
+- CWE-269
+- CWE-284
+- CWE-319
+- CWE-522
+- CWE-770
+owasp:
+- A01:2021
+- A02:2021
+- A04:2021
+- A05:2021
+- A07:2021
+threats:
+- id: THREAT-001
+  name: Insufficient Network Access Controls
+  components:
+  - Lambda Processors
+  - VPC
+  - Neptune Graph Database
+  - EMR Cluster
+  stride:
+  - Information Disclosure
+  - Spoofing
+  attack:
+  - T1133
+  - T1190
+  owasp:
+  - A01:2021
+  - A05:2021
+  cwe:
+  - CWE-284
+- id: THREAT-002
+  name: Insufficient Secrets Management and Key Rotation
+  components:
+  - Neptune Graph Database
+  - EMR Cluster
+  - Lambda Functions
+  - Step Functions
+  stride:
+  - Elevation of Privilege
+  - Information Disclosure
+  attack:
+  - T1552
+  - T1555
+  owasp:
+  - A07:2021
+  cwe:
+  - CWE-522
+- id: THREAT-003
+  name: Inadequate Data Encryption in Transit
+  components:
+  - Kinesis Data Stream
+  - Neptune Graph Database
+  - S3 Buckets
+  - Lambda Functions
+  - EMR Cluster
+  stride:
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1040
+  owasp:
+  - A02:2021
+  cwe:
+  - CWE-319
+- id: THREAT-004
+  name: Insufficient IAM Access Controls and Governance
+  components:
+  - IAM Roles
+  - Lambda Functions
+  - S3 Buckets
+  - Neptune Graph Database
+  - EMR Cluster
+  - Step Functions
+  stride:
+  - Elevation of Privilege
+  - Spoofing
+  attack:
+  - T1078
+  - T1548
+  owasp:
+  - A01:2021
+  - A05:2021
+  cwe:
+  - CWE-269
+- id: THREAT-005
+  name: Insufficient Rate Limiting and DoS Protection
+  components:
+  - Lambda Functions
+  - Kinesis Stream
+  - Neptune Graph Database
+  - API Endpoints
+  stride:
+  - Denial of Service
+  attack:
+  - T1498
+  - T1499
+  owasp:
+  - A04:2021
+  cwe:
+  - CWE-770
+import_notes:
+  nodes: 16
+  edges: 18
+  unparsed_statements: 0

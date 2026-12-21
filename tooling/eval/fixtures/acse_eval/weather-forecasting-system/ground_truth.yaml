@@ -1,0 +1,158 @@
+# Expert threat model of ACSE-Eval scenario weather-forecasting-system, converted by tooling.eval.acse_eval_import.
+# Paper: Munshi et al., arXiv 2505.11565, https://arxiv.org/abs/2505.11565
+# Dataset: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (CC BY-SA 4.0)
+case: weather-forecasting-system
+source: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (arXiv 2505.11565), commit 9cd96f3d4c54, folder weather-forecasting-system/threat-model.json
+model: threatModel_Template/ACSE_Eval/weather-forecasting-system/model.md
+attack:
+- T1040
+- T1498
+- T1530
+- T1548
+- T1562
+- T1565
+cwe:
+- CWE-20
+- CWE-269
+- CWE-284
+- CWE-319
+- CWE-346
+- CWE-400
+- CWE-74
+- CWE-915
+owasp:
+- A01:2021
+- A02:2021
+- A03:2021
+- A04:2021
+- A05:2021
+- A08:2021
+threats:
+- id: THREAT-001
+  name: Unauthorized Access to Raw Weather Data Storage
+  components:
+  - RawDataStorage
+  - ProcessedDataStorage
+  - S3
+  stride:
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1530
+  owasp:
+  - A01:2021
+  cwe:
+  - CWE-284
+- id: THREAT-002
+  name: Lambda Function Privilege Escalation
+  components:
+  - DataProcessor
+  - ForecastGenerator
+  - ApiGetForecastLambda
+  - Lambda
+  stride:
+  - Elevation of Privilege
+  attack:
+  - T1548
+  owasp:
+  - A01:2021
+  - A05:2021
+  cwe:
+  - CWE-269
+- id: THREAT-003
+  name: Cache Poisoning in Forecast Cache
+  components:
+  - ElastiCache
+  - ForecastCache
+  - ForecastGenerator
+  stride:
+  - Denial of Service
+  - Tampering
+  attack:
+  - T1565
+  owasp:
+  - A03:2021
+  cwe:
+  - CWE-346
+- id: THREAT-004
+  name: Insufficient Data Validation in Processing Pipeline
+  components:
+  - DataProcessor
+  - RawDataQueue
+  - KinesisFirehose
+  - Lambda
+  stride:
+  - Denial of Service
+  - Tampering
+  attack:
+  - T1565.001
+  owasp:
+  - A03:2021
+  - A08:2021
+  cwe:
+  - CWE-20
+- id: THREAT-005
+  name: DDoS Attack on API and CDN
+  components:
+  - APIGateway
+  - CloudFront
+  - WAF
+  stride:
+  - Denial of Service
+  attack:
+  - T1498
+  owasp:
+  - A04:2021
+  cwe:
+  - CWE-400
+- id: THREAT-006
+  name: Insecure Data Transmission
+  components:
+  - APIGateway
+  - CloudFront
+  - Lambda
+  - S3
+  - ElastiCache
+  - Timestream
+  stride:
+  - Information Disclosure
+  attack:
+  - T1040
+  owasp:
+  - A02:2021
+  cwe:
+  - CWE-319
+- id: THREAT-007
+  name: Event Injection Through EventBridge
+  components:
+  - EventBridge
+  - Lambda
+  - ForecastGenerator
+  stride:
+  - Elevation of Privilege
+  - Tampering
+  attack:
+  - T1562
+  owasp:
+  - A03:2021
+  cwe:
+  - CWE-74
+- id: THREAT-008
+  name: Kinesis Data Analytics Application Manipulation
+  components:
+  - KinesisDataAnalytics
+  - KinesisDataFirehose
+  - Lambda
+  stride:
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1565
+  owasp:
+  - A08:2021
+  cwe:
+  - CWE-915
+import_notes:
+  nodes: 16
+  edges: 21
+  unparsed_statements: 0

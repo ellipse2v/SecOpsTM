@@ -39,13 +39,13 @@ stride:
 
 ### `stride.severity_thresholds`
 
-Bands that map numeric scores to severity labels.  Must be non-overlapping and
-cover the full 1.0–10.0 range to avoid `INFORMATIONAL` fallback for gaps.
+Bands that map numeric scores to severity labels.  The score is rounded to one decimal
+and gets the highest band whose lower bound it reaches; upper bounds are informative.
 
 ```yaml
 stride:
   severity_thresholds:
-    CRITICAL:      [9.0, 10.0]   # [min_inclusive, max_inclusive]
+    CRITICAL:      [9.0, 10.0]   # [min_inclusive, max (informative)]
     HIGH:          [7.5,  8.9]
     MEDIUM:        [6.0,  7.4]
     LOW:           [4.0,  5.9]
@@ -87,6 +87,19 @@ stride:
 
 ---
 
+### `stride.impact_likelihood_weight`
+
+Share of the score given to impact × likelihood when a threat has both. The product
+is normalised to 0–10, then averaged with the base score:
+
+```
+score = base × (1 − weight) + (impact × likelihood / 25 × 10) × weight
+```
+
+The default is `0.5`. Target multipliers, protocol adjustments, the classification
+multiplier and the VOC deltas apply after this step. Raise the weight to let the
+risk of each threat matter more than its STRIDE category.
+
 ### `stride.voc_deltas`
 
 Additive deltas applied when contextual risk signals are present.  Negative
@@ -98,7 +111,7 @@ stride:
     cve_match:          0.5   # known CVE matches target and STRIDE category
     cwe_high_risk:      0.3   # matched CVE has a high-risk CWE class
     network_exposed:    0.7   # target reachable without auth or encryption
-    d3fend_mitigations: -0.5  # D3FEND defensive technique counters the threat
+    d3fend_mitigations: -0.5  # a mitigation is in place (implemented_mitigations.txt or fixed CVE)
 ```
 
 ---

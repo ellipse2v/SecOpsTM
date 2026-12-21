@@ -772,6 +772,76 @@ topologies.
 **What must match:** the server name used in the parent's `## Dataflows` must equal the `submodel=`
 server name after `.lower().strip()`. The child model declares nothing else about its parent.
 
+### Files of a sub-model
+
+Each sub-model is analysed with the files next to its own `model.md`, exactly like a single
+model: `BOM/`, `VEX/`, `context/` (LLM prompt context) and accepted risks. GDAF reads the BOM of
+the model that declares each component, then the main model's. In reports, STIX, Navigator and
+GDAF, a sub-model is named by its folder from the project root (`aircraft`, `aircraft/core_network`);
+its output files keep the names `model_diagram.html`, `model_threat_report.html`, etc.
+
+A sub-model file referenced by several `submodel=` servers is analysed once (actors are
+inherited from the first parent that reaches it). The `submodel=` server itself is not
+treated as a host: it gets no server-rule threats, and GDAF replaces it by its components.
+
+The impact levels of a `submodel=` server (`confidentiality`, `integrity`, `availability`) and
+its severity multiplier describe the whole sub-system. A component of the sub-model that
+declares none of the three levels takes the box's values (marked `inherited_impact_from`), and
+one without its own multiplier takes the box's. A component that declares any level keeps its own.
+
+### Actors inherited by sub-models
+
+Each sub-model file is parsed on its own, but its threats are computed with the parent's
+actors in mind. Every parent actor that can send data to the `submodel=` server, directly or
+through other components, is copied into the sub-model and connected to its entry components
+(`entry_point=True`, otherwise the servers that no other server of the sub-model sends to).
+This repeats at every level, so an Internet actor of `main.md` is still known three models down.
+
+- **Direct actor** (a dataflow goes from the actor to the `submodel=` server): the copied flow
+  keeps that dataflow's protocol, encryption, authentication and data. An untrusted actor then
+  makes the entry component exposed, exactly as if it were declared in the sub-model.
+- **Relayed actor** (its data reaches the server through other components): the copied flow
+  takes the attributes of the last hop, without its credentials (they belong to the relay), and
+  marked `relayed`. It does not make the entry component Internet-exposed.
+- The actor keeps its trust level and its boundary, shown as `"<boundary> (from <parent>)"`.
+  Its flow is named `"<actor> via <path> to <entry> (inherited from <model>)"`.
+- Threats on the inherited actor and flow are not repeated: the parent model already reports
+  them. Inheritance changes what the sub-model's own components are exposed to, what the
+  LLM review sees, and where GDAF enters the sub-model.
+- An actor that the sub-model declares itself (same name) is not overwritten.
+
+### Naming the component a dataflow reaches inside a sub-model
+
+A `submodel=` server is a box: seen from the parent, an ADS-B broadcast and a radar reply both
+go "to the ground segment". Name the component of the sub-model the flow actually reaches with
+`to_component=`, or leaves from with `from_component=`:
+
+```markdown
+## Dataflows
+- **ADS-B-Out**: from="Aircraft", from_component="Mode-S-Transponder", to="ATC-Ground-Segment", to_component="ADS-B-Ground-Station", protocol="RF"
+- **GNSS-Signal**: from="GNSS-Satellites", to="Aircraft", to_component="Navigation-Receivers", protocol="GNSS"
+- **Software-Loading**: from="Data-Loader", to="Aircraft", to_component="Core-Network-Cabinet/Terminal-Wireless-LAN-Unit", protocol="WiFi"
+```
+
+- **Inherited actors** enter the sub-model at that component, not at every entry component
+  (a passenger reaches the entertainment system, not the transponder).
+- **Paths across a sibling sub-model** are kept only when the component the data enters by can
+  reach, inside that sub-model, the component the next flow leaves from. A passenger whose data
+  enters the aircraft at the entertainment system reaches the ground segment only if the
+  aircraft model routes it to the unit that transmits to the ground.
+- **Threats on the link** name the component, e.g. "jammed ... between Mode-S-Transponder
+  (Aircraft) and ADS-B-Ground-Station (ATC-Ground-Segment)", and two radio links to two
+  components of the same box are two links (one jamming threat each), as in a flat model.
+- **Ghost nodes** of the child diagram and **GDAF** bridging use the named component.
+- A path `A/B` goes one level further down: `A` in the sub-model, `B` in `A`'s own sub-model.
+- `secopstm` rejects `to_component=` / `from_component=` when that end of the flow is not a
+  `submodel=` server. An unknown component name logs a warning and falls back to the entry
+  components.
+
+The `submodel=` server itself gets no server-rule threats ("unpatched software on Aircraft"):
+its components get them in the sub-model's report. Dataflow threats stay in the parent.
+`threatModel_Template/projects/air_traffic_control` uses all of this on three levels.
+
 ### Reverse proxy pattern
 
 When a reverse proxy sits in front of a backend and routes all traffic:
@@ -1133,6 +1203,7 @@ Every attribute across all sections. "Required" means the model cannot function 
 | `tags` | Servers | list | [] | No | None | Legacy signal, service hints |
 | `submodel` | Servers | string (path) | None | No | None | Sub-model bridging edges |
 | `entry_point` | Servers | bool | False | No | None | Ghost wiring in child diagrams — marks the server that receives external (parent) traffic; see [Ghost node mechanism](#ghost-node-mechanism--how-child-diagrams-show-parent-connections) |
+| `to_component` / `from_component` | Dataflows | string | None | No | Link threats name the component; one radio link per component | Ghost wiring, actor inheritance and GDAF bridging into a `submodel=` server; see [Naming the component](#naming-the-component-a-dataflow-reaches-inside-a-sub-model) |
 | `classification` | Data | string | UNKNOWN | No | Data sensitivity threats | `data_value` on edges |
 | `credentialsLife` | Data | string | UNKNOWN | No | Credential threats | None |
 | `description` (data) | Data | string | "" | No | None | None |

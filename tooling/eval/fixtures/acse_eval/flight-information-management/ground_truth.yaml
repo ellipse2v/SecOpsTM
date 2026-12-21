@@ -1,0 +1,110 @@
+# Expert threat model of ACSE-Eval scenario flight-information-management, converted by tooling.eval.acse_eval_import.
+# Paper: Munshi et al., arXiv 2505.11565, https://arxiv.org/abs/2505.11565
+# Dataset: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (CC BY-SA 4.0)
+case: flight-information-management
+source: https://huggingface.co/datasets/ACSE-Eval/ACSE-Eval (arXiv 2505.11565), commit 9cd96f3d4c54, folder flight-information-management/threat-model.json
+model: threatModel_Template/ACSE_Eval/flight-information-management/model.md
+attack:
+- T1040
+- T1078
+- T1190
+- T1565
+- T1611
+cwe:
+- CWE-1104
+- CWE-269
+- CWE-284
+- CWE-319
+- CWE-920
+owasp:
+- A01:2021
+- A02:2021
+- A04:2021
+- A05:2021
+- A06:2021
+threats:
+- id: THREAT-001
+  name: Unencrypted Data in Transit
+  components:
+  - API Gateway
+  - Application Load Balancer
+  - ECS Services
+  - Aurora Database Connections
+  - ElastiCache Connections
+  stride:
+  - Information Disclosure
+  - Tampering
+  attack:
+  - T1040
+  owasp:
+  - A02:2021
+  cwe:
+  - CWE-319
+- id: THREAT-002
+  name: Insufficient Network Segmentation
+  components:
+  - API Gateway
+  - VPC
+  - Security Groups
+  - Application Load Balancer
+  stride:
+  - Denial of Service
+  - Information Disclosure
+  - Spoofing
+  attack:
+  - T1190
+  owasp:
+  - A05:2021
+  cwe:
+  - CWE-284
+- id: THREAT-003
+  name: Inadequate Data Integrity Controls
+  components:
+  - Aurora Database
+  - DynamoDB Table
+  - Flight Planning Service
+  - Approval Service
+  stride:
+  - Repudiation
+  - Tampering
+  attack:
+  - T1565
+  owasp:
+  - A04:2021
+  cwe:
+  - CWE-920
+- id: THREAT-004
+  name: Insufficient Access Controls and Monitoring
+  components:
+  - IAM Roles
+  - ECS Tasks
+  - CloudWatch
+  - Secrets Manager
+  stride:
+  - Elevation of Privilege
+  - Repudiation
+  attack:
+  - T1078
+  owasp:
+  - A01:2021
+  cwe:
+  - CWE-269
+- id: THREAT-005
+  name: Vulnerable Container Images and Runtime
+  components:
+  - ECS Cluster
+  - Container Images
+  - ECS Tasks
+  stride:
+  - Elevation of Privilege
+  - Tampering
+  attack:
+  - T1611
+  owasp:
+  - A06:2021
+  cwe:
+  - CWE-1104
+import_notes:
+  nodes: 21
+  edges: 26
+  unparsed_statements: 0
