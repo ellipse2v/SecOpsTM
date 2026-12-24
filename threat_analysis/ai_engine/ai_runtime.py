@@ -24,6 +24,8 @@ import os
 import threading
 from typing import Any, Dict, List, Optional, Tuple
 
+from threat_analysis.utils import api_key_from_env
+
 PROFILE_QUALITY = "quality"
 PROFILE_PERF = "perf"
 AI_PROFILES = (PROFILE_QUALITY, PROFILE_PERF)
@@ -102,6 +104,48 @@ def detect_provider_from_env(providers: Dict[str, Any]) -> Optional[str]:
                 logging.info("AI provider '%s' selected: its API key is set in the environment.", name)
             return name
     return None
+
+
+# Invisible characters that copy/paste or a Windows editor leave around a key:
+# UTF-8 BOM, zero-width space/joiners, word joiner, no-break spaces.
+_KEY_INVISIBLE_CHARS = "\ufeff\u200b\u200c\u200d\u2060\u00a0\u202f"
+
+
+class InvalidApiKeyError(ValueError):
+    """The API key environment variable is set but cannot be sent over HTTP."""
+
+
+def read_api_key(env_name: str) -> Optional[str]:
+    """Return the API key held in ``env_name``, cleaned, or None when unset or empty.
+
+    Only variables named ``*_API_KEY`` are read (see utils.api_key_from_env).
+
+    API keys go into an HTTP header, which only carries ASCII: a key with an
+    accented letter made httpx raise "'ascii' codec can't encode character" deep
+    inside litellm, which then retried and reported the provider as offline.
+    Surrounding whitespace and invisible characters (BOM, zero-width, no-break
+    space) are stripped. A key that still holds a non-ASCII character raises
+    InvalidApiKeyError, whose message names the variable and the position, never
+    the key itself.
+    """
+    # api_key_from_env refuses names other than *_API_KEY (security check).
+    raw = api_key_from_env(env_name)
+    if raw is None:
+        return None
+    key = "".join(ch for ch in raw if ch not in _KEY_INVISIBLE_CHARS).strip()
+    if key != raw:
+        logging.warning(
+            "API key in %s had surrounding spaces or invisible characters "
+            "(BOM, zero-width or no-break space); they were removed.", env_name)
+    if not key:
+        return None
+    bad = [i for i, ch in enumerate(key) if ord(ch) > 127]
+    if bad:
+        raise InvalidApiKeyError(
+            f"API key in {env_name} contains {len(bad)} non-ASCII character(s) "
+            f"(first at position {bad[0] + 1} of {len(key)}), e.g. an accented letter. "
+            "API keys are ASCII only: copy the key again from the provider console.")
+    return key
 
 
 def resolve_profile(ai_config: Dict[str, Any]) -> str:
