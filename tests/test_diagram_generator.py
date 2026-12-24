@@ -162,7 +162,7 @@ def test_get_node_attributes_actor_no_image(diagram_generator):
     with patch('pathlib.Path.exists', return_value=False):
         actor_dict = {'name': 'User', 'color': 'red', 'is_filled': True, 'type': 'actor'}
         attrs = diagram_generator._get_node_attributes(actor_dict, 'actor')
-        assert 'shape=circle' in attrs
+        assert 'shape=ellipse' in attrs
         assert 'fillcolor="red"' in attrs
         assert 'label=<👤 <br/>User>' in attrs
         assert 'style=filled' in attrs
@@ -172,7 +172,7 @@ def test_get_node_attributes_actor_with_image(diagram_generator):
     with patch('pathlib.Path.exists', return_value=True):
         actor_dict = {'name': 'User', 'color': 'red', 'is_filled': True, 'type': 'actor'}
         attrs = diagram_generator._get_node_attributes(actor_dict, 'actor')
-        assert 'shape=circle' in attrs
+        assert 'shape=ellipse' in attrs
         assert 'label=<<TABLE' in attrs
         assert 'User' in attrs
         assert '<IMG SRC=' in attrs
@@ -251,7 +251,7 @@ def test_get_node_attributes_default(diagram_generator):
 def test_get_node_attributes_string_format_no_image(diagram_generator):
     with patch('pathlib.Path.exists', return_value=False):
         attrs = diagram_generator._get_node_attributes("MyStringNode", 'actor')
-        assert 'shape=circle' in attrs
+        assert 'shape=ellipse' in attrs
         assert 'label=<👤 <br/>MyStringNode>' in attrs
 
 def test_get_node_attributes_string_format_with_image(diagram_generator):
@@ -259,7 +259,7 @@ def test_get_node_attributes_string_format_with_image(diagram_generator):
     # but we test for completeness. The 'actor' node_type gives it a fallback icon path.
     with patch('pathlib.Path.exists', return_value=True):
         attrs = diagram_generator._get_node_attributes("MyStringNode", 'actor')
-        assert 'shape=circle' in attrs
+        assert 'shape=ellipse' in attrs
         assert 'label=<<TABLE' in attrs
         assert 'MyStringNode' in attrs
         assert '<IMG SRC=' in attrs
