@@ -130,16 +130,18 @@ def _request_hostname(host_header: str) -> str:
 
 @app.before_request
 def _reject_cross_origin_mutations():
-    """Rejects mutating (POST/PUT/PATCH/DELETE) requests whose Host or Origin header
-    is not one this server is meant to be reached by (see _is_allowed_request_host).
+    """Rejects requests whose Host header (any method) or Origin header (mutating
+    methods) is not one this server is meant to be reached by (see _is_allowed_request_host).
     No CSRF token exists to check instead — by default this app has no auth and no
     per-session state worth a token, so Origin/Host validation is the whole
     mitigation (see _enforce_bearer_auth below for the opt-in auth layer).
     """
-    if request.method not in ("POST", "PUT", "PATCH", "DELETE"):
-        return None
+    # The Host check covers every method: GET responses (/simple embeds the model,
+    # /api/models lists files, SSE streams) are readable by a DNS-rebinding page too.
     if not _is_allowed_request_host(_request_hostname(request.host)):
         abort(403)
+    if request.method not in ("POST", "PUT", "PATCH", "DELETE"):
+        return None
     origin = request.headers.get("Origin")
     if origin and not _is_allowed_request_host(urlsplit(origin).hostname or ""):
         abort(403)
@@ -148,6 +150,15 @@ def _reject_cross_origin_mutations():
 
 def _bearer_auth_required() -> bool:
     return os.environ.get("SECOPSTM_REQUIRE_AUTH", "false").lower() == "true"
+
+
+def _exposed_without_auth() -> bool:
+    """True when the server listens beyond loopback (FLASK_HOST=0.0.0.0 or a LAN IP,
+    the Docker image default) and no bearer token is required: then anyone who can
+    reach the port is a client, so routes that pick arbitrary server paths are off."""
+    host = os.environ.get("FLASK_HOST", "127.0.0.1").lower()
+    loopback = host.startswith("127.") or host in ("localhost", "::1")
+    return not loopback and not _bearer_auth_required()
 
 
 @app.before_request
@@ -1097,6 +1108,10 @@ def load_model():
             allowed_roots.append(Path(active_project).resolve())
         if not any(full_model_path.is_relative_to(root) for root in allowed_roots):
             return jsonify({"error": "Invalid model path"}), 400
+        # Only model files: the active project can be any directory on disk, so a
+        # path to a key or config file under it must not be served back.
+        if full_model_path.suffix.lower() != ".md":
+            return jsonify({"error": "Invalid model path"}), 400
 
         if not os.path.exists(full_model_path):
             return jsonify({"error": "Model file not found"}), 404
@@ -1493,8 +1508,8 @@ def check_version_compatibility():
         
         # Security check: ensure the paths are within the output directory (symlink-safe).
         output_base_resolved = Path(config.OUTPUT_BASE_DIR).resolve()
-        full_model_path = Path(os.path.abspath(os.path.join(project_root, model_path)))
-        full_metadata_path = Path(os.path.abspath(os.path.join(project_root, metadata_path)))
+        full_model_path = Path(os.path.realpath(os.path.join(project_root, model_path)))
+        full_metadata_path = Path(os.path.realpath(os.path.join(project_root, metadata_path)))
 
         if not full_model_path.is_relative_to(output_base_resolved) or not full_metadata_path.is_relative_to(output_base_resolved):
             return jsonify({"error": "Invalid file paths"}), 400
@@ -1526,7 +1541,7 @@ def load_metadata():
             return jsonify({"error": "Missing metadata path"}), 400
         
         # Security check: ensure the path is within the output directory (symlink-safe).
-        full_metadata_path = Path(os.path.abspath(os.path.join(project_root, metadata_path)))
+        full_metadata_path = Path(os.path.realpath(os.path.join(project_root, metadata_path)))
         if not full_metadata_path.is_relative_to(Path(config.OUTPUT_BASE_DIR).resolve()):
             return jsonify({"error": "Invalid metadata path"}), 400
 
@@ -1716,6 +1731,15 @@ async def set_project_path():
         # picker and a session must not be able to point at another user's directory.
         resolved_path_obj = path_obj.resolve()
         workspaces_root = os.environ.get("SECOPSTM_WORKSPACES_DIR")
+        if _exposed_without_auth() and not (workspaces_root and Path(workspaces_root).is_dir()):
+            # Reachable from other machines with no token: letting any client point the
+            # server at any directory would expose every .md file on the host.
+            return jsonify({
+                "success": False,
+                "error": "Choosing a project directory is disabled when the server is reachable "
+                         "from other machines without authentication. Set SECOPSTM_WORKSPACES_DIR, "
+                         "or SECOPSTM_REQUIRE_AUTH=true with SECOPSTM_API_TOKEN, or bind to 127.0.0.1.",
+            }), 403
         if workspaces_root and Path(workspaces_root).is_dir():
             if not resolved_path_obj.is_relative_to(Path(workspaces_root).resolve()):
                 return jsonify({"success": False, "error": "Path is outside the configured workspaces directory"}), 403
