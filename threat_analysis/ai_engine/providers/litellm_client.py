@@ -144,7 +144,7 @@ class LiteLLMClient:
                 else:
                     logging.warning(f"[{time.time() - start_time:.4f}s] AI server (LiteLLM via {provider_name}) is offline. AI features disabled.")
             else:
-                logging.warning(f"[{time.time() - start_time:.4f}s] No enabled AI provider found in ai_config.yaml. AI features disabled.")
+                logging.info(f"[{time.time() - start_time:.4f}s] No AI provider enabled and no provider API key set: AI features disabled.")
 
         except FileNotFoundError:
             logging.error(f"[{time.time() - start_time:.4f}s] config/ai_config.yaml not found. AI features disabled.")

@@ -321,7 +321,7 @@ while attempt < max_attempts:
             with open(config_js_path, "r") as f:
                 content = f.read()
                 if len(content) > 100:  # Basic check for valid content
-                    print(f"Configuration file verified: {config_js_path}")
+                    logging.debug(f"Configuration file verified: {config_js_path}")
                     break
         except Exception as e:
             print(f"Warning: Could not read config.js: {e}")
@@ -477,9 +477,6 @@ def run_server(
     ai_init_thread.start()
     logging.info(f"[{time.time() - start_time:.4f}s] AI initialization thread started.")
     
-    print(
-        "\n🚀 Starting Threat Model Server. Open your browser to: http://127.0.0.1:5000/\n"
-    )
     logging.info(f"[{time.time() - start_time:.4f}s] Starting Flask app...")
     # Debug mode must never be enabled in production: it exposes an interactive
     # console (RCE) via Werkzeug's debugger.  Only allow it when explicitly opted
@@ -487,6 +484,8 @@ def run_server(
     _host = os.environ.get("FLASK_HOST", "127.0.0.1")
     _port = int(os.environ.get("FLASK_PORT", "5000"))
     _debug = os.environ.get("FLASK_DEBUG", "false").lower() == "true"
+    _browse_host = "127.0.0.1" if _host in ("0.0.0.0", "::", "") else _host
+    print(f"\n🚀 Starting Threat Model Server. Open your browser to: http://{_browse_host}:{_port}/\n")
     if _debug and not _host.startswith("127."):
         logging.warning("FLASK_DEBUG ignored — debug mode is only allowed on loopback addresses.")
         _debug = False

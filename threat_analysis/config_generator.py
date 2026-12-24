@@ -190,7 +190,7 @@ def generate_config_js(output_path: Path = None) -> bool:
                 
             # Compare with current configuration
             if existing_config == CONFIG_DATA:
-                print(f"Configuration is already up to date: {output_path}", file=sys.stderr)
+                logging.debug(f"Configuration is already up to date: {output_path}")
                 return True
         
         # Generate JavaScript code

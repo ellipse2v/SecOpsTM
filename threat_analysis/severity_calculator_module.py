@@ -176,7 +176,7 @@ class SeverityCalculator:
             with open(markdown_file_path, 'r', encoding='utf-8') as f:
                 content = f.read()
         except FileNotFoundError:
-            logging.warning(f"Warning: Severity multipliers file not found at {markdown_file_path}")
+            logging.info(f"Severity multipliers file not found at {markdown_file_path}: default multipliers used.")
             return {}
         except Exception as e:
             logging.error(f"Error loading severity multipliers from markdown: {e}")

@@ -82,6 +82,11 @@ The named volume `secopstm-rag` persists across container restarts and image reb
 | xAI | `XAI_API_KEY` | ❌ [console.x.ai](https://console.x.ai) |
 | Ollama (local) | — no key needed — | ✅ |
 
+The provider is the one whose key is set: no `ai_config.yaml` edit needed. The order is
+`SECOPSTM_FORCE_PROVIDER`, then a provider with `enabled: true` in `ai_config.yaml`, then the
+first provider whose key is in the environment (NVIDIA NIM first). Ollama has no key, so it needs
+`enabled: true`. With no key at all, the rule engine runs alone.
+
 **Volumes and mounts**
 
 | What | Mount | Notes |
