@@ -121,6 +121,8 @@ inputs:
     description: >
       Path to ai_config.yaml for LLM-enriched threat generation. Leave
       empty to use pytm rules only (fully offline, no API key required).
+      On a pull request the file is read from the PR base commit, not from
+      the PR: it chooses the endpoint the API key is sent to.
     required: false
     default: ''
 
@@ -229,6 +231,37 @@ runs:
           --extra-index-url https://download.pytorch.org/whl/cpu \
           "$ACTION_PATH"
 
+    # ── 3b. AI configuration ────────────────────────────────────────────────
+    # The AI config sets api_base, the endpoint the provider key goes to. On a pull
+    # request the PR could rewrite it to its own server, so use the base commit's copy.
+    - name: Select AI configuration
+      id: aicfg
+      if: inputs.ai-config-file != ''
+      shell: bash
+      env:
+        IN_AI_CONFIG_FILE: ${{ inputs.ai-config-file }}
+        BASE_SHA: ${{ github.event.pull_request.base.sha }}
+      run: |
+        set -uo pipefail
+        CFG="$IN_AI_CONFIG_FILE"
+        if [ -n "$BASE_SHA" ]; then
+          CFG=""
+          if TOP=$(git rev-parse --show-toplevel 2>/dev/null); then
+            git cat-file -e "${BASE_SHA}^{commit}" 2>/dev/null \
+              || git fetch --no-tags --depth=1 origin "$BASE_SHA" >/dev/null 2>&1 || true
+            REL=$(realpath -m --relative-to="$TOP" "$IN_AI_CONFIG_FILE")
+            BASE_CFG="$RUNNER_TEMP/secopstm_ai_config_base.yaml"
+            if git show "${BASE_SHA}:${REL}" > "$BASE_CFG" 2>/dev/null; then
+              CFG="$BASE_CFG"
+              echo "AI configuration read from the PR base commit ($BASE_SHA)."
+            fi
+          fi
+          if [ -z "$CFG" ]; then
+            echo "::warning::$IN_AI_CONFIG_FILE could not be read from the PR base commit: running without AI."
+          fi
+        fi
+        echo "file=$CFG" >> "$GITHUB_OUTPUT"
+
     # ── 4. Run analysis ───────────────────────────────────────────────────────
     - name: Run SecOpsTM threat analysis
       id: analyse
@@ -242,7 +275,7 @@ runs:
         IN_NAVIGATOR: ${{ inputs.navigator }}
         IN_ATTACK_FLOW: ${{ inputs.attack-flow }}
         IN_SARIF: ${{ inputs.sarif }}
-        IN_AI_CONFIG_FILE: ${{ inputs.ai-config-file }}
+        IN_AI_CONFIG_FILE: ${{ steps.aicfg.outputs.file }}
         SECOPSTM_DISABLE_AI_CACHE: ${{ inputs.trust-ai-cache != 'true' }}
       run: |
         set -euo pipefail
@@ -407,7 +440,7 @@ runs:
         IN_TERRAFORM_PATH: ${{ inputs.terraform-path }}
         IN_ANSIBLE_PATH: ${{ inputs.ansible-path }}
         IN_MODEL_FILE: ${{ inputs.model-file }}
-        IN_AI_CONFIG_FILE: ${{ inputs.ai-config-file }}
+        IN_AI_CONFIG_FILE: ${{ steps.aicfg.outputs.file }}
         SECOPSTM_DISABLE_AI_CACHE: ${{ inputs.trust-ai-cache != 'true' }}
       run: |
         set -uo pipefail

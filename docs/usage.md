@@ -82,6 +82,11 @@ The named volume `secopstm-rag` persists across container restarts and image reb
 | xAI | `XAI_API_KEY` | ❌ [console.x.ai](https://console.x.ai) |
 | Ollama (local) | — no key needed — | ✅ |
 
+The provider is the one whose key is set: no `ai_config.yaml` edit needed. The order is
+`SECOPSTM_FORCE_PROVIDER`, then a provider with `enabled: true` in `ai_config.yaml`, then the
+first provider whose key is in the environment (NVIDIA NIM first). Ollama has no key, so it needs
+`enabled: true`. With no key at all, the rule engine runs alone.
+
 **Volumes and mounts**
 
 | What | Mount | Notes |
@@ -438,6 +443,11 @@ this is meant as a convenience for a trusted team, not a security boundary.
 Leaving `SECOPSTM_WORKSPACES_DIR` unset (the default) keeps single-user behavior identical to
 every previous version — no dropdown, no change.
 
+When the server listens beyond loopback (`FLASK_HOST=0.0.0.0` or a LAN address) without
+`SECOPSTM_REQUIRE_AUTH=true`, choosing a project directory from the browser is only allowed
+inside `SECOPSTM_WORKSPACES_DIR`: otherwise any client on the network could point the
+server at any directory.
+
 ### 4. CVE-Based Threat Generation (Optional)
 
 This framework can generate threats based on a list of Common Vulnerabilities and Exposures (CVEs) that you provide for specific components in your system model.
@@ -613,7 +623,7 @@ jobs:
           gate: HIGH             # fail the job if any unaccepted HIGH or CRITICAL threat is found
 ```
 
-Available inputs: `model-file`, `terraform-path` / `ansible-path`, `drift-terraform` / `drift-fail-on`, `output-format` (`all`/`html`/`json`/`stix`), `navigator`, `attack-flow`, `sarif`, `gate` (`CRITICAL`/`HIGH`/`MEDIUM`/`LOW`/`none`, default `CRITICAL`), `baseline`, `pr-diff`, `accepted-risks`, `ai-config-file` (without it: rule engine only), `trust-ai-cache`, `comment-on-pr`, `upload-artifacts`, `artifact-name`, `python-version`.
+Available inputs: `model-file`, `terraform-path` / `ansible-path`, `drift-terraform` / `drift-fail-on`, `output-format` (`all`/`html`/`json`/`stix`), `navigator`, `attack-flow`, `sarif`, `gate` (`CRITICAL`/`HIGH`/`MEDIUM`/`LOW`/`none`, default `CRITICAL`), `baseline`, `pr-diff`, `accepted-risks`, `ai-config-file` (without it: rule engine only; on a pull request it is read from the PR's base commit, since it sets the endpoint the API key is sent to), `trust-ai-cache`, `comment-on-pr`, `upload-artifacts`, `artifact-name`, `python-version`.
 
 The Action installs SecOpsTM, runs the analysis, uploads artifacts, and can block merges when the threat severity threshold is exceeded. No server required.
 

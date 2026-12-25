@@ -21,7 +21,7 @@ import os
 import json
 import time
 import importlib
-from threat_analysis.ai_engine.ai_runtime import resolve_profile, run_stats, select_provider, thinking_params
+from threat_analysis.ai_engine.ai_runtime import InvalidApiKeyError, read_api_key, resolve_profile, run_stats, select_provider, thinking_params
 from threat_analysis.utils import extract_json_from_llm_response
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
@@ -110,7 +110,14 @@ class LiteLLMClient:
                 # Handle API keys from environment variables
                 api_key_env = self.provider_config.get('api_key_env')
                 if api_key_env:
-                    api_key = os.getenv(api_key_env)
+                    try:
+                        api_key = read_api_key(api_key_env)
+                    except InvalidApiKeyError as e:
+                        # Stop here: the health check would only fail deep in httpx,
+                        # after litellm's retries, with an unreadable encoding error.
+                        logging.error("%s AI features disabled.", e)
+                        self.ai_online = False
+                        return
                     if api_key:
                         # LiteLLM uses environment variables for many providers (OPENAI_API_KEY, ANTHROPIC_API_KEY, etc.)
                         # but we can also pass it explicitly if needed, or just ensure it's in os.environ.
@@ -144,7 +151,7 @@ class LiteLLMClient:
                 else:
                     logging.warning(f"[{time.time() - start_time:.4f}s] AI server (LiteLLM via {provider_name}) is offline. AI features disabled.")
             else:
-                logging.warning(f"[{time.time() - start_time:.4f}s] No enabled AI provider found in ai_config.yaml. AI features disabled.")
+                logging.info(f"[{time.time() - start_time:.4f}s] No AI provider enabled and no provider API key set: AI features disabled.")
 
         except FileNotFoundError:
             logging.error(f"[{time.time() - start_time:.4f}s] config/ai_config.yaml not found. AI features disabled.")

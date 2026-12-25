@@ -92,10 +92,9 @@ class CVEService:
         # The JSONL files are gitignored, so a fresh clone has the directory or nothing.
         if not self.cve2capec_db_path.is_dir() or not any(self.cve2capec_db_path.glob("*.jsonl")):
             logging.warning(
-                "CVE2CAPEC database not found at %s. "
-                "To enable CVE scoring, run: secopstm download-data --force  "
-                "(or manually: git clone https://github.com/Galeax/CVE2CAPEC.git "
-                "next to this project, then python tooling/copy_cve_data.py)",
+                "CVE2CAPEC database not found at %s: the CVEs listed in the BOM are not "
+                "scored. To enable it: git clone https://github.com/Galeax/CVE2CAPEC.git "
+                "next to this project, then python tooling/copy_cve_data.py",
                 self.cve2capec_db_path,
             )
             self._cve_to_capec_map = capec_map

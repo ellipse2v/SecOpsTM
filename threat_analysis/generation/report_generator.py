@@ -132,7 +132,7 @@ class ReportGenerator(ScoringMixin, AIAnalysisMixin, ProjectReportMixin):
                 # _enrich_threats_with_ai() is called (context is not available at init time).
                 pass
             else:
-                logging.warning("No enabled AI provider found in config for report enrichment.")
+                logging.info("No AI provider enabled and no provider API key set: rule engine only.")
 
             # Threat ranking / volume control
             tg = ai_config.get("threat_generation", {})

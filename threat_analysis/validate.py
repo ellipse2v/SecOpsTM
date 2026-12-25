@@ -56,6 +56,7 @@ from threat_analysis.core.dsl_constants import (
     SEVERITY_MULTIPLIER_MIN,
     SEVERITY_MULTIPLIER_MAX,
 )
+from threat_analysis.utils import resolve_model_relative_path
 
 # Project-wide asset type registry (also read by AssetTechniqueMapper and
 # config_generator). Types declared there are valid Server.type values.
@@ -327,7 +328,13 @@ class ThreatModelValidator:
         bom_dir = self.model_dir / 'BOM'
         context_bom = self._model.context.get('bom_directory')
         if context_bom:
-            bom_dir = self.model_dir / context_bom
+            # Same confinement as the analysis (resolve_model_relative_path): the model
+            # is untrusted and must not make the validator list folders outside it.
+            resolved = resolve_model_relative_path(context_bom, str(self.model_dir / 'model.md'))
+            if resolved is None:
+                self._fail(f"bom_directory {context_bom!r} points outside the model directory", section="BOM")
+                return
+            bom_dir = resolved
         # A server with submodel= stands for a whole sub-model: its components
         # carry their own BOM files in the sub-model directory.
         bom_servers = [
