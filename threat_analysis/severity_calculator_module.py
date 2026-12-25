@@ -18,6 +18,7 @@ Threat severity calculation module
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Dict, List, Tuple, Optional
+import math
 import re
 import logging
 
@@ -183,22 +184,40 @@ class SeverityCalculator:
             return {}
         return self._parse_severity_multipliers(content)
 
+    # Same item syntax as the DSL parser (model_parser._ELEMENT_LINE_RE); not imported
+    # from there because core.models_module imports this module.
+    _MULTIPLIER_LINE_RE = re.compile(r'^\s*- \*\*(?P<name>[^\*:]+)\*\*:\s*(?P<value>.*)')
+
     @staticmethod
     def _parse_severity_multipliers(content: str) -> Dict[str, float]:
+        """Parse '## Severity Multipliers' the way the DSL parser does: the value is
+        read with float(), so 2, 1.5, -0.5, 2. and .5 all count. A regex that only
+        took some of these silently dropped the others, and the target then scored
+        as if it had no multiplier while the model still validated. A value float()
+        refuses, or that is not finite, is skipped with a warning.
+        """
         multipliers = {}
-        multipliers_section_match = re.search(r'## Severity Multipliers\n(.*?)(\n## |$)', content, re.DOTALL)
+        content = content.replace('\r\n', '\n')
+        multipliers_section_match = re.search(r'^## Severity Multipliers[ \t]*\n(.*?)(\n## |\Z)', content, re.DOTALL | re.MULTILINE)
         if multipliers_section_match:
             multipliers_content = multipliers_section_match.group(1).strip()
 
             for line in multipliers_content.split('\n'):
-                line = line.strip()
-                match = re.match(r'- \*\*(.*?)\*\*: (\d+(?:\.\d+)?)', line)
-                if match:
-                    name = match.group(1).strip()
-                    value = float(match.group(2))
-                    multipliers[name] = value
+                match = SeverityCalculator._MULTIPLIER_LINE_RE.match(line)
+                if not match:
+                    continue
+                name = match.group('name').strip()
+                raw = match.group('value').strip()
+                try:
+                    value = float(raw)
+                except ValueError:
+                    value = None
+                if value is None or not math.isfinite(value):
+                    logging.warning("Ignoring malformed severity multiplier for '%s': %r", name, raw)
+                    continue
+                multipliers[name] = value
         return multipliers
-    
+
     def calculate_score(
         self,
         threat_type: str,

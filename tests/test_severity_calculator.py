@@ -13,7 +13,7 @@
 # limitations under the License.
 
 import pytest
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 import threat_analysis.severity_calculator_module as mod
 from threat_analysis.severity_calculator_module import (
@@ -315,3 +315,58 @@ class TestIntegerSeverityMultiplier:
             unmatched = calc.calculate_score("Tampering", "Unlisted Host")
             boosted = calc.calculate_score("Tampering", "DMZ Server")
         assert boosted == pytest.approx(unmatched + 2.0)
+
+
+# ---------------------------------------------------------------------------
+# Severity multipliers parse like the DSL parser (float()), or warn
+# ---------------------------------------------------------------------------
+
+class TestSeverityMultiplierParsingMatchesDsl:
+    """The DSL parser reads multipliers with float(). The scoring calculator used
+    a narrower regex and silently dropped negative values, "2." and ".5": the
+    model validated but the target scored as if it had no multiplier."""
+
+    @pytest.mark.parametrize("raw, expected", [
+        ("2", 2.0), ("1.5", 1.5), ("-0.5", -0.5), ("2.", 2.0), (".5", 0.5), ("+1", 1.0),
+    ])
+    def test_values_float_accepts_are_parsed(self, raw, expected):
+        parsed = SeverityCalculator._parse_severity_multipliers(
+            f"## Severity Multipliers\n- **DMZ Server**: {raw}\n"
+        )
+        assert parsed == {"DMZ Server": expected}
+
+    def test_negative_multiplier_lowers_the_score(self):
+        content = "## Severity Multipliers\n- **Sandbox**: -1.0\n"
+        with patch("threat_analysis.severity_calculator_module._load_scoring_config", return_value={}):
+            calc = SeverityCalculator(markdown_content=content)
+            plain = calc.calculate_score("Tampering", "Unlisted Host")
+            lowered = calc.calculate_score("Tampering", "Sandbox")
+        assert lowered == pytest.approx(plain - 1.0)
+
+    @pytest.mark.parametrize("raw", ["high", "nan", "inf", "1.5 critical"])
+    def test_malformed_value_is_skipped_with_a_warning(self, raw, caplog):
+        with caplog.at_level("WARNING"):
+            parsed = SeverityCalculator._parse_severity_multipliers(
+                f"## Severity Multipliers\n- **DMZ Server**: {raw}\n- **DB**: 2\n"
+            )
+        assert parsed == {"DB": 2.0}
+        assert any("DMZ Server" in r.getMessage() for r in caplog.records)
+
+    def test_windows_line_endings_and_extra_spaces(self):
+        content = "## Severity Multipliers  \r\n-  **DMZ Server**:   2.5\r\n## Next\r\n"
+        # "-  **" (two spaces) is not an item for the DSL parser either.
+        assert SeverityCalculator._parse_severity_multipliers(content) == {}
+        content = "## Severity Multipliers  \r\n- **DMZ Server**:   2.5\r\n## Next\r\n"
+        assert SeverityCalculator._parse_severity_multipliers(content) == {"DMZ Server": 2.5}
+
+    def test_section_stops_at_next_heading(self):
+        content = "## Severity Multipliers\n- **A**: 1\n## Custom Mitre Mapping\n- **B**: 2\n"
+        assert SeverityCalculator._parse_severity_multipliers(content) == {"A": 1.0}
+
+    def test_dsl_parser_rejects_non_finite_values(self):
+        from threat_analysis.core.model_parser import ModelParser
+        parser = ModelParser.__new__(ModelParser)
+        parser.threat_model = MagicMock()
+        parser._parse_severity_multiplier("DMZ Server", "nan")
+        parser._parse_severity_multiplier("DB", "2")
+        parser.threat_model.add_severity_multiplier.assert_called_once_with("DB", 2.0)

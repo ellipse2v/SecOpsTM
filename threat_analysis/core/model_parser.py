@@ -18,6 +18,7 @@ import ast
 import re
 import json
 import logging
+import math
 from typing import List, Dict, Any, Callable, Optional, Tuple, Set
 from .models_module import ThreatModel, CustomThreat
 from .mitre_mapping_module import MitreMapping
@@ -360,6 +361,8 @@ class ModelParser:
         logging.debug(f"Parsing severity multiplier '{name}' with value: {params_str}")
         try:
             multiplier = float(params_str)
+            if not math.isfinite(multiplier):  # "nan"/"inf" parse but break scoring
+                raise ValueError(params_str)
             self.threat_model.add_severity_multiplier(name, multiplier)
             logging.debug(f"   - Added Severity Multiplier: {name} = {multiplier}")
         except (ValueError, TypeError):
