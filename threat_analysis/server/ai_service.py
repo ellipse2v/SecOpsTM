@@ -37,6 +37,7 @@ from threat_analysis.ai_engine.ai_runtime import (
     PERF_CONFIDENCE_THRESHOLD,
     PROFILE_PERF,
     resolve_profile,
+    detect_provider_from_env,
     run_stats,
     select_provider,
 )
@@ -147,9 +148,11 @@ class AIService:
                 name for name, cfg in providers.items()
                 if isinstance(cfg, dict) and cfg.get("enabled")
             ]
-            if not enabled_providers:
-                warnings.append(
-                    "No provider has 'enabled: true' — AI features will be unavailable."
+            if not enabled_providers and not detect_provider_from_env(providers):
+                # Not a misconfiguration: no key set means rule engine only.
+                logging.info(
+                    "No provider has 'enabled: true' and no provider API key is set "
+                    "(e.g. NVIDIA_NIM_API_KEY): AI features off, rule engine only."
                 )
             for name in enabled_providers:
                 cfg = providers[name]
@@ -305,7 +308,7 @@ class AIService:
         logging.info("Initializing AI services...")
 
         # Resolve enabled provider config and instantiate LiteLLMProvider
-        _, enabled_config = select_provider(self.ai_config)
+        provider_name, enabled_config = select_provider(self.ai_config)
 
         # Pre-warm RAG in a background thread immediately, in parallel with the AI connection
         # check.  RAGThreatGenerator loads chromadb + embeddings (~26s cold) which is independent
@@ -313,6 +316,9 @@ class AIService:
         # RAG components will already be loaded — net savings ≈ 26s on first startup.
         # run_in_executor returns an asyncio.Future that can be awaited without blocking the loop.
         rag_enabled = (not self._force_disable_rag) and self.ai_config.get("rag", {}).get("enabled", False)
+        if provider_name is None:
+            # No provider, no RAG use: do not load chromadb and the embedding model.
+            rag_enabled = False
         if self._force_disable_rag:
             logging.info("RAG disabled by --no-rag.")
         rag_task: Optional[asyncio.Future] = None

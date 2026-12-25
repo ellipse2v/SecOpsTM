@@ -3,9 +3,10 @@
 # =============================================================================
 #
 # SECTION 1 — Choose your AI provider
-#   Enable exactly one provider. Set the matching API key as an environment
-#   variable (e.g. export MISTRAL_API_KEY=...).
-#   SecOpsTM works fully offline without AI — AI features are additive.
+#   Usually nothing to edit: export the API key of one provider (e.g.
+#   export NVIDIA_NIM_API_KEY=...) and SecOpsTM uses that provider. With no
+#   key set, the rule engine runs alone — AI features are additive.
+#   To pin a provider (or use Ollama, which has no key), set its enabled: true.
 #
 # SECTION 2 — Generation settings (optional tuning)
 #   Adjust volume, rate limits, and ranking weights. Defaults work for most cases.
@@ -21,13 +22,18 @@
 # ---------------------------------------------------------------------------
 
 # =============================================================================
-# SECTION 1 — AI provider (enable exactly one)
+# SECTION 1 — AI provider (picked from the API key you export, or enabled: true)
 # =============================================================================
 
 # Override provider selection without editing `enabled:` flags by exporting
 #   SECOPSTM_FORCE_PROVIDER=<provider-key>
 # (e.g. groq, xai). Used for A/B provider comparison and tooling/eval. A forced
 # provider does not need enabled: true. Unset or unknown value → normal selection.
+#
+# Selection order: SECOPSTM_FORCE_PROVIDER, then the first provider with
+# enabled: true, then the first provider whose api_key_env is set in the
+# environment (nvidia_nim first, then the order below; gemini also reads
+# GEMINI_API_KEY). Nothing found → rule engine only.
 
 ai_providers:
   mistral:
@@ -67,7 +73,7 @@ ai_providers:
   # subscription; needs its own pay-as-you-go API key)
   # export ANTHROPIC_API_KEY=sk-ant-...
   anthropic:
-    enabled: true
+    enabled: false
     model: "claude-haiku-4-5-20251001"   # fast/cheap for iteration; "claude-sonnet-5" for higher quality
     api_key_env: "ANTHROPIC_API_KEY"
     temperature: 0.2
@@ -113,7 +119,7 @@ ai_providers:
   # Groq (LPU inference — fast, generous free tier) — https://console.groq.com
   # export GROQ_API_KEY=gsk_...
   groq:
-    enabled: true
+    enabled: false
     model: "openai/gpt-oss-120b"    # or "openai/gpt-oss-20b" (faster), "qwen/qwen3.8-27b"
     api_key_env: "GROQ_API_KEY"
     api_base: "https://api.groq.com/openai/v1"                        # defaults to https://api.groq.com/openai/v1 when empty
