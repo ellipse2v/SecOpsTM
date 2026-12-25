@@ -1143,7 +1143,9 @@
                 const tabButton = document.createElement('button');
                 tabButton.className = 'tab-button';
                 tabButton.dataset.tabIndex = tabIndex;
-                tabButton.innerHTML = `<span>${path}</span>`;
+                const tabLabel = document.createElement('span');
+                tabLabel.textContent = path; // file names come from the loaded project: text, never markup
+                tabButton.appendChild(tabLabel);
                 if (closable) {
                     const closeButton = document.createElement('button');
                     closeButton.className = 'tab-close-button';

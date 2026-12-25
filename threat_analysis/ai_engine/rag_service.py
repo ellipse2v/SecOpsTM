@@ -20,7 +20,7 @@ from pathlib import Path
 from typing import List, Dict, Any, Optional
 import yaml
 from threat_analysis.ai_engine.ai_runtime import resolve_profile, run_stats, select_provider, thinking_params
-from threat_analysis.utils import extract_json_from_llm_response
+from threat_analysis.utils import api_key_from_env, extract_json_from_llm_response
 
 logger = logging.getLogger(__name__)
 
@@ -174,7 +174,7 @@ class RAGThreatGenerator:
                 llm_params['api_base'] = config['api_base']
             api_key_env = config.get('api_key_env')
             if api_key_env:
-                llm_params['api_key'] = os.getenv(api_key_env)
+                llm_params['api_key'] = api_key_from_env(api_key_env)
             ssl_verify = config.get('ssl_verify', True)
             if ssl_verify is not True:
                 llm_params['ssl_verify'] = ssl_verify

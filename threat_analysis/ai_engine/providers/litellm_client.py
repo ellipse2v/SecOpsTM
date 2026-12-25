@@ -22,7 +22,7 @@ import json
 import time
 import importlib
 from threat_analysis.ai_engine.ai_runtime import resolve_profile, run_stats, select_provider, thinking_params
-from threat_analysis.utils import extract_json_from_llm_response
+from threat_analysis.utils import api_key_from_env, extract_json_from_llm_response
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 
@@ -110,7 +110,7 @@ class LiteLLMClient:
                 # Handle API keys from environment variables
                 api_key_env = self.provider_config.get('api_key_env')
                 if api_key_env:
-                    api_key = os.getenv(api_key_env)
+                    api_key = api_key_from_env(api_key_env)
                     if api_key:
                         # LiteLLM uses environment variables for many providers (OPENAI_API_KEY, ANTHROPIC_API_KEY, etc.)
                         # but we can also pass it explicitly if needed, or just ensure it's in os.environ.
