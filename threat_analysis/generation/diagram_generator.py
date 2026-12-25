@@ -425,6 +425,10 @@ class DiagramGenerator:
             logging.info(f"✅ Metadata generated: {metadata_path}")
             return metadata_path
 
+        except FileNotFoundError:
+            # Graphviz is missing: generate_diagrams() already said how to install it.
+            logging.info("Graphical editor metadata skipped: Graphviz 'dot' not found.")
+            return None
         except Exception as e:
             logging.error(f"❌ Error generating metadata: {e}")
             return None
@@ -1207,7 +1211,8 @@ class DiagramGenerator:
 Graphviz 'dot' command not found. Please install Graphviz to generate diagrams.
 
 Windows:
-- Download from https://graphviz.org/download/
+- Download from https://graphviz.org/download/ and, in the installer, choose
+  "Add Graphviz to the system PATH" (it is off by default)
 - Or use Chocolatey: choco install graphviz
 
 macOS:

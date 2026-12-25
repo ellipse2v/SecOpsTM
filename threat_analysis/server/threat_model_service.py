@@ -42,6 +42,10 @@ class ThreatModelService:
         )
 
         ai_config_path = Path.cwd() / "config" / "ai_config.yaml"
+        if not ai_config_path.exists():
+            # Outside the repository (pip install): the copy shipped in the package,
+            # as the CLI does (see _resolve_ai_config_path in __main__).
+            ai_config_path = Path(__file__).resolve().parents[1] / "config" / "ai_config.yaml"
         context_path = Path.cwd() / "config" / "context.yaml"
         
         # Import queue locally to avoid circular dependency issues

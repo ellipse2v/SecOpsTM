@@ -6,11 +6,11 @@ SecOpsTM relies on three data layers fetched separately:
 
 | Layer | Content | Size | Command |
 |---|---|---|---|
-| **Security knowledge base** | MITRE ATT&CK, CAPEC, D3FEND, CIS, NIST, CVE mappings | ~140 MB | `secopstm download-data` |
+| **Security knowledge base** | MITRE ATT&CK, CAPEC, D3FEND, CIS, NIST, CVE mappings | ~11 MB (51 MB unpacked) | included in the package; `secopstm download-data --force` refreshes it |
 | **RAG vector store** | Pre-built embeddings for AI threat generation | ~200 MB | `secopstm --init-rag` |
 | **Fresh CVE data** | Up-to-date CVE→CAPEC database (dev/contributors only) | ~94 MB | clone [Galeax/CVE2CAPEC](https://github.com/Galeax/CVE2CAPEC) |
 
-The **security knowledge base** is required for full STRIDE + MITRE analysis.
+The **security knowledge base** is required for full STRIDE + MITRE analysis. It ships with the pip package, the Docker image and the repository.
 The **RAG vector store** is optional and enables AI-powered threat enrichment.
 The CVE data bundled in the knowledge base covers 1999–2025 — clone CVE2CAPEC only if you need the absolute latest entries.
 
@@ -24,18 +24,18 @@ The Docker image already includes the security knowledge base. LLM inference wor
 
 ```bash
 # Offline threat modeling — no AI key needed
-docker run -p 5000:5000 -v $(pwd)/output:/app/output \
+docker run -p 127.0.0.1:5000:5000 -v $(pwd)/output:/app/output \
   ellipse2v/secopstm:latest
 
 # With LLM inference — default provider is NVIDIA NIM (free tier available)
 # See https://build.nvidia.com/models for a free API key
-docker run -p 5000:5000 \
+docker run -p 127.0.0.1:5000:5000 \
   -e NVIDIA_NIM_API_KEY=your_key \
   -v $(pwd)/output:/app/output \
   ellipse2v/secopstm:latest
 
 # To switch provider or model without rebuilding, mount your own ai_config.yaml:
-docker run -p 5000:5000 \
+docker run -p 127.0.0.1:5000:5000 \
   -e GEMINI_API_KEY=your_key \
   -v $(pwd)/ai_config.yaml:/app/config/ai_config.yaml:ro \
   -v $(pwd)/output:/app/output \
@@ -47,7 +47,7 @@ docker run --rm \
   ellipse2v/secopstm:latest \
   --init-rag
 
-docker run -p 5000:5000 \
+docker run -p 127.0.0.1:5000:5000 \
   -e NVIDIA_NIM_API_KEY=your_key \
   -v secopstm-rag:/app/rag \
   -v $(pwd)/output:/app/output \
@@ -69,19 +69,20 @@ pip install SecOpsTM
 # Check the install: analyse a bundled example and open its diagram (no API key)
 secopstm demo
 
-# Step 1 — Security knowledge base (~140 MB, required for MITRE/CVE mapping)
-secopstm download-data
+# Optional — AI threats: export one provider key, SecOpsTM picks that provider
+export NVIDIA_NIM_API_KEY=your_key     # free at https://build.nvidia.com/models
 
-# Step 2 — RAG vector store (~200 MB, optional — enables AI threat enrichment)
+# Optional — RAG vector store (~200 MB, improves AI threat enrichment)
 secopstm --init-rag
 
-# Step 3 — Start
+# Start the web editor
 secopstm --server
 ```
 
-Both `download-data` and `--init-rag` are one-time steps that download from
-[GitHub Releases](https://github.com/ellipse2v/SecOpsTM/releases) and work
-fully offline afterwards. Re-run with `--force` to update.
+`--init-rag` is a one-time step that downloads from
+[GitHub Releases](https://github.com/ellipse2v/SecOpsTM/releases) and works
+fully offline afterwards. Re-run with `--force` to update. `secopstm download-data --force`
+refreshes the security knowledge base shipped with the package.
 
 ### Option C — From source (development)
 
