@@ -56,19 +56,29 @@ def test_generate_node_svg_server_layout(generator):
     # Check that the x coordinate of the text has been shifted
     assert node["_ldraw_"][0]["pt"][0] == 78.0
 
-def test_generate_node_svg_y_offset(generator):
+def test_generate_node_svg_keeps_graphviz_text_position(generator):
+    # The text of a top-and-bottom label stays where Graphviz laid it out (it used to be
+    # pushed 10 pt down, out of the shape); the icon moves up into its own cell instead.
     node = {
         "name": "actor_node",
         "pos": "100,100",
-        "shape": "circle",
+        "shape": "ellipse",
         "label": 'Actor',
         "_ldraw_": [
-            {"op": "t", "align": "c", "pos": [100, 100], "text": "actor"}
+            {"op": "t", "align": "c", "pos": [100, 83], "text": "actor"}
         ]
     }
     generator._generate_node_svg(node)
-    # Check that the y coordinate of the text has been shifted down
-    assert node["_ldraw_"][0]["pos"][1] < 100
+    assert node["_ldraw_"][0]["pos"] == [100, 83]
+
+
+def test_top_bottom_icon_sits_above_node_centre(generator):
+    # 14 pt label: text row = 14 * 1.2 + 4 padding = 20.8 pt, icon cell centre 10.4 pt up
+    node = {"_ldraw_": [{"op": "F", "size": 14.0, "face": "Times-Roman"}]}
+    assert generator._top_bottom_icon_dy(node) == pytest.approx(10.4)
+    assert generator._top_bottom_icon_dy({}) == pytest.approx(10.4)
+    assert generator._top_bottom_icon_dy({"_ldraw_": [{"op": "F", "size": 10.0}]}) == pytest.approx(8.0)
+
 
 def test_generate_edge_svg_protocol_class(generator):
     objects = [
