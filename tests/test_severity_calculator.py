@@ -280,3 +280,38 @@ class TestSeverityCalculatorMarkdownContent:
 def test_no_score_falls_between_two_levels(score, level):
     with patch("threat_analysis.severity_calculator_module._load_scoring_config", return_value={}):
         assert SeverityCalculator().get_severity_level(score)[0] == level
+
+
+# ---------------------------------------------------------------------------
+# Severity multipliers written as whole numbers must parse (regression)
+# ---------------------------------------------------------------------------
+
+class TestIntegerSeverityMultiplier:
+    """The DSL parser accepts an integer multiplier (float("2") == 2.0), so the
+    '## Severity Multipliers' markdown parser that feeds the scoring calculator
+    must accept one too. A decimal-only pattern silently dropped whole-number
+    multipliers, leaving the affected target scored as if it had none.
+    """
+
+    def test_integer_multiplier_is_parsed(self):
+        parsed = SeverityCalculator._parse_severity_multipliers(
+            "## Severity Multipliers\n- **DMZ Server**: 2\n- **DB**: 3\n"
+        )
+        assert parsed == {"DMZ Server": 2.0, "DB": 3.0}
+
+    def test_decimal_multiplier_still_parsed(self):
+        parsed = SeverityCalculator._parse_severity_multipliers(
+            "## Severity Multipliers\n- **Web Server**: 1.5\n"
+        )
+        assert parsed == {"Web Server": 1.5}
+
+    def test_integer_multiplier_reaches_the_score(self):
+        content = "## Severity Multipliers\n- **DMZ Server**: 2\n"
+        with patch(
+            "threat_analysis.severity_calculator_module._load_scoring_config",
+            return_value={},
+        ):
+            calc = SeverityCalculator(markdown_content=content)
+            unmatched = calc.calculate_score("Tampering", "Unlisted Host")
+            boosted = calc.calculate_score("Tampering", "DMZ Server")
+        assert boosted == pytest.approx(unmatched + 2.0)

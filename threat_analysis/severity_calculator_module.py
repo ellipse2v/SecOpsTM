@@ -192,7 +192,7 @@ class SeverityCalculator:
 
             for line in multipliers_content.split('\n'):
                 line = line.strip()
-                match = re.match(r'- \*\*(.*?)\*\*: (\d+\.\d+)', line)
+                match = re.match(r'- \*\*(.*?)\*\*: (\d+(?:\.\d+)?)', line)
                 if match:
                     name = match.group(1).strip()
                     value = float(match.group(2))
