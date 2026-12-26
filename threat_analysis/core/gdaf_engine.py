@@ -502,7 +502,7 @@ class GDAFEngine:
                     "confidentiality": server_props.get("confidentiality", "low"),
                     "integrity": server_props.get("integrity", "low"),
                     "availability": server_props.get("availability", "low"),
-                    "mfa_enabled": server_props.get("mfa_enabled", True),
+                    "mfa_enabled": server_props.get("mfa_enabled", False),
                     "encryption": server_props.get("encryption", ""),
                     "tags": server_props.get("tags", []),
                     "attrs": server_props,
@@ -1022,7 +1022,7 @@ class GDAFEngine:
                 "is_authenticated": edge.get("is_authenticated", False),
                 "authentication": edge.get("authentication", "none"),
                 "is_encrypted": edge.get("is_encrypted", False),
-                "mfa_enabled": node.get("mfa_enabled", True),
+                "mfa_enabled": node.get("mfa_enabled", False),
                 "encryption": node.get("encryption", ""),
                 "tags": node.get("tags", []),
             }
@@ -1071,7 +1071,7 @@ class GDAFEngine:
                 hop_weight += self._hop_weights["no_auth"]
             if not edge.get("is_encrypted", False):
                 hop_weight += self._hop_weights["no_encryption"]
-            if not node.get("mfa_enabled", True):
+            if not node.get("mfa_enabled", False):
                 hop_weight += self._hop_weights["no_mfa"]
             cia_score = self._cia_score(node)
             hop_weight += cia_score * self._hop_weights["cia_contribution"]
@@ -1250,7 +1250,7 @@ class GDAFEngine:
         """Controls present on a hop, as config ``control_gates`` names them."""
         return {
             "encryption": bool(edge.get("is_encrypted", False)),
-            "mfa": bool(node.get("mfa_enabled", True)),
+            "mfa": bool(node.get("mfa_enabled", False)),
         }
 
     def _threat_techniques(self) -> Dict[str, set]:
@@ -1313,7 +1313,7 @@ class GDAFEngine:
             p += self._P_SIGNALS["no_auth"]
         if not edge.get("is_encrypted", False):
             p += self._P_SIGNALS["no_encryption"]
-        if not node.get("mfa_enabled", True):
+        if not node.get("mfa_enabled", False):
             p += self._P_SIGNALS["no_mfa"]
         p += self._P_TRAVERSAL.get(str(edge.get("traversal_difficulty", "low")).lower(), 0.0)
         p *= 1.0 - 0.3 * float(node.get("detection_coverage", 0.0) or 0.0)

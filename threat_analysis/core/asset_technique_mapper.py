@@ -362,7 +362,7 @@ class AssetTechniqueMapper:
         # Vulnerability signals
         no_auth = not asset_attrs.get("is_authenticated", False) and asset_attrs.get("authentication", "none") in ("none", "", None)
         no_encryption = not asset_attrs.get("is_encrypted", False)
-        no_mfa = not asset_attrs.get("mfa_enabled", True)  # default True (assume MFA unless stated)
+        no_mfa = not asset_attrs.get("mfa_enabled", False)  # not stated: no MFA assumed
         legacy = "windows 7" in str(asset_attrs.get("tags", "")).lower() or "legacy" in str(asset_attrs.get("tags", "")).lower()
 
         capable_tactic_set = set(actor_capable_tactics) if actor_capable_tactics else None

@@ -486,7 +486,7 @@ class AIService:
                     continue
                 src = getattr(getattr(flow, "source", None), "name", "")
                 dst = getattr(getattr(flow, "sink", None), "name", "")
-                plain = "" if getattr(flow, "isEncrypted", False) else ", unencrypted"
+                plain = "" if getattr(flow, "is_encrypted", False) else ", unencrypted"
                 queries.append(f"{proto} traffic from {src} to {dst} ({getattr(flow, 'name', '')}{plain})")
         return list(dict.fromkeys(q for q in queries if q.strip()))[:limit]
 
@@ -874,7 +874,7 @@ class AIService:
                     "is_encrypted": bool(inbound_flows) and all(
                         getattr(df, 'is_encrypted', False) for df in inbound_flows
                     ),
-                    "mfa_enabled": props.get('mfa_enabled', True),
+                    "mfa_enabled": props.get('mfa_enabled', False),
                     "tags": props.get('tags', []),
                 },
                 services=services,

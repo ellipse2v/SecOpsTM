@@ -159,7 +159,7 @@ def test_rag_queries_describe_elements_and_flows():
     vpn = MagicMock(description="")
     boundary = MagicMock()
     boundary.name = "Corporate"
-    flow = MagicMock(protocol="IEC-104", isEncrypted=False)
+    flow = MagicMock(protocol="IEC-104", is_encrypted=False)
     flow.name = "DMS-to-RTU"
     flow.source.name, flow.sink.name = "DMS", "RTU"
     tm = MagicMock()
