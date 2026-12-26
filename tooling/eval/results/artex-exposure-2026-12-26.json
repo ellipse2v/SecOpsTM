@@ -1,0 +1,6626 @@
+{
+  "Advanced_Cloud_WebApp": {
+    "paths": [
+      {
+        "scenario_id": "GDAF-BAA22588",
+        "actor_id": "TA-ARTEX",
+        "objective": "Authentication Bypass via OIDC Misconfiguration",
+        "entry_point": "End User",
+        "target": "Auth Service",
+        "risk_level": "CRITICAL",
+        "hops": 2,
+        "exposed_hops": 1,
+        "fully_exposed": false,
+        "steps": [
+          "API Gateway: T1190"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-28053B28",
+        "actor_id": "TA-ARTEX",
+        "objective": "Unencrypted Database Connection Interception",
+        "entry_point": "End User",
+        "target": "Product Database",
+        "risk_level": "LOW",
+        "hops": 3,
+        "exposed_hops": 2,
+        "fully_exposed": false,
+        "steps": [
+          "API Gateway: T1190",
+          "Product Database: T1552.001"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-2C4B831C",
+        "actor_id": "TA-ARTEX",
+        "objective": "CI/CD Server Pivot to Production Microservice",
+        "entry_point": "End User",
+        "target": "Product Microservice",
+        "risk_level": "HIGH",
+        "hops": 2,
+        "exposed_hops": 1,
+        "fully_exposed": false,
+        "steps": [
+          "API Gateway: T1190"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-E7BD9C36",
+        "actor_id": "TA-ARTEX",
+        "objective": "API Gateway Bypass to Direct Microservice Access",
+        "entry_point": "End User",
+        "target": "Product Microservice",
+        "risk_level": "HIGH",
+        "hops": 2,
+        "exposed_hops": 1,
+        "fully_exposed": false,
+        "steps": [
+          "API Gateway: T1190"
+        ]
+      }
+    ],
+    "hops_total": 9,
+    "hops_exposed": 5,
+    "fully_exposed_paths": 0,
+    "techniques_used": {
+      "T1190": 4,
+      "T1552.001": 1
+    },
+    "scenarios": 4,
+    "infeasible_paths": 0,
+    "objectives": 4,
+    "entry_points": [
+      "End User"
+    ],
+    "targets": [
+      "Auth Service",
+      "Product Database",
+      "Product Microservice"
+    ],
+    "risk_levels": {
+      "CRITICAL": 1,
+      "HIGH": 2,
+      "MEDIUM": 0,
+      "LOW": 1
+    },
+    "remediation": [
+      {
+        "fix": "Authenticate dataflow UserToGateway",
+        "paths_cut": 0
+      },
+      {
+        "fix": "Authenticate dataflow GatewayToProductSvc",
+        "paths_cut": 0
+      },
+      {
+        "fix": "Authenticate dataflow GatewayToAuth",
+        "paths_cut": 0
+      }
+    ],
+    "remediation_verified": {
+      "paths_before": 4,
+      "paths_after": 2,
+      "cut_share": 0.5,
+      "same_paths_left": 2,
+      "new_paths": 0,
+      "objectives_closed": [
+        "API Gateway Bypass to Direct Microservice Access",
+        "CI/CD Server Pivot to Production Microservice"
+      ],
+      "objectives_still_reached": [
+        "Authentication Bypass via OIDC Misconfiguration",
+        "Unencrypted Database Connection Interception"
+      ],
+      "scenarios_before": 4,
+      "scenarios_after": 4
+    }
+  },
+  "Air_Traffic_Control": {
+    "paths": [
+      {
+        "scenario_id": "GDAF-8D0A9A0D",
+        "actor_id": "TA-ARTEX",
+        "objective": "Compromise high-value assets",
+        "entry_point": "Passenger",
+        "target": "CPDLC-Ground-System",
+        "risk_level": "MEDIUM",
+        "hops": 4,
+        "exposed_hops": 3,
+        "fully_exposed": false,
+        "steps": [
+          "Core-Network-Cabinet: T1552, T1078",
+          "Communication-Management-Unit: T1021",
+          "CPDLC-Ground-System: T1190"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-8A1C8BB0",
+        "actor_id": "TA-ARTEX",
+        "objective": "Compromise high-value assets",
+        "entry_point": "Passenger",
+        "target": "ACARS-Service-Provider",
+        "risk_level": "LOW",
+        "hops": 4,
+        "exposed_hops": 3,
+        "fully_exposed": false,
+        "steps": [
+          "Core-Network-Cabinet: T1552, T1078",
+          "Communication-Management-Unit: T1021",
+          "ACARS-Service-Provider: T1190"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-95C132E1",
+        "actor_id": "TA-ARTEX",
+        "objective": "Compromise high-value assets",
+        "entry_point": "Passenger",
+        "target": "In-Flight-Entertainment",
+        "risk_level": "CRITICAL",
+        "hops": 1,
+        "exposed_hops": 1,
+        "fully_exposed": true,
+        "steps": [
+          "In-Flight-Entertainment: T1190"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-C49322C3",
+        "actor_id": "TA-ARTEX",
+        "objective": "Compromise high-value assets",
+        "entry_point": "Passenger",
+        "target": "In-Flight-Entertainment",
+        "risk_level": "HIGH",
+        "hops": 3,
+        "exposed_hops": 2,
+        "fully_exposed": false,
+        "steps": [
+          "Core-Network-Cabinet: T1552, T1078",
+          "In-Flight-Entertainment: T1190"
+        ]
+      }
+    ],
+    "hops_total": 12,
+    "hops_exposed": 9,
+    "fully_exposed_paths": 1,
+    "techniques_used": {
+      "T1190": 4,
+      "T1078": 3,
+      "T1552": 3,
+      "T1021": 2
+    },
+    "scenarios": 4,
+    "infeasible_paths": 0,
+    "objectives": 1,
+    "entry_points": [
+      "Passenger"
+    ],
+    "targets": [
+      "ACARS-Service-Provider",
+      "CPDLC-Ground-System",
+      "In-Flight-Entertainment"
+    ],
+    "risk_levels": {
+      "CRITICAL": 1,
+      "HIGH": 1,
+      "MEDIUM": 1,
+      "LOW": 1
+    },
+    "remediation": [
+      {
+        "fix": "Authenticate dataflow Passenger-to-IFE",
+        "paths_cut": 1
+      }
+    ],
+    "remediation_verified": {
+      "paths_before": 1,
+      "paths_after": 0,
+      "cut_share": 1.0,
+      "same_paths_left": 0,
+      "new_paths": 0,
+      "objectives_closed": [
+        "Compromise high-value assets"
+      ],
+      "objectives_still_reached": [],
+      "scenarios_before": 4,
+      "scenarios_after": 4
+    }
+  },
+  "AzureGoat": {
+    "paths": [
+      {
+        "scenario_id": "GDAF-925038B4",
+        "actor_id": "TA-ARTEX",
+        "objective": "Compromise high-value assets",
+        "entry_point": "Blog User",
+        "target": "Frontend Function App",
+        "risk_level": "CRITICAL",
+        "hops": 1,
+        "exposed_hops": 1,
+        "fully_exposed": true,
+        "steps": [
+          "Frontend Function App: T1190"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-A78C9447",
+        "actor_id": "TA-ARTEX",
+        "objective": "Compromise high-value assets",
+        "entry_point": "Blog User",
+        "target": "CosmosDB",
+        "risk_level": "MEDIUM",
+        "hops": 3,
+        "exposed_hops": 3,
+        "fully_exposed": true,
+        "steps": [
+          "Frontend Function App: T1190",
+          "Blog API Function App: T1552.005, T1078.004",
+          "CosmosDB: T1213"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-846CD9B6",
+        "actor_id": "TA-ARTEX",
+        "objective": "Compromise high-value assets",
+        "entry_point": "Blog User",
+        "target": "CosmosDB",
+        "risk_level": "MEDIUM",
+        "hops": 2,
+        "exposed_hops": 2,
+        "fully_exposed": true,
+        "steps": [
+          "Blog API Function App: T1190",
+          "CosmosDB: T1552.001, T1078"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-74BFF265",
+        "actor_id": "TA-ARTEX",
+        "objective": "Compromise high-value assets",
+        "entry_point": "Blog User",
+        "target": "Storage Account",
+        "risk_level": "HIGH",
+        "hops": 1,
+        "exposed_hops": 1,
+        "fully_exposed": true,
+        "steps": [
+          "Storage Account: T1199, T1530"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-B3E89528",
+        "actor_id": "TA-ARTEX",
+        "objective": "Compromise high-value assets",
+        "entry_point": "Blog User",
+        "target": "Storage Account",
+        "risk_level": "HIGH",
+        "hops": 3,
+        "exposed_hops": 3,
+        "fully_exposed": true,
+        "steps": [
+          "Frontend Function App: T1190",
+          "Blog API Function App: T1552.005, T1078.004",
+          "Storage Account: T1530"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-3BC4439C",
+        "actor_id": "TA-ARTEX",
+        "objective": "Compromise high-value assets",
+        "entry_point": "Blog User",
+        "target": "Storage Account",
+        "risk_level": "LOW",
+        "hops": 2,
+        "exposed_hops": 2,
+        "fully_exposed": true,
+        "steps": [
+          "Blog API Function App: T1190",
+          "Storage Account: T1552, T1530"
+        ]
+      }
+    ],
+    "hops_total": 12,
+    "hops_exposed": 12,
+    "fully_exposed_paths": 6,
+    "techniques_used": {
+      "T1190": 5,
+      "T1530": 3,
+      "T1078.004": 2,
+      "T1552.005": 2,
+      "T1078": 1,
+      "T1199": 1,
+      "T1213": 1,
+      "T1552": 1,
+      "T1552.001": 1
+    },
+    "scenarios": 6,
+    "infeasible_paths": 0,
+    "objectives": 1,
+    "entry_points": [
+      "Blog User"
+    ],
+    "targets": [
+      "CosmosDB",
+      "Frontend Function App",
+      "Storage Account"
+    ],
+    "risk_levels": {
+      "CRITICAL": 1,
+      "HIGH": 2,
+      "MEDIUM": 2,
+      "LOW": 1
+    },
+    "remediation": [
+      {
+        "fix": "Authenticate dataflow Load Blog",
+        "paths_cut": 1
+      }
+    ],
+    "remediation_verified": {
+      "paths_before": 1,
+      "paths_after": 0,
+      "cut_share": 1.0,
+      "same_paths_left": 0,
+      "new_paths": 0,
+      "objectives_closed": [
+        "Compromise high-value assets"
+      ],
+      "objectives_still_reached": [],
+      "scenarios_before": 6,
+      "scenarios_after": 6
+    }
+  },
+  "CI_CD_Pipeline": {
+    "paths": [
+      {
+        "scenario_id": "GDAF-C1A01B24",
+        "actor_id": "TA-ARTEX",
+        "objective": "Container Image Tampering in Artifact Registry",
+        "entry_point": "KubeCluster",
+        "target": "ArtifactRegistry",
+        "risk_level": "CRITICAL",
+        "hops": 1,
+        "exposed_hops": 1,
+        "fully_exposed": true,
+        "steps": [
+          "ArtifactRegistry: T1190"
+        ]
+      }
+    ],
+    "hops_total": 1,
+    "hops_exposed": 1,
+    "fully_exposed_paths": 1,
+    "techniques_used": {
+      "T1190": 1
+    },
+    "scenarios": 1,
+    "infeasible_paths": 0,
+    "objectives": 4,
+    "entry_points": [
+      "KubeCluster"
+    ],
+    "targets": [
+      "ArtifactRegistry"
+    ],
+    "risk_levels": {
+      "CRITICAL": 1,
+      "HIGH": 0,
+      "MEDIUM": 0,
+      "LOW": 0
+    },
+    "remediation": [
+      {
+        "fix": "Raise detection on ArtifactRegistry to high",
+        "paths_cut": 1
+      }
+    ],
+    "remediation_verified": {
+      "paths_before": 1,
+      "paths_after": 0,
+      "cut_share": 1.0,
+      "same_paths_left": 0,
+      "new_paths": 0,
+      "objectives_closed": [
+        "Container Image Tampering in Artifact Registry"
+      ],
+      "objectives_still_reached": [],
+      "scenarios_before": 1,
+      "scenarios_after": 1
+    }
+  },
+  "Cloud_Native_Architecture": {
+    "paths": [
+      {
+        "scenario_id": "GDAF-2AA9E3AE",
+        "actor_id": "TA-ARTEX",
+        "objective": "Data Exfiltration via Misconfigured S3 Bucket",
+        "entry_point": "End User",
+        "target": "ObjectStorage",
+        "risk_level": "HIGH",
+        "hops": 4,
+        "exposed_hops": 4,
+        "fully_exposed": true,
+        "steps": [
+          "CDNEdge: T1190",
+          "APIGateway: T1552, T1078",
+          "LambdaFunction: T1078.004, T1552.005",
+          "ObjectStorage: T1530"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-C90A2624",
+        "actor_id": "TA-ARTEX",
+        "objective": "Serverless Function Code Injection via Event Payload",
+        "entry_point": "End User",
+        "target": "LambdaFunction",
+        "risk_level": "HIGH",
+        "hops": 3,
+        "exposed_hops": 3,
+        "fully_exposed": true,
+        "steps": [
+          "CDNEdge: T1190",
+          "APIGateway: T1552, T1078",
+          "LambdaFunction: T1078.004, T1552.005"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-0B76C3FA",
+        "actor_id": "TA-ARTEX",
+        "objective": "IAM Privilege Escalation via Over-Permissioned Lambda Role",
+        "entry_point": "End User",
+        "target": "LambdaFunction",
+        "risk_level": "HIGH",
+        "hops": 3,
+        "exposed_hops": 3,
+        "fully_exposed": true,
+        "steps": [
+          "CDNEdge: T1190",
+          "APIGateway: T1552, T1078",
+          "LambdaFunction: T1078.004, T1552.005"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-981D6113",
+        "actor_id": "TA-ARTEX",
+        "objective": "IAM Privilege Escalation via Over-Permissioned Lambda Role",
+        "entry_point": "End User",
+        "target": "NoSQLDatabase",
+        "risk_level": "MEDIUM",
+        "hops": 4,
+        "exposed_hops": 4,
+        "fully_exposed": true,
+        "steps": [
+          "CDNEdge: T1190",
+          "APIGateway: T1552, T1078",
+          "LambdaFunction: T1078.004, T1552.005",
+          "NoSQLDatabase: T1213"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-06DEB080",
+        "actor_id": "TA-ARTEX",
+        "objective": "IAM Privilege Escalation via Over-Permissioned Lambda Role",
+        "entry_point": "End User",
+        "target": "ObjectStorage",
+        "risk_level": "HIGH",
+        "hops": 4,
+        "exposed_hops": 4,
+        "fully_exposed": true,
+        "steps": [
+          "CDNEdge: T1190",
+          "APIGateway: T1552, T1078",
+          "LambdaFunction: T1078.004, T1552.005",
+          "ObjectStorage: T1530"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-05C0C39F",
+        "actor_id": "TA-ARTEX",
+        "objective": "NoSQL Database Direct Access via Leaked Credentials",
+        "entry_point": "End User",
+        "target": "NoSQLDatabase",
+        "risk_level": "MEDIUM",
+        "hops": 4,
+        "exposed_hops": 4,
+        "fully_exposed": true,
+        "steps": [
+          "CDNEdge: T1190",
+          "APIGateway: T1552, T1078",
+          "LambdaFunction: T1078.004, T1552.005",
+          "NoSQLDatabase: T1213"
+        ]
+      }
+    ],
+    "hops_total": 22,
+    "hops_exposed": 22,
+    "fully_exposed_paths": 6,
+    "techniques_used": {
+      "T1078": 6,
+      "T1078.004": 6,
+      "T1190": 6,
+      "T1552": 6,
+      "T1552.005": 6,
+      "T1213": 2,
+      "T1530": 2
+    },
+    "scenarios": 6,
+    "infeasible_paths": 0,
+    "objectives": 4,
+    "entry_points": [
+      "End User"
+    ],
+    "targets": [
+      "LambdaFunction",
+      "NoSQLDatabase",
+      "ObjectStorage"
+    ],
+    "risk_levels": {
+      "CRITICAL": 0,
+      "HIGH": 4,
+      "MEDIUM": 2,
+      "LOW": 0
+    },
+    "remediation": [
+      {
+        "fix": "Authenticate dataflow API Request",
+        "paths_cut": 0
+      },
+      {
+        "fix": "Authenticate dataflow Client Request",
+        "paths_cut": 0
+      },
+      {
+        "fix": "Authenticate dataflow Function Invocation",
+        "paths_cut": 0
+      }
+    ],
+    "remediation_verified": {
+      "paths_before": 6,
+      "paths_after": 0,
+      "cut_share": 1.0,
+      "same_paths_left": 0,
+      "new_paths": 0,
+      "objectives_closed": [
+        "Data Exfiltration via Misconfigured S3 Bucket",
+        "IAM Privilege Escalation via Over-Permissioned Lambda Role",
+        "NoSQL Database Direct Access via Leaked Credentials",
+        "Serverless Function Code Injection via Event Payload"
+      ],
+      "objectives_still_reached": [],
+      "scenarios_before": 6,
+      "scenarios_after": 6
+    }
+  },
+  "Data_Warehouse_Data_Lake": {
+    "paths": [
+      {
+        "scenario_id": "GDAF-72A1C382",
+        "actor_id": "TA-ARTEX",
+        "objective": "Bulk Data Exfiltration via Misconfigured Object Storage",
+        "entry_point": "Data Provider",
+        "target": "ObjectStorage",
+        "risk_level": "HIGH",
+        "hops": 2,
+        "exposed_hops": 2,
+        "fully_exposed": true,
+        "steps": [
+          "ETLPipeline: T1190, T1552.001",
+          "ObjectStorage: T1530"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-BAE24AA9",
+        "actor_id": "TA-ARTEX",
+        "objective": "Bulk Data Exfiltration via Misconfigured Object Storage",
+        "entry_point": "Data Analyst",
+        "target": "ObjectStorage",
+        "risk_level": "MEDIUM",
+        "hops": 1,
+        "exposed_hops": 1,
+        "fully_exposed": true,
+        "steps": [
+          "ObjectStorage: T1199, T1530"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-E574B6B1",
+        "actor_id": "TA-ARTEX",
+        "objective": "ETL Pipeline Code Injection",
+        "entry_point": "Data Provider",
+        "target": "ETLPipeline",
+        "risk_level": "CRITICAL",
+        "hops": 1,
+        "exposed_hops": 1,
+        "fully_exposed": true,
+        "steps": [
+          "ETLPipeline: T1190, T1552.001"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-57161563",
+        "actor_id": "TA-ARTEX",
+        "objective": "ETL Pipeline Code Injection",
+        "entry_point": "Data Provider",
+        "target": "ObjectStorage",
+        "risk_level": "HIGH",
+        "hops": 2,
+        "exposed_hops": 2,
+        "fully_exposed": true,
+        "steps": [
+          "ETLPipeline: T1190, T1552.001",
+          "ObjectStorage: T1530"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-DE7D5360",
+        "actor_id": "TA-ARTEX",
+        "objective": "ETL Pipeline Code Injection",
+        "entry_point": "Data Analyst",
+        "target": "ObjectStorage",
+        "risk_level": "MEDIUM",
+        "hops": 1,
+        "exposed_hops": 1,
+        "fully_exposed": true,
+        "steps": [
+          "ObjectStorage: T1199, T1530"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-4B5B7B2F",
+        "actor_id": "TA-ARTEX",
+        "objective": "Spark Cluster Privilege Escalation for Data Lake Access",
+        "entry_point": "Business User",
+        "target": "DataLakehouse",
+        "risk_level": "HIGH",
+        "hops": 1,
+        "exposed_hops": 1,
+        "fully_exposed": true,
+        "steps": [
+          "DataLakehouse: T1199, T1530"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-1F972E31",
+        "actor_id": "TA-ARTEX",
+        "objective": "Spark Cluster Privilege Escalation for Data Lake Access",
+        "entry_point": "Data Provider",
+        "target": "DataLakehouse",
+        "risk_level": "LOW",
+        "hops": 4,
+        "exposed_hops": 3,
+        "fully_exposed": false,
+        "steps": [
+          "ETLPipeline: T1190, T1552.001",
+          "ObjectStorage: T1530",
+          "DataLakehouse: T1213"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-345F279F",
+        "actor_id": "TA-ARTEX",
+        "objective": "Spark Cluster Privilege Escalation for Data Lake Access",
+        "entry_point": "Data Analyst",
+        "target": "DataLakehouse",
+        "risk_level": "LOW",
+        "hops": 3,
+        "exposed_hops": 2,
+        "fully_exposed": false,
+        "steps": [
+          "ObjectStorage: T1199, T1530",
+          "DataLakehouse: T1213"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-E090AF03",
+        "actor_id": "TA-ARTEX",
+        "objective": "Spark Cluster Privilege Escalation for Data Lake Access",
+        "entry_point": "Data Provider",
+        "target": "SparkCluster",
+        "risk_level": "MEDIUM",
+        "hops": 3,
+        "exposed_hops": 3,
+        "fully_exposed": true,
+        "steps": [
+          "ETLPipeline: T1190, T1552.001",
+          "ObjectStorage: T1530",
+          "SparkCluster: T1021, T1059"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-5CA8EBD2",
+        "actor_id": "TA-ARTEX",
+        "objective": "Spark Cluster Privilege Escalation for Data Lake Access",
+        "entry_point": "Data Analyst",
+        "target": "SparkCluster",
+        "risk_level": "MEDIUM",
+        "hops": 2,
+        "exposed_hops": 2,
+        "fully_exposed": true,
+        "steps": [
+          "ObjectStorage: T1199, T1530",
+          "SparkCluster: T1021, T1059"
+        ]
+      }
+    ],
+    "hops_total": 20,
+    "hops_exposed": 18,
+    "fully_exposed_paths": 8,
+    "techniques_used": {
+      "T1530": 9,
+      "T1190": 5,
+      "T1199": 5,
+      "T1552.001": 5,
+      "T1021": 2,
+      "T1059": 2,
+      "T1213": 2
+    },
+    "scenarios": 10,
+    "infeasible_paths": 0,
+    "objectives": 4,
+    "entry_points": [
+      "Business User",
+      "Data Analyst",
+      "Data Provider"
+    ],
+    "targets": [
+      "DataLakehouse",
+      "ETLPipeline",
+      "ObjectStorage",
+      "SparkCluster"
+    ],
+    "risk_levels": {
+      "CRITICAL": 1,
+      "HIGH": 3,
+      "MEDIUM": 4,
+      "LOW": 2
+    },
+    "remediation": [
+      {
+        "fix": "Encrypt dataflow Access Raw Data",
+        "paths_cut": 3
+      },
+      {
+        "fix": "Authenticate dataflow Data Ingestion",
+        "paths_cut": 1
+      },
+      {
+        "fix": "Authenticate dataflow Access Curated Data",
+        "paths_cut": 1
+      }
+    ],
+    "remediation_verified": {
+      "paths_before": 8,
+      "paths_after": 3,
+      "cut_share": 0.625,
+      "same_paths_left": 3,
+      "new_paths": 0,
+      "objectives_closed": [
+        "Spark Cluster Privilege Escalation for Data Lake Access"
+      ],
+      "objectives_still_reached": [
+        "Bulk Data Exfiltration via Misconfigured Object Storage",
+        "ETL Pipeline Code Injection"
+      ],
+      "scenarios_before": 10,
+      "scenarios_after": 10
+    }
+  },
+  "GDAF_Debate_Smoke_Test": {
+    "paths": [
+      {
+        "scenario_id": "GDAF-443C0A1B",
+        "actor_id": "TA-ARTEX",
+        "objective": "Compromise Target Server",
+        "entry_point": "External Attacker",
+        "target": "Target Server",
+        "risk_level": "CRITICAL",
+        "hops": 1,
+        "exposed_hops": 1,
+        "fully_exposed": true,
+        "steps": [
+          "Target Server: T1190"
+        ]
+      }
+    ],
+    "hops_total": 1,
+    "hops_exposed": 1,
+    "fully_exposed_paths": 1,
+    "techniques_used": {
+      "T1190": 1
+    },
+    "scenarios": 1,
+    "infeasible_paths": 0,
+    "objectives": 1,
+    "entry_points": [
+      "External Attacker"
+    ],
+    "targets": [
+      "Target Server"
+    ],
+    "risk_levels": {
+      "CRITICAL": 1,
+      "HIGH": 0,
+      "MEDIUM": 0,
+      "LOW": 0
+    },
+    "remediation": [
+      {
+        "fix": "Enforce MFA on Target Server",
+        "paths_cut": 0
+      },
+      {
+        "fix": "Raise detection on Target Server to high",
+        "paths_cut": 0
+      }
+    ],
+    "remediation_verified": {
+      "paths_before": 1,
+      "paths_after": 1,
+      "cut_share": 0.0,
+      "same_paths_left": 1,
+      "new_paths": 0,
+      "objectives_closed": [],
+      "objectives_still_reached": [
+        "Compromise Target Server"
+      ],
+      "scenarios_before": 1,
+      "scenarios_after": 1
+    }
+  },
+  "IP_Camera_Surveillance": {
+    "paths": [
+      {
+        "scenario_id": "GDAF-4DEAF29D",
+        "actor_id": "TA-ARTEX",
+        "objective": "Compromise high-value assets",
+        "entry_point": "External Attacker",
+        "target": "NVR-Main",
+        "risk_level": "CRITICAL",
+        "hops": 2,
+        "exposed_hops": 2,
+        "fully_exposed": true,
+        "steps": [
+          "Cam-Thermal-Perimeter: T1190",
+          "NVR-Main: T1078"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-526B625C",
+        "actor_id": "TA-ARTEX",
+        "objective": "Compromise high-value assets",
+        "entry_point": "External Attacker",
+        "target": "VMS-Server",
+        "risk_level": "LOW",
+        "hops": 3,
+        "exposed_hops": 3,
+        "fully_exposed": true,
+        "steps": [
+          "Cam-Thermal-Perimeter: T1190",
+          "NVR-Main: T1078",
+          "VMS-Server: T1078"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-F597C63F",
+        "actor_id": "TA-ARTEX",
+        "objective": "Compromise high-value assets",
+        "entry_point": "Mobile Viewer",
+        "target": "RTSP-Relay",
+        "risk_level": "HIGH",
+        "hops": 2,
+        "exposed_hops": 1,
+        "fully_exposed": false,
+        "steps": [
+          "Mobile-App-Server: T1190"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-AB95C47C",
+        "actor_id": "TA-ARTEX",
+        "objective": "Compromise high-value assets",
+        "entry_point": "External Attacker",
+        "target": "RTSP-Relay",
+        "risk_level": "MEDIUM",
+        "hops": 3,
+        "exposed_hops": 3,
+        "fully_exposed": true,
+        "steps": [
+          "Cam-Thermal-Perimeter: T1190",
+          "NVR-Main: T1078",
+          "RTSP-Relay: T1078"
+        ]
+      }
+    ],
+    "hops_total": 10,
+    "hops_exposed": 9,
+    "fully_exposed_paths": 3,
+    "techniques_used": {
+      "T1078": 5,
+      "T1190": 4
+    },
+    "scenarios": 4,
+    "infeasible_paths": 0,
+    "objectives": 1,
+    "entry_points": [
+      "External Attacker",
+      "Mobile Viewer"
+    ],
+    "targets": [
+      "NVR-Main",
+      "RTSP-Relay",
+      "VMS-Server"
+    ],
+    "risk_levels": {
+      "CRITICAL": 1,
+      "HIGH": 1,
+      "MEDIUM": 1,
+      "LOW": 1
+    },
+    "remediation": [
+      {
+        "fix": "Patch the known CVEs of NVR-Main",
+        "paths_cut": 2
+      },
+      {
+        "fix": "Encrypt dataflow API-to-RTSP",
+        "paths_cut": 1
+      },
+      {
+        "fix": "Encrypt dataflow Thermal-to-NVR",
+        "paths_cut": 1
+      }
+    ],
+    "remediation_verified": {
+      "paths_before": 4,
+      "paths_after": 0,
+      "cut_share": 1.0,
+      "same_paths_left": 0,
+      "new_paths": 0,
+      "objectives_closed": [
+        "Compromise high-value assets"
+      ],
+      "objectives_still_reached": [],
+      "scenarios_before": 4,
+      "scenarios_after": 4
+    }
+  },
+  "IoT": {
+    "paths": [
+      {
+        "scenario_id": "GDAF-39A1BB1E",
+        "actor_id": "TA-ARTEX",
+        "objective": "Sensor Data Tampering for Operational Disruption",
+        "entry_point": "Sensor",
+        "target": "IoT Gateway Server",
+        "risk_level": "CRITICAL",
+        "hops": 1,
+        "exposed_hops": 1,
+        "fully_exposed": true,
+        "steps": [
+          "IoT Gateway Server: T1190"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-9F2E7DBF",
+        "actor_id": "TA-ARTEX",
+        "objective": "Sensor Data Tampering for Operational Disruption",
+        "entry_point": "Field Technician",
+        "target": "IoT Gateway Server",
+        "risk_level": "HIGH",
+        "hops": 1,
+        "exposed_hops": 1,
+        "fully_exposed": true,
+        "steps": [
+          "IoT Gateway Server: T1190"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-D6B8AF05",
+        "actor_id": "TA-ARTEX",
+        "objective": "Sensor Data Tampering for Operational Disruption",
+        "entry_point": "Device Administrator",
+        "target": "IoT Gateway Server",
+        "risk_level": "MEDIUM",
+        "hops": 2,
+        "exposed_hops": 2,
+        "fully_exposed": true,
+        "steps": [
+          "Device Management Service: T1199, T1078",
+          "IoT Gateway Server: T1021"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-E4C59490",
+        "actor_id": "TA-ARTEX",
+        "objective": "Sensor Data Tampering for Operational Disruption",
+        "entry_point": "Sensor",
+        "target": "IoT Hub",
+        "risk_level": "HIGH",
+        "hops": 2,
+        "exposed_hops": 2,
+        "fully_exposed": true,
+        "steps": [
+          "IoT Gateway Server: T1190",
+          "IoT Hub: T1199, T1078.004"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-05578EA0",
+        "actor_id": "TA-ARTEX",
+        "objective": "Sensor Data Tampering for Operational Disruption",
+        "entry_point": "Field Technician",
+        "target": "IoT Hub",
+        "risk_level": "MEDIUM",
+        "hops": 2,
+        "exposed_hops": 2,
+        "fully_exposed": true,
+        "steps": [
+          "IoT Gateway Server: T1190",
+          "IoT Hub: T1199, T1078.004"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-8C7D6644",
+        "actor_id": "TA-ARTEX",
+        "objective": "Sensor Data Tampering for Operational Disruption",
+        "entry_point": "Device Administrator",
+        "target": "IoT Hub",
+        "risk_level": "MEDIUM",
+        "hops": 3,
+        "exposed_hops": 3,
+        "fully_exposed": true,
+        "steps": [
+          "Device Management Service: T1199, T1078",
+          "IoT Gateway Server: T1021",
+          "IoT Hub: T1190"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-2BFFBF83",
+        "actor_id": "TA-ARTEX",
+        "objective": "IoT Device Firmware Hijack",
+        "entry_point": "Sensor",
+        "target": "IoT Gateway Server",
+        "risk_level": "CRITICAL",
+        "hops": 1,
+        "exposed_hops": 1,
+        "fully_exposed": true,
+        "steps": [
+          "IoT Gateway Server: T1190"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-2163ACF6",
+        "actor_id": "TA-ARTEX",
+        "objective": "IoT Device Firmware Hijack",
+        "entry_point": "Field Technician",
+        "target": "IoT Gateway Server",
+        "risk_level": "HIGH",
+        "hops": 1,
+        "exposed_hops": 1,
+        "fully_exposed": true,
+        "steps": [
+          "IoT Gateway Server: T1190"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-FF393B48",
+        "actor_id": "TA-ARTEX",
+        "objective": "IoT Device Firmware Hijack",
+        "entry_point": "Device Administrator",
+        "target": "IoT Gateway Server",
+        "risk_level": "MEDIUM",
+        "hops": 2,
+        "exposed_hops": 2,
+        "fully_exposed": true,
+        "steps": [
+          "Device Management Service: T1199, T1078",
+          "IoT Gateway Server: T1021"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-3BF48B67",
+        "actor_id": "TA-ARTEX",
+        "objective": "IoT Device Firmware Hijack",
+        "entry_point": "Device Administrator",
+        "target": "Device Management Service",
+        "risk_level": "MEDIUM",
+        "hops": 1,
+        "exposed_hops": 1,
+        "fully_exposed": true,
+        "steps": [
+          "Device Management Service: T1199, T1078"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-A6A12C8D",
+        "actor_id": "TA-ARTEX",
+        "objective": "Pivot from IoT Gateway to Cloud Platform",
+        "entry_point": "Sensor",
+        "target": "IoT Hub",
+        "risk_level": "HIGH",
+        "hops": 2,
+        "exposed_hops": 2,
+        "fully_exposed": true,
+        "steps": [
+          "IoT Gateway Server: T1190",
+          "IoT Hub: T1199, T1078.004"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-E602D362",
+        "actor_id": "TA-ARTEX",
+        "objective": "Pivot from IoT Gateway to Cloud Platform",
+        "entry_point": "Field Technician",
+        "target": "IoT Hub",
+        "risk_level": "MEDIUM",
+        "hops": 2,
+        "exposed_hops": 2,
+        "fully_exposed": true,
+        "steps": [
+          "IoT Gateway Server: T1190",
+          "IoT Hub: T1199, T1078.004"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-68446EA2",
+        "actor_id": "TA-ARTEX",
+        "objective": "Pivot from IoT Gateway to Cloud Platform",
+        "entry_point": "Device Administrator",
+        "target": "IoT Hub",
+        "risk_level": "MEDIUM",
+        "hops": 3,
+        "exposed_hops": 3,
+        "fully_exposed": true,
+        "steps": [
+          "Device Management Service: T1199, T1078",
+          "IoT Gateway Server: T1021",
+          "IoT Hub: T1190"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-48A090A8",
+        "actor_id": "TA-ARTEX",
+        "objective": "Pivot from IoT Gateway to Cloud Platform",
+        "entry_point": "Sensor",
+        "target": "Data Storage",
+        "risk_level": "MEDIUM",
+        "hops": 3,
+        "exposed_hops": 3,
+        "fully_exposed": true,
+        "steps": [
+          "IoT Gateway Server: T1190",
+          "IoT Hub: T1199, T1078.004",
+          "Data Storage: T1213"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-498876B7",
+        "actor_id": "TA-ARTEX",
+        "objective": "Pivot from IoT Gateway to Cloud Platform",
+        "entry_point": "Field Technician",
+        "target": "Data Storage",
+        "risk_level": "LOW",
+        "hops": 3,
+        "exposed_hops": 3,
+        "fully_exposed": true,
+        "steps": [
+          "IoT Gateway Server: T1190",
+          "IoT Hub: T1199, T1078.004",
+          "Data Storage: T1213"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-73FF3CB0",
+        "actor_id": "TA-ARTEX",
+        "objective": "Pivot from IoT Gateway to Cloud Platform",
+        "entry_point": "Device Administrator",
+        "target": "Data Storage",
+        "risk_level": "LOW",
+        "hops": 4,
+        "exposed_hops": 4,
+        "fully_exposed": true,
+        "steps": [
+          "Device Management Service: T1199, T1078",
+          "IoT Gateway Server: T1021",
+          "IoT Hub: T1190",
+          "Data Storage: T1213"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-F03E7180",
+        "actor_id": "TA-ARTEX",
+        "objective": "Pivot from IoT Gateway to Cloud Platform",
+        "entry_point": "Sensor",
+        "target": "Analytics Engine",
+        "risk_level": "LOW",
+        "hops": 4,
+        "exposed_hops": 4,
+        "fully_exposed": true,
+        "steps": [
+          "IoT Gateway Server: T1190",
+          "IoT Hub: T1199, T1078.004",
+          "Data Storage: T1003.006",
+          "Analytics Engine: T1530"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-7E8B6DCC",
+        "actor_id": "TA-ARTEX",
+        "objective": "Pivot from IoT Gateway to Cloud Platform",
+        "entry_point": "Field Technician",
+        "target": "Analytics Engine",
+        "risk_level": "LOW",
+        "hops": 4,
+        "exposed_hops": 4,
+        "fully_exposed": true,
+        "steps": [
+          "IoT Gateway Server: T1190",
+          "IoT Hub: T1199, T1078.004",
+          "Data Storage: T1003.006",
+          "Analytics Engine: T1530"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-97D3ED4F",
+        "actor_id": "TA-ARTEX",
+        "objective": "Pivot from IoT Gateway to Cloud Platform",
+        "entry_point": "Device Administrator",
+        "target": "Analytics Engine",
+        "risk_level": "LOW",
+        "hops": 5,
+        "exposed_hops": 5,
+        "fully_exposed": true,
+        "steps": [
+          "Device Management Service: T1199, T1078",
+          "IoT Gateway Server: T1021",
+          "IoT Hub: T1190",
+          "Data Storage: T1003.006",
+          "Analytics Engine: T1530"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-761398B3",
+        "actor_id": "TA-ARTEX",
+        "objective": "Physical Actuator Sabotage",
+        "entry_point": "Sensor",
+        "target": "IoT Gateway Server",
+        "risk_level": "CRITICAL",
+        "hops": 1,
+        "exposed_hops": 1,
+        "fully_exposed": true,
+        "steps": [
+          "IoT Gateway Server: T1190"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-AC630030",
+        "actor_id": "TA-ARTEX",
+        "objective": "Physical Actuator Sabotage",
+        "entry_point": "Field Technician",
+        "target": "IoT Gateway Server",
+        "risk_level": "HIGH",
+        "hops": 1,
+        "exposed_hops": 1,
+        "fully_exposed": true,
+        "steps": [
+          "IoT Gateway Server: T1190"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-142C375B",
+        "actor_id": "TA-ARTEX",
+        "objective": "Physical Actuator Sabotage",
+        "entry_point": "Device Administrator",
+        "target": "IoT Gateway Server",
+        "risk_level": "MEDIUM",
+        "hops": 2,
+        "exposed_hops": 2,
+        "fully_exposed": true,
+        "steps": [
+          "Device Management Service: T1199, T1078",
+          "IoT Gateway Server: T1021"
+        ]
+      }
+    ],
+    "hops_total": 50,
+    "hops_exposed": 50,
+    "fully_exposed_paths": 22,
+    "techniques_used": {
+      "T1190": 18,
+      "T1199": 16,
+      "T1078": 8,
+      "T1078.004": 8,
+      "T1021": 7,
+      "T1003.006": 3,
+      "T1213": 3,
+      "T1530": 3
+    },
+    "scenarios": 22,
+    "infeasible_paths": 0,
+    "objectives": 4,
+    "entry_points": [
+      "Device Administrator",
+      "Field Technician",
+      "Sensor"
+    ],
+    "targets": [
+      "Analytics Engine",
+      "Data Storage",
+      "Device Management Service",
+      "IoT Gateway Server",
+      "IoT Hub"
+    ],
+    "risk_levels": {
+      "CRITICAL": 3,
+      "HIGH": 5,
+      "MEDIUM": 9,
+      "LOW": 5
+    },
+    "remediation": [
+      {
+        "fix": "Authenticate dataflow Gateway to Cloud",
+        "paths_cut": 5
+      },
+      {
+        "fix": "Authenticate dataflow Admin to Device Mgmt",
+        "paths_cut": 5
+      },
+      {
+        "fix": "Authenticate dataflow Sensor Data",
+        "paths_cut": 1
+      }
+    ],
+    "remediation_verified": {
+      "paths_before": 22,
+      "paths_after": 11,
+      "cut_share": 0.5,
+      "same_paths_left": 11,
+      "new_paths": 0,
+      "objectives_closed": [],
+      "objectives_still_reached": [
+        "IoT Device Firmware Hijack",
+        "Physical Actuator Sabotage",
+        "Pivot from IoT Gateway to Cloud Platform",
+        "Sensor Data Tampering for Operational Disruption"
+      ],
+      "scenarios_before": 22,
+      "scenarios_after": 22
+    }
+  },
+  "Kubernetes_Helm_Cluster": {
+    "paths": [
+      {
+        "scenario_id": "GDAF-0078A3A2",
+        "actor_id": "TA-ARTEX",
+        "objective": "Compromise high-value assets",
+        "entry_point": "Attacker",
+        "target": "PostgreSQL (StatefulSet)",
+        "risk_level": "MEDIUM",
+        "hops": 3,
+        "exposed_hops": 3,
+        "fully_exposed": true,
+        "steps": [
+          "Ingress Controller (Nginx): T1190",
+          "Backend API Pod (Node.js): T1199, T1078",
+          "PostgreSQL (StatefulSet): T1213"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-86BED010",
+        "actor_id": "TA-ARTEX",
+        "objective": "Compromise high-value assets",
+        "entry_point": "Attacker",
+        "target": "PostgreSQL (StatefulSet)",
+        "risk_level": "MEDIUM",
+        "hops": 4,
+        "exposed_hops": 4,
+        "fully_exposed": true,
+        "steps": [
+          "Ingress Controller (Nginx): T1190",
+          "Frontend Pod (React SPA): T1199, T1078",
+          "Backend API Pod (Node.js): T1199",
+          "PostgreSQL (StatefulSet): T1213"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-31947726",
+        "actor_id": "TA-ARTEX",
+        "objective": "Compromise high-value assets",
+        "entry_point": "End User",
+        "target": "PostgreSQL (StatefulSet)",
+        "risk_level": "LOW",
+        "hops": 5,
+        "exposed_hops": 5,
+        "fully_exposed": true,
+        "steps": [
+          "Cloud Load Balancer: T1190",
+          "Ingress Controller (Nginx): T1552, T1078",
+          "Frontend Pod (React SPA): T1190",
+          "Backend API Pod (Node.js): T1199",
+          "PostgreSQL (StatefulSet): T1213"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-7B85EA60",
+        "actor_id": "TA-ARTEX",
+        "objective": "Compromise high-value assets",
+        "entry_point": "Attacker",
+        "target": "kube-apiserver",
+        "risk_level": "CRITICAL",
+        "hops": 1,
+        "exposed_hops": 1,
+        "fully_exposed": true,
+        "steps": [
+          "kube-apiserver: T1190"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-F53461E2",
+        "actor_id": "TA-ARTEX",
+        "objective": "Compromise high-value assets",
+        "entry_point": "Developer",
+        "target": "kube-apiserver",
+        "risk_level": "HIGH",
+        "hops": 1,
+        "exposed_hops": 1,
+        "fully_exposed": true,
+        "steps": [
+          "kube-apiserver: T1190"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-8FBCEF09",
+        "actor_id": "TA-ARTEX",
+        "objective": "Compromise high-value assets",
+        "entry_point": "CI/CD Pipeline",
+        "target": "kube-apiserver",
+        "risk_level": "HIGH",
+        "hops": 1,
+        "exposed_hops": 1,
+        "fully_exposed": true,
+        "steps": [
+          "kube-apiserver: T1190"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-BFC6D9E6",
+        "actor_id": "TA-ARTEX",
+        "objective": "Compromise high-value assets",
+        "entry_point": "Attacker",
+        "target": "etcd",
+        "risk_level": "HIGH",
+        "hops": 2,
+        "exposed_hops": 2,
+        "fully_exposed": true,
+        "steps": [
+          "kube-apiserver: T1190",
+          "etcd: T1552.001"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-3FC9077F",
+        "actor_id": "TA-ARTEX",
+        "objective": "Compromise high-value assets",
+        "entry_point": "End User",
+        "target": "etcd",
+        "risk_level": "MEDIUM",
+        "hops": 4,
+        "exposed_hops": 4,
+        "fully_exposed": true,
+        "steps": [
+          "Cloud Load Balancer: T1199",
+          "Ingress Controller (Nginx): T1078",
+          "kube-apiserver: T1190",
+          "etcd: T1213"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-D191F9B3",
+        "actor_id": "TA-ARTEX",
+        "objective": "Compromise high-value assets",
+        "entry_point": "Attacker",
+        "target": "etcd",
+        "risk_level": "LOW",
+        "hops": 3,
+        "exposed_hops": 3,
+        "fully_exposed": true,
+        "steps": [
+          "Ingress Controller (Nginx): T1190",
+          "kube-apiserver: T1199, T1078",
+          "etcd: T1213"
+        ]
+      }
+    ],
+    "hops_total": 24,
+    "hops_exposed": 24,
+    "fully_exposed_paths": 9,
+    "techniques_used": {
+      "T1190": 10,
+      "T1199": 6,
+      "T1078": 5,
+      "T1213": 5,
+      "T1552": 1,
+      "T1552.001": 1
+    },
+    "scenarios": 9,
+    "infeasible_paths": 0,
+    "objectives": 1,
+    "entry_points": [
+      "Attacker",
+      "CI/CD Pipeline",
+      "Developer",
+      "End User"
+    ],
+    "targets": [
+      "PostgreSQL (StatefulSet)",
+      "etcd",
+      "kube-apiserver"
+    ],
+    "risk_levels": {
+      "CRITICAL": 1,
+      "HIGH": 3,
+      "MEDIUM": 3,
+      "LOW": 2
+    },
+    "remediation": [
+      {
+        "fix": "Raise detection on kube-apiserver to high",
+        "paths_cut": 1
+      }
+    ],
+    "remediation_verified": {
+      "paths_before": 1,
+      "paths_after": 0,
+      "cut_share": 1.0,
+      "same_paths_left": 0,
+      "new_paths": 0,
+      "objectives_closed": [
+        "Compromise high-value assets"
+      ],
+      "objectives_still_reached": [],
+      "scenarios_before": 9,
+      "scenarios_after": 9
+    }
+  },
+  "LLM_RAG_Application": {
+    "paths": [
+      {
+        "scenario_id": "GDAF-21C58496",
+        "actor_id": "TA-ARTEX",
+        "objective": "Indirect Prompt Injection Leading to Customer Data Exfiltration",
+        "entry_point": "External Attacker",
+        "target": "RAG Orchestrator",
+        "risk_level": "HIGH",
+        "hops": 2,
+        "exposed_hops": 2,
+        "fully_exposed": true,
+        "steps": [
+          "API Gateway: T1190",
+          "RAG Orchestrator: T1199, T1078"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-AC358B95",
+        "actor_id": "TA-ARTEX",
+        "objective": "Indirect Prompt Injection Leading to Customer Data Exfiltration",
+        "entry_point": "End User",
+        "target": "RAG Orchestrator",
+        "risk_level": "HIGH",
+        "hops": 3,
+        "exposed_hops": 2,
+        "fully_exposed": false,
+        "steps": [
+          "API Gateway: T1190",
+          "RAG Orchestrator: T1199"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-740A36CC",
+        "actor_id": "TA-ARTEX",
+        "objective": "Indirect Prompt Injection Leading to Customer Data Exfiltration",
+        "entry_point": "External Attacker",
+        "target": "Guardrails Service",
+        "risk_level": "MEDIUM",
+        "hops": 3,
+        "exposed_hops": 3,
+        "fully_exposed": true,
+        "steps": [
+          "API Gateway: T1190",
+          "RAG Orchestrator: T1199, T1078",
+          "Guardrails Service: T1021"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-E94B09E6",
+        "actor_id": "TA-ARTEX",
+        "objective": "Indirect Prompt Injection Leading to Customer Data Exfiltration",
+        "entry_point": "End User",
+        "target": "Guardrails Service",
+        "risk_level": "LOW",
+        "hops": 4,
+        "exposed_hops": 3,
+        "fully_exposed": false,
+        "steps": [
+          "API Gateway: T1190",
+          "RAG Orchestrator: T1199, T1078",
+          "Guardrails Service: T1021"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-4F238E37",
+        "actor_id": "TA-ARTEX",
+        "objective": "Indirect Prompt Injection Leading to Customer Data Exfiltration",
+        "entry_point": "External Attacker",
+        "target": "Vector Database",
+        "risk_level": "MEDIUM",
+        "hops": 3,
+        "exposed_hops": 3,
+        "fully_exposed": true,
+        "steps": [
+          "API Gateway: T1190",
+          "RAG Orchestrator: T1199, T1078",
+          "Vector Database: T1213"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-882FAA76",
+        "actor_id": "TA-ARTEX",
+        "objective": "Indirect Prompt Injection Leading to Customer Data Exfiltration",
+        "entry_point": "End User",
+        "target": "Vector Database",
+        "risk_level": "MEDIUM",
+        "hops": 4,
+        "exposed_hops": 3,
+        "fully_exposed": false,
+        "steps": [
+          "API Gateway: T1190",
+          "RAG Orchestrator: T1199, T1078",
+          "Vector Database: T1213"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-E9A1A8CA",
+        "actor_id": "TA-ARTEX",
+        "objective": "Indirect Prompt Injection Leading to Customer Data Exfiltration",
+        "entry_point": "External Attacker",
+        "target": "Conversation History",
+        "risk_level": "MEDIUM",
+        "hops": 3,
+        "exposed_hops": 3,
+        "fully_exposed": true,
+        "steps": [
+          "API Gateway: T1190",
+          "RAG Orchestrator: T1199, T1078",
+          "Conversation History: T1213"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-DBFF3461",
+        "actor_id": "TA-ARTEX",
+        "objective": "Indirect Prompt Injection Leading to Customer Data Exfiltration",
+        "entry_point": "End User",
+        "target": "Conversation History",
+        "risk_level": "MEDIUM",
+        "hops": 4,
+        "exposed_hops": 3,
+        "fully_exposed": false,
+        "steps": [
+          "API Gateway: T1190",
+          "RAG Orchestrator: T1199",
+          "Conversation History: T1213"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-B0B7603B",
+        "actor_id": "TA-ARTEX",
+        "objective": "Indirect Prompt Injection Leading to Customer Data Exfiltration",
+        "entry_point": "External Attacker",
+        "target": "Customer Records API",
+        "risk_level": "MEDIUM",
+        "hops": 4,
+        "exposed_hops": 4,
+        "fully_exposed": true,
+        "steps": [
+          "API Gateway: T1190",
+          "RAG Orchestrator: T1199, T1078",
+          "Tool Gateway: T1190",
+          "Customer Records API: T1199"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-D3A35CE7",
+        "actor_id": "TA-ARTEX",
+        "objective": "Indirect Prompt Injection Leading to Customer Data Exfiltration",
+        "entry_point": "End User",
+        "target": "Customer Records API",
+        "risk_level": "LOW",
+        "hops": 5,
+        "exposed_hops": 4,
+        "fully_exposed": false,
+        "steps": [
+          "API Gateway: T1190",
+          "RAG Orchestrator: T1199",
+          "Tool Gateway: T1078",
+          "Customer Records API: T1021"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-9E254CB0",
+        "actor_id": "TA-ARTEX",
+        "objective": "Indirect Prompt Injection Leading to Customer Data Exfiltration",
+        "entry_point": "External Attacker",
+        "target": "Ticketing Service",
+        "risk_level": "MEDIUM",
+        "hops": 4,
+        "exposed_hops": 4,
+        "fully_exposed": true,
+        "steps": [
+          "API Gateway: T1190",
+          "RAG Orchestrator: T1199, T1078",
+          "Tool Gateway: T1190",
+          "Ticketing Service: T1199"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-B4A8F07C",
+        "actor_id": "TA-ARTEX",
+        "objective": "Indirect Prompt Injection Leading to Customer Data Exfiltration",
+        "entry_point": "End User",
+        "target": "Ticketing Service",
+        "risk_level": "LOW",
+        "hops": 5,
+        "exposed_hops": 4,
+        "fully_exposed": false,
+        "steps": [
+          "API Gateway: T1190",
+          "RAG Orchestrator: T1199, T1078",
+          "Tool Gateway: T1190",
+          "Ticketing Service: T1199"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-066343D9",
+        "actor_id": "TA-ARTEX",
+        "objective": "Excessive Agency Through Model-Driven Tool Calls",
+        "entry_point": "External Attacker",
+        "target": "API Gateway",
+        "risk_level": "CRITICAL",
+        "hops": 1,
+        "exposed_hops": 1,
+        "fully_exposed": true,
+        "steps": [
+          "API Gateway: T1190"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-3D21B08C",
+        "actor_id": "TA-ARTEX",
+        "objective": "Excessive Agency Through Model-Driven Tool Calls",
+        "entry_point": "End User",
+        "target": "API Gateway",
+        "risk_level": "HIGH",
+        "hops": 2,
+        "exposed_hops": 1,
+        "fully_exposed": false,
+        "steps": [
+          "API Gateway: T1190"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-CFCE1C30",
+        "actor_id": "TA-ARTEX",
+        "objective": "Excessive Agency Through Model-Driven Tool Calls",
+        "entry_point": "External Attacker",
+        "target": "RAG Orchestrator",
+        "risk_level": "HIGH",
+        "hops": 2,
+        "exposed_hops": 2,
+        "fully_exposed": true,
+        "steps": [
+          "API Gateway: T1190",
+          "RAG Orchestrator: T1199, T1078"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-1E7C2551",
+        "actor_id": "TA-ARTEX",
+        "objective": "Excessive Agency Through Model-Driven Tool Calls",
+        "entry_point": "End User",
+        "target": "RAG Orchestrator",
+        "risk_level": "HIGH",
+        "hops": 3,
+        "exposed_hops": 2,
+        "fully_exposed": false,
+        "steps": [
+          "API Gateway: T1190",
+          "RAG Orchestrator: T1199"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-F4AE2D8C",
+        "actor_id": "TA-ARTEX",
+        "objective": "Excessive Agency Through Model-Driven Tool Calls",
+        "entry_point": "External Attacker",
+        "target": "Guardrails Service",
+        "risk_level": "MEDIUM",
+        "hops": 3,
+        "exposed_hops": 3,
+        "fully_exposed": true,
+        "steps": [
+          "API Gateway: T1190",
+          "RAG Orchestrator: T1199, T1078",
+          "Guardrails Service: T1090"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-8B5174AC",
+        "actor_id": "TA-ARTEX",
+        "objective": "Excessive Agency Through Model-Driven Tool Calls",
+        "entry_point": "End User",
+        "target": "Guardrails Service",
+        "risk_level": "LOW",
+        "hops": 4,
+        "exposed_hops": 3,
+        "fully_exposed": false,
+        "steps": [
+          "API Gateway: T1190",
+          "RAG Orchestrator: T1199, T1078",
+          "Guardrails Service: T1021"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-54BE3EEF",
+        "actor_id": "TA-ARTEX",
+        "objective": "Excessive Agency Through Model-Driven Tool Calls",
+        "entry_point": "External Attacker",
+        "target": "Tool Gateway",
+        "risk_level": "HIGH",
+        "hops": 3,
+        "exposed_hops": 3,
+        "fully_exposed": true,
+        "steps": [
+          "API Gateway: T1190",
+          "RAG Orchestrator: T1199, T1078",
+          "Tool Gateway: T1190"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-3071573E",
+        "actor_id": "TA-ARTEX",
+        "objective": "Excessive Agency Through Model-Driven Tool Calls",
+        "entry_point": "End User",
+        "target": "Tool Gateway",
+        "risk_level": "MEDIUM",
+        "hops": 4,
+        "exposed_hops": 3,
+        "fully_exposed": false,
+        "steps": [
+          "API Gateway: T1190",
+          "RAG Orchestrator: T1199, T1078",
+          "Tool Gateway: T1190"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-742D12A0",
+        "actor_id": "TA-ARTEX",
+        "objective": "Excessive Agency Through Model-Driven Tool Calls",
+        "entry_point": "External Attacker",
+        "target": "Customer Records API",
+        "risk_level": "MEDIUM",
+        "hops": 4,
+        "exposed_hops": 4,
+        "fully_exposed": true,
+        "steps": [
+          "API Gateway: T1190",
+          "RAG Orchestrator: T1199, T1078",
+          "Tool Gateway: T1190",
+          "Customer Records API: T1199"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-7DCE8B88",
+        "actor_id": "TA-ARTEX",
+        "objective": "Excessive Agency Through Model-Driven Tool Calls",
+        "entry_point": "End User",
+        "target": "Customer Records API",
+        "risk_level": "LOW",
+        "hops": 5,
+        "exposed_hops": 4,
+        "fully_exposed": false,
+        "steps": [
+          "API Gateway: T1190",
+          "RAG Orchestrator: T1199, T1078",
+          "Tool Gateway: T1190",
+          "Customer Records API: T1199"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-4025A89B",
+        "actor_id": "TA-ARTEX",
+        "objective": "Excessive Agency Through Model-Driven Tool Calls",
+        "entry_point": "External Attacker",
+        "target": "Ticketing Service",
+        "risk_level": "MEDIUM",
+        "hops": 4,
+        "exposed_hops": 4,
+        "fully_exposed": true,
+        "steps": [
+          "API Gateway: T1190",
+          "RAG Orchestrator: T1199, T1078",
+          "Tool Gateway: T1190",
+          "Ticketing Service: T1199"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-40353FE3",
+        "actor_id": "TA-ARTEX",
+        "objective": "Excessive Agency Through Model-Driven Tool Calls",
+        "entry_point": "End User",
+        "target": "Ticketing Service",
+        "risk_level": "LOW",
+        "hops": 5,
+        "exposed_hops": 4,
+        "fully_exposed": false,
+        "steps": [
+          "API Gateway: T1190",
+          "RAG Orchestrator: T1199, T1078",
+          "Tool Gateway: T1190",
+          "Ticketing Service: T1199"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-134FF76E",
+        "actor_id": "TA-ARTEX",
+        "objective": "Knowledge Base Extraction and Poisoning",
+        "entry_point": "External Attacker",
+        "target": "Vector Database",
+        "risk_level": "MEDIUM",
+        "hops": 3,
+        "exposed_hops": 3,
+        "fully_exposed": true,
+        "steps": [
+          "API Gateway: T1190",
+          "RAG Orchestrator: T1199, T1078",
+          "Vector Database: T1213"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-3E66C894",
+        "actor_id": "TA-ARTEX",
+        "objective": "Knowledge Base Extraction and Poisoning",
+        "entry_point": "End User",
+        "target": "Vector Database",
+        "risk_level": "MEDIUM",
+        "hops": 4,
+        "exposed_hops": 3,
+        "fully_exposed": false,
+        "steps": [
+          "API Gateway: T1190",
+          "RAG Orchestrator: T1199, T1078",
+          "Vector Database: T1213"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-F08F49D0",
+        "actor_id": "TA-ARTEX",
+        "objective": "Knowledge Base Extraction and Poisoning",
+        "entry_point": "External Attacker",
+        "target": "Document Store",
+        "risk_level": "HIGH",
+        "hops": 2,
+        "exposed_hops": 2,
+        "fully_exposed": true,
+        "steps": [
+          "API Gateway: T1190",
+          "Document Store: T1199, T1530"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-0DD8BE65",
+        "actor_id": "TA-ARTEX",
+        "objective": "Knowledge Base Extraction and Poisoning",
+        "entry_point": "End User",
+        "target": "Document Store",
+        "risk_level": "MEDIUM",
+        "hops": 3,
+        "exposed_hops": 2,
+        "fully_exposed": false,
+        "steps": [
+          "API Gateway: T1190",
+          "Document Store: T1199, T1530"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-C4A086FB",
+        "actor_id": "TA-ARTEX",
+        "objective": "Knowledge Base Extraction and Poisoning",
+        "entry_point": "External Attacker",
+        "target": "Conversation History",
+        "risk_level": "MEDIUM",
+        "hops": 3,
+        "exposed_hops": 3,
+        "fully_exposed": true,
+        "steps": [
+          "API Gateway: T1190",
+          "RAG Orchestrator: T1199, T1078",
+          "Conversation History: T1213"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-671E4573",
+        "actor_id": "TA-ARTEX",
+        "objective": "Knowledge Base Extraction and Poisoning",
+        "entry_point": "End User",
+        "target": "Conversation History",
+        "risk_level": "MEDIUM",
+        "hops": 4,
+        "exposed_hops": 3,
+        "fully_exposed": false,
+        "steps": [
+          "API Gateway: T1190",
+          "RAG Orchestrator: T1199, T1078",
+          "Conversation History: T1213"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-CEE86C1B",
+        "actor_id": "TA-ARTEX",
+        "objective": "LLM Provider API Key Theft and Spend Abuse",
+        "entry_point": "External Attacker",
+        "target": "RAG Orchestrator",
+        "risk_level": "HIGH",
+        "hops": 2,
+        "exposed_hops": 2,
+        "fully_exposed": true,
+        "steps": [
+          "API Gateway: T1190",
+          "RAG Orchestrator: T1199, T1078"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-57D4DBE1",
+        "actor_id": "TA-ARTEX",
+        "objective": "LLM Provider API Key Theft and Spend Abuse",
+        "entry_point": "End User",
+        "target": "RAG Orchestrator",
+        "risk_level": "HIGH",
+        "hops": 3,
+        "exposed_hops": 2,
+        "fully_exposed": false,
+        "steps": [
+          "API Gateway: T1190",
+          "RAG Orchestrator: T1199"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-958E9E21",
+        "actor_id": "TA-ARTEX",
+        "objective": "LLM Provider API Key Theft and Spend Abuse",
+        "entry_point": "External Attacker",
+        "target": "Guardrails Service",
+        "risk_level": "MEDIUM",
+        "hops": 3,
+        "exposed_hops": 3,
+        "fully_exposed": true,
+        "steps": [
+          "API Gateway: T1190",
+          "RAG Orchestrator: T1199, T1078",
+          "Guardrails Service: T1090"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-73242611",
+        "actor_id": "TA-ARTEX",
+        "objective": "LLM Provider API Key Theft and Spend Abuse",
+        "entry_point": "End User",
+        "target": "Guardrails Service",
+        "risk_level": "LOW",
+        "hops": 4,
+        "exposed_hops": 3,
+        "fully_exposed": false,
+        "steps": [
+          "API Gateway: T1190",
+          "RAG Orchestrator: T1199, T1078",
+          "Guardrails Service: T1021"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-578F0354",
+        "actor_id": "TA-ARTEX",
+        "objective": "LLM Provider API Key Theft and Spend Abuse",
+        "entry_point": "External Attacker",
+        "target": "Secrets Manager",
+        "risk_level": "MEDIUM",
+        "hops": 3,
+        "exposed_hops": 3,
+        "fully_exposed": true,
+        "steps": [
+          "API Gateway: T1190",
+          "RAG Orchestrator: T1199, T1078",
+          "Secrets Manager: T1199"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-94B0E11A",
+        "actor_id": "TA-ARTEX",
+        "objective": "LLM Provider API Key Theft and Spend Abuse",
+        "entry_point": "End User",
+        "target": "Secrets Manager",
+        "risk_level": "MEDIUM",
+        "hops": 4,
+        "exposed_hops": 3,
+        "fully_exposed": false,
+        "steps": [
+          "API Gateway: T1190",
+          "RAG Orchestrator: T1199, T1078",
+          "Secrets Manager: T1199"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-B0C70744",
+        "actor_id": "TA-ARTEX",
+        "objective": "LLM Provider API Key Theft and Spend Abuse",
+        "entry_point": "External Attacker",
+        "target": "Audit Log",
+        "risk_level": "MEDIUM",
+        "hops": 3,
+        "exposed_hops": 3,
+        "fully_exposed": true,
+        "steps": [
+          "API Gateway: T1190",
+          "RAG Orchestrator: T1199, T1078",
+          "Audit Log: T1199"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-0450899B",
+        "actor_id": "TA-ARTEX",
+        "objective": "LLM Provider API Key Theft and Spend Abuse",
+        "entry_point": "External Attacker",
+        "target": "Audit Log",
+        "risk_level": "MEDIUM",
+        "hops": 4,
+        "exposed_hops": 4,
+        "fully_exposed": true,
+        "steps": [
+          "API Gateway: T1190",
+          "RAG Orchestrator: T1199, T1078",
+          "Tool Gateway: T1190",
+          "Audit Log: T1199"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-A88CADE1",
+        "actor_id": "TA-ARTEX",
+        "objective": "LLM Provider API Key Theft and Spend Abuse",
+        "entry_point": "End User",
+        "target": "Audit Log",
+        "risk_level": "LOW",
+        "hops": 4,
+        "exposed_hops": 3,
+        "fully_exposed": false,
+        "steps": [
+          "API Gateway: T1190",
+          "RAG Orchestrator: T1199, T1078",
+          "Audit Log: T1199"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-3B21EF76",
+        "actor_id": "TA-ARTEX",
+        "objective": "LLM Provider API Key Theft and Spend Abuse",
+        "entry_point": "External Attacker",
+        "target": "Customer Records API",
+        "risk_level": "MEDIUM",
+        "hops": 4,
+        "exposed_hops": 4,
+        "fully_exposed": true,
+        "steps": [
+          "API Gateway: T1190",
+          "RAG Orchestrator: T1199, T1078",
+          "Tool Gateway: T1190",
+          "Customer Records API: T1199"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-B9769237",
+        "actor_id": "TA-ARTEX",
+        "objective": "LLM Provider API Key Theft and Spend Abuse",
+        "entry_point": "End User",
+        "target": "Customer Records API",
+        "risk_level": "LOW",
+        "hops": 5,
+        "exposed_hops": 4,
+        "fully_exposed": false,
+        "steps": [
+          "API Gateway: T1190",
+          "RAG Orchestrator: T1199, T1078",
+          "Tool Gateway: T1190",
+          "Customer Records API: T1199"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-660A47DC",
+        "actor_id": "TA-ARTEX",
+        "objective": "LLM Provider API Key Theft and Spend Abuse",
+        "entry_point": "External Attacker",
+        "target": "Ticketing Service",
+        "risk_level": "MEDIUM",
+        "hops": 4,
+        "exposed_hops": 4,
+        "fully_exposed": true,
+        "steps": [
+          "API Gateway: T1190",
+          "RAG Orchestrator: T1199, T1078",
+          "Tool Gateway: T1190",
+          "Ticketing Service: T1199"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-60201D13",
+        "actor_id": "TA-ARTEX",
+        "objective": "LLM Provider API Key Theft and Spend Abuse",
+        "entry_point": "End User",
+        "target": "Ticketing Service",
+        "risk_level": "LOW",
+        "hops": 5,
+        "exposed_hops": 4,
+        "fully_exposed": false,
+        "steps": [
+          "API Gateway: T1190",
+          "RAG Orchestrator: T1199, T1078",
+          "Tool Gateway: T1190",
+          "Ticketing Service: T1199"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-DCE95A51",
+        "actor_id": "TA-ARTEX",
+        "objective": "LLM Provider API Key Theft and Spend Abuse",
+        "entry_point": "External Attacker",
+        "target": "LLM Provider API",
+        "risk_level": "MEDIUM",
+        "hops": 3,
+        "exposed_hops": 3,
+        "fully_exposed": true,
+        "steps": [
+          "API Gateway: T1190",
+          "RAG Orchestrator: T1199, T1078",
+          "LLM Provider API: T1199"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-E76C22EC",
+        "actor_id": "TA-ARTEX",
+        "objective": "LLM Provider API Key Theft and Spend Abuse",
+        "entry_point": "End User",
+        "target": "LLM Provider API",
+        "risk_level": "MEDIUM",
+        "hops": 4,
+        "exposed_hops": 3,
+        "fully_exposed": false,
+        "steps": [
+          "API Gateway: T1190",
+          "RAG Orchestrator: T1199, T1078",
+          "LLM Provider API: T1199"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-25AEA70E",
+        "actor_id": "TA-ARTEX",
+        "objective": "Script Injection Through Model Output in the Chat UI",
+        "entry_point": "End User",
+        "target": "Chat Front End",
+        "risk_level": "CRITICAL",
+        "hops": 1,
+        "exposed_hops": 0,
+        "fully_exposed": false,
+        "steps": []
+      },
+      {
+        "scenario_id": "GDAF-1D95D20A",
+        "actor_id": "TA-ARTEX",
+        "objective": "Script Injection Through Model Output in the Chat UI",
+        "entry_point": "External Attacker",
+        "target": "Chat Front End",
+        "risk_level": "HIGH",
+        "hops": 2,
+        "exposed_hops": 1,
+        "fully_exposed": false,
+        "steps": [
+          "API Gateway: T1190"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-9E4D13F3",
+        "actor_id": "TA-ARTEX",
+        "objective": "Script Injection Through Model Output in the Chat UI",
+        "entry_point": "External Attacker",
+        "target": "API Gateway",
+        "risk_level": "CRITICAL",
+        "hops": 1,
+        "exposed_hops": 1,
+        "fully_exposed": true,
+        "steps": [
+          "API Gateway: T1190"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-8B6EC36A",
+        "actor_id": "TA-ARTEX",
+        "objective": "Script Injection Through Model Output in the Chat UI",
+        "entry_point": "End User",
+        "target": "API Gateway",
+        "risk_level": "HIGH",
+        "hops": 2,
+        "exposed_hops": 1,
+        "fully_exposed": false,
+        "steps": [
+          "API Gateway: T1190"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-3EBD2E68",
+        "actor_id": "TA-ARTEX",
+        "objective": "Script Injection Through Model Output in the Chat UI",
+        "entry_point": "External Attacker",
+        "target": "RAG Orchestrator",
+        "risk_level": "HIGH",
+        "hops": 2,
+        "exposed_hops": 2,
+        "fully_exposed": true,
+        "steps": [
+          "API Gateway: T1190",
+          "RAG Orchestrator: T1199, T1078"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-CDE863BC",
+        "actor_id": "TA-ARTEX",
+        "objective": "Script Injection Through Model Output in the Chat UI",
+        "entry_point": "End User",
+        "target": "RAG Orchestrator",
+        "risk_level": "HIGH",
+        "hops": 3,
+        "exposed_hops": 2,
+        "fully_exposed": false,
+        "steps": [
+          "API Gateway: T1190",
+          "RAG Orchestrator: T1199"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-5AB08FB0",
+        "actor_id": "TA-ARTEX",
+        "objective": "Script Injection Through Model Output in the Chat UI",
+        "entry_point": "External Attacker",
+        "target": "Guardrails Service",
+        "risk_level": "MEDIUM",
+        "hops": 3,
+        "exposed_hops": 3,
+        "fully_exposed": true,
+        "steps": [
+          "API Gateway: T1190",
+          "RAG Orchestrator: T1199, T1078",
+          "Guardrails Service: T1090"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-362B38AD",
+        "actor_id": "TA-ARTEX",
+        "objective": "Script Injection Through Model Output in the Chat UI",
+        "entry_point": "End User",
+        "target": "Guardrails Service",
+        "risk_level": "LOW",
+        "hops": 4,
+        "exposed_hops": 3,
+        "fully_exposed": false,
+        "steps": [
+          "API Gateway: T1190",
+          "RAG Orchestrator: T1199, T1078",
+          "Guardrails Service: T1021"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-28878B3F",
+        "actor_id": "TA-ARTEX",
+        "objective": "Script Injection Through Model Output in the Chat UI",
+        "entry_point": "External Attacker",
+        "target": "Tool Gateway",
+        "risk_level": "HIGH",
+        "hops": 3,
+        "exposed_hops": 3,
+        "fully_exposed": true,
+        "steps": [
+          "API Gateway: T1190",
+          "RAG Orchestrator: T1199, T1078",
+          "Tool Gateway: T1190"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-EA7CFF08",
+        "actor_id": "TA-ARTEX",
+        "objective": "Script Injection Through Model Output in the Chat UI",
+        "entry_point": "End User",
+        "target": "Tool Gateway",
+        "risk_level": "MEDIUM",
+        "hops": 4,
+        "exposed_hops": 3,
+        "fully_exposed": false,
+        "steps": [
+          "API Gateway: T1190",
+          "RAG Orchestrator: T1199, T1078",
+          "Tool Gateway: T1190"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-EBCEFD10",
+        "actor_id": "TA-ARTEX",
+        "objective": "Script Injection Through Model Output in the Chat UI",
+        "entry_point": "External Attacker",
+        "target": "Customer Records API",
+        "risk_level": "MEDIUM",
+        "hops": 4,
+        "exposed_hops": 4,
+        "fully_exposed": true,
+        "steps": [
+          "API Gateway: T1190",
+          "RAG Orchestrator: T1199, T1078",
+          "Tool Gateway: T1190",
+          "Customer Records API: T1199"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-5CEA915E",
+        "actor_id": "TA-ARTEX",
+        "objective": "Script Injection Through Model Output in the Chat UI",
+        "entry_point": "End User",
+        "target": "Customer Records API",
+        "risk_level": "LOW",
+        "hops": 5,
+        "exposed_hops": 4,
+        "fully_exposed": false,
+        "steps": [
+          "API Gateway: T1190",
+          "RAG Orchestrator: T1199, T1078",
+          "Tool Gateway: T1190",
+          "Customer Records API: T1199"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-4B6F95A9",
+        "actor_id": "TA-ARTEX",
+        "objective": "Script Injection Through Model Output in the Chat UI",
+        "entry_point": "External Attacker",
+        "target": "Ticketing Service",
+        "risk_level": "MEDIUM",
+        "hops": 4,
+        "exposed_hops": 4,
+        "fully_exposed": true,
+        "steps": [
+          "API Gateway: T1190",
+          "RAG Orchestrator: T1199, T1078",
+          "Tool Gateway: T1190",
+          "Ticketing Service: T1199"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-9EC5FB74",
+        "actor_id": "TA-ARTEX",
+        "objective": "Script Injection Through Model Output in the Chat UI",
+        "entry_point": "End User",
+        "target": "Ticketing Service",
+        "risk_level": "LOW",
+        "hops": 5,
+        "exposed_hops": 4,
+        "fully_exposed": false,
+        "steps": [
+          "API Gateway: T1190",
+          "RAG Orchestrator: T1199, T1078",
+          "Tool Gateway: T1190",
+          "Ticketing Service: T1199"
+        ]
+      }
+    ],
+    "hops_total": 201,
+    "hops_exposed": 171,
+    "fully_exposed_paths": 29,
+    "techniques_used": {
+      "T1190": 78,
+      "T1199": 75,
+      "T1078": 46,
+      "T1213": 8,
+      "T1021": 6,
+      "T1090": 3,
+      "T1530": 2
+    },
+    "scenarios": 59,
+    "infeasible_paths": 0,
+    "objectives": 5,
+    "entry_points": [
+      "End User",
+      "External Attacker"
+    ],
+    "targets": [
+      "API Gateway",
+      "Audit Log",
+      "Chat Front End",
+      "Conversation History",
+      "Customer Records API",
+      "Document Store",
+      "Guardrails Service",
+      "LLM Provider API",
+      "RAG Orchestrator",
+      "Secrets Manager",
+      "Ticketing Service",
+      "Tool Gateway",
+      "Vector Database"
+    ],
+    "risk_levels": {
+      "CRITICAL": 3,
+      "HIGH": 14,
+      "MEDIUM": 29,
+      "LOW": 13
+    },
+    "remediation": [
+      {
+        "fix": "Authenticate dataflow Load Chat UI",
+        "paths_cut": 1
+      },
+      {
+        "fix": "Enforce MFA on API Gateway",
+        "paths_cut": 0
+      }
+    ],
+    "remediation_verified": {
+      "paths_before": 3,
+      "paths_after": 2,
+      "cut_share": 0.333,
+      "same_paths_left": 2,
+      "new_paths": 0,
+      "objectives_closed": [],
+      "objectives_still_reached": [
+        "Excessive Agency Through Model-Driven Tool Calls",
+        "Script Injection Through Model Output in the Chat UI"
+      ],
+      "scenarios_before": 59,
+      "scenarios_after": 59
+    }
+  },
+  "Microservices_Architecture": {
+    "paths": [
+      {
+        "scenario_id": "GDAF-E2389A1A",
+        "actor_id": "TA-ARTEX",
+        "objective": "API Gateway Bypass and Rate Limit Evasion",
+        "entry_point": "End User",
+        "target": "APIGateway",
+        "risk_level": "CRITICAL",
+        "hops": 2,
+        "exposed_hops": 2,
+        "fully_exposed": true,
+        "steps": [
+          "Load Balancer: T1190",
+          "APIGateway: T1190"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-348620F3",
+        "actor_id": "TA-ARTEX",
+        "objective": "Message Queue Poisoning via Kafka Topic Injection",
+        "entry_point": "End User",
+        "target": "UserService",
+        "risk_level": "HIGH",
+        "hops": 3,
+        "exposed_hops": 3,
+        "fully_exposed": true,
+        "steps": [
+          "Load Balancer: T1199",
+          "APIGateway: T1190",
+          "UserService: T1078"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-406BD189",
+        "actor_id": "TA-ARTEX",
+        "objective": "Message Queue Poisoning via Kafka Topic Injection",
+        "entry_point": "End User",
+        "target": "ProductService",
+        "risk_level": "LOW",
+        "hops": 5,
+        "exposed_hops": 5,
+        "fully_exposed": true,
+        "steps": [
+          "Load Balancer: T1199",
+          "APIGateway: T1190",
+          "UserService: T1078",
+          "MessageBroker: T1078",
+          "ProductService: T1021"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-054A2686",
+        "actor_id": "TA-ARTEX",
+        "objective": "Message Queue Poisoning via Kafka Topic Injection",
+        "entry_point": "End User",
+        "target": "MessageBroker",
+        "risk_level": "HIGH",
+        "hops": 4,
+        "exposed_hops": 4,
+        "fully_exposed": true,
+        "steps": [
+          "Load Balancer: T1199",
+          "APIGateway: T1190",
+          "UserService: T1078",
+          "MessageBroker: T1078"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-7F7ADAC7",
+        "actor_id": "TA-ARTEX",
+        "objective": "Lateral Movement via Service Mesh mTLS Certificate Theft",
+        "entry_point": "End User",
+        "target": "UserService",
+        "risk_level": "HIGH",
+        "hops": 3,
+        "exposed_hops": 2,
+        "fully_exposed": false,
+        "steps": [
+          "Load Balancer: T1199",
+          "APIGateway: T1190"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-53148F3F",
+        "actor_id": "TA-ARTEX",
+        "objective": "Lateral Movement via Service Mesh mTLS Certificate Theft",
+        "entry_point": "End User",
+        "target": "ProductService",
+        "risk_level": "LOW",
+        "hops": 5,
+        "exposed_hops": 5,
+        "fully_exposed": true,
+        "steps": [
+          "Load Balancer: T1199",
+          "APIGateway: T1190",
+          "UserService: T1078",
+          "MessageBroker: T1078",
+          "ProductService: T1021"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-A5BA23CA",
+        "actor_id": "TA-ARTEX",
+        "objective": "Lateral Movement via Service Mesh mTLS Certificate Theft",
+        "entry_point": "End User",
+        "target": "AppDatabase",
+        "risk_level": "MEDIUM",
+        "hops": 4,
+        "exposed_hops": 4,
+        "fully_exposed": true,
+        "steps": [
+          "Load Balancer: T1199",
+          "APIGateway: T1190",
+          "UserService: T1078",
+          "AppDatabase: T1213"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-71DEE00E",
+        "actor_id": "TA-ARTEX",
+        "objective": "Database Credential Exfiltration and Direct SQL Access",
+        "entry_point": "End User",
+        "target": "AppDatabase",
+        "risk_level": "MEDIUM",
+        "hops": 4,
+        "exposed_hops": 4,
+        "fully_exposed": true,
+        "steps": [
+          "Load Balancer: T1199",
+          "APIGateway: T1190",
+          "UserService: T1078",
+          "AppDatabase: T1213"
+        ]
+      }
+    ],
+    "hops_total": 30,
+    "hops_exposed": 29,
+    "fully_exposed_paths": 7,
+    "techniques_used": {
+      "T1078": 9,
+      "T1190": 9,
+      "T1199": 7,
+      "T1021": 2,
+      "T1213": 2
+    },
+    "scenarios": 8,
+    "infeasible_paths": 0,
+    "objectives": 4,
+    "entry_points": [
+      "End User"
+    ],
+    "targets": [
+      "APIGateway",
+      "AppDatabase",
+      "MessageBroker",
+      "ProductService",
+      "UserService"
+    ],
+    "risk_levels": {
+      "CRITICAL": 1,
+      "HIGH": 3,
+      "MEDIUM": 2,
+      "LOW": 2
+    },
+    "remediation": [
+      {
+        "fix": "Authenticate dataflow API Request",
+        "paths_cut": 0
+      },
+      {
+        "fix": "Authenticate dataflow Client Request",
+        "paths_cut": 0
+      },
+      {
+        "fix": "Authenticate dataflow Sync Request",
+        "paths_cut": 0
+      }
+    ],
+    "remediation_verified": {
+      "paths_before": 8,
+      "paths_after": 0,
+      "cut_share": 1.0,
+      "same_paths_left": 0,
+      "new_paths": 0,
+      "objectives_closed": [
+        "API Gateway Bypass and Rate Limit Evasion",
+        "Database Credential Exfiltration and Direct SQL Access",
+        "Lateral Movement via Service Mesh mTLS Certificate Theft",
+        "Message Queue Poisoning via Kafka Topic Injection"
+      ],
+      "objectives_still_reached": [],
+      "scenarios_before": 8,
+      "scenarios_after": 8
+    }
+  },
+  "Mobile_Application": {
+    "paths": [
+      {
+        "scenario_id": "GDAF-57D1A524",
+        "actor_id": "TA-ARTEX",
+        "objective": "API Key Extraction via Mobile Reverse Engineering",
+        "entry_point": "IdentityProvider",
+        "target": "Mobile Application",
+        "risk_level": "MEDIUM",
+        "hops": 1,
+        "exposed_hops": 1,
+        "fully_exposed": true,
+        "steps": [
+          "Mobile Application: T1190"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-40F9F7B1",
+        "actor_id": "TA-ARTEX",
+        "objective": "API Key Extraction via Mobile Reverse Engineering",
+        "entry_point": "Mobile Application",
+        "target": "APIGateway",
+        "risk_level": "CRITICAL",
+        "hops": 1,
+        "exposed_hops": 1,
+        "fully_exposed": true,
+        "steps": [
+          "APIGateway: T1190"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-898E2CD3",
+        "actor_id": "TA-ARTEX",
+        "objective": "API Key Extraction via Mobile Reverse Engineering",
+        "entry_point": "IdentityProvider",
+        "target": "APIGateway",
+        "risk_level": "MEDIUM",
+        "hops": 2,
+        "exposed_hops": 2,
+        "fully_exposed": true,
+        "steps": [
+          "Mobile Application: T1199",
+          "APIGateway: T1190"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-61D6169A",
+        "actor_id": "TA-ARTEX",
+        "objective": "OAuth Token Theft for Account Takeover",
+        "entry_point": "Mobile Application",
+        "target": "BackendServer",
+        "risk_level": "HIGH",
+        "hops": 2,
+        "exposed_hops": 2,
+        "fully_exposed": true,
+        "steps": [
+          "APIGateway: T1190",
+          "BackendServer: T1199, T1078"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-0BA320BF",
+        "actor_id": "TA-ARTEX",
+        "objective": "OAuth Token Theft for Account Takeover",
+        "entry_point": "IdentityProvider",
+        "target": "BackendServer",
+        "risk_level": "LOW",
+        "hops": 3,
+        "exposed_hops": 3,
+        "fully_exposed": true,
+        "steps": [
+          "Mobile Application: T1199",
+          "APIGateway: T1078",
+          "BackendServer: T1190"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-0067D07A",
+        "actor_id": "TA-ARTEX",
+        "objective": "OAuth Token Theft for Account Takeover",
+        "entry_point": "Mobile Application",
+        "target": "IdentityProvider",
+        "risk_level": "HIGH",
+        "hops": 1,
+        "exposed_hops": 1,
+        "fully_exposed": true,
+        "steps": [
+          "IdentityProvider: T1199, T1078.004"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-1D9B55FB",
+        "actor_id": "TA-ARTEX",
+        "objective": "Backend Database Exfiltration via API Injection",
+        "entry_point": "Mobile Application",
+        "target": "BackendServer",
+        "risk_level": "MEDIUM",
+        "hops": 2,
+        "exposed_hops": 2,
+        "fully_exposed": true,
+        "steps": [
+          "APIGateway: T1190",
+          "BackendServer: T1505.003"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-76D32CE8",
+        "actor_id": "TA-ARTEX",
+        "objective": "Backend Database Exfiltration via API Injection",
+        "entry_point": "IdentityProvider",
+        "target": "BackendServer",
+        "risk_level": "LOW",
+        "hops": 3,
+        "exposed_hops": 3,
+        "fully_exposed": true,
+        "steps": [
+          "Mobile Application: T1199",
+          "APIGateway: T1078",
+          "BackendServer: T1190"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-D99AADE5",
+        "actor_id": "TA-ARTEX",
+        "objective": "Backend Database Exfiltration via API Injection",
+        "entry_point": "Mobile Application",
+        "target": "BackendDatabase",
+        "risk_level": "MEDIUM",
+        "hops": 3,
+        "exposed_hops": 3,
+        "fully_exposed": true,
+        "steps": [
+          "APIGateway: T1190",
+          "BackendServer: T1199, T1078",
+          "BackendDatabase: T1213"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-E2B946F8",
+        "actor_id": "TA-ARTEX",
+        "objective": "Backend Database Exfiltration via API Injection",
+        "entry_point": "IdentityProvider",
+        "target": "BackendDatabase",
+        "risk_level": "LOW",
+        "hops": 4,
+        "exposed_hops": 4,
+        "fully_exposed": true,
+        "steps": [
+          "Mobile Application: T1199",
+          "APIGateway: T1078",
+          "BackendServer: T1190",
+          "BackendDatabase: T1213"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-802E0DA1",
+        "actor_id": "TA-ARTEX",
+        "objective": "Payment Gateway Bypass",
+        "entry_point": "Mobile Application",
+        "target": "APIGateway",
+        "risk_level": "CRITICAL",
+        "hops": 1,
+        "exposed_hops": 1,
+        "fully_exposed": true,
+        "steps": [
+          "APIGateway: T1190"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-B1E61EE1",
+        "actor_id": "TA-ARTEX",
+        "objective": "Payment Gateway Bypass",
+        "entry_point": "IdentityProvider",
+        "target": "APIGateway",
+        "risk_level": "MEDIUM",
+        "hops": 2,
+        "exposed_hops": 2,
+        "fully_exposed": true,
+        "steps": [
+          "Mobile Application: T1199",
+          "APIGateway: T1190"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-6D203903",
+        "actor_id": "TA-ARTEX",
+        "objective": "Payment Gateway Bypass",
+        "entry_point": "Mobile Application",
+        "target": "Payment Gateway",
+        "risk_level": "HIGH",
+        "hops": 1,
+        "exposed_hops": 1,
+        "fully_exposed": true,
+        "steps": [
+          "Payment Gateway: T1199"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-EFBE0227",
+        "actor_id": "TA-ARTEX",
+        "objective": "Payment Gateway Bypass",
+        "entry_point": "IdentityProvider",
+        "target": "Payment Gateway",
+        "risk_level": "MEDIUM",
+        "hops": 2,
+        "exposed_hops": 2,
+        "fully_exposed": true,
+        "steps": [
+          "Mobile Application: T1199",
+          "Payment Gateway: T1078"
+        ]
+      }
+    ],
+    "hops_total": 28,
+    "hops_exposed": 28,
+    "fully_exposed_paths": 14,
+    "techniques_used": {
+      "T1190": 11,
+      "T1199": 10,
+      "T1078": 6,
+      "T1213": 2,
+      "T1078.004": 1,
+      "T1505.003": 1
+    },
+    "scenarios": 14,
+    "infeasible_paths": 0,
+    "objectives": 4,
+    "entry_points": [
+      "IdentityProvider",
+      "Mobile Application"
+    ],
+    "targets": [
+      "APIGateway",
+      "BackendDatabase",
+      "BackendServer",
+      "IdentityProvider",
+      "Mobile Application",
+      "Payment Gateway"
+    ],
+    "risk_levels": {
+      "CRITICAL": 2,
+      "HIGH": 3,
+      "MEDIUM": 6,
+      "LOW": 3
+    },
+    "remediation": [
+      {
+        "fix": "Authenticate dataflow API Data Request",
+        "paths_cut": 2
+      },
+      {
+        "fix": "Authenticate dataflow Auth Request",
+        "paths_cut": 1
+      },
+      {
+        "fix": "Authenticate dataflow Payment Request",
+        "paths_cut": 1
+      }
+    ],
+    "remediation_verified": {
+      "paths_before": 4,
+      "paths_after": 0,
+      "cut_share": 1.0,
+      "same_paths_left": 0,
+      "new_paths": 0,
+      "objectives_closed": [
+        "API Key Extraction via Mobile Reverse Engineering",
+        "OAuth Token Theft for Account Takeover",
+        "Payment Gateway Bypass"
+      ],
+      "objectives_still_reached": [],
+      "scenarios_before": 14,
+      "scenarios_after": 14
+    }
+  },
+  "OPS_SAT_Hosted_Payload": {
+    "paths": [
+      {
+        "scenario_id": "GDAF-E51DD2C2",
+        "actor_id": "TA-ARTEX",
+        "objective": "Falsify the downlinked images",
+        "entry_point": "Remote Attacker",
+        "target": "Platform-OBC",
+        "risk_level": "LOW",
+        "hops": 6,
+        "exposed_hops": 2,
+        "fully_exposed": false,
+        "steps": [
+          "Experimenter-Portal: T1190",
+          "Experiment-Validation: T1552, T1078"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-B430382F",
+        "actor_id": "TA-ARTEX",
+        "objective": "Falsify the downlinked images",
+        "entry_point": "Experimenter",
+        "target": "Platform-OBC",
+        "risk_level": "LOW",
+        "hops": 6,
+        "exposed_hops": 2,
+        "fully_exposed": false,
+        "steps": [
+          "Experimenter-Portal: T1190",
+          "Experiment-Validation: T1552, T1078"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-9F8DBA98",
+        "actor_id": "TA-ARTEX",
+        "objective": "Falsify the downlinked images",
+        "entry_point": "Remote Attacker",
+        "target": "Experimental-Processor",
+        "risk_level": "LOW",
+        "hops": 7,
+        "exposed_hops": 2,
+        "fully_exposed": false,
+        "steps": [
+          "Experimenter-Portal: T1190",
+          "Experiment-Validation: T1552, T1078"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-5440F9D7",
+        "actor_id": "TA-ARTEX",
+        "objective": "Falsify the downlinked images",
+        "entry_point": "Experimenter",
+        "target": "Experimental-Processor",
+        "risk_level": "LOW",
+        "hops": 7,
+        "exposed_hops": 2,
+        "fully_exposed": false,
+        "steps": [
+          "Experimenter-Portal: T1190",
+          "Experiment-Validation: T1552, T1078"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-857CC578",
+        "actor_id": "TA-ARTEX",
+        "objective": "Take control of the spacecraft platform",
+        "entry_point": "Remote Attacker",
+        "target": "Platform-OBC",
+        "risk_level": "LOW",
+        "hops": 6,
+        "exposed_hops": 2,
+        "fully_exposed": false,
+        "steps": [
+          "Experimenter-Portal: T1190",
+          "Experiment-Validation: T1552, T1078"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-07DC5FFC",
+        "actor_id": "TA-ARTEX",
+        "objective": "Take control of the spacecraft platform",
+        "entry_point": "Experimenter",
+        "target": "Platform-OBC",
+        "risk_level": "LOW",
+        "hops": 6,
+        "exposed_hops": 2,
+        "fully_exposed": false,
+        "steps": [
+          "Experimenter-Portal: T1190",
+          "Experiment-Validation: T1552, T1078"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-59ED55A5",
+        "actor_id": "TA-ARTEX",
+        "objective": "Take control of the spacecraft platform",
+        "entry_point": "Remote Attacker",
+        "target": "Experimental-Processor",
+        "risk_level": "LOW",
+        "hops": 7,
+        "exposed_hops": 2,
+        "fully_exposed": false,
+        "steps": [
+          "Experimenter-Portal: T1190",
+          "Experiment-Validation: T1552, T1078"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-52BF9263",
+        "actor_id": "TA-ARTEX",
+        "objective": "Take control of the spacecraft platform",
+        "entry_point": "Experimenter",
+        "target": "Experimental-Processor",
+        "risk_level": "LOW",
+        "hops": 7,
+        "exposed_hops": 2,
+        "fully_exposed": false,
+        "steps": [
+          "Experimenter-Portal: T1190",
+          "Experiment-Validation: T1552, T1078"
+        ]
+      }
+    ],
+    "hops_total": 52,
+    "hops_exposed": 16,
+    "fully_exposed_paths": 0,
+    "techniques_used": {
+      "T1078": 8,
+      "T1190": 8,
+      "T1552": 8
+    },
+    "scenarios": 8,
+    "infeasible_paths": 0,
+    "objectives": 2,
+    "entry_points": [
+      "Experimenter",
+      "Remote Attacker"
+    ],
+    "targets": [
+      "Experimental-Processor",
+      "Platform-OBC"
+    ],
+    "risk_levels": {
+      "CRITICAL": 0,
+      "HIGH": 0,
+      "MEDIUM": 0,
+      "LOW": 8
+    },
+    "remediation": [
+      {
+        "fix": "Authenticate dataflow TTC-to-OBC",
+        "paths_cut": 0
+      },
+      {
+        "fix": "Encrypt dataflow TTC-to-OBC",
+        "paths_cut": 0
+      },
+      {
+        "fix": "Authenticate dataflow OBC-to-Processor",
+        "paths_cut": 0
+      }
+    ],
+    "remediation_verified": {
+      "paths_before": 8,
+      "paths_after": 8,
+      "cut_share": 0.0,
+      "same_paths_left": 8,
+      "new_paths": 0,
+      "objectives_closed": [],
+      "objectives_still_reached": [
+        "Falsify the downlinked images",
+        "Take control of the spacecraft platform"
+      ],
+      "scenarios_before": 8,
+      "scenarios_after": 8
+    }
+  },
+  "OWASP_Juice_Shop": {
+    "paths": [
+      {
+        "scenario_id": "GDAF-34BF8398",
+        "actor_id": "TA-ARTEX",
+        "objective": "Compromise high-value assets",
+        "entry_point": "Customer",
+        "target": "SQLite Database",
+        "risk_level": "CRITICAL",
+        "hops": 3,
+        "exposed_hops": 2,
+        "fully_exposed": false,
+        "steps": [
+          "Chatbot: T1078",
+          "SQLite Database: T1190"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-79707B13",
+        "actor_id": "TA-ARTEX",
+        "objective": "Compromise high-value assets",
+        "entry_point": "Customer",
+        "target": "SQLite Database",
+        "risk_level": "HIGH",
+        "hops": 3,
+        "exposed_hops": 2,
+        "fully_exposed": false,
+        "steps": [
+          "Juice Shop Server: T1190",
+          "SQLite Database: T1552.001"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-1600A511",
+        "actor_id": "TA-ARTEX",
+        "objective": "Compromise high-value assets",
+        "entry_point": "Customer",
+        "target": "MarsDB Document Store",
+        "risk_level": "MEDIUM",
+        "hops": 3,
+        "exposed_hops": 3,
+        "fully_exposed": true,
+        "steps": [
+          "Customer Browser: T1199",
+          "Juice Shop Server: T1078",
+          "MarsDB Document Store: T1213"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-3A58DDDD",
+        "actor_id": "TA-ARTEX",
+        "objective": "Compromise high-value assets",
+        "entry_point": "Customer",
+        "target": "MarsDB Document Store",
+        "risk_level": "LOW",
+        "hops": 3,
+        "exposed_hops": 2,
+        "fully_exposed": false,
+        "steps": [
+          "Chatbot: T1078",
+          "MarsDB Document Store: T1213"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-605CE464",
+        "actor_id": "TA-ARTEX",
+        "objective": "Compromise high-value assets",
+        "entry_point": "Customer",
+        "target": "Server File System",
+        "risk_level": "MEDIUM",
+        "hops": 3,
+        "exposed_hops": 2,
+        "fully_exposed": false,
+        "steps": [
+          "Customer Browser: T1199",
+          "Juice Shop Server: T1190"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-F905B245",
+        "actor_id": "TA-ARTEX",
+        "objective": "Compromise high-value assets",
+        "entry_point": "Customer",
+        "target": "Remote Image Host",
+        "risk_level": "HIGH",
+        "hops": 3,
+        "exposed_hops": 2,
+        "fully_exposed": false,
+        "steps": [
+          "Juice Shop Server: T1190",
+          "Remote Image Host: T1199"
+        ]
+      }
+    ],
+    "hops_total": 18,
+    "hops_exposed": 13,
+    "fully_exposed_paths": 1,
+    "techniques_used": {
+      "T1190": 4,
+      "T1078": 3,
+      "T1199": 3,
+      "T1213": 2,
+      "T1552.001": 1
+    },
+    "scenarios": 6,
+    "infeasible_paths": 0,
+    "objectives": 1,
+    "entry_points": [
+      "Customer"
+    ],
+    "targets": [
+      "MarsDB Document Store",
+      "Remote Image Host",
+      "SQLite Database",
+      "Server File System"
+    ],
+    "risk_levels": {
+      "CRITICAL": 1,
+      "HIGH": 2,
+      "MEDIUM": 2,
+      "LOW": 1
+    },
+    "remediation": [
+      {
+        "fix": "Authenticate dataflow Browse Shop",
+        "paths_cut": 1
+      },
+      {
+        "fix": "Raise detection on Customer Browser to high",
+        "paths_cut": 0
+      },
+      {
+        "fix": "Raise detection on Juice Shop Server to high",
+        "paths_cut": 0
+      }
+    ],
+    "remediation_verified": {
+      "paths_before": 6,
+      "paths_after": 2,
+      "cut_share": 0.667,
+      "same_paths_left": 2,
+      "new_paths": 0,
+      "objectives_closed": [],
+      "objectives_still_reached": [
+        "Compromise high-value assets"
+      ],
+      "scenarios_before": 6,
+      "scenarios_after": 6
+    }
+  },
+  "On-Prem_Enterprise_Network": {
+    "paths": [
+      {
+        "scenario_id": "GDAF-3D8BC3EB",
+        "actor_id": "TA-ARTEX",
+        "objective": "Financial Data Exfiltration",
+        "entry_point": "External Attacker",
+        "target": "Financial ERP System",
+        "risk_level": "HIGH",
+        "hops": 5,
+        "exposed_hops": 3,
+        "fully_exposed": false,
+        "steps": [
+          "Primary Domain Controller: T1003.006",
+          "Jump Server: T1078",
+          "Financial ERP System: T1110.001"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-F7FB5A45",
+        "actor_id": "TA-ARTEX",
+        "objective": "Financial Data Exfiltration",
+        "entry_point": "External Attacker",
+        "target": "Financial ERP System",
+        "risk_level": "MEDIUM",
+        "hops": 6,
+        "exposed_hops": 4,
+        "fully_exposed": false,
+        "steps": [
+          "SIEM Server: T1078",
+          "Primary Domain Controller: T1558.003",
+          "Jump Server: T1078",
+          "Financial ERP System: T1110.001"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-4DDAFA7F",
+        "actor_id": "TA-ARTEX",
+        "objective": "Financial Data Exfiltration",
+        "entry_point": "Remote Employee",
+        "target": "Financial ERP System",
+        "risk_level": "MEDIUM",
+        "hops": 6,
+        "exposed_hops": 5,
+        "fully_exposed": false,
+        "steps": [
+          "Corporate VPN Gateway: T1078",
+          "Internal Firewall: T1190",
+          "Primary Domain Controller: T1003.006",
+          "Jump Server: T1078",
+          "Financial ERP System: T1110.001"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-2BDF3ED2",
+        "actor_id": "TA-ARTEX",
+        "objective": "Financial Data Exfiltration",
+        "entry_point": "External Attacker",
+        "target": "Core Database Cluster",
+        "risk_level": "MEDIUM",
+        "hops": 6,
+        "exposed_hops": 4,
+        "fully_exposed": false,
+        "steps": [
+          "Primary Domain Controller: T1003.006",
+          "Jump Server: T1078",
+          "Financial ERP System: T1110.001",
+          "Core Database Cluster: T1213"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-C1175467",
+        "actor_id": "TA-ARTEX",
+        "objective": "Financial Data Exfiltration",
+        "entry_point": "External Attacker",
+        "target": "Core Database Cluster",
+        "risk_level": "MEDIUM",
+        "hops": 7,
+        "exposed_hops": 4,
+        "fully_exposed": false,
+        "steps": [
+          "Primary Domain Controller: T1558.003",
+          "Jump Server: T1078",
+          "Financial ERP System: T1110.001",
+          "Core Database Cluster: T1213"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-A8DE6726",
+        "actor_id": "TA-ARTEX",
+        "objective": "Financial Data Exfiltration",
+        "entry_point": "Remote Employee",
+        "target": "Core Database Cluster",
+        "risk_level": "MEDIUM",
+        "hops": 7,
+        "exposed_hops": 6,
+        "fully_exposed": false,
+        "steps": [
+          "Corporate VPN Gateway: T1078",
+          "Internal Firewall: T1190",
+          "Primary Domain Controller: T1003.006",
+          "Jump Server: T1078",
+          "Financial ERP System: T1110.001",
+          "Core Database Cluster: T1213"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-5BE6BE77",
+        "actor_id": "TA-ARTEX",
+        "objective": "Full Domain Compromise",
+        "entry_point": "External Attacker",
+        "target": "Primary Domain Controller",
+        "risk_level": "CRITICAL",
+        "hops": 3,
+        "exposed_hops": 1,
+        "fully_exposed": false,
+        "steps": [
+          "Primary Domain Controller: T1003.006"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-C1F506F7",
+        "actor_id": "TA-ARTEX",
+        "objective": "Full Domain Compromise",
+        "entry_point": "External Attacker",
+        "target": "Primary Domain Controller",
+        "risk_level": "HIGH",
+        "hops": 4,
+        "exposed_hops": 1,
+        "fully_exposed": false,
+        "steps": [
+          "Primary Domain Controller: T1558.003"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-E41BBF8B",
+        "actor_id": "TA-ARTEX",
+        "objective": "Full Domain Compromise",
+        "entry_point": "Remote Employee",
+        "target": "Primary Domain Controller",
+        "risk_level": "HIGH",
+        "hops": 4,
+        "exposed_hops": 3,
+        "fully_exposed": false,
+        "steps": [
+          "Corporate VPN Gateway: T1078",
+          "Internal Firewall: T1190",
+          "Primary Domain Controller: T1003.006"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-A7CD8B46",
+        "actor_id": "TA-ARTEX",
+        "objective": "Full Domain Compromise",
+        "entry_point": "External Attacker",
+        "target": "Backup Domain Controller",
+        "risk_level": "CRITICAL",
+        "hops": 4,
+        "exposed_hops": 2,
+        "fully_exposed": false,
+        "steps": [
+          "Primary Domain Controller: T1003.006",
+          "Backup Domain Controller: T1558.003"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-5BA417A9",
+        "actor_id": "TA-ARTEX",
+        "objective": "Full Domain Compromise",
+        "entry_point": "External Attacker",
+        "target": "Backup Domain Controller",
+        "risk_level": "CRITICAL",
+        "hops": 5,
+        "exposed_hops": 3,
+        "fully_exposed": false,
+        "steps": [
+          "SIEM Server: T1078",
+          "Primary Domain Controller: T1003.006",
+          "Backup Domain Controller: T1110.001"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-A5D6A42B",
+        "actor_id": "TA-ARTEX",
+        "objective": "Full Domain Compromise",
+        "entry_point": "Remote Employee",
+        "target": "Backup Domain Controller",
+        "risk_level": "HIGH",
+        "hops": 5,
+        "exposed_hops": 4,
+        "fully_exposed": false,
+        "steps": [
+          "Corporate VPN Gateway: T1078",
+          "Internal Firewall: T1190",
+          "Primary Domain Controller: T1003.006",
+          "Backup Domain Controller: T1110.001"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-BA9C4C27",
+        "actor_id": "TA-ARTEX",
+        "objective": "OT/SCADA Sabotage",
+        "entry_point": "External Attacker",
+        "target": "SCADA HMI",
+        "risk_level": "HIGH",
+        "hops": 5,
+        "exposed_hops": 3,
+        "fully_exposed": false,
+        "steps": [
+          "Primary Domain Controller: T1003.006",
+          "Jump Server: T1078",
+          "SCADA HMI: T1078"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-C76DF764",
+        "actor_id": "TA-ARTEX",
+        "objective": "OT/SCADA Sabotage",
+        "entry_point": "External Attacker",
+        "target": "SCADA HMI",
+        "risk_level": "MEDIUM",
+        "hops": 6,
+        "exposed_hops": 4,
+        "fully_exposed": false,
+        "steps": [
+          "SIEM Server: T1078",
+          "Primary Domain Controller: T1110.001",
+          "Jump Server: T1078",
+          "SCADA HMI: T1078"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-5CD2A1D6",
+        "actor_id": "TA-ARTEX",
+        "objective": "OT/SCADA Sabotage",
+        "entry_point": "Remote Employee",
+        "target": "SCADA HMI",
+        "risk_level": "MEDIUM",
+        "hops": 6,
+        "exposed_hops": 5,
+        "fully_exposed": false,
+        "steps": [
+          "Corporate VPN Gateway: T1078",
+          "Internal Firewall: T1190",
+          "Primary Domain Controller: T1110.001",
+          "Jump Server: T1078",
+          "SCADA HMI: T1078"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-C98C887C",
+        "actor_id": "TA-ARTEX",
+        "objective": "OT/SCADA Sabotage",
+        "entry_point": "External Attacker",
+        "target": "PLC Controller",
+        "risk_level": "LOW",
+        "hops": 6,
+        "exposed_hops": 3,
+        "fully_exposed": false,
+        "steps": [
+          "Primary Domain Controller: T1003.006",
+          "Jump Server: T1078",
+          "SCADA HMI: T1078"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-17ECC94A",
+        "actor_id": "TA-ARTEX",
+        "objective": "OT/SCADA Sabotage",
+        "entry_point": "External Attacker",
+        "target": "PLC Controller",
+        "risk_level": "LOW",
+        "hops": 7,
+        "exposed_hops": 4,
+        "fully_exposed": false,
+        "steps": [
+          "SIEM Server: T1078",
+          "Primary Domain Controller: T1110.001",
+          "Jump Server: T1078",
+          "SCADA HMI: T1078"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-545B525A",
+        "actor_id": "TA-ARTEX",
+        "objective": "OT/SCADA Sabotage",
+        "entry_point": "Remote Employee",
+        "target": "PLC Controller",
+        "risk_level": "LOW",
+        "hops": 7,
+        "exposed_hops": 5,
+        "fully_exposed": false,
+        "steps": [
+          "Corporate VPN Gateway: T1078",
+          "Internal Firewall: T1190",
+          "Primary Domain Controller: T1110.001",
+          "Jump Server: T1078",
+          "SCADA HMI: T1078"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-A2094C46",
+        "actor_id": "TA-ARTEX",
+        "objective": "Intellectual Property Theft",
+        "entry_point": "External Attacker",
+        "target": "Financial ERP System",
+        "risk_level": "HIGH",
+        "hops": 5,
+        "exposed_hops": 3,
+        "fully_exposed": false,
+        "steps": [
+          "Primary Domain Controller: T1003.006",
+          "Jump Server: T1078",
+          "Financial ERP System: T1078, T1552.001"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-CCC61955",
+        "actor_id": "TA-ARTEX",
+        "objective": "Intellectual Property Theft",
+        "entry_point": "External Attacker",
+        "target": "Financial ERP System",
+        "risk_level": "MEDIUM",
+        "hops": 6,
+        "exposed_hops": 4,
+        "fully_exposed": false,
+        "steps": [
+          "SIEM Server: T1078",
+          "Primary Domain Controller: T1110.001",
+          "Jump Server: T1078",
+          "Financial ERP System: T1078, T1552.001"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-E452A327",
+        "actor_id": "TA-ARTEX",
+        "objective": "Intellectual Property Theft",
+        "entry_point": "Remote Employee",
+        "target": "Financial ERP System",
+        "risk_level": "MEDIUM",
+        "hops": 6,
+        "exposed_hops": 5,
+        "fully_exposed": false,
+        "steps": [
+          "Corporate VPN Gateway: T1078",
+          "Internal Firewall: T1190",
+          "Primary Domain Controller: T1110.001",
+          "Jump Server: T1078",
+          "Financial ERP System: T1078, T1552.001"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-16BFFF0D",
+        "actor_id": "TA-ARTEX",
+        "objective": "Intellectual Property Theft",
+        "entry_point": "External Attacker",
+        "target": "Core Database Cluster",
+        "risk_level": "MEDIUM",
+        "hops": 6,
+        "exposed_hops": 4,
+        "fully_exposed": false,
+        "steps": [
+          "Primary Domain Controller: T1003.006",
+          "Jump Server: T1078",
+          "Financial ERP System: T1110.001",
+          "Core Database Cluster: T1213"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-7577CB12",
+        "actor_id": "TA-ARTEX",
+        "objective": "Intellectual Property Theft",
+        "entry_point": "External Attacker",
+        "target": "Core Database Cluster",
+        "risk_level": "LOW",
+        "hops": 7,
+        "exposed_hops": 5,
+        "fully_exposed": false,
+        "steps": [
+          "SIEM Server: T1078",
+          "Primary Domain Controller: T1110.001",
+          "Jump Server: T1078",
+          "Financial ERP System: T1078, T1552.001",
+          "Core Database Cluster: T1213"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-03AE5AA1",
+        "actor_id": "TA-ARTEX",
+        "objective": "Intellectual Property Theft",
+        "entry_point": "Remote Employee",
+        "target": "Core Database Cluster",
+        "risk_level": "LOW",
+        "hops": 7,
+        "exposed_hops": 6,
+        "fully_exposed": false,
+        "steps": [
+          "Corporate VPN Gateway: T1078",
+          "Internal Firewall: T1190",
+          "Primary Domain Controller: T1110.001",
+          "Jump Server: T1078",
+          "Financial ERP System: T1078, T1552.001",
+          "Core Database Cluster: T1213"
+        ]
+      }
+    ],
+    "hops_total": 136,
+    "hops_exposed": 91,
+    "fully_exposed_paths": 0,
+    "techniques_used": {
+      "T1078": 43,
+      "T1110.001": 17,
+      "T1003.006": 13,
+      "T1190": 8,
+      "T1213": 6,
+      "T1552.001": 5,
+      "T1558.003": 4
+    },
+    "scenarios": 24,
+    "infeasible_paths": 0,
+    "objectives": 4,
+    "entry_points": [
+      "External Attacker",
+      "Remote Employee"
+    ],
+    "targets": [
+      "Backup Domain Controller",
+      "Core Database Cluster",
+      "Financial ERP System",
+      "PLC Controller",
+      "Primary Domain Controller",
+      "SCADA HMI"
+    ],
+    "risk_levels": {
+      "CRITICAL": 3,
+      "HIGH": 6,
+      "MEDIUM": 10,
+      "LOW": 5
+    },
+    "remediation": [
+      {
+        "fix": "Patch the known CVEs of Jump Server",
+        "paths_cut": 3
+      },
+      {
+        "fix": "Patch the known CVEs of Employee Workstation",
+        "paths_cut": 2
+      },
+      {
+        "fix": "Patch the known CVEs of Primary Domain Controller",
+        "paths_cut": 2
+      }
+    ],
+    "remediation_verified": {
+      "paths_before": 24,
+      "paths_after": 20,
+      "cut_share": 0.167,
+      "same_paths_left": 20,
+      "new_paths": 0,
+      "objectives_closed": [],
+      "objectives_still_reached": [
+        "Financial Data Exfiltration",
+        "Full Domain Compromise",
+        "Intellectual Property Theft",
+        "OT/SCADA Sabotage"
+      ],
+      "scenarios_before": 24,
+      "scenarios_after": 24
+    }
+  },
+  "PX4_Drone": {
+    "paths": [
+      {
+        "scenario_id": "GDAF-A1B754F6",
+        "actor_id": "TA-ARTEX",
+        "objective": "Compromise high-value assets",
+        "entry_point": "GNSS-Satellites",
+        "target": "Smartphone-GCS",
+        "risk_level": "CRITICAL",
+        "hops": 1,
+        "exposed_hops": 1,
+        "fully_exposed": true,
+        "steps": [
+          "Smartphone-GCS: T1190"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-E6DC21C8",
+        "actor_id": "TA-ARTEX",
+        "objective": "Compromise high-value assets",
+        "entry_point": "Update-Server",
+        "target": "Smartphone-GCS",
+        "risk_level": "HIGH",
+        "hops": 1,
+        "exposed_hops": 1,
+        "fully_exposed": true,
+        "steps": [
+          "Smartphone-GCS: T1199"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-E721BB81",
+        "actor_id": "TA-ARTEX",
+        "objective": "Compromise high-value assets",
+        "entry_point": "Update-Server",
+        "target": "Smartphone-GCS",
+        "risk_level": "MEDIUM",
+        "hops": 2,
+        "exposed_hops": 1,
+        "fully_exposed": false,
+        "steps": [
+          "Smartphone-GCS: T1199"
+        ]
+      }
+    ],
+    "hops_total": 4,
+    "hops_exposed": 3,
+    "fully_exposed_paths": 2,
+    "techniques_used": {
+      "T1199": 2,
+      "T1190": 1
+    },
+    "scenarios": 3,
+    "infeasible_paths": 0,
+    "objectives": 1,
+    "entry_points": [
+      "GNSS-Satellites",
+      "Update-Server"
+    ],
+    "targets": [
+      "Smartphone-GCS"
+    ],
+    "risk_levels": {
+      "CRITICAL": 1,
+      "HIGH": 1,
+      "MEDIUM": 1,
+      "LOW": 0
+    },
+    "remediation": [
+      {
+        "fix": "Authenticate dataflow GNSS-to-Smartphone",
+        "paths_cut": 1
+      },
+      {
+        "fix": "Raise detection on Smartphone-GCS to high",
+        "paths_cut": 1
+      }
+    ],
+    "remediation_verified": {
+      "paths_before": 2,
+      "paths_after": 0,
+      "cut_share": 1.0,
+      "same_paths_left": 0,
+      "new_paths": 0,
+      "objectives_closed": [
+        "Compromise high-value assets"
+      ],
+      "objectives_still_reached": [],
+      "scenarios_before": 3,
+      "scenarios_after": 3
+    }
+  },
+  "Power_Distribution_Utility": {
+    "paths": [
+      {
+        "scenario_id": "GDAF-39E6210A",
+        "actor_id": "TA-ARTEX",
+        "objective": "Cut power to customers",
+        "entry_point": "Remote Attacker",
+        "target": "Substation-RTU",
+        "risk_level": "MEDIUM",
+        "hops": 4,
+        "exposed_hops": 1,
+        "fully_exposed": false,
+        "steps": [
+          "Remote-Access-VPN: T1078"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-746A5BF5",
+        "actor_id": "TA-ARTEX",
+        "objective": "Cut power to customers",
+        "entry_point": "Remote Attacker",
+        "target": "Substation-RTU",
+        "risk_level": "MEDIUM",
+        "hops": 6,
+        "exposed_hops": 2,
+        "fully_exposed": false,
+        "steps": [
+          "Office-Workstations: T1078",
+          "Remote-Access-VPN: T1078"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-7201039C",
+        "actor_id": "TA-ARTEX",
+        "objective": "Cut power to customers",
+        "entry_point": "Remote Attacker",
+        "target": "Breaker-Controller",
+        "risk_level": "LOW",
+        "hops": 5,
+        "exposed_hops": 1,
+        "fully_exposed": false,
+        "steps": [
+          "Remote-Access-VPN: T1078"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-09EB550D",
+        "actor_id": "TA-ARTEX",
+        "objective": "Cut power to customers",
+        "entry_point": "Remote Attacker",
+        "target": "Breaker-Controller",
+        "risk_level": "LOW",
+        "hops": 7,
+        "exposed_hops": 2,
+        "fully_exposed": false,
+        "steps": [
+          "Office-Workstations: T1078",
+          "Remote-Access-VPN: T1078"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-FD60E594",
+        "actor_id": "TA-ARTEX",
+        "objective": "Prevent restoration",
+        "entry_point": "Remote Attacker",
+        "target": "SCADA-DMS-Server",
+        "risk_level": "CRITICAL",
+        "hops": 2,
+        "exposed_hops": 1,
+        "fully_exposed": false,
+        "steps": [
+          "Remote-Access-VPN: T1078"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-D2022963",
+        "actor_id": "TA-ARTEX",
+        "objective": "Prevent restoration",
+        "entry_point": "Remote Attacker",
+        "target": "SCADA-DMS-Server",
+        "risk_level": "HIGH",
+        "hops": 4,
+        "exposed_hops": 2,
+        "fully_exposed": false,
+        "steps": [
+          "Office-Workstations: T1078",
+          "Remote-Access-VPN: T1190"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-5AF27CED",
+        "actor_id": "TA-ARTEX",
+        "objective": "Prevent restoration",
+        "entry_point": "Remote Attacker",
+        "target": "Control-Centre-UPS",
+        "risk_level": "MEDIUM",
+        "hops": 3,
+        "exposed_hops": 2,
+        "fully_exposed": false,
+        "steps": [
+          "Remote-Access-VPN: T1078",
+          "Control-Centre-UPS: T1190"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-96E97CB0",
+        "actor_id": "TA-ARTEX",
+        "objective": "Prevent restoration",
+        "entry_point": "Remote Attacker",
+        "target": "Control-Centre-UPS",
+        "risk_level": "MEDIUM",
+        "hops": 5,
+        "exposed_hops": 3,
+        "fully_exposed": false,
+        "steps": [
+          "Remote-Access-VPN: T1078",
+          "SCADA-DMS-Server: T1021.001",
+          "Control-Centre-UPS: T1190"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-C110FBF1",
+        "actor_id": "TA-ARTEX",
+        "objective": "Prevent restoration",
+        "entry_point": "Remote Attacker",
+        "target": "Serial-to-Ethernet-Converter",
+        "risk_level": "HIGH",
+        "hops": 3,
+        "exposed_hops": 1,
+        "fully_exposed": false,
+        "steps": [
+          "Remote-Access-VPN: T1078"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-1E59B1F2",
+        "actor_id": "TA-ARTEX",
+        "objective": "Prevent restoration",
+        "entry_point": "Remote Attacker",
+        "target": "Serial-to-Ethernet-Converter",
+        "risk_level": "HIGH",
+        "hops": 5,
+        "exposed_hops": 2,
+        "fully_exposed": false,
+        "steps": [
+          "Remote-Access-VPN: T1078",
+          "SCADA-DMS-Server: T1021.001"
+        ]
+      }
+    ],
+    "hops_total": 44,
+    "hops_exposed": 17,
+    "fully_exposed_paths": 0,
+    "techniques_used": {
+      "T1078": 12,
+      "T1190": 3,
+      "T1021.001": 2
+    },
+    "scenarios": 10,
+    "infeasible_paths": 0,
+    "objectives": 2,
+    "entry_points": [
+      "Remote Attacker"
+    ],
+    "targets": [
+      "Breaker-Controller",
+      "Control-Centre-UPS",
+      "SCADA-DMS-Server",
+      "Serial-to-Ethernet-Converter",
+      "Substation-RTU"
+    ],
+    "risk_levels": {
+      "CRITICAL": 1,
+      "HIGH": 3,
+      "MEDIUM": 4,
+      "LOW": 2
+    },
+    "remediation": [
+      {
+        "fix": "Authenticate dataflow Converter-to-RTU",
+        "paths_cut": 2
+      },
+      {
+        "fix": "Authenticate dataflow VPN-to-DMS",
+        "paths_cut": 1
+      },
+      {
+        "fix": "Raise detection on SCADA-DMS-Server to high",
+        "paths_cut": 0
+      }
+    ],
+    "remediation_verified": {
+      "paths_before": 8,
+      "paths_after": 4,
+      "cut_share": 0.5,
+      "same_paths_left": 4,
+      "new_paths": 0,
+      "objectives_closed": [
+        "Cut power to customers"
+      ],
+      "objectives_still_reached": [
+        "Prevent restoration"
+      ],
+      "scenarios_before": 10,
+      "scenarios_after": 10
+    }
+  },
+  "Power_Transmission_Substation": {
+    "paths": [
+      {
+        "scenario_id": "GDAF-FD08C835",
+        "actor_id": "TA-ARTEX",
+        "objective": "De-energise substations",
+        "entry_point": "Remote Attacker",
+        "target": "Substation-RTU",
+        "risk_level": "MEDIUM",
+        "hops": 5,
+        "exposed_hops": 3,
+        "fully_exposed": false,
+        "steps": [
+          "Remote-Access-VPN: T1078",
+          "SQL-Historian-Server: T1078, T1552.001",
+          "ICS-Workstation: T1021.002"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-45AA3DDB",
+        "actor_id": "TA-ARTEX",
+        "objective": "De-energise substations",
+        "entry_point": "Remote Attacker",
+        "target": "Substation-RTU",
+        "risk_level": "MEDIUM",
+        "hops": 4,
+        "exposed_hops": 3,
+        "fully_exposed": false,
+        "steps": [
+          "Remote-Access-VPN: T1078",
+          "SQL-Historian-Server: T1078, T1552.001",
+          "ICS-Workstation: T1021.002"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-39489FAF",
+        "actor_id": "TA-ARTEX",
+        "objective": "De-energise substations",
+        "entry_point": "Remote Attacker",
+        "target": "Serial-Breaker-Gateway",
+        "risk_level": "MEDIUM",
+        "hops": 6,
+        "exposed_hops": 3,
+        "fully_exposed": false,
+        "steps": [
+          "Remote-Access-VPN: T1078",
+          "SQL-Historian-Server: T1078, T1552.001",
+          "ICS-Workstation: T1021.002"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-3EA661E4",
+        "actor_id": "TA-ARTEX",
+        "objective": "De-energise substations",
+        "entry_point": "Remote Attacker",
+        "target": "Serial-Breaker-Gateway",
+        "risk_level": "LOW",
+        "hops": 5,
+        "exposed_hops": 3,
+        "fully_exposed": false,
+        "steps": [
+          "Remote-Access-VPN: T1078",
+          "SQL-Historian-Server: T1078, T1552.001",
+          "ICS-Workstation: T1021.002"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-9912120C",
+        "actor_id": "TA-ARTEX",
+        "objective": "Disable protection",
+        "entry_point": "Remote Attacker",
+        "target": "Protection-Relay",
+        "risk_level": "MEDIUM",
+        "hops": 5,
+        "exposed_hops": 3,
+        "fully_exposed": false,
+        "steps": [
+          "Remote-Access-VPN: T1078",
+          "SQL-Historian-Server: T1078, T1552.001",
+          "ICS-Workstation: T1021.002"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-4F158E32",
+        "actor_id": "TA-ARTEX",
+        "objective": "Disable protection",
+        "entry_point": "Remote Attacker",
+        "target": "Protection-Relay",
+        "risk_level": "LOW",
+        "hops": 4,
+        "exposed_hops": 3,
+        "fully_exposed": false,
+        "steps": [
+          "Remote-Access-VPN: T1078",
+          "SQL-Historian-Server: T1078, T1552.001",
+          "ICS-Workstation: T1021.002"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-DC08FFFC",
+        "actor_id": "TA-ARTEX",
+        "objective": "Wipe the ICS hosts",
+        "entry_point": "Remote Attacker",
+        "target": "SQL-Historian-Server",
+        "risk_level": "CRITICAL",
+        "hops": 3,
+        "exposed_hops": 2,
+        "fully_exposed": false,
+        "steps": [
+          "Remote-Access-VPN: T1078",
+          "SQL-Historian-Server: T1078"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-BCBCFEE2",
+        "actor_id": "TA-ARTEX",
+        "objective": "Wipe the ICS hosts",
+        "entry_point": "Remote Attacker",
+        "target": "SQL-Historian-Server",
+        "risk_level": "HIGH",
+        "hops": 2,
+        "exposed_hops": 2,
+        "fully_exposed": true,
+        "steps": [
+          "Remote-Access-VPN: T1078",
+          "SQL-Historian-Server: T1078"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-F4686778",
+        "actor_id": "TA-ARTEX",
+        "objective": "Wipe the ICS hosts",
+        "entry_point": "Remote Attacker",
+        "target": "ICS-Workstation",
+        "risk_level": "HIGH",
+        "hops": 3,
+        "exposed_hops": 3,
+        "fully_exposed": true,
+        "steps": [
+          "Remote-Access-VPN: T1078",
+          "SQL-Historian-Server: T1078, T1552.001",
+          "ICS-Workstation: T1021.002"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-53259677",
+        "actor_id": "TA-ARTEX",
+        "objective": "Wipe the ICS hosts",
+        "entry_point": "Remote Attacker",
+        "target": "ICS-Workstation",
+        "risk_level": "HIGH",
+        "hops": 4,
+        "exposed_hops": 3,
+        "fully_exposed": false,
+        "steps": [
+          "Remote-Access-VPN: T1078",
+          "SQL-Historian-Server: T1078, T1552.001",
+          "ICS-Workstation: T1021.002"
+        ]
+      }
+    ],
+    "hops_total": 41,
+    "hops_exposed": 28,
+    "fully_exposed_paths": 2,
+    "techniques_used": {
+      "T1078": 20,
+      "T1021.002": 8,
+      "T1552.001": 8
+    },
+    "scenarios": 10,
+    "infeasible_paths": 0,
+    "objectives": 3,
+    "entry_points": [
+      "Remote Attacker"
+    ],
+    "targets": [
+      "ICS-Workstation",
+      "Protection-Relay",
+      "SQL-Historian-Server",
+      "Serial-Breaker-Gateway",
+      "Substation-RTU"
+    ],
+    "risk_levels": {
+      "CRITICAL": 1,
+      "HIGH": 3,
+      "MEDIUM": 4,
+      "LOW": 2
+    },
+    "remediation": [
+      {
+        "fix": "Authenticate dataflow VPN-to-Historian",
+        "paths_cut": 0
+      },
+      {
+        "fix": "Authenticate dataflow Historian-to-ICS-Workstation",
+        "paths_cut": 0
+      },
+      {
+        "fix": "Raise detection on SQL-Historian-Server to high",
+        "paths_cut": 0
+      }
+    ],
+    "remediation_verified": {
+      "paths_before": 10,
+      "paths_after": 4,
+      "cut_share": 0.6,
+      "same_paths_left": 4,
+      "new_paths": 0,
+      "objectives_closed": [
+        "Disable protection"
+      ],
+      "objectives_still_reached": [
+        "De-energise substations",
+        "Wipe the ICS hosts"
+      ],
+      "scenarios_before": 10,
+      "scenarios_after": 10
+    }
+  },
+  "ROSAT_Ground_Intrusion": {
+    "paths": [
+      {
+        "scenario_id": "GDAF-B3DCEFAC",
+        "actor_id": "TA-ARTEX",
+        "objective": "Point the telescope at the sun",
+        "entry_point": "Remote Attacker",
+        "target": "Attitude-Control-Computer",
+        "risk_level": "LOW",
+        "hops": 7,
+        "exposed_hops": 2,
+        "fully_exposed": false,
+        "steps": [
+          "Campus-Login-Host: T1190",
+          "Science-Data-Center: T1078"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-ACD09914",
+        "actor_id": "TA-ARTEX",
+        "objective": "Point the telescope at the sun",
+        "entry_point": "Guest Observer",
+        "target": "Attitude-Control-Computer",
+        "risk_level": "LOW",
+        "hops": 5,
+        "exposed_hops": 1,
+        "fully_exposed": false,
+        "steps": [
+          "Science-Data-Center: T1190"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-8C9E5C54",
+        "actor_id": "TA-ARTEX",
+        "objective": "Point the telescope at the sun",
+        "entry_point": "Guest Observer",
+        "target": "X-ray-Telescope-Payload",
+        "risk_level": "LOW",
+        "hops": 6,
+        "exposed_hops": 1,
+        "fully_exposed": false,
+        "steps": [
+          "Science-Data-Center: T1190"
+        ]
+      }
+    ],
+    "hops_total": 18,
+    "hops_exposed": 4,
+    "fully_exposed_paths": 0,
+    "techniques_used": {
+      "T1190": 3,
+      "T1078": 1
+    },
+    "scenarios": 3,
+    "infeasible_paths": 0,
+    "objectives": 1,
+    "entry_points": [
+      "Guest Observer",
+      "Remote Attacker"
+    ],
+    "targets": [
+      "Attitude-Control-Computer",
+      "X-ray-Telescope-Payload"
+    ],
+    "risk_levels": {
+      "CRITICAL": 0,
+      "HIGH": 0,
+      "MEDIUM": 0,
+      "LOW": 3
+    },
+    "remediation": [
+      {
+        "fix": "Authenticate dataflow Onboard-Commands",
+        "paths_cut": 0
+      },
+      {
+        "fix": "Authenticate dataflow Uplink",
+        "paths_cut": 0
+      },
+      {
+        "fix": "Encrypt dataflow Uplink",
+        "paths_cut": 0
+      }
+    ],
+    "remediation_verified": {
+      "paths_before": 3,
+      "paths_after": 3,
+      "cut_share": 0.0,
+      "same_paths_left": 3,
+      "new_paths": 0,
+      "objectives_closed": [],
+      "objectives_still_reached": [
+        "Point the telescope at the sun"
+      ],
+      "scenarios_before": 3,
+      "scenarios_after": 3
+    }
+  },
+  "Radar_Network": {
+    "paths": [],
+    "hops_total": 0,
+    "hops_exposed": 0,
+    "fully_exposed_paths": 0,
+    "techniques_used": {},
+    "scenarios": 0,
+    "infeasible_paths": 0,
+    "objectives": 1,
+    "entry_points": [],
+    "targets": [],
+    "risk_levels": {
+      "CRITICAL": 0,
+      "HIGH": 0,
+      "MEDIUM": 0,
+      "LOW": 0
+    },
+    "remediation": [],
+    "remediation_verified": {}
+  },
+  "Satellite_Broadband_Network": {
+    "paths": [
+      {
+        "scenario_id": "GDAF-453FDDD3",
+        "actor_id": "TA-ARTEX",
+        "objective": "Mass outage of user terminals",
+        "entry_point": "Remote Attacker",
+        "target": "SurfBeam2-Modem",
+        "risk_level": "MEDIUM",
+        "hops": 3,
+        "exposed_hops": 3,
+        "fully_exposed": true,
+        "steps": [
+          "Remote-Access-VPN: T1078",
+          "Network-Management-Server: T1021.001",
+          "SurfBeam2-Modem: T1190"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-F3068C30",
+        "actor_id": "TA-ARTEX",
+        "objective": "Mass outage of user terminals",
+        "entry_point": "Remote Attacker",
+        "target": "SurfBeam2-Modem",
+        "risk_level": "MEDIUM",
+        "hops": 5,
+        "exposed_hops": 3,
+        "fully_exposed": false,
+        "steps": [
+          "Remote-Access-VPN: T1078",
+          "Network-Management-Server: T1021.001",
+          "SurfBeam2-Modem: T1190"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-5666227F",
+        "actor_id": "TA-ARTEX",
+        "objective": "Mass outage of user terminals",
+        "entry_point": "Remote Attacker",
+        "target": "SurfBeam2-Modem",
+        "risk_level": "LOW",
+        "hops": 6,
+        "exposed_hops": 4,
+        "fully_exposed": false,
+        "steps": [
+          "Remote-Access-VPN: T1078",
+          "Network-Management-Server: T1021.001",
+          "Command-Module: T1190",
+          "SurfBeam2-Modem: T1190"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-99077514",
+        "actor_id": "TA-ARTEX",
+        "objective": "Take control of the ground segment",
+        "entry_point": "Remote Attacker",
+        "target": "Command-Module",
+        "risk_level": "MEDIUM",
+        "hops": 3,
+        "exposed_hops": 3,
+        "fully_exposed": true,
+        "steps": [
+          "Remote-Access-VPN: T1078",
+          "Network-Management-Server: T1021.001",
+          "Command-Module: T1190"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-A7B69C49",
+        "actor_id": "TA-ARTEX",
+        "objective": "Take control of the ground segment",
+        "entry_point": "Remote Attacker",
+        "target": "Ground-Gateway",
+        "risk_level": "MEDIUM",
+        "hops": 3,
+        "exposed_hops": 2,
+        "fully_exposed": false,
+        "steps": [
+          "Remote-Access-VPN: T1078",
+          "Network-Management-Server: T1021.001"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-6CC18141",
+        "actor_id": "TA-ARTEX",
+        "objective": "Take control of the ground segment",
+        "entry_point": "Remote Attacker",
+        "target": "Ground-Gateway",
+        "risk_level": "MEDIUM",
+        "hops": 4,
+        "exposed_hops": 3,
+        "fully_exposed": false,
+        "steps": [
+          "Remote-Access-VPN: T1078",
+          "Network-Management-Server: T1021.001",
+          "Command-Module: T1003.006"
+        ]
+      }
+    ],
+    "hops_total": 24,
+    "hops_exposed": 18,
+    "fully_exposed_paths": 2,
+    "techniques_used": {
+      "T1021.001": 6,
+      "T1078": 6,
+      "T1190": 5,
+      "T1003.006": 1
+    },
+    "scenarios": 6,
+    "infeasible_paths": 0,
+    "objectives": 2,
+    "entry_points": [
+      "Remote Attacker"
+    ],
+    "targets": [
+      "Command-Module",
+      "Ground-Gateway",
+      "SurfBeam2-Modem"
+    ],
+    "risk_levels": {
+      "CRITICAL": 0,
+      "HIGH": 0,
+      "MEDIUM": 5,
+      "LOW": 1
+    },
+    "remediation": [
+      {
+        "fix": "Raise detection on Remote-Access-VPN to high",
+        "paths_cut": 0
+      },
+      {
+        "fix": "Raise detection on Network-Management-Server to high",
+        "paths_cut": 0
+      },
+      {
+        "fix": "Encrypt dataflow NMS-to-Command",
+        "paths_cut": 0
+      }
+    ],
+    "remediation_verified": {
+      "paths_before": 6,
+      "paths_after": 6,
+      "cut_share": 0.0,
+      "same_paths_left": 6,
+      "new_paths": 0,
+      "objectives_closed": [],
+      "objectives_still_reached": [
+        "Mass outage of user terminals",
+        "Take control of the ground segment"
+      ],
+      "scenarios_before": 6,
+      "scenarios_after": 6
+    }
+  },
+  "Satellite_Ground_Segment": {
+    "paths": [
+      {
+        "scenario_id": "GDAF-02701661",
+        "actor_id": "TA-ARTEX",
+        "objective": "Payload Disruption",
+        "entry_point": "RF Attacker",
+        "target": "Mission-Payload",
+        "risk_level": "LOW",
+        "hops": 3,
+        "exposed_hops": 0,
+        "fully_exposed": false,
+        "steps": []
+      },
+      {
+        "scenario_id": "GDAF-D7EC53C1",
+        "actor_id": "TA-ARTEX",
+        "objective": "Payload Disruption",
+        "entry_point": "RF Attacker",
+        "target": "Mission-Payload",
+        "risk_level": "LOW",
+        "hops": 5,
+        "exposed_hops": 0,
+        "fully_exposed": false,
+        "steps": []
+      },
+      {
+        "scenario_id": "GDAF-A11AD3E2",
+        "actor_id": "TA-ARTEX",
+        "objective": "Payload Disruption",
+        "entry_point": "Cyber Attacker",
+        "target": "Mission-Payload",
+        "risk_level": "LOW",
+        "hops": 4,
+        "exposed_hops": 0,
+        "fully_exposed": false,
+        "steps": []
+      },
+      {
+        "scenario_id": "GDAF-2158DBD0",
+        "actor_id": "TA-ARTEX",
+        "objective": "ADCS Spoofing / Orbit Manipulation",
+        "entry_point": "RF Attacker",
+        "target": "OBC",
+        "risk_level": "HIGH",
+        "hops": 2,
+        "exposed_hops": 0,
+        "fully_exposed": false,
+        "steps": []
+      },
+      {
+        "scenario_id": "GDAF-4B0C9806",
+        "actor_id": "TA-ARTEX",
+        "objective": "ADCS Spoofing / Orbit Manipulation",
+        "entry_point": "Cyber Attacker",
+        "target": "OBC",
+        "risk_level": "MEDIUM",
+        "hops": 3,
+        "exposed_hops": 0,
+        "fully_exposed": false,
+        "steps": []
+      },
+      {
+        "scenario_id": "GDAF-729EA0E1",
+        "actor_id": "TA-ARTEX",
+        "objective": "ADCS Spoofing / Orbit Manipulation",
+        "entry_point": "RF Attacker",
+        "target": "OBC",
+        "risk_level": "MEDIUM",
+        "hops": 4,
+        "exposed_hops": 0,
+        "fully_exposed": false,
+        "steps": []
+      },
+      {
+        "scenario_id": "GDAF-CF7A56F6",
+        "actor_id": "TA-ARTEX",
+        "objective": "ADCS Spoofing / Orbit Manipulation",
+        "entry_point": "RF Attacker",
+        "target": "GPS-Receiver",
+        "risk_level": "HIGH",
+        "hops": 1,
+        "exposed_hops": 0,
+        "fully_exposed": false,
+        "steps": []
+      },
+      {
+        "scenario_id": "GDAF-C124708E",
+        "actor_id": "TA-ARTEX",
+        "objective": "ADCS Spoofing / Orbit Manipulation",
+        "entry_point": "RF Attacker",
+        "target": "ADCS",
+        "risk_level": "MEDIUM",
+        "hops": 3,
+        "exposed_hops": 0,
+        "fully_exposed": false,
+        "steps": []
+      },
+      {
+        "scenario_id": "GDAF-121D522A",
+        "actor_id": "TA-ARTEX",
+        "objective": "ADCS Spoofing / Orbit Manipulation",
+        "entry_point": "RF Attacker",
+        "target": "ADCS",
+        "risk_level": "LOW",
+        "hops": 2,
+        "exposed_hops": 0,
+        "fully_exposed": false,
+        "steps": []
+      },
+      {
+        "scenario_id": "GDAF-4B462FF4",
+        "actor_id": "TA-ARTEX",
+        "objective": "ADCS Spoofing / Orbit Manipulation",
+        "entry_point": "Cyber Attacker",
+        "target": "ADCS",
+        "risk_level": "LOW",
+        "hops": 4,
+        "exposed_hops": 0,
+        "fully_exposed": false,
+        "steps": []
+      },
+      {
+        "scenario_id": "GDAF-5165008A",
+        "actor_id": "TA-ARTEX",
+        "objective": "TT&C Denial of Service",
+        "entry_point": "RF Attacker",
+        "target": "TTC-Frontend",
+        "risk_level": "CRITICAL",
+        "hops": 1,
+        "exposed_hops": 0,
+        "fully_exposed": false,
+        "steps": []
+      },
+      {
+        "scenario_id": "GDAF-4AF3BF1B",
+        "actor_id": "TA-ARTEX",
+        "objective": "TT&C Denial of Service",
+        "entry_point": "Cyber Attacker",
+        "target": "TTC-Frontend",
+        "risk_level": "HIGH",
+        "hops": 2,
+        "exposed_hops": 0,
+        "fully_exposed": false,
+        "steps": []
+      },
+      {
+        "scenario_id": "GDAF-A9488FA0",
+        "actor_id": "TA-ARTEX",
+        "objective": "TT&C Denial of Service",
+        "entry_point": "RF Attacker",
+        "target": "TTC-Frontend",
+        "risk_level": "HIGH",
+        "hops": 3,
+        "exposed_hops": 0,
+        "fully_exposed": false,
+        "steps": []
+      },
+      {
+        "scenario_id": "GDAF-2CBE6715",
+        "actor_id": "TA-ARTEX",
+        "objective": "TT&C Denial of Service",
+        "entry_point": "RF Attacker",
+        "target": "TLM-Receiver",
+        "risk_level": "CRITICAL",
+        "hops": 1,
+        "exposed_hops": 0,
+        "fully_exposed": false,
+        "steps": []
+      },
+      {
+        "scenario_id": "GDAF-9170DABD",
+        "actor_id": "TA-ARTEX",
+        "objective": "TT&C Denial of Service",
+        "entry_point": "RF Attacker",
+        "target": "TLM-Receiver",
+        "risk_level": "MEDIUM",
+        "hops": 3,
+        "exposed_hops": 0,
+        "fully_exposed": false,
+        "steps": []
+      },
+      {
+        "scenario_id": "GDAF-92FC27D6",
+        "actor_id": "TA-ARTEX",
+        "objective": "TT&C Denial of Service",
+        "entry_point": "Cyber Attacker",
+        "target": "TLM-Receiver",
+        "risk_level": "MEDIUM",
+        "hops": 4,
+        "exposed_hops": 0,
+        "fully_exposed": false,
+        "steps": []
+      },
+      {
+        "scenario_id": "GDAF-8C80F56E",
+        "actor_id": "TA-ARTEX",
+        "objective": "Telemetry Exfiltration",
+        "entry_point": "RF Attacker",
+        "target": "TTC-Frontend",
+        "risk_level": "CRITICAL",
+        "hops": 1,
+        "exposed_hops": 0,
+        "fully_exposed": false,
+        "steps": []
+      },
+      {
+        "scenario_id": "GDAF-A60A9D96",
+        "actor_id": "TA-ARTEX",
+        "objective": "Telemetry Exfiltration",
+        "entry_point": "Cyber Attacker",
+        "target": "TTC-Frontend",
+        "risk_level": "HIGH",
+        "hops": 2,
+        "exposed_hops": 0,
+        "fully_exposed": false,
+        "steps": []
+      },
+      {
+        "scenario_id": "GDAF-C064C2DF",
+        "actor_id": "TA-ARTEX",
+        "objective": "Telemetry Exfiltration",
+        "entry_point": "RF Attacker",
+        "target": "TTC-Frontend",
+        "risk_level": "HIGH",
+        "hops": 3,
+        "exposed_hops": 0,
+        "fully_exposed": false,
+        "steps": []
+      },
+      {
+        "scenario_id": "GDAF-D85791B2",
+        "actor_id": "TA-ARTEX",
+        "objective": "Telemetry Exfiltration",
+        "entry_point": "RF Attacker",
+        "target": "TLM-Receiver",
+        "risk_level": "CRITICAL",
+        "hops": 1,
+        "exposed_hops": 0,
+        "fully_exposed": false,
+        "steps": []
+      },
+      {
+        "scenario_id": "GDAF-3CB2DFDE",
+        "actor_id": "TA-ARTEX",
+        "objective": "Telemetry Exfiltration",
+        "entry_point": "RF Attacker",
+        "target": "TLM-Receiver",
+        "risk_level": "MEDIUM",
+        "hops": 3,
+        "exposed_hops": 0,
+        "fully_exposed": false,
+        "steps": []
+      },
+      {
+        "scenario_id": "GDAF-98C83372",
+        "actor_id": "TA-ARTEX",
+        "objective": "Telemetry Exfiltration",
+        "entry_point": "Cyber Attacker",
+        "target": "TLM-Receiver",
+        "risk_level": "MEDIUM",
+        "hops": 4,
+        "exposed_hops": 0,
+        "fully_exposed": false,
+        "steps": []
+      },
+      {
+        "scenario_id": "GDAF-F334DFD8",
+        "actor_id": "TA-ARTEX",
+        "objective": "Telemetry Exfiltration",
+        "entry_point": "RF Attacker",
+        "target": "OBC",
+        "risk_level": "HIGH",
+        "hops": 2,
+        "exposed_hops": 0,
+        "fully_exposed": false,
+        "steps": []
+      },
+      {
+        "scenario_id": "GDAF-C9683ED6",
+        "actor_id": "TA-ARTEX",
+        "objective": "Telemetry Exfiltration",
+        "entry_point": "Cyber Attacker",
+        "target": "OBC",
+        "risk_level": "MEDIUM",
+        "hops": 3,
+        "exposed_hops": 0,
+        "fully_exposed": false,
+        "steps": []
+      },
+      {
+        "scenario_id": "GDAF-A309B145",
+        "actor_id": "TA-ARTEX",
+        "objective": "Telemetry Exfiltration",
+        "entry_point": "RF Attacker",
+        "target": "OBC",
+        "risk_level": "MEDIUM",
+        "hops": 4,
+        "exposed_hops": 0,
+        "fully_exposed": false,
+        "steps": []
+      },
+      {
+        "scenario_id": "GDAF-A4C137C6",
+        "actor_id": "TA-ARTEX",
+        "objective": "Telemetry Exfiltration",
+        "entry_point": "RF Attacker",
+        "target": "GPS-Receiver",
+        "risk_level": "HIGH",
+        "hops": 1,
+        "exposed_hops": 0,
+        "fully_exposed": false,
+        "steps": []
+      },
+      {
+        "scenario_id": "GDAF-D60F499E",
+        "actor_id": "TA-ARTEX",
+        "objective": "Telemetry Exfiltration",
+        "entry_point": "RF Attacker",
+        "target": "ADCS",
+        "risk_level": "MEDIUM",
+        "hops": 3,
+        "exposed_hops": 0,
+        "fully_exposed": false,
+        "steps": []
+      },
+      {
+        "scenario_id": "GDAF-ABA424EE",
+        "actor_id": "TA-ARTEX",
+        "objective": "Telemetry Exfiltration",
+        "entry_point": "RF Attacker",
+        "target": "ADCS",
+        "risk_level": "LOW",
+        "hops": 2,
+        "exposed_hops": 0,
+        "fully_exposed": false,
+        "steps": []
+      },
+      {
+        "scenario_id": "GDAF-0E7D960F",
+        "actor_id": "TA-ARTEX",
+        "objective": "Telemetry Exfiltration",
+        "entry_point": "Cyber Attacker",
+        "target": "ADCS",
+        "risk_level": "LOW",
+        "hops": 4,
+        "exposed_hops": 0,
+        "fully_exposed": false,
+        "steps": []
+      },
+      {
+        "scenario_id": "GDAF-8482F283",
+        "actor_id": "TA-ARTEX",
+        "objective": "OBC Firmware Persistence",
+        "entry_point": "RF Attacker",
+        "target": "OBC",
+        "risk_level": "HIGH",
+        "hops": 2,
+        "exposed_hops": 0,
+        "fully_exposed": false,
+        "steps": []
+      },
+      {
+        "scenario_id": "GDAF-B298843E",
+        "actor_id": "TA-ARTEX",
+        "objective": "OBC Firmware Persistence",
+        "entry_point": "Cyber Attacker",
+        "target": "OBC",
+        "risk_level": "MEDIUM",
+        "hops": 3,
+        "exposed_hops": 0,
+        "fully_exposed": false,
+        "steps": []
+      },
+      {
+        "scenario_id": "GDAF-F0882DA0",
+        "actor_id": "TA-ARTEX",
+        "objective": "OBC Firmware Persistence",
+        "entry_point": "RF Attacker",
+        "target": "OBC",
+        "risk_level": "MEDIUM",
+        "hops": 4,
+        "exposed_hops": 0,
+        "fully_exposed": false,
+        "steps": []
+      },
+      {
+        "scenario_id": "GDAF-3CDAED19",
+        "actor_id": "TA-ARTEX",
+        "objective": "OBC Firmware Persistence",
+        "entry_point": "RF Attacker",
+        "target": "GPS-Receiver",
+        "risk_level": "HIGH",
+        "hops": 1,
+        "exposed_hops": 0,
+        "fully_exposed": false,
+        "steps": []
+      },
+      {
+        "scenario_id": "GDAF-9C415B7A",
+        "actor_id": "TA-ARTEX",
+        "objective": "OBC Firmware Persistence",
+        "entry_point": "RF Attacker",
+        "target": "ADCS",
+        "risk_level": "MEDIUM",
+        "hops": 3,
+        "exposed_hops": 0,
+        "fully_exposed": false,
+        "steps": []
+      },
+      {
+        "scenario_id": "GDAF-82E04E15",
+        "actor_id": "TA-ARTEX",
+        "objective": "OBC Firmware Persistence",
+        "entry_point": "RF Attacker",
+        "target": "ADCS",
+        "risk_level": "LOW",
+        "hops": 2,
+        "exposed_hops": 0,
+        "fully_exposed": false,
+        "steps": []
+      },
+      {
+        "scenario_id": "GDAF-4C2127C4",
+        "actor_id": "TA-ARTEX",
+        "objective": "OBC Firmware Persistence",
+        "entry_point": "Cyber Attacker",
+        "target": "ADCS",
+        "risk_level": "LOW",
+        "hops": 4,
+        "exposed_hops": 0,
+        "fully_exposed": false,
+        "steps": []
+      },
+      {
+        "scenario_id": "GDAF-E140477D",
+        "actor_id": "TA-ARTEX",
+        "objective": "Ground Station Network Pivot",
+        "entry_point": "Cyber Attacker",
+        "target": "Mission-Control-Server",
+        "risk_level": "HIGH",
+        "hops": 2,
+        "exposed_hops": 1,
+        "fully_exposed": false,
+        "steps": [
+          "Mission-Control-Server: T1190"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-D807B27B",
+        "actor_id": "TA-ARTEX",
+        "objective": "Ground Station Network Pivot",
+        "entry_point": "RF Attacker",
+        "target": "Mission-Control-Server",
+        "risk_level": "HIGH",
+        "hops": 3,
+        "exposed_hops": 1,
+        "fully_exposed": false,
+        "steps": [
+          "Mission-Control-Server: T1190"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-118C8530",
+        "actor_id": "TA-ARTEX",
+        "objective": "Ground Station Network Pivot",
+        "entry_point": "RF Attacker",
+        "target": "Mission-Control-Server",
+        "risk_level": "MEDIUM",
+        "hops": 5,
+        "exposed_hops": 1,
+        "fully_exposed": false,
+        "steps": [
+          "Mission-Control-Server: T1190"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-D6871A92",
+        "actor_id": "TA-ARTEX",
+        "objective": "Passive Downlink Telemetry Interception",
+        "entry_point": "RF Attacker",
+        "target": "TTC-Frontend",
+        "risk_level": "CRITICAL",
+        "hops": 1,
+        "exposed_hops": 0,
+        "fully_exposed": false,
+        "steps": []
+      },
+      {
+        "scenario_id": "GDAF-1778D871",
+        "actor_id": "TA-ARTEX",
+        "objective": "Passive Downlink Telemetry Interception",
+        "entry_point": "Cyber Attacker",
+        "target": "TTC-Frontend",
+        "risk_level": "HIGH",
+        "hops": 2,
+        "exposed_hops": 0,
+        "fully_exposed": false,
+        "steps": []
+      },
+      {
+        "scenario_id": "GDAF-7BE16B82",
+        "actor_id": "TA-ARTEX",
+        "objective": "Passive Downlink Telemetry Interception",
+        "entry_point": "RF Attacker",
+        "target": "TTC-Frontend",
+        "risk_level": "HIGH",
+        "hops": 3,
+        "exposed_hops": 0,
+        "fully_exposed": false,
+        "steps": []
+      },
+      {
+        "scenario_id": "GDAF-DFFF2928",
+        "actor_id": "TA-ARTEX",
+        "objective": "Passive Downlink Telemetry Interception",
+        "entry_point": "RF Attacker",
+        "target": "TLM-Receiver",
+        "risk_level": "CRITICAL",
+        "hops": 1,
+        "exposed_hops": 0,
+        "fully_exposed": false,
+        "steps": []
+      },
+      {
+        "scenario_id": "GDAF-5596E47A",
+        "actor_id": "TA-ARTEX",
+        "objective": "Passive Downlink Telemetry Interception",
+        "entry_point": "RF Attacker",
+        "target": "TLM-Receiver",
+        "risk_level": "MEDIUM",
+        "hops": 3,
+        "exposed_hops": 0,
+        "fully_exposed": false,
+        "steps": []
+      },
+      {
+        "scenario_id": "GDAF-35B20657",
+        "actor_id": "TA-ARTEX",
+        "objective": "Passive Downlink Telemetry Interception",
+        "entry_point": "Cyber Attacker",
+        "target": "TLM-Receiver",
+        "risk_level": "MEDIUM",
+        "hops": 4,
+        "exposed_hops": 0,
+        "fully_exposed": false,
+        "steps": []
+      },
+      {
+        "scenario_id": "GDAF-9A9F2FF3",
+        "actor_id": "TA-ARTEX",
+        "objective": "GNSS Spoofing \u2014 False Orbit Injection",
+        "entry_point": "RF Attacker",
+        "target": "OBC",
+        "risk_level": "HIGH",
+        "hops": 2,
+        "exposed_hops": 0,
+        "fully_exposed": false,
+        "steps": []
+      },
+      {
+        "scenario_id": "GDAF-A751D4ED",
+        "actor_id": "TA-ARTEX",
+        "objective": "GNSS Spoofing \u2014 False Orbit Injection",
+        "entry_point": "Cyber Attacker",
+        "target": "OBC",
+        "risk_level": "MEDIUM",
+        "hops": 3,
+        "exposed_hops": 0,
+        "fully_exposed": false,
+        "steps": []
+      },
+      {
+        "scenario_id": "GDAF-BEA8C7D5",
+        "actor_id": "TA-ARTEX",
+        "objective": "GNSS Spoofing \u2014 False Orbit Injection",
+        "entry_point": "RF Attacker",
+        "target": "OBC",
+        "risk_level": "MEDIUM",
+        "hops": 4,
+        "exposed_hops": 0,
+        "fully_exposed": false,
+        "steps": []
+      },
+      {
+        "scenario_id": "GDAF-0B419286",
+        "actor_id": "TA-ARTEX",
+        "objective": "GNSS Spoofing \u2014 False Orbit Injection",
+        "entry_point": "RF Attacker",
+        "target": "GPS-Receiver",
+        "risk_level": "HIGH",
+        "hops": 1,
+        "exposed_hops": 0,
+        "fully_exposed": false,
+        "steps": []
+      },
+      {
+        "scenario_id": "GDAF-EEA54F46",
+        "actor_id": "TA-ARTEX",
+        "objective": "GNSS Spoofing \u2014 False Orbit Injection",
+        "entry_point": "RF Attacker",
+        "target": "ADCS",
+        "risk_level": "MEDIUM",
+        "hops": 3,
+        "exposed_hops": 0,
+        "fully_exposed": false,
+        "steps": []
+      },
+      {
+        "scenario_id": "GDAF-1FE077C1",
+        "actor_id": "TA-ARTEX",
+        "objective": "GNSS Spoofing \u2014 False Orbit Injection",
+        "entry_point": "RF Attacker",
+        "target": "ADCS",
+        "risk_level": "LOW",
+        "hops": 2,
+        "exposed_hops": 0,
+        "fully_exposed": false,
+        "steps": []
+      },
+      {
+        "scenario_id": "GDAF-2013A235",
+        "actor_id": "TA-ARTEX",
+        "objective": "GNSS Spoofing \u2014 False Orbit Injection",
+        "entry_point": "Cyber Attacker",
+        "target": "ADCS",
+        "risk_level": "LOW",
+        "hops": 4,
+        "exposed_hops": 0,
+        "fully_exposed": false,
+        "steps": []
+      },
+      {
+        "scenario_id": "GDAF-0441637E",
+        "actor_id": "TA-ARTEX",
+        "objective": "Supply Chain Firmware Implant via EGSE",
+        "entry_point": "RF Attacker",
+        "target": "OBC",
+        "risk_level": "HIGH",
+        "hops": 2,
+        "exposed_hops": 0,
+        "fully_exposed": false,
+        "steps": []
+      },
+      {
+        "scenario_id": "GDAF-8930566A",
+        "actor_id": "TA-ARTEX",
+        "objective": "Supply Chain Firmware Implant via EGSE",
+        "entry_point": "Cyber Attacker",
+        "target": "OBC",
+        "risk_level": "MEDIUM",
+        "hops": 3,
+        "exposed_hops": 0,
+        "fully_exposed": false,
+        "steps": []
+      },
+      {
+        "scenario_id": "GDAF-9DCB33BC",
+        "actor_id": "TA-ARTEX",
+        "objective": "Supply Chain Firmware Implant via EGSE",
+        "entry_point": "RF Attacker",
+        "target": "OBC",
+        "risk_level": "MEDIUM",
+        "hops": 4,
+        "exposed_hops": 0,
+        "fully_exposed": false,
+        "steps": []
+      },
+      {
+        "scenario_id": "GDAF-290F881B",
+        "actor_id": "TA-ARTEX",
+        "objective": "Supply Chain Firmware Implant via EGSE",
+        "entry_point": "RF Attacker",
+        "target": "GPS-Receiver",
+        "risk_level": "HIGH",
+        "hops": 1,
+        "exposed_hops": 0,
+        "fully_exposed": false,
+        "steps": []
+      },
+      {
+        "scenario_id": "GDAF-0D5EAA53",
+        "actor_id": "TA-ARTEX",
+        "objective": "Supply Chain Firmware Implant via EGSE",
+        "entry_point": "RF Attacker",
+        "target": "ADCS",
+        "risk_level": "MEDIUM",
+        "hops": 3,
+        "exposed_hops": 0,
+        "fully_exposed": false,
+        "steps": []
+      },
+      {
+        "scenario_id": "GDAF-AE8BA3FC",
+        "actor_id": "TA-ARTEX",
+        "objective": "Supply Chain Firmware Implant via EGSE",
+        "entry_point": "RF Attacker",
+        "target": "ADCS",
+        "risk_level": "LOW",
+        "hops": 2,
+        "exposed_hops": 0,
+        "fully_exposed": false,
+        "steps": []
+      },
+      {
+        "scenario_id": "GDAF-520A17E3",
+        "actor_id": "TA-ARTEX",
+        "objective": "Supply Chain Firmware Implant via EGSE",
+        "entry_point": "Cyber Attacker",
+        "target": "ADCS",
+        "risk_level": "LOW",
+        "hops": 4,
+        "exposed_hops": 0,
+        "fully_exposed": false,
+        "steps": []
+      }
+    ],
+    "hops_total": 159,
+    "hops_exposed": 3,
+    "fully_exposed_paths": 0,
+    "techniques_used": {
+      "T1190": 3
+    },
+    "scenarios": 59,
+    "infeasible_paths": 0,
+    "objectives": 9,
+    "entry_points": [
+      "Cyber Attacker",
+      "RF Attacker"
+    ],
+    "targets": [
+      "ADCS",
+      "GPS-Receiver",
+      "Mission-Control-Server",
+      "Mission-Payload",
+      "OBC",
+      "TLM-Receiver",
+      "TTC-Frontend"
+    ],
+    "risk_levels": {
+      "CRITICAL": 6,
+      "HIGH": 18,
+      "MEDIUM": 22,
+      "LOW": 13
+    },
+    "remediation": [
+      {
+        "fix": "Raise detection on TLM-Receiver to high",
+        "paths_cut": 3
+      },
+      {
+        "fix": "Raise detection on TTC-Frontend to high",
+        "paths_cut": 3
+      }
+    ],
+    "remediation_verified": {
+      "paths_before": 6,
+      "paths_after": 0,
+      "cut_share": 1.0,
+      "same_paths_left": 0,
+      "new_paths": 0,
+      "objectives_closed": [
+        "Passive Downlink Telemetry Interception",
+        "TT&C Denial of Service",
+        "Telemetry Exfiltration"
+      ],
+      "objectives_still_reached": [],
+      "scenarios_before": 59,
+      "scenarios_after": 59
+    }
+  },
+  "Serverless_AWS_Lambda": {
+    "paths": [
+      {
+        "scenario_id": "GDAF-94629C8B",
+        "actor_id": "TA-ARTEX",
+        "objective": "Compromise high-value assets",
+        "entry_point": "Attacker",
+        "target": "DynamoDB",
+        "risk_level": "HIGH",
+        "hops": 2,
+        "exposed_hops": 2,
+        "fully_exposed": true,
+        "steps": [
+          "Lambda \u2014 API Handler: T1190",
+          "DynamoDB: T1213"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-A42BB9BC",
+        "actor_id": "TA-ARTEX",
+        "objective": "Compromise high-value assets",
+        "entry_point": "End User (Browser/Mobile)",
+        "target": "DynamoDB",
+        "risk_level": "HIGH",
+        "hops": 3,
+        "exposed_hops": 3,
+        "fully_exposed": true,
+        "steps": [
+          "API Gateway (WebSocket): T1190",
+          "Lambda \u2014 API Handler: T1078.004",
+          "DynamoDB: T1213"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-940CD8BC",
+        "actor_id": "TA-ARTEX",
+        "objective": "Compromise high-value assets",
+        "entry_point": "End User (Browser/Mobile)",
+        "target": "DynamoDB",
+        "risk_level": "LOW",
+        "hops": 4,
+        "exposed_hops": 4,
+        "fully_exposed": true,
+        "steps": [
+          "AWS WAF: T1190",
+          "API Gateway (REST): T1552, T1078",
+          "Lambda \u2014 API Handler: T1078.004, T1552.005",
+          "DynamoDB: T1213"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-43AE0DB6",
+        "actor_id": "TA-ARTEX",
+        "objective": "Compromise high-value assets",
+        "entry_point": "Attacker",
+        "target": "Aurora Serverless v2 (PostgreSQL)",
+        "risk_level": "MEDIUM",
+        "hops": 2,
+        "exposed_hops": 2,
+        "fully_exposed": true,
+        "steps": [
+          "Lambda \u2014 API Handler: T1190",
+          "Aurora Serverless v2 (PostgreSQL): T1552.001"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-3AD44B7C",
+        "actor_id": "TA-ARTEX",
+        "objective": "Compromise high-value assets",
+        "entry_point": "End User (Browser/Mobile)",
+        "target": "Aurora Serverless v2 (PostgreSQL)",
+        "risk_level": "MEDIUM",
+        "hops": 3,
+        "exposed_hops": 3,
+        "fully_exposed": true,
+        "steps": [
+          "API Gateway (WebSocket): T1190",
+          "Lambda \u2014 API Handler: T1078.004",
+          "Aurora Serverless v2 (PostgreSQL): T1213"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-93104EFA",
+        "actor_id": "TA-ARTEX",
+        "objective": "Compromise high-value assets",
+        "entry_point": "End User (Browser/Mobile)",
+        "target": "Aurora Serverless v2 (PostgreSQL)",
+        "risk_level": "LOW",
+        "hops": 4,
+        "exposed_hops": 4,
+        "fully_exposed": true,
+        "steps": [
+          "AWS WAF: T1190",
+          "API Gateway (REST): T1552, T1078",
+          "Lambda \u2014 API Handler: T1078.004, T1552.005",
+          "Aurora Serverless v2 (PostgreSQL): T1213"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-40072093",
+        "actor_id": "TA-ARTEX",
+        "objective": "Compromise high-value assets",
+        "entry_point": "Developer / DevOps",
+        "target": "S3 \u2014 Deployment Artifacts",
+        "risk_level": "MEDIUM",
+        "hops": 1,
+        "exposed_hops": 1,
+        "fully_exposed": true,
+        "steps": [
+          "S3 \u2014 Deployment Artifacts: T1199, T1530"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-301509AF",
+        "actor_id": "TA-ARTEX",
+        "objective": "Compromise high-value assets",
+        "entry_point": "Attacker",
+        "target": "SQS Queue",
+        "risk_level": "CRITICAL",
+        "hops": 2,
+        "exposed_hops": 2,
+        "fully_exposed": true,
+        "steps": [
+          "Lambda \u2014 API Handler: T1190",
+          "SQS Queue: T1078"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-C4C136DE",
+        "actor_id": "TA-ARTEX",
+        "objective": "Compromise high-value assets",
+        "entry_point": "End User (Browser/Mobile)",
+        "target": "SQS Queue",
+        "risk_level": "HIGH",
+        "hops": 3,
+        "exposed_hops": 3,
+        "fully_exposed": true,
+        "steps": [
+          "API Gateway (WebSocket): T1190",
+          "Lambda \u2014 API Handler: T1078.004",
+          "SQS Queue: T1078"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-AB946000",
+        "actor_id": "TA-ARTEX",
+        "objective": "Compromise high-value assets",
+        "entry_point": "End User (Browser/Mobile)",
+        "target": "SQS Queue",
+        "risk_level": "MEDIUM",
+        "hops": 4,
+        "exposed_hops": 4,
+        "fully_exposed": true,
+        "steps": [
+          "AWS WAF: T1190",
+          "API Gateway (REST): T1552, T1078",
+          "Lambda \u2014 API Handler: T1078.004, T1552.005",
+          "SQS Queue: T1078"
+        ]
+      }
+    ],
+    "hops_total": 28,
+    "hops_exposed": 28,
+    "fully_exposed_paths": 10,
+    "techniques_used": {
+      "T1190": 9,
+      "T1078": 6,
+      "T1078.004": 6,
+      "T1213": 5,
+      "T1552": 3,
+      "T1552.005": 3,
+      "T1199": 1,
+      "T1530": 1,
+      "T1552.001": 1
+    },
+    "scenarios": 10,
+    "infeasible_paths": 0,
+    "objectives": 1,
+    "entry_points": [
+      "Attacker",
+      "Developer / DevOps",
+      "End User (Browser/Mobile)"
+    ],
+    "targets": [
+      "Aurora Serverless v2 (PostgreSQL)",
+      "DynamoDB",
+      "S3 \u2014 Deployment Artifacts",
+      "SQS Queue"
+    ],
+    "risk_levels": {
+      "CRITICAL": 1,
+      "HIGH": 3,
+      "MEDIUM": 4,
+      "LOW": 2
+    },
+    "remediation": [
+      {
+        "fix": "Authenticate dataflow API GW to Handler",
+        "paths_cut": 3
+      },
+      {
+        "fix": "Authenticate dataflow Handler to Aurora",
+        "paths_cut": 2
+      },
+      {
+        "fix": "Raise detection on S3 \u2014 Deployment Artifacts to high",
+        "paths_cut": 1
+      }
+    ],
+    "remediation_verified": {
+      "paths_before": 10,
+      "paths_after": 6,
+      "cut_share": 0.4,
+      "same_paths_left": 6,
+      "new_paths": 0,
+      "objectives_closed": [],
+      "objectives_still_reached": [
+        "Compromise high-value assets"
+      ],
+      "scenarios_before": 10,
+      "scenarios_after": 10
+    }
+  },
+  "Ship_Radar": {
+    "paths": [
+      {
+        "scenario_id": "GDAF-296BEAB9",
+        "actor_id": "TA-ARTEX",
+        "objective": "Compromise high-value assets",
+        "entry_point": "Other-Ship-AIS",
+        "target": "Radar-Display",
+        "risk_level": "MEDIUM",
+        "hops": 3,
+        "exposed_hops": 3,
+        "fully_exposed": true,
+        "steps": [
+          "AIS-Transponder: T1199",
+          "Serial-Ethernet-Converter: T1078",
+          "Radar-Display: T1021"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-F2AC4DF5",
+        "actor_id": "TA-ARTEX",
+        "objective": "Compromise high-value assets",
+        "entry_point": "GNSS-Satellites",
+        "target": "Radar-Display",
+        "risk_level": "LOW",
+        "hops": 3,
+        "exposed_hops": 1,
+        "fully_exposed": false,
+        "steps": [
+          "Position-Receiver: T1190"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-E8862E26",
+        "actor_id": "TA-ARTEX",
+        "objective": "Compromise high-value assets",
+        "entry_point": "GNSS-Satellites",
+        "target": "Serial-Ethernet-Converter",
+        "risk_level": "CRITICAL",
+        "hops": 2,
+        "exposed_hops": 1,
+        "fully_exposed": false,
+        "steps": [
+          "Position-Receiver: T1190"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-D877B3A8",
+        "actor_id": "TA-ARTEX",
+        "objective": "Compromise high-value assets",
+        "entry_point": "Other-Ship-AIS",
+        "target": "Serial-Ethernet-Converter",
+        "risk_level": "CRITICAL",
+        "hops": 2,
+        "exposed_hops": 1,
+        "fully_exposed": false,
+        "steps": [
+          "AIS-Transponder: T1199"
+        ]
+      }
+    ],
+    "hops_total": 10,
+    "hops_exposed": 6,
+    "fully_exposed_paths": 1,
+    "techniques_used": {
+      "T1190": 2,
+      "T1199": 2,
+      "T1021": 1,
+      "T1078": 1
+    },
+    "scenarios": 4,
+    "infeasible_paths": 0,
+    "objectives": 1,
+    "entry_points": [
+      "GNSS-Satellites",
+      "Other-Ship-AIS"
+    ],
+    "targets": [
+      "Radar-Display",
+      "Serial-Ethernet-Converter"
+    ],
+    "risk_levels": {
+      "CRITICAL": 2,
+      "HIGH": 0,
+      "MEDIUM": 1,
+      "LOW": 1
+    },
+    "remediation": [
+      {
+        "fix": "Raise detection on Serial-Ethernet-Converter to high",
+        "paths_cut": 2
+      }
+    ],
+    "remediation_verified": {
+      "paths_before": 2,
+      "paths_after": 0,
+      "cut_share": 1.0,
+      "same_paths_left": 0,
+      "new_paths": 0,
+      "objectives_closed": [
+        "Compromise high-value assets"
+      ],
+      "objectives_still_reached": [],
+      "scenarios_before": 4,
+      "scenarios_after": 4
+    }
+  },
+  "Simple_Monolithic_Web_Application": {
+    "paths": [
+      {
+        "scenario_id": "GDAF-C51E0BF3",
+        "actor_id": "TA-ARTEX",
+        "objective": "SQL Injection for Data Exfiltration",
+        "entry_point": "End User",
+        "target": "MonolithicApp",
+        "risk_level": "CRITICAL",
+        "hops": 2,
+        "exposed_hops": 2,
+        "fully_exposed": true,
+        "steps": [
+          "LoadBalancer: T1190",
+          "MonolithicApp: T1190"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-C2977AD3",
+        "actor_id": "TA-ARTEX",
+        "objective": "SQL Injection for Data Exfiltration",
+        "entry_point": "End User",
+        "target": "DatabaseServer",
+        "risk_level": "LOW",
+        "hops": 3,
+        "exposed_hops": 3,
+        "fully_exposed": true,
+        "steps": [
+          "LoadBalancer: T1190",
+          "MonolithicApp: T1078",
+          "DatabaseServer: T1213"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-7AF56C57",
+        "actor_id": "TA-ARTEX",
+        "objective": "Remote Code Execution via Code Injection",
+        "entry_point": "End User",
+        "target": "MonolithicApp",
+        "risk_level": "MEDIUM",
+        "hops": 2,
+        "exposed_hops": 2,
+        "fully_exposed": true,
+        "steps": [
+          "LoadBalancer: T1190",
+          "MonolithicApp: T1199, T1078"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-3BCABD1F",
+        "actor_id": "TA-ARTEX",
+        "objective": "Session Hijacking and Account Takeover",
+        "entry_point": "End User",
+        "target": "LoadBalancer",
+        "risk_level": "HIGH",
+        "hops": 1,
+        "exposed_hops": 1,
+        "fully_exposed": true,
+        "steps": [
+          "LoadBalancer: T1190"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-68ADC13C",
+        "actor_id": "TA-ARTEX",
+        "objective": "Session Hijacking and Account Takeover",
+        "entry_point": "End User",
+        "target": "MonolithicApp",
+        "risk_level": "MEDIUM",
+        "hops": 2,
+        "exposed_hops": 2,
+        "fully_exposed": true,
+        "steps": [
+          "LoadBalancer: T1190",
+          "MonolithicApp: T1199, T1078"
+        ]
+      }
+    ],
+    "hops_total": 10,
+    "hops_exposed": 10,
+    "fully_exposed_paths": 5,
+    "techniques_used": {
+      "T1190": 6,
+      "T1078": 3,
+      "T1199": 2,
+      "T1213": 1
+    },
+    "scenarios": 5,
+    "infeasible_paths": 0,
+    "objectives": 3,
+    "entry_points": [
+      "End User"
+    ],
+    "targets": [
+      "DatabaseServer",
+      "LoadBalancer",
+      "MonolithicApp"
+    ],
+    "risk_levels": {
+      "CRITICAL": 1,
+      "HIGH": 1,
+      "MEDIUM": 2,
+      "LOW": 1
+    },
+    "remediation": [
+      {
+        "fix": "Authenticate dataflow HTTP/S Request",
+        "paths_cut": 0
+      },
+      {
+        "fix": "Authenticate dataflow Web Request",
+        "paths_cut": 0
+      },
+      {
+        "fix": "Encrypt dataflow Web Request",
+        "paths_cut": 0
+      }
+    ],
+    "remediation_verified": {
+      "paths_before": 5,
+      "paths_after": 2,
+      "cut_share": 0.6,
+      "same_paths_left": 2,
+      "new_paths": 0,
+      "objectives_closed": [
+        "Remote Code Execution via Code Injection"
+      ],
+      "objectives_still_reached": [
+        "SQL Injection for Data Exfiltration",
+        "Session Hijacking and Account Takeover"
+      ],
+      "scenarios_before": 5,
+      "scenarios_after": 5
+    }
+  },
+  "Spacecraft_Flight_Software": {
+    "paths": [
+      {
+        "scenario_id": "GDAF-EEBF8517",
+        "actor_id": "TA-ARTEX",
+        "objective": "Crash the spacecraft flight software",
+        "entry_point": "Remote Attacker",
+        "target": "Spacecraft-CDH-VxWorks",
+        "risk_level": "LOW",
+        "hops": 5,
+        "exposed_hops": 2,
+        "fully_exposed": false,
+        "steps": [
+          "Mission-Portal: T1190",
+          "Command-Module: T1552, T1078"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-3FEF109C",
+        "actor_id": "TA-ARTEX",
+        "objective": "Crash the spacecraft flight software",
+        "entry_point": "Mission Data User",
+        "target": "Spacecraft-CDH-VxWorks",
+        "risk_level": "LOW",
+        "hops": 5,
+        "exposed_hops": 2,
+        "fully_exposed": false,
+        "steps": [
+          "Mission-Portal: T1190",
+          "Command-Module: T1552, T1078"
+        ]
+      }
+    ],
+    "hops_total": 10,
+    "hops_exposed": 4,
+    "fully_exposed_paths": 0,
+    "techniques_used": {
+      "T1078": 2,
+      "T1190": 2,
+      "T1552": 2
+    },
+    "scenarios": 2,
+    "infeasible_paths": 0,
+    "objectives": 1,
+    "entry_points": [
+      "Mission Data User",
+      "Remote Attacker"
+    ],
+    "targets": [
+      "Spacecraft-CDH-VxWorks"
+    ],
+    "risk_levels": {
+      "CRITICAL": 0,
+      "HIGH": 0,
+      "MEDIUM": 0,
+      "LOW": 2
+    },
+    "remediation": [
+      {
+        "fix": "Authenticate dataflow Internal-Bus",
+        "paths_cut": 0
+      },
+      {
+        "fix": "Encrypt dataflow Internal-Bus",
+        "paths_cut": 0
+      },
+      {
+        "fix": "Raise detection on Spacecraft-Communication-Module to high",
+        "paths_cut": 0
+      }
+    ],
+    "remediation_verified": {
+      "paths_before": 2,
+      "paths_after": 2,
+      "cut_share": 0.0,
+      "same_paths_left": 2,
+      "new_paths": 0,
+      "objectives_closed": [],
+      "objectives_still_reached": [
+        "Crash the spacecraft flight software"
+      ],
+      "scenarios_before": 2,
+      "scenarios_after": 2
+    }
+  },
+  "Three_Tier_Architecture": {
+    "paths": [
+      {
+        "scenario_id": "GDAF-40797DA1",
+        "actor_id": "TA-ARTEX",
+        "objective": "SQL Injection to Database Exfiltration",
+        "entry_point": "End User",
+        "target": "DatabaseServer",
+        "risk_level": "MEDIUM",
+        "hops": 4,
+        "exposed_hops": 4,
+        "fully_exposed": true,
+        "steps": [
+          "Load Balancer: T1190",
+          "WebServer: T1190",
+          "AppServer: T1552.001",
+          "DatabaseServer: T1213"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-410D5F58",
+        "actor_id": "TA-ARTEX",
+        "objective": "Stored XSS to Session Token Theft",
+        "entry_point": "End User",
+        "target": "WebServer",
+        "risk_level": "CRITICAL",
+        "hops": 2,
+        "exposed_hops": 2,
+        "fully_exposed": true,
+        "steps": [
+          "Load Balancer: T1199",
+          "WebServer: T1190"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-507B721A",
+        "actor_id": "TA-ARTEX",
+        "objective": "Application Server Remote Code Execution",
+        "entry_point": "End User",
+        "target": "AppServer",
+        "risk_level": "HIGH",
+        "hops": 3,
+        "exposed_hops": 3,
+        "fully_exposed": true,
+        "steps": [
+          "Load Balancer: T1199",
+          "WebServer: T1190",
+          "AppServer: T1078, T1505.003"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-00C1FDA1",
+        "actor_id": "TA-ARTEX",
+        "objective": "Application Server Remote Code Execution",
+        "entry_point": "End User",
+        "target": "DatabaseServer",
+        "risk_level": "MEDIUM",
+        "hops": 4,
+        "exposed_hops": 4,
+        "fully_exposed": true,
+        "steps": [
+          "Load Balancer: T1199",
+          "WebServer: T1190",
+          "AppServer: T1078, T1552.001",
+          "DatabaseServer: T1213"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-C9FAC722",
+        "actor_id": "TA-ARTEX",
+        "objective": "Unauthorized Database Direct Access by Privileged Insider",
+        "entry_point": "End User",
+        "target": "DatabaseServer",
+        "risk_level": "MEDIUM",
+        "hops": 4,
+        "exposed_hops": 4,
+        "fully_exposed": true,
+        "steps": [
+          "Load Balancer: T1199",
+          "WebServer: T1190",
+          "AppServer: T1078, T1552.001",
+          "DatabaseServer: T1213"
+        ]
+      }
+    ],
+    "hops_total": 17,
+    "hops_exposed": 17,
+    "fully_exposed_paths": 5,
+    "techniques_used": {
+      "T1190": 6,
+      "T1199": 4,
+      "T1078": 3,
+      "T1213": 3,
+      "T1552.001": 3,
+      "T1505.003": 1
+    },
+    "scenarios": 5,
+    "infeasible_paths": 0,
+    "objectives": 4,
+    "entry_points": [
+      "End User"
+    ],
+    "targets": [
+      "AppServer",
+      "DatabaseServer",
+      "WebServer"
+    ],
+    "risk_levels": {
+      "CRITICAL": 1,
+      "HIGH": 1,
+      "MEDIUM": 3,
+      "LOW": 0
+    },
+    "remediation": [
+      {
+        "fix": "Authenticate dataflow HTTP/S Request",
+        "paths_cut": 1
+      }
+    ],
+    "remediation_verified": {
+      "paths_before": 1,
+      "paths_after": 0,
+      "cut_share": 1.0,
+      "same_paths_left": 0,
+      "new_paths": 0,
+      "objectives_closed": [
+        "Stored XSS to Session Token Theft"
+      ],
+      "objectives_still_reached": [],
+      "scenarios_before": 5,
+      "scenarios_after": 5
+    }
+  },
+  "Traditional_Enterprise_Network": {
+    "paths": [],
+    "hops_total": 0,
+    "hops_exposed": 0,
+    "fully_exposed_paths": 0,
+    "techniques_used": {},
+    "scenarios": 0,
+    "infeasible_paths": 0,
+    "objectives": 3,
+    "entry_points": [],
+    "targets": [],
+    "risk_levels": {
+      "CRITICAL": 0,
+      "HIGH": 0,
+      "MEDIUM": 0,
+      "LOW": 0
+    },
+    "remediation": [],
+    "remediation_verified": {}
+  },
+  "UAV_Drone_System": {
+    "paths": [
+      {
+        "scenario_id": "GDAF-622EA7D3",
+        "actor_id": "TA-ARTEX",
+        "objective": "Critical Infrastructure Compromise",
+        "entry_point": "Aircraft Payload System",
+        "target": "Aircraft Flight Controller",
+        "risk_level": "CRITICAL",
+        "hops": 2,
+        "exposed_hops": 2,
+        "fully_exposed": true,
+        "steps": [
+          "RC Plus Controller: T1199",
+          "Aircraft Flight Controller: T1078"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-46B3300C",
+        "actor_id": "TA-ARTEX",
+        "objective": "Critical Infrastructure Compromise",
+        "entry_point": "Aircraft Onboard Storage",
+        "target": "Aircraft Flight Controller",
+        "risk_level": "CRITICAL",
+        "hops": 2,
+        "exposed_hops": 2,
+        "fully_exposed": true,
+        "steps": [
+          "RC Plus Controller: T1190",
+          "Aircraft Flight Controller: T1199"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-1305B852",
+        "actor_id": "TA-ARTEX",
+        "objective": "Critical Infrastructure Compromise",
+        "entry_point": "RTK Service",
+        "target": "DJI Account Servers",
+        "risk_level": "HIGH",
+        "hops": 3,
+        "exposed_hops": 3,
+        "fully_exposed": true,
+        "steps": [
+          "Aircraft Flight Controller: T1190",
+          "RC Plus Controller: T1110.001",
+          "DJI Account Servers: T1078"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-BBE47463",
+        "actor_id": "TA-ARTEX",
+        "objective": "Critical Infrastructure Compromise",
+        "entry_point": "Aircraft Flight Controller",
+        "target": "DJI Account Servers",
+        "risk_level": "MEDIUM",
+        "hops": 2,
+        "exposed_hops": 1,
+        "fully_exposed": false,
+        "steps": [
+          "RC Plus Controller: T1190"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-6B8EA887",
+        "actor_id": "TA-ARTEX",
+        "objective": "Critical Infrastructure Compromise",
+        "entry_point": "Aircraft Payload System",
+        "target": "DJI Account Servers",
+        "risk_level": "MEDIUM",
+        "hops": 2,
+        "exposed_hops": 1,
+        "fully_exposed": false,
+        "steps": [
+          "RC Plus Controller: T1190"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-59D635B0",
+        "actor_id": "TA-ARTEX",
+        "objective": "Persistent Access Establishment",
+        "entry_point": "RTK Service",
+        "target": "DJI FlightHub 2",
+        "risk_level": "HIGH",
+        "hops": 3,
+        "exposed_hops": 3,
+        "fully_exposed": true,
+        "steps": [
+          "Aircraft Flight Controller: T1190",
+          "RC Plus Controller: T1110.001",
+          "DJI FlightHub 2: T1078"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-CE9B9E53",
+        "actor_id": "TA-ARTEX",
+        "objective": "Persistent Access Establishment",
+        "entry_point": "DJI Account Servers",
+        "target": "DJI FlightHub 2",
+        "risk_level": "LOW",
+        "hops": 3,
+        "exposed_hops": 3,
+        "fully_exposed": true,
+        "steps": [
+          "Aircraft Flight Controller: T1190",
+          "RC Plus Controller: T1110.001",
+          "DJI FlightHub 2: T1078"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-5EB0F919",
+        "actor_id": "TA-ARTEX",
+        "objective": "Persistent Access Establishment",
+        "entry_point": "Aircraft Flight Controller",
+        "target": "DJI Account Servers",
+        "risk_level": "MEDIUM",
+        "hops": 2,
+        "exposed_hops": 1,
+        "fully_exposed": false,
+        "steps": [
+          "RC Plus Controller: T1190"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-C67220D6",
+        "actor_id": "TA-ARTEX",
+        "objective": "Persistent Access Establishment",
+        "entry_point": "Aircraft Payload System",
+        "target": "DJI Account Servers",
+        "risk_level": "MEDIUM",
+        "hops": 2,
+        "exposed_hops": 1,
+        "fully_exposed": false,
+        "steps": [
+          "RC Plus Controller: T1190"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-0FAFD1A3",
+        "actor_id": "TA-ARTEX",
+        "objective": "Persistent Access Establishment",
+        "entry_point": "Aircraft Onboard Storage",
+        "target": "DJI Account Servers",
+        "risk_level": "MEDIUM",
+        "hops": 2,
+        "exposed_hops": 1,
+        "fully_exposed": false,
+        "steps": [
+          "RC Plus Controller: T1190"
+        ]
+      }
+    ],
+    "hops_total": 23,
+    "hops_exposed": 18,
+    "fully_exposed_paths": 5,
+    "techniques_used": {
+      "T1190": 9,
+      "T1078": 4,
+      "T1110.001": 3,
+      "T1199": 2
+    },
+    "scenarios": 10,
+    "infeasible_paths": 0,
+    "objectives": 3,
+    "entry_points": [
+      "Aircraft Flight Controller",
+      "Aircraft Onboard Storage",
+      "Aircraft Payload System",
+      "DJI Account Servers",
+      "RTK Service"
+    ],
+    "targets": [
+      "Aircraft Flight Controller",
+      "DJI Account Servers",
+      "DJI FlightHub 2"
+    ],
+    "risk_levels": {
+      "CRITICAL": 2,
+      "HIGH": 2,
+      "MEDIUM": 5,
+      "LOW": 1
+    },
+    "remediation": [
+      {
+        "fix": "Enforce MFA on RC Plus Controller",
+        "paths_cut": 8
+      },
+      {
+        "fix": "Authenticate dataflow Mission Plan Upload",
+        "paths_cut": 1
+      },
+      {
+        "fix": "Authenticate dataflow Flight Control Uplink",
+        "paths_cut": 1
+      }
+    ],
+    "remediation_verified": {
+      "paths_before": 10,
+      "paths_after": 3,
+      "cut_share": 0.7,
+      "same_paths_left": 0,
+      "new_paths": 3,
+      "objectives_closed": [
+        "Persistent Access Establishment"
+      ],
+      "objectives_still_reached": [
+        "Critical Infrastructure Compromise"
+      ],
+      "scenarios_before": 10,
+      "scenarios_after": 11
+    }
+  },
+  "VulnBank": {
+    "paths": [
+      {
+        "scenario_id": "GDAF-4B408574",
+        "actor_id": "TA-ARTEX",
+        "objective": "Compromise high-value assets",
+        "entry_point": "Customer",
+        "target": "VulnBank Web App",
+        "risk_level": "HIGH",
+        "hops": 2,
+        "exposed_hops": 1,
+        "fully_exposed": false,
+        "steps": [
+          "VulnBank Web App: T1190"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-5A9005EE",
+        "actor_id": "TA-ARTEX",
+        "objective": "Compromise high-value assets",
+        "entry_point": "Customer",
+        "target": "PostgreSQL Database",
+        "risk_level": "CRITICAL",
+        "hops": 3,
+        "exposed_hops": 2,
+        "fully_exposed": false,
+        "steps": [
+          "AI Support Agent: T1078",
+          "PostgreSQL Database: T1213"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-29258864",
+        "actor_id": "TA-ARTEX",
+        "objective": "Compromise high-value assets",
+        "entry_point": "Merchant",
+        "target": "PostgreSQL Database",
+        "risk_level": "MEDIUM",
+        "hops": 2,
+        "exposed_hops": 2,
+        "fully_exposed": true,
+        "steps": [
+          "Merchant Payment API: T1199",
+          "PostgreSQL Database: T1213"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-E36977B0",
+        "actor_id": "TA-ARTEX",
+        "objective": "Compromise high-value assets",
+        "entry_point": "Customer",
+        "target": "PostgreSQL Database",
+        "risk_level": "MEDIUM",
+        "hops": 3,
+        "exposed_hops": 3,
+        "fully_exposed": true,
+        "steps": [
+          "Customer Browser: T1199",
+          "GraphQL Analytics API: T1078",
+          "PostgreSQL Database: T1213"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-5EEEAA28",
+        "actor_id": "TA-ARTEX",
+        "objective": "Compromise high-value assets",
+        "entry_point": "Customer",
+        "target": "Uploads Volume",
+        "risk_level": "LOW",
+        "hops": 3,
+        "exposed_hops": 2,
+        "fully_exposed": false,
+        "steps": [
+          "Customer Browser: T1199",
+          "VulnBank Web App: T1078"
+        ]
+      }
+    ],
+    "hops_total": 13,
+    "hops_exposed": 10,
+    "fully_exposed_paths": 2,
+    "techniques_used": {
+      "T1078": 3,
+      "T1199": 3,
+      "T1213": 3,
+      "T1190": 1
+    },
+    "scenarios": 5,
+    "infeasible_paths": 0,
+    "objectives": 1,
+    "entry_points": [
+      "Customer",
+      "Merchant"
+    ],
+    "targets": [
+      "PostgreSQL Database",
+      "Uploads Volume",
+      "VulnBank Web App"
+    ],
+    "risk_levels": {
+      "CRITICAL": 1,
+      "HIGH": 1,
+      "MEDIUM": 2,
+      "LOW": 1
+    },
+    "remediation": [
+      {
+        "fix": "Authenticate dataflow Browse Bank",
+        "paths_cut": 1
+      },
+      {
+        "fix": "Raise detection on Customer Browser to high",
+        "paths_cut": 0
+      },
+      {
+        "fix": "Raise detection on PostgreSQL Database to high",
+        "paths_cut": 0
+      }
+    ],
+    "remediation_verified": {
+      "paths_before": 5,
+      "paths_after": 3,
+      "cut_share": 0.4,
+      "same_paths_left": 3,
+      "new_paths": 0,
+      "objectives_closed": [],
+      "objectives_still_reached": [
+        "Compromise high-value assets"
+      ],
+      "scenarios_before": 5,
+      "scenarios_after": 5
+    }
+  },
+  "Zero_Trust": {
+    "paths": [
+      {
+        "scenario_id": "GDAF-73BD80C3",
+        "actor_id": "TA-ARTEX",
+        "objective": "Golden SAML / Identity Provider Compromise",
+        "entry_point": "User",
+        "target": "Authentication Service",
+        "risk_level": "HIGH",
+        "hops": 1,
+        "exposed_hops": 1,
+        "fully_exposed": true,
+        "steps": [
+          "Authentication Service: T1190"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-6C2D2D45",
+        "actor_id": "TA-ARTEX",
+        "objective": "Policy Engine Manipulation via Admin Interface",
+        "entry_point": "User",
+        "target": "Policy Engine",
+        "risk_level": "CRITICAL",
+        "hops": 1,
+        "exposed_hops": 1,
+        "fully_exposed": true,
+        "steps": [
+          "Policy Engine: T1190"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-CCD4C575",
+        "actor_id": "TA-ARTEX",
+        "objective": "OAuth2/OIDC Token Replay and Session Hijacking",
+        "entry_point": "User",
+        "target": "Authentication Service",
+        "risk_level": "HIGH",
+        "hops": 1,
+        "exposed_hops": 1,
+        "fully_exposed": true,
+        "steps": [
+          "Authentication Service: T1190"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-53113113",
+        "actor_id": "TA-ARTEX",
+        "objective": "OAuth2/OIDC Token Replay and Session Hijacking",
+        "entry_point": "User",
+        "target": "Policy Engine",
+        "risk_level": "CRITICAL",
+        "hops": 1,
+        "exposed_hops": 1,
+        "fully_exposed": true,
+        "steps": [
+          "Policy Engine: T1190"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-DDD07DD7",
+        "actor_id": "TA-ARTEX",
+        "objective": "Authorization Policy Bypass via Attribute Manipulation",
+        "entry_point": "User",
+        "target": "Authorization Service",
+        "risk_level": "MEDIUM",
+        "hops": 2,
+        "exposed_hops": 1,
+        "fully_exposed": false,
+        "steps": [
+          "Policy Engine: T1190"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-7FAFDD29",
+        "actor_id": "TA-ARTEX",
+        "objective": "Authorization Policy Bypass via Attribute Manipulation",
+        "entry_point": "User",
+        "target": "Microservice A",
+        "risk_level": "MEDIUM",
+        "hops": 2,
+        "exposed_hops": 1,
+        "fully_exposed": false,
+        "steps": [
+          "Policy Engine: T1190"
+        ]
+      },
+      {
+        "scenario_id": "GDAF-CA4F4851",
+        "actor_id": "TA-ARTEX",
+        "objective": "Authorization Policy Bypass via Attribute Manipulation",
+        "entry_point": "User",
+        "target": "Microservice B",
+        "risk_level": "LOW",
+        "hops": 3,
+        "exposed_hops": 2,
+        "fully_exposed": false,
+        "steps": [
+          "Policy Engine: T1190",
+          "Microservice B: T1199"
+        ]
+      }
+    ],
+    "hops_total": 11,
+    "hops_exposed": 8,
+    "fully_exposed_paths": 4,
+    "techniques_used": {
+      "T1190": 7,
+      "T1199": 1
+    },
+    "scenarios": 7,
+    "infeasible_paths": 0,
+    "objectives": 4,
+    "entry_points": [
+      "User"
+    ],
+    "targets": [
+      "Authentication Service",
+      "Authorization Service",
+      "Microservice A",
+      "Microservice B",
+      "Policy Engine"
+    ],
+    "risk_levels": {
+      "CRITICAL": 2,
+      "HIGH": 2,
+      "MEDIUM": 2,
+      "LOW": 1
+    },
+    "remediation": [
+      {
+        "fix": "Patch the known CVEs of Policy Engine",
+        "paths_cut": 1
+      },
+      {
+        "fix": "Authenticate dataflow Access Request",
+        "paths_cut": 0
+      },
+      {
+        "fix": "Authenticate dataflow Auth Request",
+        "paths_cut": 0
+      }
+    ],
+    "remediation_verified": {
+      "paths_before": 6,
+      "paths_after": 2,
+      "cut_share": 0.667,
+      "same_paths_left": 2,
+      "new_paths": 0,
+      "objectives_closed": [
+        "Authorization Policy Bypass via Attribute Manipulation",
+        "Policy Engine Manipulation via Admin Interface"
+      ],
+      "objectives_still_reached": [
+        "Golden SAML / Identity Provider Compromise",
+        "OAuth2/OIDC Token Replay and Session Hijacking"
+      ],
+      "scenarios_before": 7,
+      "scenarios_after": 7
+    }
+  }
+}
