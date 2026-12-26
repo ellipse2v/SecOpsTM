@@ -370,6 +370,8 @@
         .badge-accepted      { background: #e8f4e8; color: #276749; border: 1px solid #9ae6b4; }
         .badge-false-positive{ background: #e8f0fe; color: #1a56db; border: 1px solid #a4cafe; }
         .badge-mitigated     { background: #fef9c3; color: #854d0e; border: 1px solid #fde047; }
+        .badge-declared-control { background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; }
+        .declared-control-block { margin-top: 4px; }
         .accepted-risk-block {
             font-size: 0.75rem;
             background: #f9fafb;
@@ -2109,6 +2111,14 @@
                                     <div class="threat-measures">
                                         <strong>Measures</strong>
                                         <ul>{% for m in threat.mitigations %}<li>{{ m }}</li>{% endfor %}</ul>
+                                    </div>
+                                    {% endif %}
+                                    {% if threat.declared_controls %}
+                                    <div class="declared-control-block">
+                                        <span class="voc-badge badge-declared-control"
+                                              title="The model declares this control; check that it is configured and working">
+                                            MITIGATED BY DECLARED {{ threat.declared_controls | join(', ') | upper }}
+                                        </span>
                                     </div>
                                     {% endif %}
                                     {% if ar %}
