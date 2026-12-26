@@ -1,0 +1,76 @@
+# Security controls a model can declare, and the threats each one covers.
+#
+# Used by core/declared_controls.py after the threats are ranked: a threat whose
+# target declares one of these controls, and whose ATT&CK technique (or description)
+# the control covers, is marked "mitigated by declared control" in the HTML report and
+# the JSON export. The threat stays in the list: the model states the control, nobody
+# checked that it is configured and working. The CI gate (`secopstm gate`) still counts
+# these threats; only an analyst decision in accepted_risks.yaml takes a threat out.
+#
+# Each entry:
+#   label        shown in the report ("Mitigated by declared WAF")
+#   applies_to   server | dataflow
+#   when         attribute = value on the target that means the control is present.
+#                A list of values means any of them. "not: [..]" means any value except
+#                these (an attribute that is not declared never matches).
+#   techniques   ATT&CK IDs covered; a family ID covers its sub-techniques (T1110
+#                covers T1110.003). Only where the technique alone says the control
+#                stops it: T1190 is also "missing authentication on a route", which a WAF
+#                does not fix, so the WAF matches on descriptions instead.
+#   patterns     regular expressions over the threat description.
+#
+# Sources for the technique lists: the ATT&CK mitigation pages, which list the
+# techniques each mitigation addresses (v17):
+#   M1032 Multi-factor Authentication https://attack.mitre.org/mitigations/M1032/
+#   M1041 Encrypt Sensitive Information https://attack.mitre.org/mitigations/M1041/
+#   M1050 Exploit Protection (WAF) https://attack.mitre.org/mitigations/M1050/
+# Keep the lists to techniques the control actually stops, not ones it only makes
+# harder to hide: detection (ids, detection_level) marks nothing.
+
+controls:
+  waf:
+    label: WAF
+    applies_to: server
+    # Also present when every flow into the server comes from a node of type waf, or
+    # from a load balancer / firewall / ingress that declares waf=True.
+    when: {waf: true}
+    techniques: []
+    patterns:
+      - 'sql injection|sqli\b'
+      - 'cross[- ]site scripting|\bxss\b'
+      - 'command injection|os command'
+      - 'path traversal|directory traversal'
+      - 'xml external entit|\bxxe\b'
+
+  mfa:
+    label: MFA
+    applies_to: server
+    when: {mfa_enabled: true}
+    # Not T1078: an over-privileged role or a stolen Kerberos ticket gets past MFA.
+    techniques: [T1110, T1133]
+    patterns:
+      - 'brute[- ]force|password spray|credential stuffing|password guessing'
+
+  encryption_at_rest:
+    label: encryption at rest
+    applies_to: server
+    when: {encryption: {not: [none]}}
+    # Not T1530: a public bucket or an over-broad grant reads through transparent
+    # encryption, and password hashing is another matter.
+    techniques: []
+    patterns:
+      # Only threats that ARE media theft: a description that lists "backup, stolen
+      # disk" among other ways to dump the data (SQL injection) is not covered.
+      - 'data[- ]at[- ]rest .*not encrypted'
+      - '^\W*(physical )?(theft|loss) of (the |a )?(disk|drive|storage media|backup|laptop)'
+      - '^\W*(stolen|lost|decommissioned) (disk|drive|storage media|backup|laptop)'
+
+  encrypted_channel:
+    label: encrypted channel
+    applies_to: dataflow
+    when: {is_encrypted: true}
+    # Not T1557 / T1565.002: the rules map "spoofing, no authentication" and "write
+    # without authorization" to them, and encryption fixes neither.
+    techniques: [T1040]
+    patterns:
+      - 'sniff|eavesdrop|intercept|in cleartext|in clear text|unencrypted channel'

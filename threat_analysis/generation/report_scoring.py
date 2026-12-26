@@ -23,6 +23,7 @@ from typing import Any, Dict, Iterable, List, Optional
 
 from threat_analysis.core.threat_ranker import rank_and_trim
 from threat_analysis.core.accepted_risks import AcceptedRiskLoader, compute_threat_key
+from threat_analysis.core.declared_controls import DeclaredControls
 from threat_analysis.core.threat_consolidator import ThreatConsolidator
 from threat_analysis.core.cve_service import cve_supports_techniques
 from threat_analysis.core.models_module import ThreatModel
@@ -594,6 +595,9 @@ class ScoringMixin:
             t["threat_key"] = compute_threat_key(t)
             decision = risk_loader.get_decision(t)
             t["accepted_risk"] = decision  # None or {"decision": ..., "rationale": ..., ...}
+
+        # Threats a control declared in the model covers (waf=True, mfa_enabled=True...)
+        DeclaredControls(threat_model).mark(all_detailed_threats)
 
         return all_detailed_threats
 
