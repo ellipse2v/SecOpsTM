@@ -147,7 +147,7 @@ Actors represent people, external systems, or roles interacting with the system,
 | `boundary`               | string | `None`   | Boundary name the actor belongs to, must match boundary defined in `## Boundaries` |
 | `authenticity`           | string | `"none"` | Authentication method used by actor, see accepted values below |
 | `isTrusted`              | bool   | `False`  | Whether to trust this actor. Actors with `isTrusted=False` in untrusted boundaries are GDAF external attacker entry points |
-| `providesAuthentication` | bool   | `False`  | Whether this actor provides authentication for other elements |
+| `providesAuthentication` | bool   | `False`  | Whether this actor provides authentication for other elements. `True`: taking it over lets an attacker issue or approve identities (T1556, T1606) |
 | `adversary`              | bool   | by name  | The actor is the adversary itself (a threat source, not an asset): AI enrichment generates no threats *on* it, its attacks are analysed on the components its flows reach. Unset, actors named like *attacker*, *adversary*, *hacker*, *intruder* or *threat actor* count as adversaries |
 | `color`                  | string | `None`   | Node fill color in diagram, CSS color name or hex |
 | `description`            | string | `""`     | **Required**. Free-text technical description (1-2 sentences, in English) |
@@ -184,12 +184,13 @@ Servers represent assets, components, or systems in the system model.
 | `auth_protocol`        | string | `None`   | Auth protocol threats | None | Authentication protocol, see accepted values below |
 | `waf`                  | bool   | `False`  | Web attack mitigation | None | Whether has Web Application Firewall |
 | `ids`                  | bool   | `False`  | Detection capability | None | Whether has Intrusion Detection System |
-| `ips`                  | bool   | `False`  | Prevention capability | None | Whether has Intrusion Prevention System |
-| `patch_level`          | string | `unknown`| Vulnerability exposure | None | Patch status, see accepted values below |
-| `detection_level`      | string | `none`   | Detection capability | None | Monitoring/detection level, see accepted values below |
+| `ips`                  | bool   | `False`  | `type=firewall, ips=False`: exploits pass through unchecked (T1190, T1210) | None | Whether has Intrusion Prevention System |
+| `patch_level`          | string | `unknown`| `outdated`: known vulnerabilities exploited (T1190 exposed, T1210 internal); `current` with `isHardened=True` drops the generic unpatched/weak-configuration threat | None | Patch status, see accepted values below |
+| `isHardened`           | bool   | `False`  | With `patch_level=current`, drops the generic unpatched/weak-configuration threat | None | Whether the server follows a hardening guide |
+| `detection_level`      | string | `none`   | Declared `none`: intrusion goes unnoticed (Repudiation, T1562/T1070) | None | Monitoring/detection level, see accepted values below |
 | `CIA`                  | string | `medium` | None | `asset_value` boost | Combined CIA score, see accepted values below |
 | `confidentiality`      | string | `medium` | Confidentiality threats | `asset_value` component | Confidentiality importance |
-| `integrity`            | string | `medium` | Integrity threats | `asset_value` component | Integrity importance |
+| `integrity`            | string | `medium` | `critical` on a data store (database, file server, object storage, backup, repository...): unnoticed change to its data (T1565.001) | `asset_value` component | Integrity importance |
 | `availability`         | string | `medium` | Availability threats | `asset_value` component | Availability importance |
 | `businessValue`        | string | `None`   | None | None | Free-text business value description (in English) |
 | `description`          | string | `""`     | None | None | **Required**. Free-text technical description (1-2 sentences, in English) |
@@ -303,14 +304,14 @@ Data objects represent information assets flowing through the system.
 | Attribute | Type | Default | STRIDE Impact | GDAF Impact | Description |
 |---|---|---|---|---|---|
 | `classification` | string | `UNKNOWN` | Data handling threats, sensitivity level | `data_value` on edges (0.0–1.0) | Sensitivity classification, case-insensitive, see accepted values below |
-| `credentialsLife` | string | `UNKNOWN` | Credential handling threats | None | Credential lifecycle/storage type, see accepted values below |
+| `credentialsLife` | string | `UNKNOWN` | `HARDCODED`: credentials extracted from code or firmware (T1552.001); `LONG`/`MANUAL`: stolen copy keeps working (T1078) | None | Credential lifecycle/storage type, see accepted values below |
 | `description` | string | `""` | None | None | Free-text description of the data object (in English) |
-| `storage_location` | list | `[]` | None | None | List of server names storing this data, must match names in `## Servers` |
-| `isPII` | bool | `False` | PII-specific threats | None | Whether contains personally identifiable information |
-| `isPassword` | bool | `False` | Password-specific threats | None | Whether is password data |
-| `isCryptographicKey` | bool | `False` | Key-specific threats | None | Whether is cryptographic key |
-| `isConfidentialityCritical` | bool | `False` | Confidentiality threats | None | Whether confidentiality is critical |
-| `isIntegrityCritical` | bool | `False` | Integrity threats | None | Whether integrity is critical |
+| `storage_location` | list | `[]` | With `isPII=True`: bulk theft of personal data on each listed server | None | List of server names storing this data, must match names in `## Servers` |
+| `isPII` | bool | `False` | Treated as sensitive data on flows (cleartext threat), and on the servers of `storage_location` | None | Whether contains personally identifiable information |
+| `isPassword` | bool | `False` | Credentials sent in cleartext on an unencrypted flow | None | Whether is password data |
+| `isCryptographicKey` | bool | `False` | Same as `isPassword` | None | Whether is cryptographic key |
+| `isConfidentialityCritical` | bool | `False` | Treated as sensitive data on flows | None | Whether confidentiality is critical |
+| `isIntegrityCritical` | bool | `False` | Tampering on an unauthenticated flow (T1565.002) | None | Whether integrity is critical |
 
 ### Accepted Values for `classification`
 
@@ -334,7 +335,7 @@ Data objects represent information assets flowing through the system.
 | `LONG` | Medium risk | Long-term credentials (service accounts) |
 | `AUTO` | Low risk | Auto-rotated credentials |
 | `MANUAL` | Medium risk | Manually managed credentials (rotation risk) |
-| `HARDCODED` | High risk | Hardcoded credentials — triggers pytm hardcoded credential threat |
+| `HARDCODED` | High risk | Hardcoded credentials, extracted from code or firmware (T1552.001) |
 
 `HARDCODED` and `LONG` credential lifecycles act as credential persistence signals, generating additional credential theft and replay attack STRIDE threats.
 

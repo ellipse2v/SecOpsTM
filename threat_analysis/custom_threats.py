@@ -13,7 +13,7 @@
 # limitations under the License.
 
 from .threat_rules import THREAT_RULES
-from typing import Dict
+from typing import Dict, List
 import logging
 import re
 
@@ -32,6 +32,12 @@ _GNSS = frozenset({"gnss", "gps", "galileo", "glonass", "sbas"})
 _SOFTWARE = re.compile(r"firmware|software|update|package", re.IGNORECASE)
 # "file" and "inprocess": a process reading its own disk or memory, which no one intercepts.
 _LOCAL = frozenset({"local", "console", "keyboard", "inperson", "file", "inprocess", "ipc", "loopback"})
+# Servers whose job is to keep data (integrity=critical is about what they hold).
+_DATA_STORES = frozenset({
+    "database", "sql", "nosql", "file-server", "object-storage", "backup", "repository", "cache",
+    "message-broker", "data-warehouse", "data-lakehouse", "data-historian", "historian", "s3-bucket",
+    "container-registry",
+})
 _WEB_SOURCES = ("web-server", "app-server", "faas", "client-browser", "mobile-application")
 
 class RuleBasedThreatGenerator:
@@ -228,6 +234,39 @@ class RuleBasedThreatGenerator:
         """The flow declares at least one data item that is not PUBLIC."""
         return any(self._normalize(c) != 'public' for c in self._get_property(flow, 'data.classification') or [])
 
+    def _data_flag(self, flow, *flags) -> bool:
+        """One of the flow's data items declares one of these boolean flags (isPII...)."""
+        for flag in flags:
+            values = self._get_property(flow, f'data.{flag}') or []
+            values = values if isinstance(values, list) else [values]
+            if any(self._normalize(v) in (True, 'true') for v in values):
+                return True
+        return False
+
+    def _carries_secrets(self, flow) -> bool:
+        """The flow carries passwords, keys or tokens: data type credentials/secret, or a
+        data item declaring isPassword, isCryptographicKey or isCredentials."""
+        types = self._get_property(flow, 'data.type') or []
+        types = types if isinstance(types, list) else [types]
+        if any(self._normalize(t) in ('credentials', 'secret') for t in types):
+            return True
+        return self._data_flag(flow, 'isPassword', 'isCryptographicKey', 'isCredentials')
+
+    def _stored_data(self, server, flag) -> List[str]:
+        """Names of the data items listing this server in storage_location and declaring flag."""
+        def compact(text) -> str:  # "Primary DB", "PrimaryDB" and '"Primary DB"' are one name
+            return re.sub(r'[^a-z0-9]', '', str(text).lower())
+
+        name = compact(self._get_property(server, 'name') or '')
+        found = []
+        for data in (getattr(self.threat_model, 'data_objects', {}) or {}).values():
+            places = getattr(data, 'storage_location', None) or []
+            places = [places] if isinstance(places, str) else places
+            if name and name in {compact(p) for p in places} \
+                    and self._normalize(getattr(data, flag, False)) in (True, 'true'):
+                found.append(str(data.name))
+        return found
+
     def _carries_software(self, flow) -> bool:
         """The flow carries a data item named as software (firmware, software, update, package)."""
         names = self._get_property(flow, 'data.name') or []
@@ -264,10 +303,31 @@ class RuleBasedThreatGenerator:
                 has_sensitive = any(
                     self._normalize(c) in ('secret', 'top-secret', 'sensitive')
                     for c in classifications
-                )
+                ) or self._data_flag(component, 'isPII', 'isConfidentialityCritical')
                 if has_sensitive != expected_value:
                     return False
                 continue # Move to the next condition
+
+            if key == 'carries_secrets':
+                if self._carries_secrets(component) != expected_value:
+                    return False
+                continue
+
+            if key == 'integrity_critical_data':
+                if self._data_flag(component, 'isIntegrityCritical') != expected_value:
+                    return False
+                continue
+
+            if key == 'data_store':
+                is_store = self._normalize(self._get_property(component, 'type')) in _DATA_STORES
+                if is_store != expected_value:
+                    return False
+                continue
+
+            if key == 'stores_personal_data':
+                if bool(self._stored_data(component, 'isPII')) != expected_value:
+                    return False
+                continue
 
             if key == 'cloud_managed':
                 if self._is_cloud_managed(component) != expected_value:

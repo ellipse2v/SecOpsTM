@@ -1,0 +1,144 @@
+# Copyright 2025 ellipse2v
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+
+"""Rules for the security attributes the DSL documents but no rule used to read.
+
+docs/dsl-syntax.md lists patch_level, isHardened, integrity, detection_level, ips on
+servers, providesAuthentication on actors, and isPII, isPassword, isCryptographicKey,
+isIntegrityCritical, credentialsLife and storage_location on data. Declaring them changed
+nothing in the threat list. Each rule below fires only on a declared value, never on a
+default: an attribute the model does not state adds no threat.
+"""
+
+
+def _t(description, stride, attack_ids, impact=4, likelihood=3, mitigations=(), capec_ids=()):
+    return {"description": description, "stride_category": stride, "attack_ids": list(attack_ids),
+            "impact": impact, "likelihood": likelihood, "mitigations": list(mitigations),
+            "capec_ids": list(capec_ids)}
+
+
+SERVER_ATTRIBUTE_RULES = [
+    # patch_level=outdated replaces the generic "unpatched or weak configuration" fallback
+    # (threat_rules.py), which also no longer fires on a server declared patched AND hardened.
+    {
+        "conditions": {"patch_level": "outdated", "exposed": True},
+        "threats": [
+            _t("Known vulnerabilities left unpatched on exposed server {name} are exploited from outside "
+               "with public exploit code", "Elevation of Privilege", ["T1190"], impact=5, likelihood=5,
+               mitigations=["Patch the exposed services first, within days for flaws in the CISA KEV catalogue",
+                            "Filter or take the service off the Internet until it is patched"]),
+        ],
+    },
+    {
+        "conditions": {"patch_level": "outdated", "exposed": False},
+        "threats": [
+            _t("Known vulnerabilities left unpatched on {name} let an attacker already inside the network "
+               "take control of it", "Elevation of Privilege", ["T1210"], impact=5, likelihood=4,
+               mitigations=["Patch on a set schedule and isolate what cannot be updated",
+                            "Restrict which hosts can reach its services"]),
+        ],
+    },
+    {
+        # Data stores only: on every server of a template it repeated one line 11 times.
+        "conditions": {"integrity": "critical", "data_store": True},
+        "threats": [
+            _t("Unauthorized change to the data held by {name}, whose integrity is critical, goes "
+               "unnoticed and drives wrong decisions", "Tampering", ["T1565.001"], impact=5,
+               mitigations=["Restrict write access to the accounts that need it and log every change",
+                            "Sign or checksum critical records and verify them before use"]),
+        ],
+    },
+    {
+        "conditions": {"detection_level": "none"},
+        "threats": [
+            _t("Intrusion on {name} goes unnoticed: no monitoring records or alerts on what an attacker "
+               "does there", "Repudiation", ["T1562", "T1070"], impact=3, likelihood=4,
+               mitigations=["Send the host's security logs to a central collector and alert on them",
+                            "Install endpoint detection where the platform allows it"]),
+        ],
+    },
+    {
+        "conditions": {"type": "firewall", "ips": False},
+        "threats": [
+            _t("Firewall {name} has no intrusion prevention: exploits aimed at the services it lets "
+               "through reach them unchecked", "Elevation of Privilege", ["T1190", "T1210"],
+               mitigations=["Enable intrusion prevention signatures on the allowed services",
+                            "Allow only the ports and sources each service needs"]),
+        ],
+    },
+    {
+        "conditions": {"stores_personal_data": True},
+        "threats": [
+            _t("Bulk theft of the personal data stored in {name}: a data breach to notify to the "
+               "regulator and to the people concerned", "Information Disclosure", ["T1005", "T1213"],
+               impact=5, likelihood=3,
+               mitigations=["Keep only the personal data needed, and pseudonymize what analytics use",
+                            "Alert on bulk reads and exports of personal data"]),
+        ],
+    },
+]
+
+FLOW_ATTRIBUTE_RULES = [
+    {
+        "conditions": {"data.credentialsLife": "hardcoded"},
+        "threats": [
+            _t("Credentials {source.name} uses toward {sink.name} are hard-coded: anyone holding its code, "
+               "image or firmware extracts and reuses them", "Information Disclosure",
+               ["T1552.001"], impact=5, likelihood=4, capec_ids=["CAPEC-191"],
+               mitigations=["Load credentials at run time from a secrets manager, never from code or images",
+                            "Rotate the credentials already shipped"]),
+        ],
+    },
+    {
+        "conditions": {"data.credentialsLife": "long"},
+        "threats": [
+            _t("Long-lived credentials between {source.name} and {sink.name}: a stolen copy keeps "
+               "working for months", "Spoofing", ["T1078"], impact=4, likelihood=3,
+               mitigations=["Use short-lived tokens or rotate the credentials automatically",
+                            "Bind them to the calling host or workload"]),
+        ],
+    },
+    {
+        "conditions": {"data.credentialsLife": "manual"},
+        "threats": [
+            _t("Credentials between {source.name} and {sink.name} are rotated by hand, so rarely: a stolen "
+               "copy keeps working", "Spoofing", ["T1078"], impact=4, likelihood=3,
+               mitigations=["Automate rotation", "Alert on use from an unexpected host"]),
+        ],
+    },
+    {
+        "conditions": {"integrity_critical_data": True, "is_authenticated": False},
+        "threats": [
+            _t("Integrity-critical data from {source.name} to {sink.name} is not authenticated: an attacker "
+               "on the path alters it and {sink.name} acts on false values", "Tampering",
+               ["T1565.002"], impact=5, likelihood=3,
+               mitigations=["Sign the messages or use an authenticated channel (mutual TLS)",
+                            "Check values against plausible ranges before acting on them"]),
+        ],
+    },
+]
+
+ACTOR_ATTRIBUTE_RULES = [
+    {
+        "conditions": {"providesAuthentication": True},
+        "threats": [
+            _t("{name} vouches for the identity of other elements: whoever takes over {name} issues or "
+               "approves identities and gets into everything that trusts it", "Spoofing",
+               ["T1556", "T1606"], impact=5, likelihood=3,
+               mitigations=["Protect the authenticating role with phishing-resistant MFA and a separate admin account",
+                            "Log and alert on every identity it issues or approves"]),
+        ],
+    },
+]

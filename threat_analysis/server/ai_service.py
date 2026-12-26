@@ -739,9 +739,21 @@ class AIService:
                     cls = getattr(d, 'classification', None)
                     if cls is not None:
                         cls_name = cls.name if hasattr(cls, 'name') else str(cls)
-                        labels.append(f"{d.name}:{cls_name}")
+                        label = f"{d.name}:{cls_name}"
                     else:
-                        labels.append(d.name)
+                        label = d.name
+                    # The data flags the model declares (they were never shown to the model)
+                    traits = [word for attr, word in (
+                        ('isPII', 'personal data'), ('isPassword', 'password'),
+                        ('isCryptographicKey', 'cryptographic key'), ('isCredentials', 'credentials'),
+                        ('isIntegrityCritical', 'integrity-critical'),
+                        ('isConfidentialityCritical', 'confidentiality-critical'),
+                    ) if getattr(d, attr, False) is True]
+                    life = getattr(d, 'credentialsLife', None)
+                    life = getattr(life, 'name', life)
+                    if isinstance(life, str) and life.upper() in ('HARDCODED', 'LONG', 'MANUAL'):
+                        traits.append(f"{life.lower()} credentials")
+                    labels.append(f"{label} ({', '.join(traits)})" if traits else label)
                 parts.append(f"data=[{', '.join(labels)}]")
             src_trusted = getattr(getattr(df.source, 'inBoundary', None), 'isTrusted', None)
             sink_trusted = getattr(getattr(df.sink, 'inBoundary', None), 'isTrusted', None)
