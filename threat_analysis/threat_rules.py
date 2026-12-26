@@ -52,6 +52,7 @@ from threat_analysis.cloud_service_rules import CLOUD_SERVICE_RULES
 from threat_analysis.web_app_rules import GRAPHQL_FLOW_RULES, WEB_APP_SERVER_RULES
 from threat_analysis.declared_attribute_rules import (
     ACTOR_ATTRIBUTE_RULES, FLOW_ATTRIBUTE_RULES, SERVER_ATTRIBUTE_RULES,
+    NEW_ACTOR_RULES, NEW_FLOW_RULES, NEW_SERVER_RULES,
 )
 
 # Flows the generic "in the middle" rules skip: radio links and ASTERIX/NMEA feeds have their own
@@ -718,7 +719,8 @@ THREAT_RULES = {
         },
         {
             "conditions": {"is_authenticated": False, "authentication": "none"},
-            "unless": [{"crosses_trust_boundary": True}, *_OWN_RULES],
+            # integrity_protected=True: signed or MAC'd messages authenticate their sender.
+            "unless": [{"crosses_trust_boundary": True}, {"integrity_protected": True}, *_OWN_RULES],
             "threats": [
                 {
                     "description": "Spoofing of data from {source.name} to {sink.name} due to lack of authentication",
@@ -751,7 +753,7 @@ THREAT_RULES = {
         },
         {
             "conditions": {"crosses_trust_boundary": True, "is_authenticated": False, "authentication": "none"},
-            "unless": _OWN_RULES,
+            "unless": [{"integrity_protected": True}, *_OWN_RULES],
             "threats": [
                 {
                     "description": "Potential for spoofing attacks on data crossing trust boundaries from {source.name} to {sink.name} without proper authentication",
@@ -1644,3 +1646,9 @@ THREAT_RULES["servers"].append({
 THREAT_RULES["servers"].extend(SERVER_ATTRIBUTE_RULES)
 THREAT_RULES["dataflows"].extend(FLOW_ATTRIBUTE_RULES)
 THREAT_RULES["actors"].extend(ACTOR_ATTRIBUTE_RULES)
+
+# Security facts the DSL could not state before (privilege, backups, default credentials,
+# EDR, firmware signing, message integrity, zone segmentation).
+THREAT_RULES["servers"].extend(NEW_SERVER_RULES)
+THREAT_RULES["dataflows"].extend(NEW_FLOW_RULES)
+THREAT_RULES["actors"].extend(NEW_ACTOR_RULES)

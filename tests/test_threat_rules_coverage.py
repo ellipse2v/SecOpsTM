@@ -32,11 +32,14 @@ FIXTURE_DSL = """# System Model: Rule Coverage
 ## Boundaries
 - **DMZ**: isTrusted=False
 - **Internal**: isTrusted=True
+- **Flat LAN**: isTrusted=True, segmentation=none
 
 ## Actors
 - **Attacker**: authenticity=credentials, isTrusted=False
 - **Operator**: boundary="Internal", authenticity=two-factor, isTrusted=True
-- **Identity Admin**: boundary="Internal", authenticity=two-factor, providesAuthentication=True
+- **Identity Admin**: boundary="Internal", authenticity=two-factor, providesAuthentication=True, privilege=admin
+- **Integrator**: boundary="Internal", authenticity=two-factor, affiliation=contractor
+- **Vendor Support**: boundary="Internal", authenticity=two-factor, affiliation=supplier
 
 ## Servers
 - **Public Portal**: boundary="DMZ", type="web_server", internet_facing=True, credentials_stored=True
@@ -110,7 +113,9 @@ FIXTURE_DSL = """# System Model: Rule Coverage
 - **User DB**: boundary="Internal", type=database, credentials_stored=True
 - **Legacy Portal**: boundary="DMZ", internet_facing=True, patch_level=outdated
 - **Legacy Host**: boundary="Internal", patch_level=outdated, detection_level=none
-- **Ledger DB**: boundary="Internal", type=database, integrity=critical
+- **Ledger DB**: boundary="Internal", type=database, integrity=critical, internet_facing=True
+- **File Store**: boundary="Flat LAN", backup=none, default_credentials=True, shared_accounts=True
+- **Office Host**: boundary="Internal", backup=online, edr=False, firmware_signed=False, secure_boot=False
 
 ## Data
 - **DB Password**: type=credentials, classification=SECRET
@@ -162,6 +167,7 @@ FIXTURE_DSL = """# System Model: Rule Coverage
 - **Service Login**: from="Legacy Host", to="Directory", protocol=LDAPS, data="Service Account"
 - **Admin Login**: from="Operator", to="Legacy Host", protocol=SSH, data="Admin Password"
 - **Setpoint Write**: from="Legacy Host", to="Pump PLC", protocol=HTTPS, data="Setpoints"
+- **Unsigned Command**: from="Office Host", to="File Store", protocol=TCP, integrity_protected=False
 """
 
 _SECTIONS = {"servers": "servers", "dataflows": "dataflows", "actors": "actors"}

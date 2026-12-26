@@ -33,6 +33,8 @@ DSL_ENUMS: Dict[str, List[Any]] = {
     ],
     "Boundary.line_style": ["solid", "dashed", "dotted"],
     "Boundary.traversal_difficulty": ["low", "medium", "high"],
+    # none: hosts of the zone reach each other freely (flat network)
+    "Boundary.segmentation": ["none", "vlan", "firewall", "microsegmentation"],
 
     # Actor attributes
     "Actor.authenticity": [
@@ -40,6 +42,8 @@ DSL_ENUMS: Dict[str, List[Any]] = {
     ],
     "Actor.providesAuthentication": [True, False],
     "Actor.adversary": [True, False],
+    "Actor.privilege": ["user", "admin"],
+    "Actor.affiliation": ["employee", "contractor", "supplier", "customer", "public"],
 
     # Server attributes — type (built-in + modern architecture types)
     "Server.type": [
@@ -77,6 +81,12 @@ DSL_ENUMS: Dict[str, List[Any]] = {
     # Security features
     "Server.redundant": [True, False],
     "Server.mfa_enabled": [True, False],
+    "Server.backup": ["none", "online", "offline"],
+    "Server.default_credentials": [True, False],
+    "Server.shared_accounts": [True, False],
+    "Server.edr": [True, False],
+    "Server.firmware_signed": [True, False],
+    "Server.secure_boot": [True, False],
     # Authentication protocol
     "Server.auth_protocol": [
         "none", "ldap", "kerberos", "saml", "oauth", "oidc", "radius",
@@ -114,6 +124,7 @@ DSL_ENUMS: Dict[str, List[Any]] = {
     "Dataflow.vpn": [True, False],
     "Dataflow.ipFiltered": [True, False],
     "Dataflow.readOnly": [True, False],
+    "Dataflow.integrity_protected": [True, False],
     "Dataflow.usage": ["business", "devops", "management"],
 }
 

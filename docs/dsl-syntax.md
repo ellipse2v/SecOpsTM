@@ -102,6 +102,7 @@ Boundaries represent trust zones, network segments, or logical execution environ
 | `color`                | string | `"lightgray"` | None                   | None                     | Boundary cluster fill color in diagram, CSS color name or hex (`#2e7d32`) |
 | `line_style`           | string | `"solid"`     | None                   | None                     | Boundary line style: `solid`, `dashed`, `dotted` |
 | `traversal_difficulty` | string | `"low"`       | None                   | `hop_weight` bonus       | Difficulty for attacker to traverse this boundary, see accepted values below |
+| `segmentation`         | string | `None`        | `none`: each server of the zone is reachable from any compromised host of the zone (T1021, T1210) | None | Filtering inside the zone: `none` (flat), `vlan`, `firewall`, `microsegmentation` |
 | `description`          | string | `""`          | None                   | None                     | **Required**. Free-text technical description (1-2 sentences, in English) |
 | `businessValue`        | string | `None`        | None                   | None                     | Free-text business value description (in English) |
 
@@ -149,6 +150,8 @@ Actors represent people, external systems, or roles interacting with the system,
 | `isTrusted`              | bool   | `False`  | Whether to trust this actor. Actors with `isTrusted=False` in untrusted boundaries are GDAF external attacker entry points |
 | `providesAuthentication` | bool   | `False`  | Whether this actor provides authentication for other elements. `True`: taking it over lets an attacker issue or approve identities (T1556, T1606) |
 | `adversary`              | bool   | by name  | The actor is the adversary itself (a threat source, not an asset): AI enrichment generates no threats *on* it, its attacks are analysed on the components its flows reach. Unset, actors named like *attacker*, *adversary*, *hacker*, *intruder* or *threat actor* count as adversaries |
+| `privilege`              | string | `None`   | `admin`: phishing or session theft of this actor hands over admin rights (T1566, T1078); `user` adds nothing |
+| `affiliation`            | string | `None`   | `contractor` or `supplier`: compromise of their company comes in through their access (T1199). Also `employee`, `customer`, `public` |
 | `color`                  | string | `None`   | Node fill color in diagram, CSS color name or hex |
 | `description`            | string | `""`     | **Required**. Free-text technical description (1-2 sentences, in English) |
 
@@ -192,6 +195,12 @@ Servers represent assets, components, or systems in the system model.
 | `confidentiality`      | string | `medium` | Confidentiality threats | `asset_value` component | Confidentiality importance |
 | `integrity`            | string | `medium` | `critical` on a data store (database, file server, object storage, backup, repository...): unnoticed change to its data (T1565.001) | `asset_value` component | Integrity importance |
 | `availability`         | string | `medium` | Availability threats | `asset_value` component | Availability importance |
+| `backup`               | string | `None`   | `none`: ransomware or wiper destroys the data for good (T1486, T1485); `online`: backups deleted first (T1490); `offline` adds nothing | None | Backup of the server's data |
+| `default_credentials`  | bool   | `None`   | `True`: vendor default password still works (T1078.001) | None | Whether vendor default credentials are left unchanged |
+| `shared_accounts`      | bool   | `None`   | `True`: actions not traceable, leavers keep access (Repudiation) | None | Whether several people use one account |
+| `edr`                  | bool   | `None`   | `False`: malware runs unseen (T1059, T1204) | None | Whether endpoint detection and response runs on it |
+| `firmware_signed`      | bool   | `None`   | `False`: malicious firmware loaded (T1542.001) | None | Whether firmware and software updates are signature-checked |
+| `secure_boot`          | bool   | `None`   | `False`: bootkit persists below security tools (T1542.003) | None | Whether the boot chain is verified |
 | `businessValue`        | string | `None`   | None | None | Free-text business value description (in English) |
 | `description`          | string | `""`     | None | None | **Required**. Free-text technical description (1-2 sentences, in English) |
 | `color`                | string | `None`   | None | None | Node fill color in diagram |
@@ -361,6 +370,7 @@ Dataflows define communication channels between actors and servers (or between s
 | `data` | string | `None` | No | Data classification threats | `data_value` on edge (0.0–1.0 from classification) | `## Data` object name transmitted by this flow, must match defined data object |
 | `ipFiltered` | bool | `False` | No | IP filtering threat variants | None | Whether this flow is IP filtered |
 | `readOnly` | bool | `False` | No | Write-access threats | None | Whether this flow is read-only |
+| `integrity_protected` | bool | `None` | No | `False`: messages forged or altered in transit (T1565.002); `True` removes the missing-authentication spoofing threats (signed messages authenticate their sender) | None | Whether each message carries a signature or MAC, independently of encryption |
 | `usage` | string | `None` | No | None | None | Usage category: `business`, `devops`, `management` |
 | `color` | string | `None` | No | None | None | Arrow color in diagram, when set overrides protocol style color, CSS name or hex |
 
