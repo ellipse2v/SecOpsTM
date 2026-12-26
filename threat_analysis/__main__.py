@@ -917,7 +917,17 @@ def run_gate_check(
         2 — I/O or parse error.
     """
     import json as _json
-    from threat_analysis.core.accepted_risks import AcceptedRiskLoader
+    from threat_analysis.core.accepted_risks import AcceptedRiskLoader, compute_threat_key
+
+    def _gate_threat_key(t: Dict) -> Optional[str]:
+        """threat_key of a report threat, computed from its content when absent."""
+        if not isinstance(t, dict):
+            return None
+        if t.get("threat_key"):
+            return t["threat_key"]
+        if any(t.get(f) for f in ("stride_category", "target", "description")):
+            return compute_threat_key(t)
+        return None
 
     # --- load report ----------------------------------------------------------
     try:
@@ -939,13 +949,10 @@ def run_gate_check(
             with open(baseline_path, "r", encoding="utf-8") as f:
                 baseline_report = _json.load(f)
             baseline_threats = baseline_report.get("threats", [])
-            # Index by threat_key (stable) then fall back to id
-            baseline_keys = set()
-            for bt in baseline_threats:
-                if bt.get("threat_key"):
-                    baseline_keys.add(bt["threat_key"])
-                elif bt.get("id"):
-                    baseline_keys.add(bt["id"])
+            # Index by content key. The id (T-0001, T-0002 …) is positional and is
+            # reused by every report, so it cannot say whether a threat is new;
+            # reports written before threat_key was serialized get it computed here.
+            baseline_keys = {k for k in (_gate_threat_key(bt) for bt in baseline_threats) if k}
         except (OSError, ValueError) as exc:
             logging.error("--gate: failed to load baseline %s: %s", baseline_path, exc)
             return 2
@@ -982,7 +989,7 @@ def run_gate_check(
 
         # Baseline filter: only care about threats NEW since baseline
         if baseline_keys is not None:
-            tk = threat.get("threat_key") or threat.get("id")
+            tk = _gate_threat_key(threat)
             if tk and tk in baseline_keys:
                 continue  # already in baseline, not a new failure
 

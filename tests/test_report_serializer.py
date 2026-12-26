@@ -156,6 +156,39 @@ def test_serialize_falls_back_to_positional_id_when_missing_or_invalid():
     assert ids == ["T-0001", "T-0002"]
 
 
+def test_serialize_writes_content_threat_key():
+    """Each threat carries the content key, so --gate --baseline and accepted_risks.yaml
+    can match threats across reports (the positional id cannot)."""
+    from threat_analysis.core.accepted_risks import compute_threat_key
+
+    threat_model = _make_threat_model()
+    t = _make_threat()
+    report = ReportSerializer.serialize(threat_model, [t])
+
+    assert report["threats"][0]["threat_key"] == compute_threat_key(t)
+    assert re.match(r"^TK-[0-9A-F]{8}$", report["threats"][0]["threat_key"])
+
+
+def test_serialize_keeps_upstream_threat_key():
+    """A threat_key stamped upstream (report_scoring) is kept as is."""
+    threat_model = _make_threat_model()
+    t = _make_threat()
+    t["threat_key"] = "TK-0123ABCD"
+    report = ReportSerializer.serialize(threat_model, [t])
+    assert report["threats"][0]["threat_key"] == "TK-0123ABCD"
+
+
+def test_same_threat_same_key_whatever_its_position():
+    """The same threat keeps its key when its position (and so its id) changes."""
+    threat_model = _make_threat_model()
+    a, b = _make_threat(description="Threat A"), _make_threat(description="Threat B")
+    first = ReportSerializer.serialize(threat_model, [a, b])["threats"]
+    second = ReportSerializer.serialize(threat_model, [b, a])["threats"]
+    assert first[0]["id"] == second[0]["id"] == "T-0001"
+    assert first[0]["threat_key"] == second[1]["threat_key"]
+    assert first[0]["threat_key"] != second[0]["threat_key"]
+
+
 # ---------------------------------------------------------------------------
 # Tests — schema_version
 # ---------------------------------------------------------------------------

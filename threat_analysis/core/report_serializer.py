@@ -24,6 +24,8 @@ The output validates against:
 from datetime import datetime
 from typing import Any, Dict, List
 
+from threat_analysis.core.accepted_risks import compute_threat_key
+
 
 class ReportSerializer:
     SCHEMA_VERSION = "1.0"
@@ -111,6 +113,10 @@ class ReportSerializer:
         stable_id = existing_id if isinstance(existing_id, str) and existing_id.startswith("T-") else f"T-{index + 1:04d}"
         return {
             "id": stable_id,
+            # Content key (stride_category, target, description): unlike the positional
+            # id, it names the same threat across reports, so --gate --baseline and
+            # accepted_risks.yaml can match on it.
+            "threat_key": t.get("threat_key") or compute_threat_key(t),
             "description": str(t.get("description", "")),
             "source": t.get("source", "pytm"),
             "stride_category": t.get("stride_category", ""),
