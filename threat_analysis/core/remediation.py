@@ -101,7 +101,7 @@ def candidate_fixes(scenarios: List[Any], graph: Dict) -> List[Fix]:
             if src.get("kind") == "actor" and is_adversary_actor(src.get("attrs", {}) or {}):
                 flow = ""
             if node.get("kind") == "server":
-                if not node.get("mfa_enabled", True):
+                if not node.get("mfa_enabled", False):
                     out.add(Fix("mfa", name))
                 if node.get("cve_count", 0) or node.get("exploit_prior", 0.0):
                     out.add(Fix("patch", name))

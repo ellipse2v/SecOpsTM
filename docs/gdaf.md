@@ -59,7 +59,7 @@ For every node along a discovered path, `AssetTechniqueMapper.get_techniques()` 
 
 The attacker carries a state along the path (`core/technique_states.py`, table in `config/technique_states.yaml`): an account, an interception position, collected data, and a foothold or admin rights per node. A hop's lead technique is chosen with that state in mind; a missing precondition is first obtained by an *enabler* technique (shown before the hop in the `.afb`).
 
-Controls declared in the model take techniques away (`control_gates` in the same YAML): no Adversary-in-the-Middle or sniffing on an encrypted dataflow, no brute force on a server that enforces MFA (servers default to `mfa_enabled=True`). When every candidate technique of a hop is blocked, or a precondition cannot be obtained, the route is **not an attack path** and is dropped (`GDAFEngine.infeasible_paths` counts them).
+Controls declared in the model take techniques away (`control_gates` in the same YAML): no Adversary-in-the-Middle or sniffing on an encrypted dataflow, no brute force on a server that enforces MFA (declared with `mfa_enabled=True`; a server that does not say so has no MFA). When every candidate technique of a hop is blocked, or a precondition cannot be obtained, the route is **not an attack path** and is dropped (`GDAFEngine.infeasible_paths` counts them).
 
 ### Step 6 — Score and classify scenarios
 
