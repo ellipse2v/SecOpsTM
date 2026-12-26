@@ -1,0 +1,92 @@
+# Reusable threat actor profiles for GDAF (core/gdaf_engine.py).
+#
+# A context YAML can reference a profile instead of writing an actor by hand:
+#
+#   threat_actors:
+#     - profile: artex                # id, name, TTPs, tactics... come from here
+#     - profile: artex
+#       id: "TA-ARTEX-INSIDE"         # any key written here wins over the profile
+#       entry_preference: "internal"
+#       objectives: ["OBJ-DB-EXFIL"]  # default: every objective of the context
+#
+# The keys are the ones a threat_actors entry already takes (known_ttps,
+# capable_tactics, entry_preference, sophistication, description) plus `sources`,
+# kept for the report reader. known_ttps boost these techniques on every hop
+# (they do not restrict the choice); capable_tactics restrict it.
+
+profiles:
+  artex:
+    id: "TA-ARTEX"
+    name: "ARTEX-assisted intrusion (agentic AI pentest framework)"
+    # ARTEX is a tool, not a group: Microsoft saw it used by several state-sponsored
+    # and financially motivated actors, and public forks exist. This profile is the
+    # set of techniques the framework automates, whoever runs it.
+    kind: "tool"
+    sophistication: "medium"
+    entry_preference: "internet-facing"
+    description: >-
+      Open-source agentic AI penetration-testing framework abused by several threat
+      actors. It does not invent new techniques: it chains well-known ones very fast
+      (exposed web apps, weak or reused passwords, secrets left in files or metadata
+      services, over-privileged cloud and domain accounts). The FBI reported
+      intrusions reaching privileged access in under three hours.
+    sources:
+      - "Microsoft Threat Intelligence, What defenders need to know about ARTEX, 2026-11-25: https://www.microsoft.com/en-us/security/blog/2026/11/25/what-defenders-need-to-know-artex-agentic-ai-framework-threat-actors-abuse/"
+      - "FBI warning reported by BleepingComputer: https://www.bleepingcomputer.com/news/security/fbi-warns-artex-ai-hacking-tool-is-powering-global-cyberattacks/"
+    # The 30 techniques of the Microsoft ATT&CK table, in its order.
+    known_ttps:
+      # Resource development
+      - "T1588.007"   # Obtain Capabilities: Artificial Intelligence
+      - "T1588.002"   # Obtain Capabilities: Tool
+      # Reconnaissance
+      - "T1595.001"   # Active Scanning: Scanning IP Blocks
+      - "T1595.002"   # Active Scanning: Vulnerability Scanning
+      - "T1595.003"   # Active Scanning: Wordlist Scanning
+      - "T1594"       # Search Victim-Owned Websites
+      # Initial access
+      - "T1190"       # Exploit Public-Facing Application
+      - "T1078"       # Valid Accounts
+      - "T1078.004"   # Valid Accounts: Cloud Accounts
+      - "T1199"       # Trusted Relationship
+      # Execution
+      - "T1059"       # Command and Scripting Interpreter
+      - "T1651"       # Cloud Administration Command
+      # Persistence
+      - "T1505.003"   # Server Software Component: Web Shell
+      - "T1098.001"   # Account Manipulation: Additional Cloud Credentials
+      # Privilege escalation
+      - "T1098.003"   # Account Manipulation: Additional Cloud Roles
+      # Credential access
+      - "T1110.001"   # Brute Force: Password Guessing
+      - "T1110.003"   # Brute Force: Password Spraying
+      - "T1552.001"   # Unsecured Credentials: Credentials In Files
+      - "T1003.008"   # OS Credential Dumping: /etc/passwd and /etc/shadow
+      - "T1552.005"   # Unsecured Credentials: Cloud Instance Metadata API
+      - "T1558.003"   # Steal or Forge Kerberos Tickets: Kerberoasting
+      - "T1003.006"   # OS Credential Dumping: DCSync
+      # Discovery
+      - "T1087.004"   # Account Discovery: Cloud Account
+      - "T1087.002"   # Account Discovery: Domain Account
+      - "T1580"       # Cloud Infrastructure Discovery
+      # Lateral movement
+      - "T1021"       # Remote Services
+      # Collection
+      - "T1213.006"   # Data from Information Repositories: Databases (ATT&CK v18)
+      - "T1530"       # Data from Cloud Storage
+      # Command and control
+      - "T1090"       # Proxy
+      - "T1102.002"   # Web Service: Bidirectional Communication
+    # The tactics of the Microsoft table. No defense-evasion, exfiltration or impact:
+    # the report shows none for the framework itself.
+    capable_tactics:
+      - "resource-development"
+      - "reconnaissance"
+      - "initial-access"
+      - "execution"
+      - "persistence"
+      - "privilege-escalation"
+      - "credential-access"
+      - "discovery"
+      - "lateral-movement"
+      - "collection"
+      - "command-and-control"
