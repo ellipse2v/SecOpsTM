@@ -142,3 +142,138 @@ ACTOR_ATTRIBUTE_RULES = [
         ],
     },
 ]
+
+
+# --- Security facts the DSL could not state before ---------------------------------------
+# Same principle: a rule fires on a declared value, never on a default.
+
+NEW_SERVER_RULES = [
+    {
+        "conditions": {"backup": "none"},
+        "threats": [
+            _t("Ransomware or a wiper on {name} destroys its data for good: there is no backup to "
+               "restore from", "Denial of Service", ["T1486", "T1485"], impact=5, likelihood=3,
+               mitigations=["Back up the data, with one copy offline or immutable",
+                            "Test a full restore at least once a year"]),
+        ],
+    },
+    {
+        "conditions": {"backup": "online"},
+        "threats": [
+            _t("Ransomware on {name} also deletes or encrypts its online backups, reachable with the same "
+               "administrator rights, before encrypting the data", "Denial of Service",
+               ["T1490", "T1486"], impact=5, likelihood=4,
+               mitigations=["Keep one backup copy offline or immutable, under separate credentials",
+                            "Alert on backup deletion and on shadow copy removal"]),
+        ],
+    },
+    {
+        "conditions": {"default_credentials": True},
+        "threats": [
+            _t("Vendor default credentials on {name} still work: anyone who knows the product logs in "
+               "with the published password", "Spoofing", ["T1078.001"], impact=5, likelihood=5,
+               capec_ids=["CAPEC-70"],
+               mitigations=["Change every default password at installation and check it with a scan",
+                            "Disable the vendor maintenance accounts that are not used"]),
+        ],
+    },
+    {
+        "conditions": {"shared_accounts": True},
+        "threats": [
+            _t("Shared account on {name}: actions cannot be traced to a person, and someone who left "
+               "still knows the password", "Repudiation", ["T1078"], impact=3, likelihood=4,
+               mitigations=["Give each person a named account, with a vault for the accounts that must stay shared",
+                            "Change shared passwords when someone leaves"]),
+        ],
+    },
+    {
+        "conditions": {"edr": False},
+        "threats": [
+            _t("Malware and hands-on-keyboard activity on {name} run unseen: there is no endpoint "
+               "detection and response", "Elevation of Privilege", ["T1059", "T1204"], impact=4,
+               likelihood=4,
+               mitigations=["Install EDR, or application allowlisting where EDR is not supported",
+                            "Send process creation logs to the SIEM"]),
+        ],
+    },
+    {
+        "conditions": {"firmware_signed": False},
+        "threats": [
+            _t("Malicious firmware loaded on {name}: it accepts firmware or software updates without "
+               "checking a signature", "Tampering", ["T1542.001"], impact=5, likelihood=3,
+               mitigations=["Accept only firmware signed by the vendor, verified on the device",
+                            "Restrict who can push updates and log each one"]),
+        ],
+    },
+    {
+        "conditions": {"secure_boot": False},
+        "threats": [
+            _t("The boot chain of {name} is not verified: a modified bootloader or kernel persists "
+               "below the security tools and survives reinstallation", "Tampering",
+               ["T1542.003"], impact=5, likelihood=2,
+               mitigations=["Enable secure boot (UEFI Secure Boot, measured boot with a TPM)",
+                            "Check boot integrity remotely (attestation) on critical hosts"]),
+        ],
+    },
+    {
+        "conditions": {"zone.segmentation": "none"},
+        "threats": [
+            _t("{name} sits in a flat zone: from any compromised host of the same zone, an attacker "
+               "reaches its services directly", "Elevation of Privilege", ["T1021", "T1210"],
+               impact=4, likelihood=4,
+               mitigations=["Filter traffic inside the zone to the flows the services need",
+                            "Separate administration, user and server networks"]),
+        ],
+    },
+    # A database answering on the Internet: before, internet_facing=True added nothing to it.
+    {
+        "conditions": {"type": "database", "internet_facing": True},
+        "threats": [
+            _t("Database {name} is reachable from the Internet: its listener is exploited from outside",
+               "Elevation of Privilege", ["T1190"], impact=5, likelihood=4,
+               mitigations=["Take the database off the Internet; reach it through the application or a VPN"]),
+            _t("Database {name} is reachable from the Internet: its accounts are brute-forced from "
+               "outside", "Spoofing", ["T1110"], impact=5, likelihood=4,
+               mitigations=["Allow only known source addresses and lock accounts after failed attempts"]),
+        ],
+    },
+]
+
+NEW_FLOW_RULES = [
+    {
+        "conditions": {"integrity_protected": False},
+        "threats": [
+            _t("Messages from {source.name} to {sink.name} carry no signature or MAC: an attacker on the "
+               "path forges or alters them and {sink.name} cannot tell", "Tampering", ["T1565.002"],
+               impact=4, likelihood=3,
+               mitigations=["Sign or MAC each message (secure protocol variant, e.g. DNP3-SA, Modbus/TLS)",
+                            "Reject messages whose values or sequence numbers are implausible"]),
+        ],
+    },
+]
+
+NEW_ACTOR_RULES = [
+    {
+        "conditions": {"privilege": "admin"},
+        "unless": {"authenticity": "none"},
+        "threats": [
+            _t("Phishing or session theft of administrator {name} hands the attacker administrator rights "
+               "over everything {name} manages", "Spoofing", ["T1566", "T1078"], impact=5, likelihood=4,
+               mitigations=["Give administrators a separate admin account, used only from a dedicated workstation",
+                            "Require phishing-resistant MFA (FIDO2) for administrator sign-ins"]),
+        ],
+    },
+    # Trusted relationship: one rule per value (a list in a condition is not "any of").
+    *[
+        {
+            "conditions": {"affiliation": value},
+            "threats": [
+                _t("An attacker who compromises the company of {name} (a " + value + ") comes in "
+                   "through {name}'s legitimate access", "Spoofing", ["T1199"], impact=5, likelihood=3,
+                   mitigations=["Give third parties named accounts with MFA, limited to what their contract needs",
+                                "Open third-party access on request and record the sessions"]),
+            ],
+        }
+        for value in ("contractor", "supplier")
+    ],
+]

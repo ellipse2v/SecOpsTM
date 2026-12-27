@@ -730,6 +730,10 @@ class AIService:
                 flags.append("IP-filtered")
             if getattr(df, 'readonly', False):
                 flags.append("read-only")
+            if getattr(df, 'integrity_protected', None) is True:
+                flags.append("signed messages")
+            elif getattr(df, 'integrity_protected', None) is False:
+                flags.append("no message integrity")
             if flags:
                 parts.append(f"({', '.join(flags)})")
             data_objs = getattr(df, 'data', []) or []

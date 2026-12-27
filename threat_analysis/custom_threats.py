@@ -234,6 +234,15 @@ class RuleBasedThreatGenerator:
         """The flow declares at least one data item that is not PUBLIC."""
         return any(self._normalize(c) != 'public' for c in self._get_property(flow, 'data.classification') or [])
 
+    def _zone_props(self, server) -> dict:
+        """The DSL attributes of the boundary holding the server ({} when none)."""
+        boundary = self._get_property(server, 'inBoundary') if not isinstance(server, dict) else \
+            getattr(server.get('object'), 'inBoundary', None)
+        for props in (getattr(self.threat_model, 'boundaries', {}) or {}).values():
+            if isinstance(props, dict) and props.get('boundary') is boundary and boundary is not None:
+                return props
+        return {}
+
     def _data_flag(self, flow, *flags) -> bool:
         """One of the flow's data items declares one of these boolean flags (isPII...)."""
         for flag in flags:
@@ -315,6 +324,13 @@ class RuleBasedThreatGenerator:
 
             if key == 'integrity_critical_data':
                 if self._data_flag(component, 'isIntegrityCritical') != expected_value:
+                    return False
+                continue
+
+            if key.startswith('zone.'):
+                # An attribute of the boundary the server sits in (segmentation=none...)
+                zone = self._zone_props(component)
+                if self._normalize(zone.get(key[5:])) != self._normalize(expected_value):
                     return False
                 continue
 
