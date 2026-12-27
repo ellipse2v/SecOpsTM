@@ -322,7 +322,7 @@ attributes because servers carry most of the GDAF scoring signals.
 | `availability` | string | `"low"` | DoS threat severity | CIA score (path scoring) | Availability requirement: `low`, `medium`, `high`, `critical`. |
 | `encryption` | string | `""` | Data-at-rest STRIDE rules | None | Encryption of stored data. See accepted values below. |
 | `redundant` | bool | `False` | DoS threat likelihood | None | Whether this server has redundant capacity. Reduces DoS threat likelihood. |
-| `mfa_enabled` | bool | `True` | None | +0.2 on credential-access/initial-access if `False` | Whether MFA is required. Default is `True` (MFA assumed unless explicitly set to `False`). |
+| `mfa_enabled` | bool | `False` | None | +0.2 on credential-access/initial-access if `False`; `True` blocks brute force (T1110) | Whether MFA is required. Default is `False`: MFA is never assumed, declare `mfa_enabled=True` where it is enforced. |
 | `auth_protocol` | string | `None` | Kerberos/LDAP-specific threats | None | Authentication protocol in use: `none`, `ldap`, `kerberos`, `saml`, `oauth`, `oidc`, `radius`. |
 | `internet_facing` | bool | `False` | None | GDAF entry point (even in trusted boundary) | Whether this server is directly reachable from the internet. |
 | `credentials_stored` | bool | `False` | Credential theft threats | +0.4 on credential-access techniques | Whether this server stores credentials (password hashes, service accounts, API keys). If a BOM file exists for this asset, the BOM value overrides this DSL value. |
@@ -1193,7 +1193,7 @@ Every attribute across all sections. "Required" means the model cannot function 
 | `availability` | Servers | string | low | No | DoS severity | CIA score |
 | `encryption` | Servers | string | "" | No | Data-at-rest STRIDE rules | None |
 | `redundant` | Servers | bool | False | No | DoS likelihood | None |
-| `mfa_enabled` | Servers | bool | True | No | None | +0.2 on cred-access if False |
+| `mfa_enabled` | Servers | bool | False | No | None | +0.2 on cred-access if False |
 | `auth_protocol` | Servers | string | None | No | Protocol threats | None |
 | `internet_facing` | Servers | bool | False | No | None | GDAF entry point |
 | `credentials_stored` | Servers | bool | False | No | Credential theft | +0.4 on cred-access techniques |

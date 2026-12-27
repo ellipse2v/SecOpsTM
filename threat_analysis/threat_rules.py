@@ -50,6 +50,10 @@
 
 from threat_analysis.cloud_service_rules import CLOUD_SERVICE_RULES
 from threat_analysis.web_app_rules import GRAPHQL_FLOW_RULES, WEB_APP_SERVER_RULES
+from threat_analysis.declared_attribute_rules import (
+    ACTOR_ATTRIBUTE_RULES, FLOW_ATTRIBUTE_RULES, SERVER_ATTRIBUTE_RULES,
+    NEW_ACTOR_RULES, NEW_FLOW_RULES, NEW_SERVER_RULES,
+)
 
 # Flows the generic "in the middle" rules skip: radio links and ASTERIX/NMEA feeds have their own
 # rules (_RADIO_FLOW_RULES, _FEED_RULES), and a user at a screen has no link to intercept.
@@ -66,7 +70,9 @@ THREAT_RULES = {
         # and none on a managed service: its provider patches the host.
         {
             "conditions": {},
-            "unless": [{"cloud_managed": True}, {"exposed": True}],
+            # patch_level=outdated has its own, sharper threat; patched AND hardened needs none.
+            "unless": [{"cloud_managed": True}, {"exposed": True}, {"patch_level": "outdated"},
+                       {"patch_level": "current", "isHardened": True}],
             "threats": [
                 {
                     "description": "Unpatched software or weak configuration on {name} exploited to take control of it",
@@ -83,7 +89,8 @@ THREAT_RULES = {
         },
         {
             "conditions": {},
-            "unless": [{"cloud_managed": True}, {"exposed": False}],
+            "unless": [{"cloud_managed": True}, {"exposed": False}, {"patch_level": "outdated"},
+                       {"patch_level": "current", "isHardened": True}],
             "threats": [
                 {
                     "description": "Unpatched software or weak configuration on exposed server {name} exploited from outside to take control of it",
@@ -695,7 +702,7 @@ THREAT_RULES = {
         {
             "conditions": {"is_encrypted": False},
             # The sensitive-data and credentials rules below state the same fact more precisely.
-            "unless": [{"contains_sensitive_data": True}, {"authentication": "credentials"}, {"data.type": "credentials"},
+            "unless": [{"contains_sensitive_data": True}, {"authentication": "credentials"}, {"carries_secrets": True},
                        *_OWN_RULES],
             "threats": [
                 {
@@ -712,7 +719,8 @@ THREAT_RULES = {
         },
         {
             "conditions": {"is_authenticated": False, "authentication": "none"},
-            "unless": [{"crosses_trust_boundary": True}, *_OWN_RULES],
+            # integrity_protected=True: signed or MAC'd messages authenticate their sender.
+            "unless": [{"crosses_trust_boundary": True}, {"integrity_protected": True}, *_OWN_RULES],
             "threats": [
                 {
                     "description": "Spoofing of data from {source.name} to {sink.name} due to lack of authentication",
@@ -728,7 +736,7 @@ THREAT_RULES = {
         },
         {
             "conditions": {"contains_sensitive_data": True, "is_encrypted": False},
-            "unless": [{"authentication": "credentials"}, {"data.type": "credentials"}, {"medium": "local"}],
+            "unless": [{"authentication": "credentials"}, {"carries_secrets": True}, {"medium": "local"}],
             "threats": [
                 {
                     "description": "Sensitive data transmitted in cleartext from {source.name} to {sink.name}, leading to critical information disclosure",
@@ -745,7 +753,7 @@ THREAT_RULES = {
         },
         {
             "conditions": {"crosses_trust_boundary": True, "is_authenticated": False, "authentication": "none"},
-            "unless": _OWN_RULES,
+            "unless": [{"integrity_protected": True}, *_OWN_RULES],
             "threats": [
                 {
                     "description": "Potential for spoofing attacks on data crossing trust boundaries from {source.name} to {sink.name} without proper authentication",
@@ -792,7 +800,9 @@ THREAT_RULES = {
             ]
         },
         {
-            "conditions": {"data.type": "credentials", "is_encrypted": False},
+            # Passwords, keys or tokens: data type credentials/secret, isPassword,
+            # isCryptographicKey or isCredentials on a data item.
+            "conditions": {"carries_secrets": True, "is_encrypted": False},
             "unless": {"authentication": "credentials"},
             "threats": [
                 {
@@ -1630,3 +1640,15 @@ THREAT_RULES["servers"].append({
                          "Encrypt the database and its backups at rest, with keys kept outside the database host"]),
     ],
 })
+
+# Security attributes of the DSL that no rule read before (patch_level, isPII, ...):
+# see declared_attribute_rules.py.
+THREAT_RULES["servers"].extend(SERVER_ATTRIBUTE_RULES)
+THREAT_RULES["dataflows"].extend(FLOW_ATTRIBUTE_RULES)
+THREAT_RULES["actors"].extend(ACTOR_ATTRIBUTE_RULES)
+
+# Security facts the DSL could not state before (privilege, backups, default credentials,
+# EDR, firmware signing, message integrity, zone segmentation).
+THREAT_RULES["servers"].extend(NEW_SERVER_RULES)
+THREAT_RULES["dataflows"].extend(NEW_FLOW_RULES)
+THREAT_RULES["actors"].extend(NEW_ACTOR_RULES)

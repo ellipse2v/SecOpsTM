@@ -32,10 +32,14 @@ FIXTURE_DSL = """# System Model: Rule Coverage
 ## Boundaries
 - **DMZ**: isTrusted=False
 - **Internal**: isTrusted=True
+- **Flat LAN**: isTrusted=True, segmentation=none
 
 ## Actors
 - **Attacker**: authenticity=credentials, isTrusted=False
 - **Operator**: boundary="Internal", authenticity=two-factor, isTrusted=True
+- **Identity Admin**: boundary="Internal", authenticity=two-factor, providesAuthentication=True, privilege=admin
+- **Integrator**: boundary="Internal", authenticity=two-factor, affiliation=contractor
+- **Vendor Support**: boundary="Internal", authenticity=two-factor, affiliation=supplier
 
 ## Servers
 - **Public Portal**: boundary="DMZ", type="web_server", internet_facing=True, credentials_stored=True
@@ -46,7 +50,7 @@ FIXTURE_DSL = """# System Model: Rule Coverage
 - **Card Gateway**: boundary="DMZ", type="payment_gateway"
 - **Support Bot**: boundary="DMZ", type="llm_app"
 - **Edge LB**: boundary="DMZ", type="load_balancer"
-- **Edge Firewall**: boundary="DMZ", type=firewall, waf=False, ids=False
+- **Edge Firewall**: boundary="DMZ", type=firewall, waf=False, ids=False, ips=False
 - **Public API**: boundary="DMZ", type="api_gateway"
 - **Jump Host**: boundary="DMZ", type=bastion
 - **Core Switch**: boundary="DMZ", type=switch
@@ -107,12 +111,22 @@ FIXTURE_DSL = """# System Model: Rule Coverage
 - **Crew Phone**: boundary="DMZ", type=smartphone
 - **Alert Unit**: boundary="Internal", type=avionics
 - **User DB**: boundary="Internal", type=database, credentials_stored=True
+- **Legacy Portal**: boundary="DMZ", internet_facing=True, patch_level=outdated
+- **Legacy Host**: boundary="Internal", patch_level=outdated, detection_level=none
+- **Ledger DB**: boundary="Internal", type=database, integrity=critical, internet_facing=True
+- **File Store**: boundary="Flat LAN", backup=none, default_credentials=True, shared_accounts=True
+- **Office Host**: boundary="Internal", backup=online, edr=False, firmware_signed=False, secure_boot=False
 
 ## Data
 - **DB Password**: type=credentials, classification=SECRET
 - **Signing Key**: type=secret, classification=TOP_SECRET
 - **Work Order**: classification=RESTRICTED
 - **Firmware Image**: classification=RESTRICTED
+- **Customer Records**: classification=RESTRICTED, isPII=True, storage_location=["Legacy Host"]
+- **Embedded Key**: classification=SECRET, credentialsLife=HARDCODED
+- **Service Account**: classification=SECRET, credentialsLife=LONG
+- **Admin Password**: classification=SECRET, credentialsLife=MANUAL
+- **Setpoints**: classification=RESTRICTED, isIntegrityCritical=True
 
 ## Dataflows
 - **Manage Site Gateway**: from="Admin Console", to="Site Gateway", protocol=SSH
@@ -149,6 +163,11 @@ FIXTURE_DSL = """# System Model: Rule Coverage
 - **VPN To Historian**: from="Staff VPN", to="Historian", protocol=HTTPS, is_encrypted=True
 - **VPN To OT Jump**: from="Staff VPN", to="OT Jump Host", protocol=RDP, is_encrypted=True
 - **Firmware Push**: from="Build Server", to="Pump PLC", protocol=HTTPS, data="Firmware Image", is_encrypted=True
+- **Key In Image**: from="Legacy Host", to="Orders DB", protocol=HTTPS, data="Embedded Key"
+- **Service Login**: from="Legacy Host", to="Directory", protocol=LDAPS, data="Service Account"
+- **Admin Login**: from="Operator", to="Legacy Host", protocol=SSH, data="Admin Password"
+- **Setpoint Write**: from="Legacy Host", to="Pump PLC", protocol=HTTPS, data="Setpoints"
+- **Unsigned Command**: from="Office Host", to="File Store", protocol=TCP, integrity_protected=False
 """
 
 _SECTIONS = {"servers": "servers", "dataflows": "dataflows", "actors": "actors"}

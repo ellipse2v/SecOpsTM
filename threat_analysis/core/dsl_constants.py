@@ -33,6 +33,8 @@ DSL_ENUMS: Dict[str, List[Any]] = {
     ],
     "Boundary.line_style": ["solid", "dashed", "dotted"],
     "Boundary.traversal_difficulty": ["low", "medium", "high"],
+    # none: hosts of the zone reach each other freely (flat network)
+    "Boundary.segmentation": ["none", "vlan", "firewall", "microsegmentation"],
 
     # Actor attributes
     "Actor.authenticity": [
@@ -40,6 +42,8 @@ DSL_ENUMS: Dict[str, List[Any]] = {
     ],
     "Actor.providesAuthentication": [True, False],
     "Actor.adversary": [True, False],
+    "Actor.privilege": ["user", "admin"],
+    "Actor.affiliation": ["employee", "contractor", "supplier", "customer", "public"],
 
     # Server attributes — type (built-in + modern architecture types)
     "Server.type": [
@@ -77,6 +81,12 @@ DSL_ENUMS: Dict[str, List[Any]] = {
     # Security features
     "Server.redundant": [True, False],
     "Server.mfa_enabled": [True, False],
+    "Server.backup": ["none", "online", "offline"],
+    "Server.default_credentials": [True, False],
+    "Server.shared_accounts": [True, False],
+    "Server.edr": [True, False],
+    "Server.firmware_signed": [True, False],
+    "Server.secure_boot": [True, False],
     # Authentication protocol
     "Server.auth_protocol": [
         "none", "ldap", "kerberos", "saml", "oauth", "oidc", "radius",
@@ -107,14 +117,29 @@ DSL_ENUMS: Dict[str, List[Any]] = {
         "none", "credentials", "session-id", "token", "client-certificate",
         "two-factor", "externalized", "kerberos",
     ],
-    "Dataflow.isEncrypted": [True, False],
-    "Dataflow.isAuthenticated": [True, False],
+    "Dataflow.is_encrypted": [True, False],
+    "Dataflow.is_authenticated": [True, False],
     "Dataflow.bidirectional": [True, False],
     "Dataflow.authorization": ["none", "required", "mutual"],
     "Dataflow.vpn": [True, False],
-    "Dataflow.ipFiltered": [True, False],
-    "Dataflow.readOnly": [True, False],
+    "Dataflow.ip_filtered": [True, False],
+    "Dataflow.readonly": [True, False],
+    "Dataflow.integrity_protected": [True, False],
     "Dataflow.usage": ["business", "devops", "management"],
+}
+
+# Other spellings of the dataflow flags, lowercased, mapped to the name the rule engine,
+# GDAF and the AI prompts read. The docs once listed the camelCase names, which were then
+# silently ignored: an "isEncrypted=True" flow still got the cleartext threats.
+FLOW_KEY_ALIASES: Dict[str, str] = {
+    "isencrypted": "is_encrypted",
+    "is_encrypted": "is_encrypted",
+    "isauthenticated": "is_authenticated",
+    "is_authenticated": "is_authenticated",
+    "ipfiltered": "ip_filtered",
+    "ip_filtered": "ip_filtered",
+    "readonly": "readonly",
+    "read_only": "readonly",
 }
 
 # Valid attributes for Protocol Style entries
