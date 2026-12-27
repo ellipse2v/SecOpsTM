@@ -59,7 +59,7 @@ For every node along a discovered path, `AssetTechniqueMapper.get_techniques()` 
 
 The attacker carries a state along the path (`core/technique_states.py`, table in `config/technique_states.yaml`): an account, an interception position, collected data, and a foothold or admin rights per node. A hop's lead technique is chosen with that state in mind; a missing precondition is first obtained by an *enabler* technique (shown before the hop in the `.afb`).
 
-Controls declared in the model take techniques away (`control_gates` in the same YAML): no Adversary-in-the-Middle or sniffing on an encrypted dataflow, no brute force on a server that enforces MFA (servers default to `mfa_enabled=True`). When every candidate technique of a hop is blocked, or a precondition cannot be obtained, the route is **not an attack path** and is dropped (`GDAFEngine.infeasible_paths` counts them).
+Controls declared in the model take techniques away (`control_gates` in the same YAML): no Adversary-in-the-Middle or sniffing on an encrypted dataflow, no brute force on a server that enforces MFA (declared with `mfa_enabled=True`; a server that does not say so has no MFA). When every candidate technique of a hop is blocked, or a precondition cannot be obtained, the route is **not an attack path** and is dropped (`GDAFEngine.infeasible_paths` counts them).
 
 ### Step 6 — Score and classify scenarios
 
@@ -252,6 +252,31 @@ threat_actors:
 - `supply-chain` — selects CI/CD, repository, registry and other build servers (`internet-facing` selection if there is none)
 
 **`sophistication` values:** `low`, `medium`, `high`, `nation-state`. Currently used as informational metadata in output; does not alter graph traversal but is preserved in each `AttackScenario` for reporting.
+
+#### Bundled actor profiles (`profile:`)
+
+An actor can come from a bundled profile ([`threat_analysis/config/threat_actor_profiles.yaml`](../threat_analysis/config/threat_actor_profiles.yaml)) instead of being written by hand. The keys written in the entry win over the profile, and without `objectives` the actor pursues every objective of the context.
+
+```yaml
+threat_actors:
+  - profile: artex                       # id, name, known_ttps, capable_tactics, sources
+  - profile: artex
+    id: TA-ARTEX-INSIDE
+    entry_preference: internal           # same toolkit, run from a compromised host
+    objectives: [OBJ-DB-EXFIL]
+```
+
+| Profile | What it is | Source |
+|---|---|---|
+| `artex` | ARTEX, an open-source agentic AI pentest framework abused by several state-sponsored and financially motivated actors (a tool, not a group). The 30 ATT&CK techniques of the Microsoft table: exposed web apps (T1190, T1505.003), password guessing and spraying (T1110.001/.003), secrets in files and metadata services (T1552.001/.005), cloud and domain account abuse (T1078.004, T1098.001/.003, T1558.003, T1003.006), cloud storage and databases (T1530, T1213.006). No defense-evasion, exfiltration or impact tactics. | [Microsoft, 2026-11-25](https://www.microsoft.com/en-us/security/blog/2026/11/25/what-defenders-need-to-know-artex-agentic-ai-framework-threat-actors-abuse/) |
+
+An unknown profile name is skipped with a warning. To see which paths of every template a profile can walk, and the corrections that cut the most of them:
+
+```bash
+python -m tooling.eval.actor_exposure --profile artex
+```
+
+A hop counts as exposed when its lead technique, or an enabler run before it, is one of the profile's techniques (same ATT&CK family counts, so T1021.002 counts for T1021 and T1213 for T1213.006, which the bundled ATT&CK data does not have yet).
 
 ### `risk_criteria`
 
