@@ -77,7 +77,7 @@ def test_pick_lead_skips_a_blocked_technique_and_flags_a_fully_blocked_hop():
 def test_hop_controls_read_the_edge_and_the_node():
     assert GDAFEngine.hop_controls({"is_encrypted": True}, {"mfa_enabled": False}) == {
         "encryption": True, "mfa": False}
-    assert GDAFEngine.hop_controls({}, {}) == {"encryption": False, "mfa": True}  # MFA default
+    assert GDAFEngine.hop_controls({}, {}) == {"encryption": False, "mfa": False}  # MFA never assumed
 
 
 # --- engine on a small model ----------------------------------------------------

@@ -26,7 +26,7 @@ def test_dsl_enums_has_required_keys():
         "Actor.authenticity",
         "Server.type", "Server.machine", "Server.classification",
         "Data.classification", "Data.credentialsLife",
-        "Dataflow.authentication", "Dataflow.isEncrypted",
+        "Dataflow.authentication", "Dataflow.is_encrypted",
     }
     assert required <= DSL_ENUMS.keys()
 
@@ -47,7 +47,7 @@ def test_boundary_type_values():
 
 
 def test_bool_enums_contain_both_values():
-    for key in ("Boundary.isTrusted", "Server.internet_facing", "Dataflow.isEncrypted"):
+    for key in ("Boundary.isTrusted", "Server.internet_facing", "Dataflow.is_encrypted"):
         assert True in DSL_ENUMS[key]
         assert False in DSL_ENUMS[key]
 

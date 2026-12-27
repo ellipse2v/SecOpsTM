@@ -22,6 +22,7 @@ import math
 from typing import List, Dict, Any, Callable, Optional, Tuple, Set
 from .models_module import ThreatModel, CustomThreat
 from .mitre_mapping_module import MitreMapping
+from .dsl_constants import FLOW_KEY_ALIASES
 from pytm import Classification, Lifetime
 
 _ELEMENT_LINE_RE = re.compile(r'^\s*- \*\*(?P<name>[^\*:]+)\*\*:\s*(?P<params>.*)')
@@ -267,6 +268,10 @@ class ModelParser:
                 key = 'isFilled'
             elif key.lower() in ['businessvalue', 'business_value']:
                 key = 'businessValue'
+            else:
+                # Dataflow flags: the rules and the AI prompts read the snake_case
+                # name, so the camelCase spelling (isEncrypted, readOnly...) maps to it.
+                key = FLOW_KEY_ALIASES.get(key.lower(), key)
 
             params[key] = value
             
