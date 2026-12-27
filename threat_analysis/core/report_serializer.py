@@ -126,6 +126,7 @@ class ReportSerializer:
             "cve": t.get("cve", []),
             "business_value": t.get("business_value"),
             "mitigations": t.get("mitigations", []),
+            "declared_controls": t.get("declared_controls", []),
         }
 
     @staticmethod

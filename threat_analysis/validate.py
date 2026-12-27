@@ -53,6 +53,7 @@ from threat_analysis.core.bom_loader import (
 )
 from threat_analysis.core.dsl_constants import (
     DSL_ENUMS,
+    FLOW_KEY_ALIASES,
     SEVERITY_MULTIPLIER_MIN,
     SEVERITY_MULTIPLIER_MAX,
 )
@@ -140,6 +141,8 @@ def _parse_key_value_params(params_str: str) -> Dict[str, Any]:
             key = 'isFilled'
         elif key.lower() in ('businessvalue', 'business_value'):
             key = 'businessValue'
+        else:
+            key = FLOW_KEY_ALIASES.get(key.lower(), key)
         params[key] = value
     return params
 

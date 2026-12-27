@@ -74,7 +74,7 @@ Collect system information using the following checklist to ensure all DSL field
 **Recommended Fields:**
 - `machine`: Deployment form (`physical`, `virtual`, `container`, `serverless`, `embedded`, `saas`)
 - `CIA`: Confidentiality/Integrity/Availability (`low`, `medium`, `high`, `critical`)
-- `mfa_enabled`: Modern systems default=true
+- `mfa_enabled`: set `true` only where MFA is enforced (unset means no MFA)
 - `credentials_stored`: Auth/database servers=true
 - `encryption`: Stored data encryption method
 - `redundant`: Core assets=true
@@ -106,8 +106,8 @@ Collect system information using the following checklist to ensure all DSL field
 
 **Recommended Fields:**
 - `protocol`: Protocol name (HTTP, HTTPS, SSH, TCP, UDP, Modbus, etc.)
-- `isEncrypted`: HTTPS/TLS=true, HTTP/plaintext=false
-- `isAuthenticated`: Internal services=true, Public interfaces=false
+- `is_encrypted`: HTTPS/TLS=true, HTTP/plaintext=false
+- `is_authenticated`: Internal services=true, Public interfaces=false
 - `authentication`: `none`, `credentials`, `session-id`, `token`, `two-factor`, `externalized`, `kerberos`
 - `authorization`: `none`, `technical-user`, `enduser-identity-propagation`
 - `data`: Name of data being transferred (reference ## Data)
@@ -115,8 +115,8 @@ Collect system information using the following checklist to ensure all DSL field
 **Optional Fields:**
 - `vpn`: Remote access=true
 - `bidirectional`: Bidirectional communication=true
-- `ipFiltered`: Internal services=true
-- `readOnly`: Monitoring/logging=true
+- `ip_filtered`: Internal services=true
+- `readonly`: Monitoring/logging=true
 - `usage`: `business`, `devops`, `management`
 - `color`: Inferred from protocol
 
