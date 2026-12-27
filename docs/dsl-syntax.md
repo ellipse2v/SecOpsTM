@@ -292,6 +292,23 @@ container_registry
 | `high` | High importance |
 | `critical` | Critical importance |
 
+### Declared controls in the threat list
+
+A control declared on a server or a dataflow marks the threats it covers as
+**MITIGATED BY DECLARED …** in the HTML report, and lists it under `declared_controls` in the
+JSON export. The threat stays in the list and the CI gate still counts it: the model states the
+control, nobody checked that it works. Only `accepted_risks.yaml` takes a threat out.
+
+| Declared | Covers |
+|---|---|
+| `waf=True` on the server, or on the load balancer / firewall / ingress / API gateway in front of every flow into it (or a `type=waf` node there) | Injection, cross-site scripting, path traversal, XXE threats |
+| `mfa_enabled=True` | Brute force and password spraying (T1110), external remote services (T1133) |
+| `encryption=` anything but `none` | Theft of a disk, backup or laptop only (a dump through the application reads through transparent encryption) |
+| `is_encrypted=True` on every flow between the two elements | Sniffing and interception (T1040) |
+
+The list lives in `threat_analysis/config/declared_controls.yaml`. Detection (`ids`,
+`detection_level`) stops nothing and marks nothing.
+
 ---
 
 ## Section: Data
