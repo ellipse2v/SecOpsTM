@@ -176,7 +176,7 @@ Servers represent assets, components, or systems in the system model.
 | `classification`       | string | `UNKNOWN` | Data handling threats | `asset_value` on nodes (0.0–1.0) | Sensitivity classification, see accepted values below |
 | `machine`              | string | `virtual` | Deployment-specific threats | None | Deployment form, see accepted values below |
 | `internet_facing`      | bool   | `False`  | Internet exposure threats | Entry point detection | Whether exposed to internet |
-| `mfa_enabled`          | bool   | `False`  | Credential theft threats | +0.2 on `hop_weight` when `False` | Whether multi-factor authentication enabled |
+| `mfa_enabled`          | bool   | `False`  | Credential theft threats | +0.2 on `hop_weight` when `False`; `True` blocks brute force (T1110) | Whether multi-factor authentication enabled. Unset means no MFA |
 | `credentials_stored`   | bool   | `False`  | Credential storage threats | None | Whether stores credentials |
 | `encryption`           | string | `None`   | Data at rest threats | None | Encryption method for stored data |
 | `redundant`            | bool   | `False`  | None | None | Whether has redundancy |
@@ -350,15 +350,15 @@ Dataflows define communication channels between actors and servers (or between s
 | `from` | string | — | **Yes** | Determines source element | Source node in the graph | Source element name (actor or server), must match exactly (case-insensitive) |
 | `to` | string | — | **Yes** | Determines sink element | Sink node in the graph | Destination element name (actor or server) |
 | `protocol` | string | `None` | No | Protocol-specific STRIDE rules | `services` set on both nodes, tactic boosts | Protocol name, any string; common values: HTTPS, HTTP, SSH, RDP, SMB, LDAP, Kerberos, SQL, WinRM, RPC, SMTP, IPSEC, Modbus, DNS, FTP, SAP, TCP, UDP |
-| `isEncrypted` | bool | `False` | No | Cleartext data threats | +0.3 on `hop_weight` when `False` | Whether channel is encrypted |
-| `isAuthenticated` | bool | `False` | No | Unauthenticated access threats | +0.4 on `hop_weight` when `False` | Whether channel requires authentication |
+| `is_encrypted` | bool | from `protocol` | No | Cleartext data threats | +0.3 on `hop_weight` when `False` | Whether channel is encrypted. Unset, it follows the protocol (HTTPS, SSH, ...TLS are encrypted). `isEncrypted` is accepted as an alias |
+| `is_authenticated` | bool | `False` | No | Unauthenticated access threats | +0.4 on `hop_weight` when `False` | Whether channel requires authentication (an `authentication` method other than `none` counts too). `isAuthenticated` is accepted as an alias |
 | `authentication` | string | `"none"` | No | Authentication-specific STRIDE rules | Edge `authentication` attribute | Authentication method on this flow, see accepted values below |
 | `authorization` | string | `"none"` | No | Authorization threats | None | Authorization model, see accepted values below |
 | `vpn` | bool | `False` | No | VPN-related threat variants | None | Whether this flow traverses VPN tunnel |
 | `bidirectional` | bool | `False` | No | None | Reverse edge added to GDAF graph | When `True`, GDAF can traverse this edge in both directions, supporting reverse attack paths |
 | `data` | string | `None` | No | Data classification threats | `data_value` on edge (0.0–1.0 from classification) | `## Data` object name transmitted by this flow, must match defined data object |
-| `ipFiltered` | bool | `False` | No | IP filtering threat variants | None | Whether this flow is IP filtered |
-| `readOnly` | bool | `False` | No | Write-access threats | None | Whether this flow is read-only |
+| `ip_filtered` | bool | `False` | No | IP filtering threat variants | None | Whether this flow is IP filtered. `ipFiltered` is accepted as an alias |
+| `readonly` | bool | `False` | No | Write-access threats | None | Whether this flow is read-only. `readOnly` is accepted as an alias |
 | `usage` | string | `None` | No | None | None | Usage category: `business`, `devops`, `management` |
 | `color` | string | `None` | No | None | None | Arrow color in diagram, when set overrides protocol style color, CSS name or hex |
 
@@ -387,8 +387,8 @@ Dataflows define communication channels between actors and servers (or between s
 
 | Condition | `hop_weight` Bonus |
 |---|---|
-| `isAuthenticated=False` | +0.4 |
-| `isEncrypted=False` | +0.3 |
+| `is_authenticated=False` | +0.4 |
+| `is_encrypted=False` | +0.3 |
 | `mfa_enabled=False` on sink node | +0.2 |
 | CIA score of sink node | +0 to +0.1 |
 | Data value from `data` classification | +0 to +0.3 |
@@ -536,8 +536,8 @@ integrations = [Active Directory, SIEM]
 - **Financial Records**: description="Financial transaction records", classification=TOP_SECRET
 
 ## Dataflows
-- **UserToAPI**: from="External Attacker", to="API Gateway", protocol=HTTPS, isEncrypted=True, isAuthenticated=True, authentication=token, data="User Credentials"
-- **APIToDB**: from="API Gateway", to=Database, protocol=TCP, isEncrypted=True, isAuthenticated=True, data="Financial Records"
+- **UserToAPI**: from="External Attacker", to="API Gateway", protocol=HTTPS, is_encrypted=True, is_authenticated=True, authentication=token, data="User Credentials"
+- **APIToDB**: from="API Gateway", to=Database, protocol=TCP, is_encrypted=True, is_authenticated=True, data="Financial Records"
 
 ## Protocol Styles
 - **HTTPS**: color=darkgreen, line_style=solid

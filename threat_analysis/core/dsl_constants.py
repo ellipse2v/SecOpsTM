@@ -107,14 +107,28 @@ DSL_ENUMS: Dict[str, List[Any]] = {
         "none", "credentials", "session-id", "token", "client-certificate",
         "two-factor", "externalized", "kerberos",
     ],
-    "Dataflow.isEncrypted": [True, False],
-    "Dataflow.isAuthenticated": [True, False],
+    "Dataflow.is_encrypted": [True, False],
+    "Dataflow.is_authenticated": [True, False],
     "Dataflow.bidirectional": [True, False],
     "Dataflow.authorization": ["none", "required", "mutual"],
     "Dataflow.vpn": [True, False],
-    "Dataflow.ipFiltered": [True, False],
-    "Dataflow.readOnly": [True, False],
+    "Dataflow.ip_filtered": [True, False],
+    "Dataflow.readonly": [True, False],
     "Dataflow.usage": ["business", "devops", "management"],
+}
+
+# Other spellings of the dataflow flags, lowercased, mapped to the name the rule engine,
+# GDAF and the AI prompts read. The docs once listed the camelCase names, which were then
+# silently ignored: an "isEncrypted=True" flow still got the cleartext threats.
+FLOW_KEY_ALIASES: Dict[str, str] = {
+    "isencrypted": "is_encrypted",
+    "is_encrypted": "is_encrypted",
+    "isauthenticated": "is_authenticated",
+    "is_authenticated": "is_authenticated",
+    "ipfiltered": "ip_filtered",
+    "ip_filtered": "ip_filtered",
+    "readonly": "readonly",
+    "read_only": "readonly",
 }
 
 # Valid attributes for Protocol Style entries
