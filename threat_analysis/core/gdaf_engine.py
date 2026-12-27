@@ -276,6 +276,14 @@ class GDAFEngine:
                 self.context = merged
             else:
                 self.context = auto
+        # `profile: artex` entries (config/threat_actor_profiles.yaml) become full actors.
+        if any(isinstance(a, dict) and a.get("profile") for a in self.context.get("threat_actors") or []):
+            from threat_analysis.core.actor_profiles import expand_actors
+            self.context = dict(self.context)
+            self.context["threat_actors"] = expand_actors(
+                self.context.get("threat_actors"),
+                [o.get("id") for o in self.context.get("attack_objectives") or [] if isinstance(o, dict)],
+            )
         # Apply DSL ## Context overrides on top of context YAML risk_criteria.
         # This lets users declare gdaf_min_technique_score directly in the model
         # file without maintaining a separate YAML.
