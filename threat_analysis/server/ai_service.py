@@ -37,6 +37,7 @@ from threat_analysis.ai_engine.ai_runtime import (
     PERF_CONFIDENCE_THRESHOLD,
     PROFILE_PERF,
     resolve_profile,
+    detect_provider_from_env,
     run_stats,
     select_provider,
 )
@@ -147,9 +148,11 @@ class AIService:
                 name for name, cfg in providers.items()
                 if isinstance(cfg, dict) and cfg.get("enabled")
             ]
-            if not enabled_providers:
-                warnings.append(
-                    "No provider has 'enabled: true' — AI features will be unavailable."
+            if not enabled_providers and not detect_provider_from_env(providers):
+                # Not a misconfiguration: no key set means rule engine only.
+                logging.info(
+                    "No provider has 'enabled: true' and no provider API key is set "
+                    "(e.g. NVIDIA_NIM_API_KEY): AI features off, rule engine only."
                 )
             for name in enabled_providers:
                 cfg = providers[name]
@@ -305,7 +308,7 @@ class AIService:
         logging.info("Initializing AI services...")
 
         # Resolve enabled provider config and instantiate LiteLLMProvider
-        _, enabled_config = select_provider(self.ai_config)
+        provider_name, enabled_config = select_provider(self.ai_config)
 
         # Pre-warm RAG in a background thread immediately, in parallel with the AI connection
         # check.  RAGThreatGenerator loads chromadb + embeddings (~26s cold) which is independent
@@ -313,6 +316,9 @@ class AIService:
         # RAG components will already be loaded — net savings ≈ 26s on first startup.
         # run_in_executor returns an asyncio.Future that can be awaited without blocking the loop.
         rag_enabled = (not self._force_disable_rag) and self.ai_config.get("rag", {}).get("enabled", False)
+        if provider_name is None:
+            # No provider, no RAG use: do not load chromadb and the embedding model.
+            rag_enabled = False
         if self._force_disable_rag:
             logging.info("RAG disabled by --no-rag.")
         rag_task: Optional[asyncio.Future] = None
@@ -448,6 +454,42 @@ class AIService:
             count += len(sub.actors) + len(sub.servers)
         return count
 
+    @staticmethod
+    def rag_queries(threat_model, limit: int = 40) -> List[str]:
+        """One retrieval query per server, actor and protocol dataflow of the model and
+        its sub-models, e.g. "vpn-gateway Remote-Access-VPN in Corporate Network:
+        internet_facing, credentials_stored" or "IEC-104 traffic from DMS to RTU"."""
+        skip = {"name", "object", "boundary", "business_value", "type", "description"}
+
+        def _describe(item) -> str:
+            el = item.get("object") if isinstance(item, dict) else item
+            attrs = item if isinstance(item, dict) else {}
+            kind = attrs.get("type") or getattr(el, "stereotype", "") or el.__class__.__name__
+            name = attrs.get("name") or getattr(el, "name", "")
+            boundary = getattr(attrs.get("boundary"), "name", "")
+            desc = attrs.get("description") or getattr(el, "description", "") or ""
+            traits = [k if v is True else f"{k}={v}" for k, v in attrs.items()
+                      if k not in skip and v not in (None, False, "", [], {})
+                      and isinstance(v, (bool, str, int, float))]
+            text = f"{kind} {name}" + (f" in {boundary}" if boundary else "")
+            details = ", ".join(t for t in [str(desc)[:300]] + traits if t)
+            return f"{text}: {details}" if details else text
+
+        queries: List[str] = []
+        for tm in [threat_model] + list(getattr(threat_model, "sub_models", [])):
+            for item in list(tm.servers) + list(tm.actors):
+                if item is not None and not isinstance(item, str):
+                    queries.append(_describe(item))
+            for flow in tm.dataflows:
+                proto = getattr(flow, "protocol", "") or ""
+                if not proto:
+                    continue
+                src = getattr(getattr(flow, "source", None), "name", "")
+                dst = getattr(getattr(flow, "sink", None), "name", "")
+                plain = "" if getattr(flow, "is_encrypted", False) else ", unencrypted"
+                queries.append(f"{proto} traffic from {src} to {dst} ({getattr(flow, 'name', '')}{plain})")
+        return list(dict.fromkeys(q for q in queries if q.strip()))[:limit]
+
     async def _generate_rag_threats(self, threat_model) -> List[ExtendedThreat]: # Return List[ExtendedThreat]
         """
         Generates system-level threats using the RAG service.
@@ -503,8 +545,15 @@ class AIService:
             except Exception as exc:
                 logging.warning("Could not append sub-model to RAG context: %s", exc)
 
-        _top_k = int(self.ai_config.get("rag", {}).get("top_k_examples", 5))
-        rag_generated_threats_json = self.rag_generator.generate_threats(tm_markdown_content, k=_top_k)
+        rag_cfg = self.ai_config.get("rag", {})
+        _top_k = int(rag_cfg.get("top_k_examples", 5))
+        queries = self.rag_queries(threat_model) if rag_cfg.get("per_element_queries", True) else None
+        rag_generated_threats_json = self.rag_generator.generate_threats(
+            tm_markdown_content,
+            k=int(rag_cfg.get("top_k_per_element", 3)) if queries else _top_k,
+            queries=queries,
+            max_documents=int(rag_cfg.get("max_documents", 15)),
+        )
         
         pytm_rag_threats = []
         severity_map = {"critical": 5, "high": 4, "medium": 3, "low": 2, "info": 1}
@@ -568,7 +617,10 @@ class AIService:
         # aborting the per-component enrichment below, which is the main value driver.
         gen_cfg = self.ai_config.get("threat_generation", {}) or {}
         system_scope = gen_cfg.get("ai_scope", "component") == "system"
-        if self.ai_online and self.rag_generator and not system_scope:
+        # In system scope the RAG pass used to be skipped, so a built vector store was
+        # loaded and never queried. It now runs unless rag.with_system_review is false.
+        rag_in_system = bool(self.ai_config.get("rag", {}).get("with_system_review", True))
+        if self.ai_online and self.rag_generator and (not system_scope or rag_in_system):
             try:
                 system_rag_threats = await self._generate_rag_threats(threat_model)
             except Exception as exc:
@@ -678,6 +730,10 @@ class AIService:
                 flags.append("IP-filtered")
             if getattr(df, 'readonly', False):
                 flags.append("read-only")
+            if getattr(df, 'integrity_protected', None) is True:
+                flags.append("signed messages")
+            elif getattr(df, 'integrity_protected', None) is False:
+                flags.append("no message integrity")
             if flags:
                 parts.append(f"({', '.join(flags)})")
             data_objs = getattr(df, 'data', []) or []
@@ -687,9 +743,21 @@ class AIService:
                     cls = getattr(d, 'classification', None)
                     if cls is not None:
                         cls_name = cls.name if hasattr(cls, 'name') else str(cls)
-                        labels.append(f"{d.name}:{cls_name}")
+                        label = f"{d.name}:{cls_name}"
                     else:
-                        labels.append(d.name)
+                        label = d.name
+                    # The data flags the model declares (they were never shown to the model)
+                    traits = [word for attr, word in (
+                        ('isPII', 'personal data'), ('isPassword', 'password'),
+                        ('isCryptographicKey', 'cryptographic key'), ('isCredentials', 'credentials'),
+                        ('isIntegrityCritical', 'integrity-critical'),
+                        ('isConfidentialityCritical', 'confidentiality-critical'),
+                    ) if getattr(d, attr, False) is True]
+                    life = getattr(d, 'credentialsLife', None)
+                    life = getattr(life, 'name', life)
+                    if isinstance(life, str) and life.upper() in ('HARDCODED', 'LONG', 'MANUAL'):
+                        traits.append(f"{life.lower()} credentials")
+                    labels.append(f"{label} ({', '.join(traits)})" if traits else label)
                 parts.append(f"data=[{', '.join(labels)}]")
             src_trusted = getattr(getattr(df.source, 'inBoundary', None), 'isTrusted', None)
             sink_trusted = getattr(getattr(df.sink, 'inBoundary', None), 'isTrusted', None)
@@ -822,7 +890,7 @@ class AIService:
                     "is_encrypted": bool(inbound_flows) and all(
                         getattr(df, 'is_encrypted', False) for df in inbound_flows
                     ),
-                    "mfa_enabled": props.get('mfa_enabled', True),
+                    "mfa_enabled": props.get('mfa_enabled', False),
                     "tags": props.get('tags', []),
                 },
                 services=services,

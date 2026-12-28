@@ -273,6 +273,27 @@ def safe_extract_tar(tf, dest) -> None:
         tf.extractall(dest_resolved)
 
 
+def api_key_from_env(env_name: Optional[str]) -> Optional[str]:
+    """Value of the API key variable an AI config names in ``api_key_env``.
+
+    The config file can come from a pull request (GitHub Action ``ai-config-file``),
+    and its ``api_base`` can point anywhere: the name must look like an API key
+    variable (``*_API_KEY``) so a config cannot send e.g. GITHUB_TOKEN or a cloud
+    secret to its endpoint. Returns None (after a warning) for any other name.
+    """
+    import logging
+
+    if not env_name:
+        return None
+    if not re.fullmatch(r"[A-Z0-9_]*_API_KEY", str(env_name)):
+        logging.warning(
+            "Ignoring api_key_env %r: only variables named *_API_KEY can hold the AI provider key.",
+            env_name,
+        )
+        return None
+    return os.getenv(env_name)
+
+
 def resolve_model_relative_path(dsl_path: str, model_path: Optional[str]) -> Optional[Path]:
     """Resolve a path declared in a model's ``## Context`` section (gdaf_context,
     bom_directory, vex_file, vex_directory).

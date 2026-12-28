@@ -107,16 +107,17 @@ def test_the_satellite_demo_asks_for_the_extra_deliverables():
     assert {"--ebios-rm", "--sparta", "--attack-flow"} <= set(site._demo(SAT)["flags"])
 
 
-def test_extras_publish_compliance_and_the_best_flow_of_each_objective(tmp_path, pinned_root):
+def test_extras_publish_compliance_and_every_flow_best_first(tmp_path, pinned_root):
     _fake_flagged_run(tmp_path / "run")
     site.import_run(SAT, tmp_path / "run")
     dest = pinned_root / SAT
     published = sorted(p.relative_to(dest).as_posix() for p in dest.rglob("*") if p.is_file())
     assert published == ["attack-flow/attack_flow_stix.json", "attack-flow/index.html",
-                         "attack-flow/obj-a.afb", "attack-flow/obj-b-ground.afb",
+                         "attack-flow/obj-a-2.afb", "attack-flow/obj-a.afb", "attack-flow/obj-b-ground.afb",
                          "compliance/ebios_rm.html", "compliance/ebios_rm.xlsx",
                          "compliance/sparta_report.html", "diagram.html", "report.html"]
     assert (dest / "attack-flow" / "obj-a.afb").read_text() == "high"
+    assert (dest / "attack-flow" / "obj-a-2.afb").read_text() == "low"
     index = (dest / "attack-flow" / "index.html").read_text()
     assert "attack-flow/ui/?src=https%3A%2F%2Fellipse2v.github.io%2FSecOpsTM%2Fsatellite-ground-segment" in index
 

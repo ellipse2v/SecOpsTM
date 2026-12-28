@@ -21,6 +21,15 @@ from unittest.mock import MagicMock, AsyncMock, patch, mock_open
 from threat_analysis.server.ai_service import AIService
 
 AI_CONFIG_WITH_RAG = """
+ai_providers:
+  mistral:
+    enabled: true
+    model: "mistral-small-latest"
+rag:
+  enabled: true
+"""
+
+AI_CONFIG_WITHOUT_PROVIDER = """
 ai_providers: {}
 rag:
   enabled: true
@@ -71,6 +80,29 @@ def test_init_ai_force_disable_rag_skips_rag_even_when_enabled_in_config():
             mock_rag.assert_not_called()
             assert ai_service.rag_generator is None
     asyncio.run(_run())
+
+def test_init_ai_without_provider_does_not_load_rag(monkeypatch):
+    """No provider (no key set): RAG would never be queried, so chromadb and the
+    embedding model must not be loaded (tens of seconds on a first run)."""
+    for var in ("NVIDIA_NIM_API_KEY", "MISTRAL_API_KEY", "SECOPSTM_FORCE_PROVIDER"):
+        monkeypatch.delenv(var, raising=False)
+
+    async def _run():
+        with patch("os.path.exists", return_value=True):
+            with patch("builtins.open", mock_open(read_data=AI_CONFIG_WITHOUT_PROVIDER)):
+                ai_service = AIService(config_path="dummy_config.yaml")
+
+        with patch("threat_analysis.server.ai_service.LiteLLMProvider") as mock_provider_class, \
+             patch("threat_analysis.server.ai_service.RAGThreatGenerator") as mock_rag:
+            mock_provider = MagicMock()
+            mock_provider.check_connection = AsyncMock(return_value=False)
+            mock_provider_class.return_value = mock_provider
+
+            await ai_service.init_ai()
+
+            mock_rag.assert_not_called()
+    asyncio.run(_run())
+
 
 def test_generate_markdown_from_prompt(ai_service):
     async def _run():
@@ -945,3 +977,22 @@ def test_system_scope_attaches_reviewed_threats(ai_service):
     assert [t.ai_details["title"] for t in threats] == ["Forged score"]
     assert threats[0].attack_ids_reviewed is True
     ai_service.provider.generate_threats_batch.assert_not_awaited()
+
+
+@pytest.mark.parametrize("with_review,expected_calls", [(None, 1), (True, 1), (False, 0)])
+def test_system_scope_runs_rag_unless_switched_off(ai_service, with_review, expected_calls):
+    """ai_scope: system used to skip the RAG pass, so a built store was never queried."""
+    model = MagicMock()
+    ai_service.ai_config["threat_generation"] = {"ai_scope": "system"}
+    rag = ai_service.ai_config.setdefault("rag", {})
+    rag.pop("with_system_review", None)
+    if with_review is not None:
+        rag["with_system_review"] = with_review
+    ai_service.ai_online = True
+    ai_service.rag_generator = MagicMock()
+    ai_service._generate_rag_threats = AsyncMock(return_value=[])
+    ai_service._load_context = MagicMock(side_effect=RuntimeError("stop after the RAG step"))
+
+    with pytest.raises(RuntimeError, match="stop after the RAG step"):
+        asyncio.run(ai_service._enrich_with_ai_threats(model))
+    assert ai_service._generate_rag_threats.await_count == expected_calls

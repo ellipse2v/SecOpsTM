@@ -315,6 +315,26 @@ def _capec_entry(number: str) -> Optional[Dict[str, Any]]:
                     {"id": t.get("id"), "name": t.get("name")} for t in e.get("techniques") or []
                 ],
             }
+    # Not in the ATT&CK-related view: fall back to the STRIDE->CAPEC mapping
+    # (the broadest bundled CAPEC source, which the rule engine draws from).
+    from threat_analysis.core.data_loader import load_stride_to_capec_map
+
+    capec_id = f"CAPEC-{number}"
+    name, stride = None, []
+    for category, cat_entries in (load_stride_to_capec_map() or {}).items():
+        for e in cat_entries:
+            if e.get("capec_id") == capec_id:
+                name = name or e.get("description")
+                stride.append(category)
+    if name:
+        return {
+            "framework": "CAPEC",
+            "id": capec_id,
+            "name": name,
+            "url": f"https://capec.mitre.org/data/definitions/{number}.html",
+            "stride_categories": sorted(set(stride)),
+            "attack_techniques": [],
+        }
     return None
 
 
@@ -354,12 +374,19 @@ def explain_technique(technique: str) -> Dict[str, Any]:
     """Explain an ATT&CK, ICS, SPARTA or CAPEC id, or search technique names."""
     key = (technique or "").strip()
     if not key:
-        raise ToolError("Give a technique id (T1190, T0855, CAPEC-66, EX-0012.03) or a name to search.")
+        raise ToolError("Give a technique id (T1190, T0855, CAPEC-115, EX-0012.03) or a name to search.")
     entry = None
     if _ATTACK_RE.match(key):
         entry = _attack_entry(key.upper())
     elif _CAPEC_RE.match(key):
-        entry = _capec_entry(_CAPEC_RE.match(key).group(2))
+        number = _CAPEC_RE.match(key).group(2)
+        entry = _capec_entry(number)
+        if not entry:
+            raise ToolError(
+                f"CAPEC-{number} is not in the CAPEC subset bundled with SecOpsTM "
+                "(patterns related to ATT&CK or mapped to STRIDE). "
+                f"See https://capec.mitre.org/data/definitions/{number}.html"
+            )
     elif _SPARTA_RE.match(key):
         entry = _sparta_entry(key.upper())
     if entry:

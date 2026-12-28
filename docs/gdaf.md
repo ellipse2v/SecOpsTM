@@ -25,6 +25,13 @@ GDAF reads a YAML file that defines `attack_objectives`, `threat_actors`, and `r
 
 `GDAFEngine._build_graph()` creates a node for every actor and server defined in the system model. Dataflows become directed edges carrying metadata (protocol, encryption, authentication). In project mode, the graph is unified across the main model and all sub-models.
 
+Two kinds of edges are added that the model does not draw, so that a path can steal credentials instead of assuming them:
+
+- **Credential reuse.** When an actor logs in to a server G (authenticated flow) and also uses one of their own devices W (type `workstation`, `engineering-workstation`, `client-browser` or `mobile-application`), GDAF adds W → G. An attacker who controls W captures the credentials (keylogging, T1056.001, shown as an enabler of the hop) and logs in to G as that user.
+- **Phishing.** When such a device holds a login to another server and no external actor can reach it in the model (no mail server or web proxy drawn), each external actor gets an edge to it: mail and web reach every user.
+
+With them, the Ukrainian grid attack of 2015 shows as phishing → office workstation → VPN with the stolen credentials → SCADA, the way it happened, next to the shorter "VPN with valid accounts" path.
+
 ### Step 3 — Identify entry points
 
 For each threat actor, entry points are selected based on the actor's `entry_preference`:
@@ -36,6 +43,8 @@ For each threat actor, entry points are selected based on the actor's `entry_pre
 ### Step 4 — BFS path traversal
 
 `GDAFEngine._bfs_paths()` performs breadth-first search from each entry point to each target asset that matches the objective's `target_asset_names` or `target_types`. The search is bounded by `max_hops` (default 7) and collects up to 20 raw paths per (entry, target) pair before pruning.
+
+Short paths that log in "with valid accounts" always score higher than the longer one that first steals the credentials on a user device. GDAF keeps the best `max_paths_per_objective` paths, plus the best credential-stealing path when none of them is one (`credential_chain: true` on the scenario, "credentials stolen on the way" in the EBIOS RM deliverable).
 
 ### Step 5 — Assign MITRE techniques per hop
 
@@ -50,7 +59,7 @@ For every node along a discovered path, `AssetTechniqueMapper.get_techniques()` 
 
 The attacker carries a state along the path (`core/technique_states.py`, table in `config/technique_states.yaml`): an account, an interception position, collected data, and a foothold or admin rights per node. A hop's lead technique is chosen with that state in mind; a missing precondition is first obtained by an *enabler* technique (shown before the hop in the `.afb`).
 
-Controls declared in the model take techniques away (`control_gates` in the same YAML): no Adversary-in-the-Middle or sniffing on an encrypted dataflow, no brute force on a server that enforces MFA (servers default to `mfa_enabled=True`). When every candidate technique of a hop is blocked, or a precondition cannot be obtained, the route is **not an attack path** and is dropped (`GDAFEngine.infeasible_paths` counts them).
+Controls declared in the model take techniques away (`control_gates` in the same YAML): no Adversary-in-the-Middle or sniffing on an encrypted dataflow, no brute force on a server that enforces MFA (declared with `mfa_enabled=True`; a server that does not say so has no MFA). When every candidate technique of a hop is blocked, or a precondition cannot be obtained, the route is **not an attack path** and is dropped (`GDAFEngine.infeasible_paths` counts them).
 
 ### Step 6 — Score and classify scenarios
 
@@ -243,6 +252,31 @@ threat_actors:
 - `supply-chain` — selects CI/CD, repository, registry and other build servers (`internet-facing` selection if there is none)
 
 **`sophistication` values:** `low`, `medium`, `high`, `nation-state`. Currently used as informational metadata in output; does not alter graph traversal but is preserved in each `AttackScenario` for reporting.
+
+#### Bundled actor profiles (`profile:`)
+
+An actor can come from a bundled profile ([`threat_analysis/config/threat_actor_profiles.yaml`](../threat_analysis/config/threat_actor_profiles.yaml)) instead of being written by hand. The keys written in the entry win over the profile, and without `objectives` the actor pursues every objective of the context.
+
+```yaml
+threat_actors:
+  - profile: artex                       # id, name, known_ttps, capable_tactics, sources
+  - profile: artex
+    id: TA-ARTEX-INSIDE
+    entry_preference: internal           # same toolkit, run from a compromised host
+    objectives: [OBJ-DB-EXFIL]
+```
+
+| Profile | What it is | Source |
+|---|---|---|
+| `artex` | ARTEX, an open-source agentic AI pentest framework abused by several state-sponsored and financially motivated actors (a tool, not a group). The 30 ATT&CK techniques of the Microsoft table: exposed web apps (T1190, T1505.003), password guessing and spraying (T1110.001/.003), secrets in files and metadata services (T1552.001/.005), cloud and domain account abuse (T1078.004, T1098.001/.003, T1558.003, T1003.006), cloud storage and databases (T1530, T1213.006). No defense-evasion, exfiltration or impact tactics. | [Microsoft, 2026-11-25](https://www.microsoft.com/en-us/security/blog/2026/11/25/what-defenders-need-to-know-artex-agentic-ai-framework-threat-actors-abuse/) |
+
+An unknown profile name is skipped with a warning. To see which paths of every template a profile can walk, and the corrections that cut the most of them:
+
+```bash
+python -m tooling.eval.actor_exposure --profile artex
+```
+
+A hop counts as exposed when its lead technique, or an enabler run before it, is one of the profile's techniques (same ATT&CK family counts, so T1021.002 counts for T1021 and T1213 for T1213.006, which the bundled ATT&CK data does not have yet).
 
 ### `risk_criteria`
 

@@ -68,8 +68,8 @@ def declared_property_names(kwargs: dict) -> frozenset:
 def is_declared(element: Any, attribute: str, *aliases: str) -> bool:
     """True when ``attribute`` (or an alias) was written in the model or BOM.
 
-    Defaults applied later by the engine (for example ``mfa_enabled=True``)
-    do not count: SL-A estimation must only credit explicit declarations.
+    An unset ``mfa_enabled`` defaults to False: MFA is never assumed, and
+    SL-A estimation must only credit explicit declarations.
     """
     names = (attribute,) + aliases
     declared = _declared_set(element)

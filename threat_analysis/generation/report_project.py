@@ -549,7 +549,12 @@ class ProjectReportMixin:
                                     submodel_path_str, server_props['name'],
                                 )
                                 continue
-                            submodel_relative_parent = Path(submodel_path_str).parent
+                            # Output layout mirrors the project: take the path safe_join
+                            # resolved, relative to this model's folder. The raw string may be
+                            # absolute ("/tmp/x/model.md", read as project-relative by
+                            # safe_join), and output_dir / "/tmp/x" would leave output/.
+                            submodel_rel_path = Path(os.path.relpath(submodel_path, model_path.parent.resolve()))
+                            submodel_relative_parent = submodel_rel_path.parent
                             sub_output_dir = output_dir / submodel_relative_parent
                             sub_output_dir.mkdir(parents=True, exist_ok=True)
 
@@ -557,7 +562,6 @@ class ProjectReportMixin:
 
                             current_model_breadcrumb_path = Path(breadcrumb[-1][1])
                             current_model_dir = current_model_breadcrumb_path.parent
-                            submodel_rel_path = Path(submodel_path_str)
                             new_link_path_obj = (current_model_dir / submodel_rel_path).with_name(f"{submodel_rel_path.stem}_diagram.html")
                             breadcrumb_link = Path(os.path.normpath(str(new_link_path_obj))).as_posix()
                             new_breadcrumb = breadcrumb + [(sub_model_display_name, breadcrumb_link)]

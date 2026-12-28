@@ -18,9 +18,11 @@ import ast
 import re
 import json
 import logging
+import math
 from typing import List, Dict, Any, Callable, Optional, Tuple, Set
 from .models_module import ThreatModel, CustomThreat
 from .mitre_mapping_module import MitreMapping
+from .dsl_constants import FLOW_KEY_ALIASES
 from pytm import Classification, Lifetime
 
 _ELEMENT_LINE_RE = re.compile(r'^\s*- \*\*(?P<name>[^\*:]+)\*\*:\s*(?P<params>.*)')
@@ -270,6 +272,10 @@ class ModelParser:
                 key = 'isFilled'
             elif key.lower() in ['businessvalue', 'business_value']:
                 key = 'businessValue'
+            else:
+                # Dataflow flags: the rules and the AI prompts read the snake_case
+                # name, so the camelCase spelling (isEncrypted, readOnly...) maps to it.
+                key = FLOW_KEY_ALIASES.get(key.lower(), key)
 
             params[key] = value
             
@@ -367,6 +373,8 @@ class ModelParser:
         logging.debug(f"Parsing severity multiplier '{name}' with value: {params_str}")
         try:
             multiplier = float(params_str)
+            if not math.isfinite(multiplier):  # "nan"/"inf" parse but break scoring
+                raise ValueError(params_str)
             self.threat_model.add_severity_multiplier(name, multiplier)
             logging.debug(f"   - Added Severity Multiplier: {name} = {multiplier}")
         except (ValueError, TypeError):

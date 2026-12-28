@@ -275,6 +275,8 @@ ai_providers:
     api_key_env: GEMINI_API_KEY
 ```
 
+`api_key_env` must name a variable ending in `_API_KEY`; any other name is ignored.
+
 Then set the environment variable:
 
 ```bash

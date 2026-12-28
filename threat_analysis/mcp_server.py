@@ -136,7 +136,7 @@ def build_server():
     @server.tool(title="Explain an attack technique", annotations=read_only)
     @_wrap
     def explain_technique(
-        technique: Annotated[str, Field(description="ATT&CK (T1190, T1059.001), ICS (T0855), SPARTA (EX-0012.03) or CAPEC (CAPEC-66) id, or a name to search.")],
+        technique: Annotated[str, Field(description="ATT&CK (T1190, T1059.001), ICS (T0855), SPARTA (EX-0012.03) or CAPEC (CAPEC-115) id, or a name to search.")],
     ) -> Dict[str, Any]:
         """Describe a technique from a SecOpsTM result: name, tactics, description, link,
         D3FEND countermeasures and related CAPEC patterns for ATT&CK."""

@@ -329,6 +329,9 @@ def test_sl_a_estimate_counts_only_declared_controls_and_reads_bom(cve_service):
     assert declared_estimate[0] == 2  # IAC from explicit mfa_enabled=True
     assert declared_estimate[1] == 2  # UC
     assert default_estimate == (0, 0, 0, 0, 0, 0, 0)
+    # Unset mfa_enabled defaults to False: MFA is never assumed.
+    assert is_declared(default_only[0], "mfa_enabled") is False
+    assert declared_value(default_only[0], "mfa_enabled") is None
 
     bom_estimate = estimate_sl_a(
         default_only,
@@ -399,6 +402,53 @@ def test_cli_validator_rejects_invalid_purdue_level(tmp_path: Path):
     )
     failures, _ = validate_model_dir(str(model_dir))
     assert failures >= 1
+
+
+def test_explicit_mfa_false_does_not_raise_sl_a(cve_service):
+    markdown = """
+## Boundaries
+- **Zone**: sl_t=2, description="Zone"
+
+## Servers
+- **No MFA**: boundary=Zone, mfa_enabled=False, description="MFA explicitly absent"
+"""
+    tm = _parse(markdown, cve_service)
+    server = tm.servers[0]
+    assert is_declared(server, "mfa_enabled") is True
+    assert declared_value(server, "mfa_enabled") is False
+    assert estimate_sl_a([server]) == (0, 0, 0, 0, 0, 0, 0)
+
+
+def test_ot_zone_keeps_segmentation_and_new_dsl_attributes(cve_service):
+    markdown = """
+## Boundaries
+- **ICS DMZ**: isTrusted=False, segmentation=none, purdue_level=3.5, sl_t=2, description="DMZ"
+
+## Actors
+- **Vendor**: boundary="ICS DMZ", privilege=admin, affiliation=supplier, description="OEM"
+
+## Servers
+- **Jump**: boundary="ICS DMZ", type=workstation, backup=none, edr=False, firmware_signed=False, description="Jump host"
+
+## Dataflows
+- **Vendor Jump**: from=Vendor, to=Jump, protocol=RDP, isEncrypted=True,
+  integrity_protected=False, conduit="Vendor-Remote-Access"
+"""
+    tm = _parse(markdown, cve_service)
+    validator = ModelValidator(tm)
+    assert validator.validate() == []
+    zone = tm.boundaries["ics dmz"]
+    assert zone["segmentation"] == "none"
+    assert zone["boundary"].is_zone is True
+    assert zone["purdue_level"] == 3.5
+    jump = next(s for s in tm.servers if s["name"] == "Jump")
+    assert jump["backup"] == "none"
+    assert jump["edr"] is False
+    flow = tm.dataflows[0]
+    assert flow.is_encrypted is True
+    assert is_declared(flow, "is_encrypted", "isEncrypted") is True
+    assert flow.conduit == "Vendor-Remote-Access"
+    assert tm.conduit_is_declared("Vendor-Remote-Access") is False
 
 
 def test_cli_existing_minimal_model_has_no_ot_warnings(tmp_path: Path):

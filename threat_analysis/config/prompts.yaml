@@ -347,11 +347,20 @@ rag:
 
     Do NOT repeat single-component threats — those are covered by the component-level engine.
     Prioritize threats that are SPECIFIC to the architecture described, grounded in the
-    retrieved CVE/CAPEC patterns and your system-level understanding.
+    retrieved knowledge and your system-level understanding.
 
-    STRICT GROUNDING RULE — the retrieved CVE/CAPEC patterns below come from a large,
-    generic security knowledge base and frequently describe technology (Kubernetes,
-    cloud storage, specific databases, etc.) that is NOT part of this architecture.
+    The retrieved knowledge was looked up element by element. Each passage starts with
+    its source: [attack] / [attack-ics] are ATT&CK techniques and procedure examples
+    (what a real actor did, summarised from an incident report), [attack_flow] is a
+    real incident written as ordered attacker steps, [cisa] / [certfr] / [local] are
+    incident reports, [capec] is an attack pattern. Prefer what real attackers did:
+    when a procedure or incident matches components of this architecture, build the
+    threat on that sequence of steps (initial access, then pivot, then impact) and name
+    the incident or actor it comes from in the description.
+
+    STRICT GROUNDING RULE — the retrieved passages come from a large, generic security
+    knowledge base and frequently describe technology (Kubernetes, cloud storage,
+    specific databases, etc.) that is NOT part of this architecture.
     - affected_components MUST only name components that literally appear in the
       "## System Model (Architecture)" section below — never invent a component.
     - Use retrieved patterns only for the ATTACK TECHNIQUE or PATTERN they illustrate
@@ -370,7 +379,7 @@ rag:
     ## System Model (Architecture)
     {threat_model_markdown}
 
-    ## Retrieved Security Knowledge (CVE / CAPEC patterns)
+    ## Retrieved Security Knowledge (ATT&CK procedures, incidents, CAPEC patterns)
     {context}
 
     ---

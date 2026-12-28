@@ -142,10 +142,12 @@ def main(argv: Optional[List[str]] = None) -> int:
         run_argv.append("--no-ai")
     saved_argv = sys.argv
     sys.argv = run_argv
+    cli._PRINT_SUMMARY = False  # the demo prints its own, with the browser hint
     try:
         cli._main()
     finally:
         sys.argv = saved_argv
+        cli._PRINT_SUMMARY = True
 
     out_dir = Path(config.OUTPUT_BASE_DIR)
     report = out_dir / config.HTML_REPORT_FILENAME_TPL.format(timestamp=config.TIMESTAMP)

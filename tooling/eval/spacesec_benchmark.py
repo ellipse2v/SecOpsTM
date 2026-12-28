@@ -124,10 +124,16 @@ def load_ground_truth(case_dir: Path) -> dict:
     return yaml.safe_load((case_dir / "ground_truth.yaml").read_text(encoding="utf-8"))
 
 
-def stride_threats(model_md: Path, use_ai: bool) -> List[dict]:
-    """Run the CLI with --stdout, as a user would, and return its threat list."""
+def stride_threats(model_md: Path, use_ai: bool, use_rag: bool = False) -> List[dict]:
+    """Run the CLI with --stdout, as a user would, and return its threat list.
+
+    ``use_rag`` keeps the system-level RAG pass (needs ``use_ai`` and a built vector
+    store); without it the run passes --no-rag, so AI runs stay comparable.
+    """
     cmd = [sys.executable, "-m", "threat_analysis", "--model-file", str(model_md), "--stdout",
-           "--output-format", "json", "--no-rag"]
+           "--output-format", "json"]
+    if not (use_ai and use_rag):
+        cmd.append("--no-rag")
     if not use_ai:
         cmd.append("--no-ai")
     proc = subprocess.run(cmd, cwd=REPO_ROOT, capture_output=True, text=True, check=False)
@@ -154,10 +160,10 @@ def gdaf_techniques(model_md: Path) -> tuple[int, Set[str]]:
     return len(scenarios), ids
 
 
-def run_case(case_dir: Path, use_ai: bool) -> CaseResult:
+def run_case(case_dir: Path, use_ai: bool, use_rag: bool = False) -> CaseResult:
     truth = load_ground_truth(case_dir)
     model_md = REPO_ROOT / truth["model"]
-    threats = stride_threats(model_md, use_ai)
+    threats = stride_threats(model_md, use_ai, use_rag)
     threat_attack = {base_attack_id(t) for t in ATTACK_ID.findall(json.dumps(threats))}
     path_count, path_ids = gdaf_techniques(model_md)
     path_attack = {base_attack_id(i) for i in path_ids if ATTACK_ID.fullmatch(i)}
@@ -204,13 +210,15 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--cases", nargs="+", help="case directories under fixtures/spacesec26 (default: all)")
     parser.add_argument("--ai", action="store_true", help="let the configured LLM add STRIDE threats")
+    parser.add_argument("--rag", action="store_true",
+                        help="with --ai, also run the system-level RAG pass (vector store needed)")
     parser.add_argument("--out", type=Path, help="write the results as JSON")
     args = parser.parse_args(argv)
     sys.argv = [sys.argv[0]]  # pytm's TM() parses sys.argv on construction
     logging.basicConfig(level=logging.WARNING)
 
     names = args.cases or sorted(p.name for p in FIXTURES.iterdir() if (p / "ground_truth.yaml").exists())
-    results = [run_case(FIXTURES / n, args.ai) for n in names]
+    results = [run_case(FIXTURES / n, args.ai, args.rag) for n in names]
     print_report(results)
     if args.out:
         args.out.write_text(json.dumps([asdict(r) for r in results], indent=2) + "\n", encoding="utf-8")

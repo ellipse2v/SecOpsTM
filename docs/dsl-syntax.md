@@ -103,6 +103,7 @@ Boundaries represent trust zones, network segments, or logical execution environ
 | `color`                | string | `"lightgray"` | None                   | None                     | Boundary cluster fill color in diagram, CSS color name or hex (`#2e7d32`) |
 | `line_style`           | string | `"solid"`     | None                   | None                     | Boundary line style: `solid`, `dashed`, `dotted` |
 | `traversal_difficulty` | string | `"low"`       | None                   | `hop_weight` bonus       | Difficulty for attacker to traverse this boundary, see accepted values below |
+| `segmentation`         | string | `None`        | `none`: each server of the zone is reachable from any compromised host of the zone (T1021, T1210) | None | Filtering inside the zone: `none` (flat), `vlan`, `firewall`, `microsegmentation` |
 | `description`          | string | `""`          | None                   | None                     | **Required**. Free-text technical description (1-2 sentences, in English) |
 | `businessValue`        | string | `None`        | None                   | None                     | Free-text business value description (in English) |
 | `purdue_level`         | `0`, `1`, `2`, `3`, `3.5`, `4`, `5` | `None` | None | None | Optional Purdue level. `3.5` is the ICS DMZ. Numeric and quoted forms (`3.5` and `"3.5"`) are the same value. Boundaries only. |
@@ -169,8 +170,10 @@ Actors represent people, external systems, or roles interacting with the system,
 | `boundary`               | string | `None`   | Boundary name the actor belongs to, must match boundary defined in `## Boundaries` |
 | `authenticity`           | string | `"none"` | Authentication method used by actor, see accepted values below |
 | `isTrusted`              | bool   | `False`  | Whether to trust this actor. Actors with `isTrusted=False` in untrusted boundaries are GDAF external attacker entry points |
-| `providesAuthentication` | bool   | `False`  | Whether this actor provides authentication for other elements |
+| `providesAuthentication` | bool   | `False`  | Whether this actor provides authentication for other elements. `True`: taking it over lets an attacker issue or approve identities (T1556, T1606) |
 | `adversary`              | bool   | by name  | The actor is the adversary itself (a threat source, not an asset): AI enrichment generates no threats *on* it, its attacks are analysed on the components its flows reach. Unset, actors named like *attacker*, *adversary*, *hacker*, *intruder* or *threat actor* count as adversaries |
+| `privilege`              | string | `None`   | `admin`: phishing or session theft of this actor hands over admin rights (T1566, T1078); `user` adds nothing |
+| `affiliation`            | string | `None`   | `contractor` or `supplier`: compromise of their company comes in through their access (T1199). Also `employee`, `customer`, `public` |
 | `color`                  | string | `None`   | Node fill color in diagram, CSS color name or hex |
 | `description`            | string | `""`     | **Required**. Free-text technical description (1-2 sentences, in English) |
 
@@ -199,20 +202,27 @@ Servers represent assets, components, or systems in the system model.
 | `classification`       | string | `UNKNOWN` | Data handling threats | `asset_value` on nodes (0.0–1.0) | Sensitivity classification, see accepted values below |
 | `machine`              | string | `virtual` | Deployment-specific threats | None | Deployment form, see accepted values below |
 | `internet_facing`      | bool   | `False`  | Internet exposure threats | Entry point detection | Whether exposed to internet |
-| `mfa_enabled`          | bool   | `False`  | Credential theft threats | +0.2 on `hop_weight` when `False` | Whether multi-factor authentication enabled |
+| `mfa_enabled`          | bool   | `False`  | Credential theft threats | +0.2 on `hop_weight` when `False`; `True` blocks brute force (T1110) | Whether multi-factor authentication enabled. Unset means no MFA |
 | `credentials_stored`   | bool   | `False`  | Credential storage threats | None | Whether stores credentials |
 | `encryption`           | string | `None`   | Data at rest threats | None | Encryption method for stored data |
 | `redundant`            | bool   | `False`  | None | None | Whether has redundancy |
 | `auth_protocol`        | string | `None`   | Auth protocol threats | None | Authentication protocol, see accepted values below |
 | `waf`                  | bool   | `False`  | Web attack mitigation | None | Whether has Web Application Firewall |
 | `ids`                  | bool   | `False`  | Detection capability | None | Whether has Intrusion Detection System |
-| `ips`                  | bool   | `False`  | Prevention capability | None | Whether has Intrusion Prevention System |
-| `patch_level`          | string | `unknown`| Vulnerability exposure | None | Patch status, see accepted values below |
-| `detection_level`      | string | `none`   | Detection capability | None | Monitoring/detection level, see accepted values below |
+| `ips`                  | bool   | `False`  | `type=firewall, ips=False`: exploits pass through unchecked (T1190, T1210) | None | Whether has Intrusion Prevention System |
+| `patch_level`          | string | `unknown`| `outdated`: known vulnerabilities exploited (T1190 exposed, T1210 internal); `current` with `isHardened=True` drops the generic unpatched/weak-configuration threat | None | Patch status, see accepted values below |
+| `isHardened`           | bool   | `False`  | With `patch_level=current`, drops the generic unpatched/weak-configuration threat | None | Whether the server follows a hardening guide |
+| `detection_level`      | string | `none`   | Declared `none`: intrusion goes unnoticed (Repudiation, T1562/T1070) | None | Monitoring/detection level, see accepted values below |
 | `CIA`                  | string | `medium` | None | `asset_value` boost | Combined CIA score, see accepted values below |
 | `confidentiality`      | string | `medium` | Confidentiality threats | `asset_value` component | Confidentiality importance |
-| `integrity`            | string | `medium` | Integrity threats | `asset_value` component | Integrity importance |
+| `integrity`            | string | `medium` | `critical` on a data store (database, file server, object storage, backup, repository...): unnoticed change to its data (T1565.001) | `asset_value` component | Integrity importance |
 | `availability`         | string | `medium` | Availability threats | `asset_value` component | Availability importance |
+| `backup`               | string | `None`   | `none`: ransomware or wiper destroys the data for good (T1486, T1485); `online`: backups deleted first (T1490); `offline` adds nothing | None | Backup of the server's data |
+| `default_credentials`  | bool   | `None`   | `True`: vendor default password still works (T1078.001) | None | Whether vendor default credentials are left unchanged |
+| `shared_accounts`      | bool   | `None`   | `True`: actions not traceable, leavers keep access (Repudiation) | None | Whether several people use one account |
+| `edr`                  | bool   | `None`   | `False`: malware runs unseen (T1059, T1204) | None | Whether endpoint detection and response runs on it |
+| `firmware_signed`      | bool   | `None`   | `False`: malicious firmware loaded (T1542.001) | None | Whether firmware and software updates are signature-checked |
+| `secure_boot`          | bool   | `None`   | `False`: bootkit persists below security tools (T1542.003) | None | Whether the boot chain is verified |
 | `businessValue`        | string | `None`   | None | None | Free-text business value description (in English) |
 | `description`          | string | `""`     | None | None | **Required**. Free-text technical description (1-2 sentences, in English) |
 | `color`                | string | `None`   | None | None | Node fill color in diagram |
@@ -314,6 +324,23 @@ container_registry
 | `high` | High importance |
 | `critical` | Critical importance |
 
+### Declared controls in the threat list
+
+A control declared on a server or a dataflow marks the threats it covers as
+**MITIGATED BY DECLARED …** in the HTML report, and lists it under `declared_controls` in the
+JSON export. The threat stays in the list and the CI gate still counts it: the model states the
+control, nobody checked that it works. Only `accepted_risks.yaml` takes a threat out.
+
+| Declared | Covers |
+|---|---|
+| `waf=True` on the server, or on the load balancer / firewall / ingress / API gateway in front of every flow into it (or a `type=waf` node there) | Injection, cross-site scripting, path traversal, XXE threats |
+| `mfa_enabled=True` | Brute force and password spraying (T1110), external remote services (T1133) |
+| `encryption=` anything but `none` | Theft of a disk, backup or laptop only (a dump through the application reads through transparent encryption) |
+| `is_encrypted=True` on every flow between the two elements | Sniffing and interception (T1040) |
+
+The list lives in `threat_analysis/config/declared_controls.yaml`. Detection (`ids`,
+`detection_level`) stops nothing and marks nothing.
+
 ---
 
 ## Section: Data
@@ -325,14 +352,14 @@ Data objects represent information assets flowing through the system.
 | Attribute | Type | Default | STRIDE Impact | GDAF Impact | Description |
 |---|---|---|---|---|---|
 | `classification` | string | `UNKNOWN` | Data handling threats, sensitivity level | `data_value` on edges (0.0–1.0) | Sensitivity classification, case-insensitive, see accepted values below |
-| `credentialsLife` | string | `UNKNOWN` | Credential handling threats | None | Credential lifecycle/storage type, see accepted values below |
+| `credentialsLife` | string | `UNKNOWN` | `HARDCODED`: credentials extracted from code or firmware (T1552.001); `LONG`/`MANUAL`: stolen copy keeps working (T1078) | None | Credential lifecycle/storage type, see accepted values below |
 | `description` | string | `""` | None | None | Free-text description of the data object (in English) |
-| `storage_location` | list | `[]` | None | None | List of server names storing this data, must match names in `## Servers` |
-| `isPII` | bool | `False` | PII-specific threats | None | Whether contains personally identifiable information |
-| `isPassword` | bool | `False` | Password-specific threats | None | Whether is password data |
-| `isCryptographicKey` | bool | `False` | Key-specific threats | None | Whether is cryptographic key |
-| `isConfidentialityCritical` | bool | `False` | Confidentiality threats | None | Whether confidentiality is critical |
-| `isIntegrityCritical` | bool | `False` | Integrity threats | None | Whether integrity is critical |
+| `storage_location` | list | `[]` | With `isPII=True`: bulk theft of personal data on each listed server | None | List of server names storing this data, must match names in `## Servers` |
+| `isPII` | bool | `False` | Treated as sensitive data on flows (cleartext threat), and on the servers of `storage_location` | None | Whether contains personally identifiable information |
+| `isPassword` | bool | `False` | Credentials sent in cleartext on an unencrypted flow | None | Whether is password data |
+| `isCryptographicKey` | bool | `False` | Same as `isPassword` | None | Whether is cryptographic key |
+| `isConfidentialityCritical` | bool | `False` | Treated as sensitive data on flows | None | Whether confidentiality is critical |
+| `isIntegrityCritical` | bool | `False` | Tampering on an unauthenticated flow (T1565.002) | None | Whether integrity is critical |
 
 ### Accepted Values for `classification`
 
@@ -356,7 +383,7 @@ Data objects represent information assets flowing through the system.
 | `LONG` | Medium risk | Long-term credentials (service accounts) |
 | `AUTO` | Low risk | Auto-rotated credentials |
 | `MANUAL` | Medium risk | Manually managed credentials (rotation risk) |
-| `HARDCODED` | High risk | Hardcoded credentials — triggers pytm hardcoded credential threat |
+| `HARDCODED` | High risk | Hardcoded credentials, extracted from code or firmware (T1552.001) |
 
 `HARDCODED` and `LONG` credential lifecycles act as credential persistence signals, generating additional credential theft and replay attack STRIDE threats.
 
@@ -373,15 +400,16 @@ Dataflows define communication channels between actors and servers (or between s
 | `from` | string | — | **Yes** | Determines source element | Source node in the graph | Source element name (actor or server), must match exactly (case-insensitive) |
 | `to` | string | — | **Yes** | Determines sink element | Sink node in the graph | Destination element name (actor or server) |
 | `protocol` | string | `None` | No | Protocol-specific STRIDE rules | `services` set on both nodes, tactic boosts | Protocol name, any string; common values: HTTPS, HTTP, SSH, RDP, SMB, LDAP, Kerberos, SQL, WinRM, RPC, SMTP, IPSEC, Modbus, DNS, FTP, SAP, TCP, UDP |
-| `isEncrypted` | bool | `False` | No | Cleartext data threats | +0.3 on `hop_weight` when `False` | Whether channel is encrypted |
-| `isAuthenticated` | bool | `False` | No | Unauthenticated access threats | +0.4 on `hop_weight` when `False` | Whether channel requires authentication |
+| `is_encrypted` | bool | from `protocol` | No | Cleartext data threats | +0.3 on `hop_weight` when `False` | Whether channel is encrypted. Unset, it follows the protocol (HTTPS, SSH, ...TLS are encrypted). `isEncrypted` is accepted as an alias |
+| `is_authenticated` | bool | `False` | No | Unauthenticated access threats | +0.4 on `hop_weight` when `False` | Whether channel requires authentication (an `authentication` method other than `none` counts too). `isAuthenticated` is accepted as an alias |
 | `authentication` | string | `"none"` | No | Authentication-specific STRIDE rules | Edge `authentication` attribute | Authentication method on this flow, see accepted values below |
 | `authorization` | string | `"none"` | No | Authorization threats | None | Authorization model, see accepted values below |
 | `vpn` | bool | `False` | No | VPN-related threat variants | None | Whether this flow traverses VPN tunnel |
 | `bidirectional` | bool | `False` | No | None | Reverse edge added to GDAF graph | When `True`, GDAF can traverse this edge in both directions, supporting reverse attack paths |
 | `data` | string | `None` | No | Data classification threats | `data_value` on edge (0.0–1.0 from classification) | `## Data` object name transmitted by this flow, must match defined data object |
-| `ipFiltered` | bool | `False` | No | IP filtering threat variants | None | Whether this flow is IP filtered |
-| `readOnly` | bool | `False` | No | Write-access threats | None | Whether this flow is read-only |
+| `ip_filtered` | bool | `False` | No | IP filtering threat variants | None | Whether this flow is IP filtered. `ipFiltered` is accepted as an alias |
+| `readonly` | bool | `False` | No | Write-access threats | None | Whether this flow is read-only. `readOnly` is accepted as an alias |
+| `integrity_protected` | bool | `None` | No | `False`: messages forged or altered in transit (T1565.002); `True` removes the missing-authentication spoofing threats (signed messages authenticate their sender) | None | Whether each message carries a signature or MAC, independently of encryption |
 | `usage` | string | `None` | No | None | None | Usage category: `business`, `devops`, `management` |
 | `color` | string | `None` | No | None | None | Arrow color in diagram, when set overrides protocol style color, CSS name or hex |
 | `conduit` | string | `None` | No | None | None | Optional conduit name. The name does not have to appear in `## Conduits`. |
@@ -411,8 +439,8 @@ Dataflows define communication channels between actors and servers (or between s
 
 | Condition | `hop_weight` Bonus |
 |---|---|
-| `isAuthenticated=False` | +0.4 |
-| `isEncrypted=False` | +0.3 |
+| `is_authenticated=False` | +0.4 |
+| `is_encrypted=False` | +0.3 |
 | `mfa_enabled=False` on sink node | +0.2 |
 | CIA score of sink node | +0 to +0.1 |
 | Data value from `data` classification | +0 to +0.3 |
@@ -572,8 +600,8 @@ gdaf_min_technique_score = 0.75
 - **Financial Records**: description="Financial transaction records", classification=TOP_SECRET
 
 ## Dataflows
-- **UserToAPI**: from="External Attacker", to="API Gateway", protocol=HTTPS, isEncrypted=True, isAuthenticated=True, authentication=token, data="User Credentials"
-- **APIToDB**: from="API Gateway", to=Database, protocol=TCP, isEncrypted=True, isAuthenticated=True, data="Financial Records"
+- **UserToAPI**: from="External Attacker", to="API Gateway", protocol=HTTPS, is_encrypted=True, is_authenticated=True, authentication=token, data="User Credentials"
+- **APIToDB**: from="API Gateway", to=Database, protocol=TCP, is_encrypted=True, is_authenticated=True, data="Financial Records"
 
 ## Protocol Styles
 - **HTTPS**: color=darkgreen, line_style=solid

@@ -1,8 +1,10 @@
 graft threat_analysis/server/static
 graft threat_analysis/server/templates
 
-# Exclude heavy offline data from source distribution (use `secopstm download-data` instead)
-recursive-exclude threat_analysis/external_data *
+# The security knowledge base (threat_analysis/external_data, ~11 MB compressed) ships
+# in the wheel so that a pip install maps threats to ATT&CK/CAPEC/D3FEND out of the box.
+# `secopstm download-data --force` refreshes it.
+# Exclude the RAG vector store (use `secopstm --init-rag` instead).
 recursive-exclude threat_analysis/vector_store *
 recursive-exclude venv-py310 *
 recursive-exclude output *

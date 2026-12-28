@@ -291,7 +291,6 @@ class DiagramGenerator:
         elif element_type == 'firewall':
             shape = 'hexagon'
             icon = '🔥 '
-            attributes.append("fixedsize=shape")
         elif element_type == 'database':
             shape = 'cylinder'
             icon = '🗄️ '
@@ -299,9 +298,12 @@ class DiagramGenerator:
             shape = 'cylinder'
             # The icon is handled by the SVG mapping, no emoji fallback needed here
         elif node_type == 'actor':
-            shape = 'circle'
+            # An ellipse sized by Graphviz around the icon and the name. A circle with
+            # fixedsize=shape is drawn icon-sized by Graphviz 2.x (the name spills out of
+            # it) but name-wide by recent Graphviz (14 tested: a circle that overlaps its neighbours).
+            shape = 'ellipse'
             icon = '👤 '
-            attributes.append("fixedsize=shape")
+            attributes.append('margin=0')  # the ellipse already leaves room around its label
         elif use_server_layout:
             shape = 'box'
             icon = '🖥️ '
@@ -425,6 +427,10 @@ class DiagramGenerator:
             logging.info(f"✅ Metadata generated: {metadata_path}")
             return metadata_path
 
+        except FileNotFoundError:
+            # Graphviz is missing: generate_diagrams() already said how to install it.
+            logging.info("Graphical editor metadata skipped: Graphviz 'dot' not found.")
+            return None
         except Exception as e:
             logging.error(f"❌ Error generating metadata: {e}")
             return None
@@ -1207,7 +1213,8 @@ class DiagramGenerator:
 Graphviz 'dot' command not found. Please install Graphviz to generate diagrams.
 
 Windows:
-- Download from https://graphviz.org/download/
+- Download from https://graphviz.org/download/ and, in the installer, choose
+  "Add Graphviz to the system PATH" (it is off by default)
 - Or use Chocolatey: choco install graphviz
 
 macOS:

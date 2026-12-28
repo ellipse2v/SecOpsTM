@@ -114,7 +114,7 @@ docker run -p 127.0.0.1:5000:5000 \
   ellipse2v/secopstm:latest
 ```
 
-Other supported providers: `GEMINI_API_KEY`, `OPENAI_API_KEY`, `MISTRAL_API_KEY`, `GROQ_API_KEY`, `XAI_API_KEY`. Ollama works fully offline (no key needed).
+The provider is picked from the key you pass, no config file to edit. Other supported keys: `GEMINI_API_KEY`, `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `MISTRAL_API_KEY`, `GROQ_API_KEY`, `XAI_API_KEY`. Ollama works fully offline (no key needed, enable it in `config/ai_config.yaml`). Without any key, SecOpsTM runs its rule engine only.
 
 ### Option B — PyPI
 
@@ -123,8 +123,12 @@ pip install SecOpsTM
 secopstm demo     # check the install: analyses a bundled example and opens its diagram
 ```
 
+The ATT&CK / CAPEC / D3FEND knowledge base ships with the package. For AI threats, export one
+provider key (e.g. `export NVIDIA_NIM_API_KEY=...`, free at <https://build.nvidia.com/models>):
+SecOpsTM picks that provider by itself.
+
 Install Graphviz for diagram generation:
-- Windows: <https://graphviz.org/download/>
+- Windows: <https://graphviz.org/download/> (in the installer, tick "Add Graphviz to the system PATH")
 - macOS: `brew install graphviz`
 - Linux: `sudo apt-get install graphviz`
 
@@ -289,7 +293,8 @@ rule engine, and AI-generated threats are labelled as such so you can review the
   diagrams, report diff.
 - Compliance deliverables built on the attack paths: an EBIOS RM study in five workshops
   (`--ebios-rm`, HTML + Excel, French or English) and a SPARTA analysis of space systems
-  (`--sparta`). See [docs/compliance_deliverables.md](docs/compliance_deliverables.md).
+  (`--sparta`). For EBIOS RM, SecOpsTM computes workshops 3 to 5 from the model; workshop 1
+  (business values, feared events) still has to be held with the business owners. See [docs/compliance_deliverables.md](docs/compliance_deliverables.md).
 
 **Workflow**
 - `secopstm` CLI and a [GitHub Action](action.yml) for CI.

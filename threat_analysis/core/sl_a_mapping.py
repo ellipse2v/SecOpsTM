@@ -199,7 +199,8 @@ def estimate_sl_a(
 
     ``servers`` are ThreatModel server-info dicts. ``dataflows`` are pytm
     Dataflow objects. BOM records are optional and keyed by server name.
-    Defaults that the engine would otherwise assume are ignored.
+    Defaults that the engine would otherwise assume are ignored. An unset
+    ``mfa_enabled`` is False and does not count as MFA being present.
     """
     spec = mapping if mapping is not None else default_sl_a_mapping()
     estimate = [0] * FR_COUNT

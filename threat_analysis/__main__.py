@@ -823,7 +823,7 @@ class CustomArgumentParser:
             type=str,
             default=None,
             choices=["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"],
-            help="Logging verbosity (default: INFO).",
+            help="Logging verbosity (default: WARNING; INFO shows every step).",
         )
         adv.add_argument(
             "--ai-config-file",
@@ -1155,6 +1155,7 @@ def run_single_analysis(args: argparse.Namespace, loaded_iac_plugins: Dict[str, 
         output_format = "json"
 
     reports = {}
+    diagrams = {}
     if output_format in ("all", "html", "json"):
         reports = framework.generate_reports()
 
@@ -1209,6 +1210,42 @@ def run_single_analysis(args: argparse.Namespace, loaded_iac_plugins: Dict[str, 
                 _out.flush()
         else:
             logging.error("--stdout requested but JSON report was not generated.")
+    elif _PRINT_SUMMARY:
+        _print_run_summary(framework, reports, diagrams, args)
+
+
+# `secopstm demo` prints its own summary after the run and turns this one off.
+_PRINT_SUMMARY = True
+
+
+def _print_run_summary(framework, reports: Dict[str, Any], diagrams: Dict[str, Any],
+                       args: argparse.Namespace) -> None:
+    """A few lines on what the run produced: the console is quiet by default."""
+    from threat_analysis.demo import _summary  # noqa: PLC0415
+
+    found = _summary(Path(reports["json"])) if reports.get("json") else None
+    print()
+    print(f"✅ Analysis done: {framework.model_name}" + (f", {found}" if found else ""))
+    if reports.get("html"):
+        print(f"   Report:  {reports['html']}")
+    if diagrams.get("html"):
+        print(f"   Diagram: {diagrams['html']}")
+    elif diagrams:
+        print("   Diagram: not generated (Graphviz is missing, see above)")
+    print(f"   Output:  {framework.output_base_dir}")
+    if not getattr(args, "no_ai", False):
+        from threat_analysis.ai_engine.ai_runtime import select_provider  # noqa: PLC0415
+        path = _resolve_ai_config_path(args)
+        provider = None
+        if path.is_file():
+            with open(path, "r", encoding="utf-8") as f:
+                provider = select_provider(yaml.safe_load(f) or {})[0]
+        if provider is None:
+            print("   AI:      off, rule engine only. To add AI threats, export a provider key,")
+            print("            e.g. NVIDIA_NIM_API_KEY (free at https://build.nvidia.com/models).")
+        else:
+            print(f"   AI:      {provider}")
+
 
 class ColoredFormatter(logging.Formatter):
     """Custom formatter to add color to log messages."""

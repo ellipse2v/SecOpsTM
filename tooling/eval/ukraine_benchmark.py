@@ -84,10 +84,10 @@ def threat_ids(threats: List[dict]) -> Set[str]:
     return {m.get("id", "") for t in threats for m in t.get("mitre_techniques") or []}
 
 
-def run_case(case_dir: Path, use_ai: bool) -> CaseResult:
+def run_case(case_dir: Path, use_ai: bool, use_rag: bool = False) -> CaseResult:
     truth = load_ground_truth(case_dir)
     model_md = REPO_ROOT / truth["model"]
-    threats = stride_threats(model_md, use_ai)
+    threats = stride_threats(model_md, use_ai, use_rag)
     path_count, path_ids = gdaf_techniques(model_md)
     t_ent, t_ics = split_ids(threat_ids(threats))
     p_ent, p_ics = split_ids(path_ids)
@@ -125,13 +125,15 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--cases", nargs="+", help="case directories under fixtures/ukraine (default: all)")
     parser.add_argument("--ai", action="store_true", help="let the configured LLM add STRIDE threats")
+    parser.add_argument("--rag", action="store_true",
+                        help="with --ai, also run the system-level RAG pass (vector store needed)")
     parser.add_argument("--out", type=Path, help="write the results as JSON")
     args = parser.parse_args(argv)
     sys.argv = [sys.argv[0]]  # pytm's TM() parses sys.argv on construction
     logging.basicConfig(level=logging.WARNING)
 
     names = args.cases or sorted(p.name for p in FIXTURES.iterdir() if (p / "ground_truth.yaml").exists())
-    results = [run_case(FIXTURES / n, args.ai) for n in names]
+    results = [run_case(FIXTURES / n, args.ai, args.rag) for n in names]
     print_report(results)
     if args.out:
         args.out.write_text(json.dumps([asdict(r) for r in results], indent=2) + "\n", encoding="utf-8")

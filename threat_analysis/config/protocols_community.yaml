@@ -98,6 +98,19 @@ protocols:
     key_techniques: [T1021.003]
     ics_key_techniques: [T0855, T0861, T0802]
 
+  # OPC UA: clients browse the address space and read or write tags (Write, Call).
+  opc-ua:
+    tactic_boost: [collection, impact]
+    key_techniques: [T1565.001]
+    ics_key_techniques: [T0855, T0861, T0801]
+
+  # S7comm (Siemens S7, ISO-TSAP on 102/tcp): program upload/download and CPU
+  # run/stop; the classic protocol carries no message authentication.
+  s7comm:
+    tactic_boost: [execution, impact]
+    key_techniques: [T1565.001]
+    ics_key_techniques: [T0843, T0858, T0845]
+
   serial:
     tactic_boost: [impact]
     key_techniques: [T1495]

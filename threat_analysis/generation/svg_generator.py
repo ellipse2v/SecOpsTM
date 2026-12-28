@@ -297,23 +297,9 @@ class CustomSVGGenerator:
                             current_x = op['pos'][0]
                             offset = text_start_from_center - (current_x - node_x)
                             op['pos'][0] += offset
-            else:
-                           # Top-and-bottom layout: shift text down 10px to avoid overlapping icon
-            # Only apply for specific shapes: circle (Actor), diamond (Switch), hexagon (Firewall), cylinder (Database)
-                node_shape = node.get('shape', '').lower()
-                shapes_needing_offset = ['circle', 'diamond', 'hexagon', 'cylinder']
-                
-                if node_shape in shapes_needing_offset:
-                    y_offset = 10
-                    
-                    for op in node['_ldraw_']:
-                        if op.get('op') in ('t', 'T'):
-                            # Move text down
-                            if 'pos' in op and len(op['pos']) == 2:
-                                op['pos'][1] -= y_offset
-                            elif 'pt' in op and len(op['pt']) == 2:
-                                op['pt'][1] -= y_offset
-        
+            # Top-and-bottom layout: the text stays where Graphviz put it, and the icon
+            # goes to its own table cell above it (see _top_bottom_icon_dy).
+
         # --- Extract and render images from HTML label ---
         if 'label' in node and '<IMG' in label.upper():
             image_svg = self._extract_image_from_html_label(node, is_server_layout, node_x, node_y)
@@ -511,6 +497,23 @@ class CustomSVGGenerator:
         return text.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
     
 
+    @staticmethod
+    def _top_bottom_icon_dy(node: Dict) -> float:
+        """Vertical offset (Graphviz points, y up) from the node centre to the centre of the
+        icon cell of a top-and-bottom HTML label: a 30 pt icon row above one text row, each
+        cell padded by Graphviz's default CELLPADDING of 2. Graphviz centres that table on the
+        node, so the icon centre is half a text row above the centre."""
+        font_size = 14.0
+        for op in node.get('_ldraw_', []):
+            if op.get('op') == 'F' and op.get('size'):
+                try:
+                    font_size = float(op['size'])
+                except (TypeError, ValueError):
+                    pass
+                break
+        text_row = font_size * 1.2 + 4  # line height + top and bottom padding
+        return text_row / 2
+
     def _extract_image_from_html_label(self, node: Dict, is_server_layout: bool, node_x: float, node_y: float) -> Optional[str]:
         """Extract image path from HTML label and render it as SVG with proper centering"""
         import re
@@ -572,11 +575,12 @@ class CustomSVGGenerator:
                     f'</g>'
                 )
             else:
-                # Top-and-bottom layout: center the icon
+                # Top-and-bottom layout: the icon sits in the upper cell of the label table
                 offset = -icon_size / 2
-                
+                icon_y = node_y + self._top_bottom_icon_dy(node)
+
                 return (
-                    f'    <g transform="translate({node_x},{node_y}) scale({scale},-{scale}) translate({offset/scale},{offset/scale})">'
+                    f'    <g transform="translate({node_x},{icon_y}) scale({scale},-{scale}) translate({offset/scale},{offset/scale})">'
                     f'{svg_clean}'
                     f'</g>'
                 )
@@ -588,9 +592,9 @@ class CustomSVGGenerator:
                 icon_x = node_x - node_width/2 + padding
                 icon_y = node_y - icon_size / 2
             else:
-                # Top-and-bottom layout: center the icon
+                # Top-and-bottom layout: the icon sits in the upper cell of the label table
                 icon_x = node_x - icon_size / 2
-                icon_y = node_y - icon_size / 2
+                icon_y = node_y + self._top_bottom_icon_dy(node) - icon_size / 2
             
             return (
                 f'    <image href="{image_data}" '
