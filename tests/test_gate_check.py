@@ -266,11 +266,46 @@ class TestGateBaseline:
         bp = _write_json(tmp_path, "b.json", _report([]))
         assert run_gate_check(str(rp), baseline_path=str(bp)) == 1
 
-    def test_baseline_match_by_id_when_no_threat_key(self, tmp_path):
+    def test_baseline_match_by_content_when_no_threat_key(self, tmp_path):
+        """Reports written before threat_key was serialized still match on content."""
         t = {"id": "T-0001", "severity": {"level": "CRITICAL"}, "stride_category": "Spoofing",
              "target": "X", "name": "Test", "description": "Test"}
         rp = _write_json(tmp_path, "r.json", _report([t]))
         bp = _write_json(tmp_path, "b.json", _report([t]))
+        assert run_gate_check(str(rp), baseline_path=str(bp)) == 0
+
+    def test_same_positional_id_different_threat_is_new(self, tmp_path):
+        """Regression: every report numbers its threats T-0001, T-0002 …, so a baseline
+        with as many threats used to hide every new one. Without threat_key, the
+        threats are told apart by their content, not by their id."""
+        def _no_key(tid, desc, target):
+            return {"id": tid, "severity": {"level": "CRITICAL"}, "stride_category": "Tampering",
+                    "target": target, "description": desc}
+        baseline = [_no_key(f"T-{i:04d}", f"Old threat {i}", "LegacyApp") for i in range(1, 6)]
+        current = [_no_key("T-0001", "SQL injection", "MonolithicApp"),
+                   _no_key("T-0002", "Old threat 2", "LegacyApp")]
+        rp = _write_json(tmp_path, "r.json", _report(current))
+        bp = _write_json(tmp_path, "b.json", _report(baseline))
+        assert run_gate_check(str(rp), baseline_path=str(bp)) == 1
+
+    def test_new_threat_with_reused_id_flagged(self, tmp_path):
+        """A different threat_key under a baseline id is still a new threat."""
+        old_t = _threat(severity="CRITICAL", threat_key="TK-11111111", tid="T-0001")
+        new_t = _threat(severity="CRITICAL", threat_key="TK-22222222", tid="T-0001",
+                        name="Other threat")
+        rp = _write_json(tmp_path, "r.json", _report([new_t]))
+        bp = _write_json(tmp_path, "b.json", _report([old_t]))
+        assert run_gate_check(str(rp), baseline_path=str(bp)) == 1
+
+    def test_keyed_report_against_unkeyed_baseline(self, tmp_path):
+        """A new report (with threat_key) against an old one (without) matches the
+        threats present in both."""
+        from threat_analysis.core.accepted_risks import compute_threat_key
+        old = {"id": "T-0009", "severity": {"level": "CRITICAL"}, "stride_category": "Spoofing",
+               "target": "Auth", "description": "Credential stuffing"}
+        new = dict(old, id="T-0001", threat_key=compute_threat_key(old))
+        rp = _write_json(tmp_path, "r.json", _report([new]))
+        bp = _write_json(tmp_path, "b.json", _report([old]))
         assert run_gate_check(str(rp), baseline_path=str(bp)) == 0
 
     def test_baseline_new_threat_below_fail_on_passes(self, tmp_path):

@@ -295,7 +295,7 @@ Report checks, without running an analysis:
 | `--diff-format {text,markdown,json}` | Output of `--diff` (default `text`; `markdown` is what the GitHub Action posts on pull requests) |
 | `--gate REPORT.json` | Exit 1 if the report holds an unaccepted threat at or above `--fail-on` |
 | `--fail-on {CRITICAL,HIGH,MEDIUM,LOW}` | Severity threshold of `--gate` (default `CRITICAL`) |
-| `--baseline OLD.json` | With `--gate`: only threats absent from this report fail |
+| `--baseline OLD.json` | With `--gate`: only threats absent from this report fail, matched by `threat_key` (category, target and description), not by the positional `T-NNNN` id |
 | `--accepted-risks FILE` | With `--gate`: YAML of accepted or false-positive threats (default: `accepted_risks.yaml` next to the report) |
 
 ```bash
@@ -303,7 +303,7 @@ secopstm --model-file model.md --output-format json --output-file report.json
 secopstm --gate report.json --fail-on HIGH --baseline main-report.json
 ```
 
-An entry of `accepted_risks.yaml` matches a threat by its `threat_key` (shown in the HTML report)
+An entry of `accepted_risks.yaml` matches a threat by its `threat_key` (shown in the HTML report and in the JSON report)
 or by pattern; `decision` is `accepted`, `false_positive` or `mitigated`, and `expires` is optional:
 
 ```yaml
