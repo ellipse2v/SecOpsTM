@@ -887,6 +887,11 @@ def diff_threat_reports(old_path: str, new_path: str, output_format: str = "text
     except (OSError, ValueError) as exc:
         logging.error("--diff: failed to load reports: %s", exc)
         return 2
+    for path, report in ((old_path, old_report), (new_path, new_report)):
+        problem = _report_shape_error(report)
+        if problem:
+            logging.error("--diff: %s is not a SecOpsTM JSON report: %s", path, problem)
+            return 2
 
     diff = model_diff.diff_reports(old_report, new_report)
     if output_format == "json":
@@ -900,6 +905,35 @@ def diff_threat_reports(old_path: str, new_path: str, output_format: str = "text
 
 # Severity order for threshold comparisons
 _SEVERITY_ORDER = {"CRITICAL": 4, "HIGH": 3, "MEDIUM": 2, "LOW": 1}
+
+
+def _report_shape_error(report: Any) -> Optional[str]:
+    """Why ``report`` cannot be read as a JSON threat report, or None if it can.
+
+    --gate and --diff return 2 on such a file: a traceback would exit 1, which a CI
+    job reads as "threats found" or "the reports differ", not as a broken input.
+    """
+    if not isinstance(report, dict):
+        return f"the top level is a {type(report).__name__}, not an object"
+    threats = report.get("threats", [])
+    if not isinstance(threats, list):
+        return "'threats' is not a list"
+    for i, threat in enumerate(threats):
+        if not isinstance(threat, dict):
+            return f"threats[{i}] is a {type(threat).__name__}, not an object"
+    return None
+
+
+def _severity_level(threat: Dict) -> str:
+    """Upper-case severity level of a report threat.
+
+    The v1 schema nests it as {"score", "level", "formatted_score"}; a plain string
+    is read too, as model_diff does.
+    """
+    sev = threat.get("severity")
+    if isinstance(sev, dict):
+        sev = sev.get("level")
+    return str(sev or "").upper()
 
 
 def run_gate_check(
@@ -937,10 +971,11 @@ def run_gate_check(
         logging.error("--gate: failed to load report %s: %s", gate_path, exc)
         return 2
 
-    threats = report.get("threats", [])
-    if not isinstance(threats, list):
-        logging.error("--gate: 'threats' key is not a list in %s", gate_path)
+    problem = _report_shape_error(report)
+    if problem:
+        logging.error("--gate: %s is not a SecOpsTM JSON report: %s", gate_path, problem)
         return 2
+    threats = report.get("threats", [])
 
     # --- load baseline (optional) --------------------------------------------
     baseline_keys: Optional[set] = None
@@ -948,6 +983,12 @@ def run_gate_check(
         try:
             with open(baseline_path, "r", encoding="utf-8") as f:
                 baseline_report = _json.load(f)
+            problem = _report_shape_error(baseline_report)
+            if problem:
+                logging.error(
+                    "--gate: baseline %s is not a SecOpsTM JSON report: %s", baseline_path, problem
+                )
+                return 2
             baseline_threats = baseline_report.get("threats", [])
             # Index by content key. The id (T-0001, T-0002 …) is positional and is
             # reused by every report, so it cannot say whether a threat is new;
@@ -971,16 +1012,12 @@ def run_gate_check(
     failing: List[Dict] = []
 
     for threat in threats:
-        # Severity filter — severity is {"score", "level", "formatted_score"}
-        # per ReportSerializer/the v1 schema, not a plain string.
-        sev = (threat.get("severity") or {}).get("level", "") or ""
-        sev = sev.upper()
-        if _SEVERITY_ORDER.get(sev, 0) < min_rank:
+        if _SEVERITY_ORDER.get(_severity_level(threat), 0) < min_rank:
             continue
 
         # Skip threats already marked as accepted in the report JSON
         ar_in_report = threat.get("accepted_risk")
-        if ar_in_report and ar_in_report.get("decision") in {"accepted", "false_positive", "mitigated"}:
+        if isinstance(ar_in_report, dict) and ar_in_report.get("decision") in {"accepted", "false_positive", "mitigated"}:
             continue
 
         # Skip threats matched by the accepted_risks.yaml (live check)
@@ -1006,7 +1043,7 @@ def run_gate_check(
     for t in failing:
         tk = t.get("threat_key", "")
         tid = t.get("id", "?")
-        sev_level = (t.get("severity") or {}).get("level", "?")
+        sev_level = _severity_level(t) or "?"
         print(
             f"  [{sev_level}] {t.get('name', t.get('description', '?'))}"
             f" → {t.get('target', '?')} ({t.get('stride_category', '?')})"
