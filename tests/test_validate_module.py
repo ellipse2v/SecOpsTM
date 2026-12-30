@@ -228,3 +228,31 @@ def test_submodel_server_needs_no_bom(tmp_path):
     (tmp_path / "sub" / "model.md").write_text("# Sub\n", encoding="utf-8")
     failures, _ = validate_model_dir(str(tmp_path))
     assert failures == 0
+
+
+def test_malformed_severity_multiplier_reported(tmp_path):
+    """A multiplier value float() refuses used to be dropped silently and the
+    model still validated, while the analysis scores that target unweighted."""
+    model = MINIMAL_MODEL + "\n## Severity Multipliers\n\n- **WebApp**: 2,0\n"
+    _write_model(tmp_path, model)
+    failures, _ = validate_model_dir(str(tmp_path))
+    assert failures >= 1
+
+
+def test_empty_severity_multiplier_value_reported(tmp_path):
+    model = MINIMAL_MODEL + "\n## Severity Multipliers\n\n- **WebApp**:\n"
+    _write_model(tmp_path, model)
+    failures, _ = validate_model_dir(str(tmp_path))
+    assert failures >= 1
+
+
+def test_valid_severity_multiplier_forms_accepted(tmp_path):
+    """Every form the analysis reads with float() (2, 1.5, .5, 2.) validates."""
+    model = (
+        MINIMAL_MODEL
+        + "\n## Severity Multipliers\n\n"
+        + "- **WebApp**: 2\n- **User**: .5\n- **Internal**: 1.5\n"
+    )
+    _write_model(tmp_path, model)
+    failures, _ = validate_model_dir(str(tmp_path))
+    assert failures == 0
