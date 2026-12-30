@@ -34,18 +34,18 @@ bom_directory = BOM
 - **Mobile-App-Server**: type="api-gateway", boundary="Mobile Access"
 
 ## Dataflows
-- **Cam-to-NVR-01**: from="Cam-Entrance-01", to="NVR-Main", protocol="RTSP", encrypted=False, authenticated=False
-- **Cam-to-NVR-PTZ**: from="Cam-Parking-PTZ", to="NVR-Main", protocol="RTSP", encrypted=False, authenticated=False
-- **Cam-to-NVR-Server**: from="Cam-Server-Room", to="NVR-Main", protocol="RTSP", encrypted=False, authenticated=False
-- **Thermal-to-NVR**: from="Cam-Thermal-Perimeter", to="NVR-Main", protocol="RTSP", encrypted=False, authenticated=True
-- **NVR-to-VMS**: from="NVR-Main", to="VMS-Server", protocol="HTTPS", encrypted=True, authenticated=True
-- **NVR-to-RTSP**: from="NVR-Main", to="RTSP-Relay", protocol="RTSP", encrypted=False, authenticated=False
-- **VMS-to-Cloud**: from="VMS-Server", to="Cloud-Archive", protocol="HTTPS", encrypted=True, authenticated=True
-- **VMS-to-PTZ-Control**: from="VMS-Server", to="Cam-Parking-PTZ", protocol="ONVIF", encrypted=False, authenticated=True
-- **Operator-to-VMS**: from="Security Operator", to="VMS-Server", protocol="HTTPS", encrypted=True, authenticated=True
-- **Mobile-to-API**: from="Mobile Viewer", to="Mobile-App-Server", protocol="HTTPS", encrypted=True, authenticated=True
-- **API-to-RTSP**: from="Mobile-App-Server", to="RTSP-Relay", protocol="RTSP", encrypted=False, authenticated=False
-- **Attacker-to-Thermal**: from="External Attacker", to="Cam-Thermal-Perimeter", protocol="RTSP", encrypted=False, authenticated=False
+- **Cam-to-NVR-01**: from="Cam-Entrance-01", to="NVR-Main", protocol="RTSP", is_encrypted=False, is_authenticated=False
+- **Cam-to-NVR-PTZ**: from="Cam-Parking-PTZ", to="NVR-Main", protocol="RTSP", is_encrypted=False, is_authenticated=False
+- **Cam-to-NVR-Server**: from="Cam-Server-Room", to="NVR-Main", protocol="RTSP", is_encrypted=False, is_authenticated=False
+- **Thermal-to-NVR**: from="Cam-Thermal-Perimeter", to="NVR-Main", protocol="RTSP", is_encrypted=False, is_authenticated=True
+- **NVR-to-VMS**: from="NVR-Main", to="VMS-Server", protocol="HTTPS", is_encrypted=True, is_authenticated=True
+- **NVR-to-RTSP**: from="NVR-Main", to="RTSP-Relay", protocol="RTSP", is_encrypted=False, is_authenticated=False
+- **VMS-to-Cloud**: from="VMS-Server", to="Cloud-Archive", protocol="HTTPS", is_encrypted=True, is_authenticated=True
+- **VMS-to-PTZ-Control**: from="VMS-Server", to="Cam-Parking-PTZ", protocol="ONVIF", is_encrypted=False, is_authenticated=True
+- **Operator-to-VMS**: from="Security Operator", to="VMS-Server", protocol="HTTPS", is_encrypted=True, is_authenticated=True
+- **Mobile-to-API**: from="Mobile Viewer", to="Mobile-App-Server", protocol="HTTPS", is_encrypted=True, is_authenticated=True
+- **API-to-RTSP**: from="Mobile-App-Server", to="RTSP-Relay", protocol="RTSP", is_encrypted=False, is_authenticated=False
+- **Attacker-to-Thermal**: from="External Attacker", to="Cam-Thermal-Perimeter", protocol="RTSP", is_encrypted=False, is_authenticated=False
 
 ## Protocol Styles
 - **RTSP**: color=orange, line_style=dashed
