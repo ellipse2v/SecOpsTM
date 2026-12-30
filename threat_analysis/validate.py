@@ -99,6 +99,8 @@ class ParsedModel:
     dataflows: Dict[str, Dict[str, Any]] = field(default_factory=dict)
     protocol_styles: Dict[str, Dict[str, Any]] = field(default_factory=dict)
     severity_multipliers: Dict[str, float] = field(default_factory=dict)
+    # (name, raw value) of multiplier items whose value float() refused
+    severity_multiplier_errors: List[Tuple[str, str]] = field(default_factory=list)
     context: Dict[str, Any] = field(default_factory=dict)
     submodels: List[str] = field(default_factory=list)
 
@@ -181,12 +183,17 @@ def _parse_model_md(content: str) -> ParsedModel:
     model.protocol_styles = _parse_section('Protocol Styles')
 
     for body_line in sections.get('Severity Multipliers', '').splitlines():
-        m = re.match(r'^\s*-\s*\*\*([^*:]+)\*\*\s*:\s*(.+)$', body_line)
+        m = re.match(r'^\s*-\s*\*\*([^*:]+)\*\*\s*:\s*(.*)$', body_line)
         if m:
+            name = m.group(1).strip()
+            raw = m.group(2).strip()
             try:
-                model.severity_multipliers[m.group(1).strip()] = float(m.group(2).strip())
+                model.severity_multipliers[name] = float(raw)
             except ValueError:
-                pass
+                # The analysis reads the value with float() too and skips what it
+                # refuses, so the target scores unweighted; record it as an error
+                # instead of letting the model validate (_check_severity_multipliers).
+                model.severity_multiplier_errors.append((name, raw))
 
     for body_line in sections.get('Context', '').splitlines():
         m = re.match(r'^-?\s*([A-Za-z_][A-Za-z0-9_]*)[\s=:]+(.+)$', body_line.strip())
@@ -401,6 +408,11 @@ class ThreatModelValidator:
     def _check_severity_multipliers(self) -> None:
         if self._model is None:
             raise RuntimeError("model not loaded")
+        for name, raw in self._model.severity_multiplier_errors:
+            self._fail(
+                f"Severity multiplier '{name}': value {raw!r} is not a number "
+                f"(the analysis ignores it and scores the target unweighted)"
+            )
         for name, value in self._model.severity_multipliers.items():
             if not (SEVERITY_MULTIPLIER_MIN <= value <= SEVERITY_MULTIPLIER_MAX):
                 self._fail(

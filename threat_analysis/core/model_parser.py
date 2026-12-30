@@ -114,6 +114,14 @@ class ModelParser:
                 i += 1
                 continue
 
+            # A standalone // comment is documented as ignored. Falling through to the
+            # bottom of the loop instead treated it as prose and reset current_section,
+            # so a comment between a section header and its first item silently
+            # discarded the whole section (every dataflow, multiplier...) below it.
+            if line.strip().startswith("//"):
+                i += 1
+                continue
+
             if line.strip().startswith("## ") or line.strip().startswith("### "):
                 section_title = line.strip()
                 logging.debug(f"Found potential section header: '{section_title}'")

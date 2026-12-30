@@ -351,3 +351,27 @@ def test_apply_custom_threats_dataflows_new(mock_get_custom_threats, threat_mode
     
     threat_model_no_match.threats_raw = [t for t in threat_model_no_match.threats_raw if isinstance(t[0], CustomThreat)]
     assert len(threat_model_no_match.threats_raw) == 0
+
+def test_comment_line_does_not_end_a_section(model_parser, threat_model):
+    """A standalone // comment between a header and its items is documented as
+    ignored; it used to reset the section and silently drop every item below it."""
+    markdown = """
+## Actors
+- **User**: boundary=Default Boundary
+
+## Servers
+- **DB**: boundary=Default Boundary, type=database
+
+## Dataflows
+
+// the flows of the system
+- **Query**: from="User", to="DB", protocol="HTTPS"
+
+## Severity Multipliers
+
+// weigh the crown jewels
+- **DB**: 2.0
+"""
+    model_parser.parse_markdown(markdown)
+    assert len(threat_model.dataflows) == 1
+    assert threat_model.severity_multipliers == {"DB": 2.0}
