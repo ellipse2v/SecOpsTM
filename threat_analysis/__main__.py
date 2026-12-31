@@ -739,7 +739,8 @@ class CustomArgumentParser:
             "--output-file",
             type=str,
             default=None,
-            help="Write primary output to this path (default: timestamped output/ directory).",
+            help="Also copy a report to this path (default: timestamped output/ directory only).\n"
+                 ".json takes the JSON report (STIX bundle with --output-format stix), .html the HTML one.",
         )
         common.add_argument(
             "--diff",
@@ -1203,8 +1204,9 @@ def run_single_analysis(args: argparse.Namespace, loaded_iac_plugins: Dict[str, 
     if output_format in ("all", "html", "json"):
         reports = framework.generate_reports()
 
+    stix_path = None
     if output_format in ("all", "stix"):
-        framework.generate_stix_report()
+        stix_path = framework.generate_stix_report()
 
     if output_format == "all":
         diagrams = framework.generate_diagrams()
@@ -1234,15 +1236,10 @@ def run_single_analysis(args: argparse.Namespace, loaded_iac_plugins: Dict[str, 
             model_name=framework.model_name
         )
 
-    # --output-file: copy primary output to the requested path
-    if explicit_output_file and reports:
-        primary_key = "json" if output_format == "json" else "html"
-        primary_path = reports.get(primary_key) or reports.get("html") or reports.get("json")
-        if primary_path and os.path.exists(primary_path):
-            import shutil
-            Path(explicit_output_file).expanduser().parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(primary_path, Path(explicit_output_file).expanduser())
-            logging.info(f"Output copied to {explicit_output_file}")
+    # --output-file: copy the output its extension names to the requested path
+    if explicit_output_file:
+        _copy_output_file(Path(explicit_output_file).expanduser(), output_format,
+                          reports, stix_path)
 
     # --stdout: print the JSON report to stdout for CI consumption
     if to_stdout:
@@ -1256,6 +1253,38 @@ def run_single_analysis(args: argparse.Namespace, loaded_iac_plugins: Dict[str, 
             logging.error("--stdout requested but JSON report was not generated.")
     elif _PRINT_SUMMARY:
         _print_run_summary(framework, reports, diagrams, args)
+
+
+def _copy_output_file(dest: Path, output_format: str, reports: Dict[str, Any],
+                      stix_path: Optional[str]) -> None:
+    """Copy the report that ``dest`` names to ``dest``.
+
+    The extension decides, as with --project: .json takes the JSON report (the STIX
+    bundle with --output-format stix), .html the HTML report. Any other extension
+    takes the primary output of --output-format. Copying the HTML report into a
+    .json file, or nothing at all with --output-format stix, broke the tools that
+    read the file.
+    """
+    import shutil  # noqa: PLC0415
+
+    available = {"html": reports.get("html"), "json": reports.get("json"), "stix": stix_path}
+    suffix = dest.suffix.lower()
+    if suffix in (".html", ".htm"):
+        key = "html"
+    elif suffix == ".json":
+        key = "stix" if output_format == "stix" else "json"
+    else:
+        key = output_format if output_format in ("json", "stix") else "html"
+    source = available.get(key)
+    if not source or not os.path.exists(source):
+        logging.error(
+            f"❌ --output-file: no {key.upper()} output with --output-format {output_format}, "
+            f"nothing copied to {dest}"
+        )
+        return
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(source, dest)
+    logging.info(f"Output copied to {dest}")
 
 
 # `secopstm demo` prints its own summary after the run and turns this one off.

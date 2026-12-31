@@ -272,7 +272,7 @@ python -m threat_analysis --model-file threatModel_Template/threat_model.md \
 | `--project DIR` | Analyse a project folder holding `main.md` and its sub-models |
 | `--ansible-path`, `--terraform-path`, `--docker-compose-path` | Analyse an IaC source instead of a model (see [IaC integration](#3-infrastructure-as-code-iac-integration-ansible-example)) |
 | `--output-format {all,html,json,stix}` | Files to write (default `all`) |
-| `--output-file FILE` | Path of the primary output (default: a timestamped folder under `output/`) |
+| `--output-file FILE` | Copy a report to this path (default: only the timestamped folder under `output/`). The extension picks it: `.json` the JSON report (the STIX bundle with `--output-format stix`), `.html` the HTML report |
 | `--stdout` | Print the JSON report on stdout (implies `--output-format json`) |
 | `--navigator` | Also write an ATT&CK Navigator layer |
 | `--sarif` | Also write a SARIF 2.1.0 file for GitHub Security > Code scanning |
