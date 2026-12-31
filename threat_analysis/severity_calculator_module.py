@@ -21,6 +21,7 @@ from typing import Dict, List, Tuple, Optional
 import math
 import re
 import logging
+from threat_analysis.core.dsl_lines import ELEMENT_LINE_RE
 
 try:
     import yaml as _yaml
@@ -184,9 +185,9 @@ class SeverityCalculator:
             return {}
         return self._parse_severity_multipliers(content)
 
-    # Same item syntax as the DSL parser (model_parser._ELEMENT_LINE_RE); not imported
-    # from there because core.models_module imports this module.
-    _MULTIPLIER_LINE_RE = re.compile(r'^\s*- \*\*(?P<name>[^\*:]+)\*\*:\s*(?P<value>.*)')
+    # Same item syntax as the DSL parser (core.dsl_lines, which imports nothing
+    # from the package, unlike core.model_parser).
+    _MULTIPLIER_LINE_RE = ELEMENT_LINE_RE
 
     @staticmethod
     def _parse_severity_multipliers(content: str) -> Dict[str, float]:
@@ -207,7 +208,7 @@ class SeverityCalculator:
                 if not match:
                     continue
                 name = match.group('name').strip()
-                raw = match.group('value').strip()
+                raw = match.group('params').strip()
                 try:
                     value = float(raw)
                 except ValueError:
