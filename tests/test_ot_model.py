@@ -21,6 +21,7 @@ import pytest
 import yaml
 
 from threat_analysis.core.cve_service import CVEService
+from threat_analysis.core.dsl_lines import canonical_section, suspicious_keys
 from threat_analysis.core.model_parser import ModelParser
 from threat_analysis.core.model_validator import ModelValidator
 from threat_analysis.core.models_module import ThreatModel
@@ -38,7 +39,7 @@ from threat_analysis.core.sl_a_mapping import (
     load_sl_a_mapping,
     validate_sl_a_mapping,
 )
-from threat_analysis.validate import ThreatModelValidator, validate_model_dir
+from threat_analysis.validate import ThreatModelValidator, _parse_model_md, validate_model_dir
 
 TEMPLATE_MODEL = """
 # System Model: Plain IT
@@ -449,6 +450,73 @@ def test_ot_zone_keeps_segmentation_and_new_dsl_attributes(cve_service):
     assert is_declared(flow, "is_encrypted", "isEncrypted") is True
     assert flow.conduit == "Vendor-Remote-Access"
     assert tm.conduit_is_declared("Vendor-Remote-Access") is False
+
+
+CONDUITS_WITH_FILLER = """
+# System Model: Conduit reader
+
+## Boundaries
+- **DMZ**: isTrusted=False, type=network-on-prem, purdue_level=3.5, sl_t=2, description="DMZ"
+
+## Actors
+- **Vendor**: boundary=DMZ, authenticity=credentials, description="OEM"
+
+## Servers
+- **Jump**: boundary=DMZ, type=workstation, machine=virtual, classification=INTERNAL, description="Jump"
+
+## Conduits
+Named paths that cross the DMZ:
+// vendor access
+- **Vendor-Remote-Access**: sl_t=2, remote_access=True, conduit="Vendor-Remote-Access", description="OEM VPN"
+- **Plant-Link**: sl_t=2, purdue_level=3.5, zone_owner="OT ops", description="Level 3 to DMZ"
+
+## Dataflows
+- **Vendor Jump**: from=Vendor, to=Jump, protocol=RDP, conduit="Vendor-Remote-Access"
+"""
+
+
+def test_conduits_section_is_a_canonical_dsl_section():
+    assert canonical_section("## Conduits") == "## Conduits"
+    assert canonical_section("## conduits") == "## Conduits"
+
+
+def test_ot_keys_do_not_look_like_misspelt_structural_keys():
+    keys = [
+        "sl_t", "sl_a", "purdue_level", "zone_owner", "conduit",
+        "remote_access", "from", "to",
+    ]
+    assert suspicious_keys(keys) == []
+
+
+@pytest.mark.parametrize("filler", ["Named paths that cross the DMZ:", "// vendor access"])
+def test_parser_and_validate_read_conduits_across_prose_and_comments(cve_service, filler):
+    markdown = CONDUITS_WITH_FILLER.replace("Named paths that cross the DMZ:\n// vendor access", filler)
+    tm = _parse(markdown, cve_service)
+    assert set(tm.conduits) == {"vendor-remote-access", "plant-link"}
+    assert tm.conduits["vendor-remote-access"]["sl_t"] == (2, 2, 2, 2, 2, 2, 2)
+    parsed = _parse_model_md(markdown)
+    assert set(parsed.conduits) == {"Vendor-Remote-Access", "Plant-Link"}
+    assert parsed.diagnostics.unknown_headers == []
+    assert parsed.suspicious_keys == []
+
+
+def test_validate_reads_conduits_and_does_not_flag_the_header(tmp_path: Path, capsys):
+    model_dir = tmp_path / "conduits"
+    model_dir.mkdir()
+    (model_dir / "BOM").mkdir()
+    (model_dir / "model.md").write_text(CONDUITS_WITH_FILLER, encoding="utf-8")
+    (model_dir / "BOM" / "jump.yaml").write_text(
+        yaml.dump({"asset": "Jump", "os_version": "Linux"}),
+        encoding="utf-8",
+    )
+    failures, _ = validate_model_dir(str(model_dir), verbose=True)
+    output = capsys.readouterr().out
+    assert failures == 0
+    assert "did you mean" not in output
+    assert "## Conduits" not in output or "not a DSL section" not in output
+    parsed = _parse_model_md(CONDUITS_WITH_FILLER)
+    assert "Vendor-Remote-Access" in parsed.conduits
+    assert "Plant-Link" in parsed.conduits
 
 
 def test_cli_existing_minimal_model_has_no_ot_warnings(tmp_path: Path):

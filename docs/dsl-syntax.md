@@ -32,7 +32,10 @@ A SecOpsTM system model is a Markdown file parsed in three passes:
 
 - Names are **case-sensitive** for display but **case-insensitive** for references (e.g., `boundary=Internet` matches `Internet` or `INTERNET`)
 - Multi-line definitions supported: continuation lines indented deeper than `- **Name**:` line
-- Comments: `//` to end of line are ignored by parser
+- Comments: `//` to end of line is ignored by the parser when it starts a line or follows a space or a comma, outside double quotes. A URL such as `url=https://example.org` or `description="see https://example.org"` is kept whole.
+- `* **Element Name**:` and `- **Element Name:**` are read like `- **Element Name**:`
+- Prose, `<!-- -->` comments, quotes, tables and `###` sub-headings may sit inside a section: they are skipped and the section goes on until the next `## ` header
+- Section titles are matched without regard to case or extra spaces. A header that looks like a DSL title but is not one (`## Dataflow`, `## Servers (DMZ)`), a list item that is not an element, and a key that looks like a misspelt `boundary`, `from`, `to`, `protocol`, `type`... are reported by the analysis (warning) and by `secopstm validate` (failure)
 
 ---
 

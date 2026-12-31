@@ -57,6 +57,12 @@ from threat_analysis.core.dsl_constants import (
     SEVERITY_MULTIPLIER_MIN,
     SEVERITY_MULTIPLIER_MAX,
 )
+from threat_analysis.core.dsl_lines import (
+    SectionDiagnostics,
+    iter_section_items,
+    strip_line_comment,
+    suspicious_keys,
+)
 from threat_analysis.core.ot_model import (
     OtModelError,
     normalize_purdue_level,
@@ -105,15 +111,23 @@ class ParsedModel:
     dataflows: Dict[str, Dict[str, Any]] = field(default_factory=dict)
     protocol_styles: Dict[str, Dict[str, Any]] = field(default_factory=dict)
     severity_multipliers: Dict[str, float] = field(default_factory=dict)
+    # (name, raw value) of multiplier items whose value float() refused
+    severity_multiplier_errors: List[Tuple[str, str]] = field(default_factory=list)
     context: Dict[str, Any] = field(default_factory=dict)
     submodels: List[str] = field(default_factory=list)
     conduits: Dict[str, Dict[str, Any]] = field(default_factory=dict)
+    # Every element in file order, duplicates included: (section title, name, line)
+    elements: List[Tuple[str, str, int]] = field(default_factory=list)
+    # Lines the analysis skips: unknown headers, list items that are not elements
+    diagnostics: SectionDiagnostics = field(default_factory=SectionDiagnostics)
+    # (line, element, key, suggestion) for keys that look like a misspelt structural key
+    suspicious_keys: List[Tuple[int, str, str, str]] = field(default_factory=list)
 
 
 def _parse_key_value_params(params_str: str) -> Dict[str, Any]:
     """Parse a DSL key=value parameter string into a dict."""
     params: Dict[str, Any] = {}
-    cleaned = re.sub(r'//.*', '', params_str)
+    cleaned = strip_line_comment(params_str)
     normalised = cleaned.replace('\n', ',').replace('\r', ',')
     pattern = re.compile(
         r'([\w_]+)\s*=\s*'
@@ -155,14 +169,44 @@ def _parse_key_value_params(params_str: str) -> Dict[str, Any]:
 
 
 def _parse_model_md(content: str) -> ParsedModel:
-    """Parse model.md content into a ParsedModel."""
-    model = ParsedModel()
-    section_re = re.compile(r'^## (.+)$', re.MULTILINE)
-    element_re = re.compile(
-        r'^\s*-\s*\*\*([^*:]+)\*\*\s*:\s*(.*?)(?=^\s*-\s*\*\*|\Z)',
-        re.MULTILINE | re.DOTALL,
-    )
+    """Parse model.md content into a ParsedModel.
 
+    The sections are walked with the analysis parser's own reader
+    (dsl_lines.iter_section_items): a separate, more tolerant reader here used
+    to validate models whose sections the analysis silently dropped.
+    """
+    model = ParsedModel()
+    lines = content.splitlines()
+    targets = {
+        '## Boundaries': model.boundaries,
+        '## Actors': model.actors,
+        '## Servers': model.servers,
+        '## Data': model.data_objects,
+        '## Dataflows': model.dataflows,
+        '## Conduits': model.conduits,
+        '## Protocol Styles': model.protocol_styles,
+    }
+    for item in iter_section_items(
+        lines, (*targets, '## Severity Multipliers'), model.diagnostics,
+    ):
+        model.elements.append((item.section, item.name, item.line_no))
+        if item.section == '## Severity Multipliers':
+            raw = item.params.strip()
+            try:
+                model.severity_multipliers[item.name] = float(raw)
+            except ValueError:
+                # The analysis reads the value with float() too and skips what it
+                # refuses, so the target scores unweighted; record it as an error
+                # instead of letting the model validate (_check_severity_multipliers).
+                model.severity_multiplier_errors.append((item.name, raw))
+            continue
+        params = _parse_key_value_params(item.params)
+        for key, suggestion in suspicious_keys(params.keys()):
+            model.suspicious_keys.append((item.line_no, item.name, key, suggestion))
+        targets[item.section][item.name] = params
+
+    # The section bodies, for the ## Context block below.
+    section_re = re.compile(r'^## (.+)$', re.MULTILINE)
     sections: Dict[str, str] = {}
     matches = list(section_re.finditer(content))
     for i, m in enumerate(matches):
@@ -170,31 +214,6 @@ def _parse_model_md(content: str) -> ParsedModel:
         start = m.end()
         end = matches[i + 1].start() if i + 1 < len(matches) else len(content)
         sections[title] = content[start:end]
-
-    def _parse_section(name: str) -> Dict[str, Dict[str, Any]]:
-        result: Dict[str, Dict[str, Any]] = {}
-        body = sections.get(name, '')
-        for em in element_re.finditer(body):
-            elem_name = em.group(1).strip()
-            params = _parse_key_value_params(em.group(2).strip())
-            result[elem_name] = params
-        return result
-
-    model.boundaries = _parse_section('Boundaries')
-    model.actors = _parse_section('Actors')
-    model.servers = _parse_section('Servers')
-    model.data_objects = _parse_section('Data')
-    model.dataflows = _parse_section('Dataflows')
-    model.conduits = _parse_section('Conduits')
-    model.protocol_styles = _parse_section('Protocol Styles')
-
-    for body_line in sections.get('Severity Multipliers', '').splitlines():
-        m = re.match(r'^\s*-\s*\*\*([^*:]+)\*\*\s*:\s*(.+)$', body_line)
-        if m:
-            try:
-                model.severity_multipliers[m.group(1).strip()] = float(m.group(2).strip())
-            except ValueError:
-                pass
 
     for body_line in sections.get('Context', '').splitlines():
         m = re.match(r'^-?\s*([A-Za-z_][A-Za-z0-9_]*)[\s=:]+(.+)$', body_line.strip())
@@ -463,6 +482,11 @@ class ThreatModelValidator:
     def _check_severity_multipliers(self) -> None:
         if self._model is None:
             raise RuntimeError("model not loaded")
+        for name, raw in self._model.severity_multiplier_errors:
+            self._fail(
+                f"Severity multiplier '{name}': value {raw!r} is not a number "
+                f"(the analysis ignores it and scores the target unweighted)"
+            )
         for name, value in self._model.severity_multipliers.items():
             if not (SEVERITY_MULTIPLIER_MIN <= value <= SEVERITY_MULTIPLIER_MAX):
                 self._fail(
@@ -489,23 +513,32 @@ class ThreatModelValidator:
 
     def _check_name_uniqueness(self) -> None:
         """Detect duplicate element names within each DSL section."""
-        section_re = re.compile(r'^## (.+)$', re.MULTILINE)
-        element_name_re = re.compile(r'^\s*-\s*\*\*([^*:]+)\*\*\s*:', re.MULTILINE)
-        matches = list(section_re.finditer(self._model_content))
-        for i, m in enumerate(matches):
-            title = m.group(1).strip()
-            start = m.end()
-            end = matches[i + 1].start() if i + 1 < len(matches) else len(self._model_content)
-            body = self._model_content[start:end]
-            seen: set = set()
-            for em in element_name_re.finditer(body):
-                name = em.group(1).strip()
-                if name in seen:
-                    self._fail(
-                        f"## {title}: duplicate element name '{name}'",
-                        section=title,
-                    )
-                seen.add(name)
+        if self._model is None:
+            raise RuntimeError("model not loaded")
+        seen: set = set()
+        for section, name, _line in self._model.elements:
+            if (section, name) in seen:
+                title = section[3:]
+                self._fail(
+                    f"## {title}: duplicate element name '{name}'",
+                    section=title,
+                )
+            seen.add((section, name))
+
+    def _check_skipped_lines(self) -> None:
+        """Flag what the analysis would skip without a word: a header that
+        misses a DSL section title, a list item that is not an element, a key
+        that misses a structural key (boundary, from, to, protocol...)."""
+        if self._model is None:
+            raise RuntimeError("model not loaded")
+        for message in self._model.diagnostics.messages():
+            self._fail(message, file=str(self._model_file))
+        for line, name, key, suggestion in self._model.suspicious_keys:
+            self._fail(
+                f"line {line}: '{name}' has an unknown key '{key}' "
+                f"(did you mean '{suggestion}'?)",
+                file=str(self._model_file), line=line,
+            )
 
     def _run_check(self, fn: Any, ok_message: str) -> None:
         """Run a check; record a passing result if it introduced no failures."""
@@ -549,6 +582,7 @@ class ThreatModelValidator:
         )
         self._run_check(self._check_unused_boundaries, "No unused boundaries")
         self._run_check(self._check_name_uniqueness, "Element names unique")
+        self._run_check(self._check_skipped_lines, "No ignored sections, items or keys")
         self._run_check(self._check_references, "Reference integrity OK")
         self._run_check(self._check_bom, "BOM correspondence OK")
         self._run_check(self._check_yaml_files, "YAML syntax OK")

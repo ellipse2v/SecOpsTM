@@ -290,39 +290,13 @@ bom_directory = BOM
 
 ## Severity Multipliers
 
-// Context-specific multipliers for critical infrastructure inspection scenario
+// Extra weight on the elements most critical to the power grid inspection scenario.
+// Each value is added to the score of every threat targeting the named element.
 
-- **Critical Infrastructure Multiplier**:
-  factor=2.0,
-  description="Power grid is critical national infrastructure requiring enhanced security assessment."
-
-- **EMI Environment Multiplier**:
-  factor=1.5,
-  description="Power lines create high-EMI environment affecting aircraft electronics and navigation."
-
-- **LDM Enabled Multiplier**:
-  factor=0.5,
-  description="Local Data Mode significantly reduces cloud-related attack surface when properly configured."
-
-- **Cloud Sync Enabled Multiplier**:
-  factor=1.3,
-  description="Cloud connectivity increases attack surface through additional network exposure."
-
-- **Media Encryption Enabled Multiplier**:
-  factor=0.7,
-  description="AES-256-XTS encryption reduces data breach impact from physical theft."
-
-- **Operator Training Multiplier**:
-  factor=0.8,
-  description="Trained operators reduce accidental security lapses and misconfigurations."
-
-- **Remote Operations Multiplier**:
-  factor=1.2,
-  description="Remote inspection locations increase physical security risks for equipment."
-
-- **Fleet Operations Multiplier**:
-  factor=1.3,
-  description="Multiple aircraft operations increase system complexity and management overhead."
+- **Aircraft Flight Controller**: 2.0
+- **RC Plus Controller**: 1.5
+- **DJI FlightHub 2**: 1.3
+- **Aircraft Onboard Storage**: 1.0
 
 ## Custom Mitre Mapping
 
