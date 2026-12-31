@@ -25,7 +25,12 @@ from .mitre_mapping_module import MitreMapping
 from .dsl_constants import FLOW_KEY_ALIASES
 from pytm import Classification, Lifetime
 
-_ELEMENT_LINE_RE = re.compile(r'^\s*- \*\*(?P<name>[^\*:]+)\*\*:\s*(?P<params>.*)')
+from .dsl_lines import (
+    SectionDiagnostics,
+    iter_section_items,
+    strip_line_comment,
+    suspicious_keys,
+)
 
 
 class ModelParser:
@@ -85,7 +90,8 @@ class ModelParser:
             "## Servers": self._parse_server,
             "## Data": self._parse_data,
         }
-        self._process_sections(lines, element_sections)
+        diagnostics = SectionDiagnostics()
+        self._process_sections(lines, element_sections, diagnostics)
 
         # Second Pass: Parse Dataflows, Protocol Styles, Severity Multipliers, Custom Mitre Mapping
         # These sections rely on elements defined in the first pass.
@@ -95,89 +101,37 @@ class ModelParser:
             "## Severity Multipliers": self._parse_severity_multiplier,
             "## Custom Mitre Mapping": self._parse_custom_mitre,
         }
-        self._process_sections(lines, relationship_sections)
+        self._process_sections(lines, relationship_sections, diagnostics)
+        # Unknown "## " headers are seen by both passes: report them once.
+        diagnostics.unknown_headers = list(dict.fromkeys(diagnostics.unknown_headers))
+        for message in diagnostics.messages():
+            logging.warning(f"⚠️ Warning: {message}")
 
-    def _process_sections(self, lines: List[str], parsers: Dict[str, Callable]):
+    def _process_sections(self, lines: List[str], parsers: Dict[str, Callable],
+                          diagnostics: Optional[SectionDiagnostics] = None):
+        """Feed each element of the given sections to its parser.
+
+        The walk itself (where a section ends, what an element line is, which
+        lines continue it) lives in dsl_lines.iter_section_items, which
+        `secopstm validate` uses too, so both see the same elements.
         """
-        Helper method to process specific sections of the Markdown content, supporting multi-line definitions.
-        """
-        current_section = None # Reset current_section for each pass of _process_sections
         boundary_stack: List[Tuple[str, int]] = []
-
-        logging.debug(f"Starting _process_sections pass with parsers: {list(parsers.keys())}")
-
-        i = 0
-        while i < len(lines):
-            line = lines[i]
-            logging.debug(f"Processing line {i}: '{line.strip()}' (current_section: {current_section})")
-            if not line.strip():
-                i += 1
-                continue
-
-            # A standalone // comment is documented as ignored. Falling through to the
-            # bottom of the loop instead treated it as prose and reset current_section,
-            # so a comment between a section header and its first item silently
-            # discarded the whole section (every dataflow, multiplier...) below it.
-            if line.strip().startswith("//"):
-                i += 1
-                continue
-
-            if line.strip().startswith("## ") or line.strip().startswith("### "):
-                section_title = line.strip()
-                logging.debug(f"Found potential section header: '{section_title}'")
-                if section_title in parsers:
-                    current_section = section_title
-                    logging.info(f"⏳ Loading section: {current_section}")
-                    boundary_stack = []
-                else:
-                    current_section = None # Header not relevant for this pass
-                i += 1
-                continue
-
-            # Check if it's a list item under a known section
-            if line.strip().startswith("- "):
-                if current_section and current_section in parsers:
-                    logging.debug(f"Attempting to parse list item under section: {current_section}")
-                    match = _ELEMENT_LINE_RE.match(line)
-                    if match:
-                        name = match.group('name').strip()
-                        params_str = match.group('params').strip()
-                        logging.debug(f"Matched element: name='{name}', params='{params_str}'")
-                        
-                        current_indentation = len(line) - len(line.lstrip())
-                        j = i + 1
-                        while j < len(lines):
-                            next_line = lines[j]
-                            next_indentation = len(next_line) - len(next_line.lstrip())
-                            
-                            # A nested element ("  - **Child**: ...") starts its own item:
-                            # swallowing it as a continuation line dropped every nested
-                            # boundary (its children then pointed to an unknown boundary).
-                            if _ELEMENT_LINE_RE.match(next_line):
-                                break
-                            if next_line.strip() and (next_indentation > current_indentation or (not next_line.strip().startswith("- ") and not next_line.strip().startswith("## ") and not next_line.strip().startswith("### "))):
-                                params_str += "\n" + next_line.strip()
-                                j += 1
-                            else:
-                                break
-                        i = j
-
-                        if current_section == "## Boundaries":
-                            parsers[current_section](name, params_str, current_indentation, boundary_stack)
-                        else:
-                            parsers[current_section](name, params_str)
-                        continue # Successfully parsed a list item
-                    else:
-                        logging.debug(f"Line '{line.strip()}' started with '-' but did not match element regex.")
-                # If it's a list item but no relevant section, or no match,
-                # we still need to increment i.
-                i += 1
-                continue
-
-            # If it's neither a header nor a list item, reset current_section
-            current_section = None
-            logging.debug(f"Skipping line '{line.strip()}'. Not a header or relevant list item. Resetting current_section.")
-            i += 1
+        current_section = None
+        for item in iter_section_items(lines, parsers.keys(), diagnostics):
+            if item.section != current_section:
+                current_section = item.section
+                logging.info(f"⏳ Loading section: {current_section}")
+                boundary_stack = []
+            for key, suggestion in suspicious_keys(
+                    self._parse_key_value_params(item.params).keys()):
+                logging.warning(
+                    f"⚠️ Warning: line {item.line_no}: '{item.name}' has an unknown key "
+                    f"'{key}' (did you mean '{suggestion}'?). It is kept as a free attribute."
+                )
+            if item.section == "## Boundaries":
+                parsers[item.section](item.name, item.params, item.indentation, boundary_stack)
+            else:
+                parsers[item.section](item.name, item.params)
 
     def _parse_boundary(self, name: str, params_str: str, indentation: int, boundary_stack: List[Tuple[str, int]]):
         """Parses a boundary from a name and a multi-line param string, handling nesting."""
@@ -229,8 +183,9 @@ class ModelParser:
         logging.debug(f"Parsing params: '{params_str}'")
         params = {}
         
-        # Remove comments (// to end of line) and then replace newlines with commas
-        cleaned_params_str = re.sub(r'//.*', '', params_str)
+        # Remove // comments (not a // inside a quoted value or a URL), then
+        # replace newlines with commas
+        cleaned_params_str = strip_line_comment(params_str)
         normalized_params_str = cleaned_params_str.replace('\n', ',').replace('\r', ',')
 
         # This regex is more advanced to handle lists and avoid splitting inside them.

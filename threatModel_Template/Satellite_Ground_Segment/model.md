@@ -39,21 +39,21 @@ bom_directory = BOM
 - **EGSE**: type="server", boundary="Integration Network", credentials_stored=True
 
 ## Dataflows
-- **Operator-to-GS**: from="Mission Operator", to="Ground-Station", protocol="HTTPS", encrypted=True, authenticated=True
-- **GS-to-TTC**: from="Ground-Station", to="TTC-Frontend", protocol="SLE", encrypted=False, authenticated=False
-- **RF-Uplink**: from="TTC-Frontend", to="OBC", protocol="CCSDS", encrypted=False, authenticated=False
-- **RF-Downlink**: from="OBC", to="TLM-Receiver", protocol="CCSDS", encrypted=False, authenticated=False
-- **TLM-to-GS**: from="TLM-Receiver", to="Ground-Station", protocol="SLE", encrypted=False, authenticated=False
-- **GPS-Signal**: from="GPS-Receiver", to="ADCS", protocol="NMEA", encrypted=False, authenticated=False
-- **OBC-to-ADCS**: from="OBC", to="ADCS", protocol="MIL-STD-1553", encrypted=False, authenticated=False
-- **OBC-to-Payload**: from="OBC", to="Mission-Payload", protocol="SpaceWire", encrypted=False, authenticated=False
-- **Attacker-RF-Uplink**: from="RF Attacker", to="TTC-Frontend", protocol="RF", encrypted=False, authenticated=False
-- **Attacker-RF-Downlink**: from="RF Attacker", to="TLM-Receiver", protocol="RF", encrypted=False, authenticated=False
-- **Attacker-GNSS-Spoof**: from="RF Attacker", to="GPS-Receiver", protocol="GNSS", encrypted=False, authenticated=False
-- **Attacker-GS-Exploit**: from="Cyber Attacker", to="Ground-Station", protocol="HTTPS", encrypted=False, authenticated=False
-- **GS-to-MCS**: from="Ground-Station", to="Mission-Control-Server", protocol="HTTPS", encrypted=True, authenticated=True
-- **Supply-Chain-EGSE**: from="Supply Chain Attacker", to="EGSE", protocol="USB", encrypted=False, authenticated=False
-- **EGSE-to-OBC**: from="EGSE", to="OBC", protocol="JTAG", encrypted=False, authenticated=False
+- **Operator-to-GS**: from="Mission Operator", to="Ground-Station", protocol="HTTPS", is_encrypted=True, is_authenticated=True
+- **GS-to-TTC**: from="Ground-Station", to="TTC-Frontend", protocol="SLE", is_encrypted=False, is_authenticated=False
+- **RF-Uplink**: from="TTC-Frontend", to="OBC", protocol="CCSDS", is_encrypted=False, is_authenticated=False
+- **RF-Downlink**: from="OBC", to="TLM-Receiver", protocol="CCSDS", is_encrypted=False, is_authenticated=False
+- **TLM-to-GS**: from="TLM-Receiver", to="Ground-Station", protocol="SLE", is_encrypted=False, is_authenticated=False
+- **GPS-Signal**: from="GPS-Receiver", to="ADCS", protocol="NMEA", is_encrypted=False, is_authenticated=False
+- **OBC-to-ADCS**: from="OBC", to="ADCS", protocol="MIL-STD-1553", is_encrypted=False, is_authenticated=False
+- **OBC-to-Payload**: from="OBC", to="Mission-Payload", protocol="SpaceWire", is_encrypted=False, is_authenticated=False
+- **Attacker-RF-Uplink**: from="RF Attacker", to="TTC-Frontend", protocol="RF", is_encrypted=False, is_authenticated=False
+- **Attacker-RF-Downlink**: from="RF Attacker", to="TLM-Receiver", protocol="RF", is_encrypted=False, is_authenticated=False
+- **Attacker-GNSS-Spoof**: from="RF Attacker", to="GPS-Receiver", protocol="GNSS", is_encrypted=False, is_authenticated=False
+- **Attacker-GS-Exploit**: from="Cyber Attacker", to="Ground-Station", protocol="HTTPS", is_encrypted=False, is_authenticated=False
+- **GS-to-MCS**: from="Ground-Station", to="Mission-Control-Server", protocol="HTTPS", is_encrypted=True, is_authenticated=True
+- **Supply-Chain-EGSE**: from="Supply Chain Attacker", to="EGSE", protocol="USB", is_encrypted=False, is_authenticated=False
+- **EGSE-to-OBC**: from="EGSE", to="OBC", protocol="JTAG", is_encrypted=False, is_authenticated=False
 
 ## Data
 - **Telecommands**: format="CCSDS", classification="SENSITIVE"
