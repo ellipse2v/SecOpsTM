@@ -1135,12 +1135,22 @@ def run_single_analysis(args: argparse.Namespace, loaded_iac_plugins: Dict[str, 
             f.write(markdown_content_for_analysis)
         logging.info(f"Model file saved to output directory: {base_model_filepath}")
 
-    # Resolve paths for implemented mitigations and CVE definitions
-    base_dir = base_model_filepath.parent if base_model_filepath else Path.cwd()
+    # Resolve paths for implemented mitigations and CVE definitions. They sit next
+    # to the model the user wrote, not next to its copy in the output directory,
+    # which never holds them. A model generated from IaC has only that copy.
+    if not iac_plugin_used:
+        base_dir = original_model_path.resolve().parent
+    else:
+        base_dir = base_model_filepath.parent if base_model_filepath else Path.cwd()
 
-    implemented_mitigations_path, _ = resolve_path(
+    implemented_mitigations_path, is_mitigations_explicit = resolve_path(
         args.implemented_mitigations_file, base_dir, "implemented_mitigations.txt"
     )
+    if is_mitigations_explicit and not implemented_mitigations_path.is_file():
+        logging.warning(
+            f"⚠️ --implemented-mitigations-file: file not found: {implemented_mitigations_path}. "
+            "No mitigation lowers the scores."
+        )
     cve_definitions_path, is_cve_path_explicit = resolve_path(
         args.cve_definitions_file, base_dir, "cve_definitions.yml"
     )
