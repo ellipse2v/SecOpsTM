@@ -204,6 +204,112 @@ def test_quoted_vector_alias_and_unquoted_purdue_float(cve_service):
     assert dmz.sl_t == (3, 3, 3, 2, 2, 2, 3)
 
 
+@pytest.mark.parametrize(
+    "attr_text, field, written",
+    [
+        ("sl_t=3,3,3,2,2,2,3", "sl_t", "3,3,3,2,2,2,3"),
+        ("sl_a=3,3,3,2,2,2,3", "sl_a", "3,3,3,2,2,2,3"),
+        ("sl_t=3,2", "sl_t", "3,2"),
+    ],
+)
+def test_unquoted_sl_vector_is_a_parser_error(cve_service, attr_text, field, written):
+    markdown = f"""
+## Boundaries
+- **Unit Control**: purdue_level=1, {attr_text}, description="PLCs"
+
+## Servers
+- **PLC**: boundary="Unit Control", description="PLC"
+"""
+    tm = _parse(markdown, cve_service)
+    errors = ModelValidator(tm).validate()
+    joined = " ".join(errors + tm.ot_errors)
+    assert "Unit Control" in joined
+    assert f"unquoted {field}={written} is not valid" in joined
+    assert f'{field}=[{written}]' in joined
+    assert f'{field}="{written}"' in joined
+    # The truncated scalar must not become a 7-tuple of the first number.
+    assert tm.boundaries["unit control"]["boundary"].sl_t != (3, 3, 3, 3, 3, 3, 3)
+    assert tm.boundaries["unit control"].get("sl_t") != (3, 3, 3, 3, 3, 3, 3)
+
+
+def test_unquoted_sl_vector_on_conduit_is_a_parser_error(cve_service):
+    markdown = """
+## Boundaries
+- **DMZ**: purdue_level=3.5, sl_t=2, description="DMZ"
+
+## Conduits
+- **Plant-Link**: sl_t=3,3,3,2,2,2,3, description="Level 3 to DMZ"
+
+## Servers
+- **Historian**: boundary=DMZ, description="Historian"
+"""
+    tm = _parse(markdown, cve_service)
+    errors = ModelValidator(tm).validate()
+    joined = " ".join(errors + tm.ot_errors)
+    assert "Plant-Link" in joined
+    assert "unquoted sl_t=3,3,3,2,2,2,3 is not valid" in joined
+    assert tm.conduits["plant-link"].get("sl_t") != (3, 3, 3, 3, 3, 3, 3)
+
+
+def test_valid_sl_forms_and_following_keys_still_parse(cve_service):
+    markdown = """
+## Boundaries
+- **Scalar**: sl_t=3, purdue_level=1, description="Scalar target"
+- **Listed**: sl_t=[3,3,3,2,2,2,3], description="List target"
+- **Quoted**: sl_t="3,3,3,2,2,2,3", description="Quoted target"
+
+## Servers
+- **A**: boundary=Scalar, description="A"
+- **B**: boundary=Listed, description="B"
+- **C**: boundary=Quoted, description="C"
+"""
+    tm = _parse(markdown, cve_service)
+    assert ModelValidator(tm).validate() == []
+    assert tm.ot_errors == []
+    assert tm.boundaries["scalar"]["boundary"].sl_t == (3, 3, 3, 3, 3, 3, 3)
+    assert tm.boundaries["scalar"]["boundary"].purdue_level == 1
+    assert tm.boundaries["listed"]["boundary"].sl_t == (3, 3, 3, 2, 2, 2, 3)
+    assert tm.boundaries["quoted"]["boundary"].sl_t == (3, 3, 3, 2, 2, 2, 3)
+
+
+def test_cli_validator_rejects_unquoted_sl_vector(tmp_path: Path, capsys):
+    model_dir = tmp_path / "bad-sl"
+    model_dir.mkdir()
+    (model_dir / "BOM").mkdir()
+    (model_dir / "model.md").write_text(
+        """
+# System Model: Bad SL
+
+## Boundaries
+- **Zone**: isTrusted=True, type=network-on-prem, sl_t=3,3,3,2,2,2,3, description="Bad"
+
+## Actors
+- **User**: boundary=Zone, authenticity=credentials, description="User"
+
+## Servers
+- **App**: boundary=Zone, type=web-server, machine=virtual, classification=INTERNAL, description="App"
+
+## Conduits
+- **Plant-Link**: sl_a=1,2, description="Partial achieved level"
+""",
+        encoding="utf-8",
+    )
+    (model_dir / "BOM" / "app.yaml").write_text(
+        yaml.dump({"asset": "App", "os_version": "Linux"}),
+        encoding="utf-8",
+    )
+    failures, warnings = validate_model_dir(str(model_dir))
+    output = capsys.readouterr().out
+    assert failures >= 1
+    assert "unquoted sl_t=3,3,3,2,2,2,3 is not valid" in output
+    assert "Zone" in output
+    assert "line " in output
+    assert 'sl_t=[3,3,3,2,2,2,3]' in output
+    assert 'sl_t="3,3,3,2,2,2,3"' in output
+    assert "unquoted sl_a=1,2 is not valid" in output
+    assert "Plant-Link" in output
+
+
 def test_invalid_purdue_and_sl_are_validation_errors(cve_service):
     markdown = """
 ## Boundaries

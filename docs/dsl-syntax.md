@@ -147,7 +147,7 @@ The parser splits attributes on commas, so write a vector as a list or as a quot
 - **ICS DMZ**: purdue_level="3.5", sl_t=2, description="Historian replica and vendor access"
 ```
 
-`sl_t="3,3,3,2,2,2,3"` is accepted as an alias of the list form. Unquoted `sl_t=3,3,3,2,2,2,3` is not valid.
+`sl_t="3,3,3,2,2,2,3"` is accepted as an alias of the list form. Unquoted `sl_t=3,3,3,2,2,2,3` is not valid: `secopstm validate` and the analysis parser report it as an error and ask for the list or quoted form.
 
 ### Nested Boundaries
 

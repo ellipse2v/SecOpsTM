@@ -244,7 +244,8 @@ Write a per-FR security-level vector as a list, which is the primary form, or as
 ```
 
 The seven entries follow IEC 62443 order: IAC, UC, SI, DC, RDF, TRE, RA. Each value is an integer
-`0`–`4`. Setting `sl_a` without `sl_t` produces a warning.
+`0`–`4`. Setting `sl_a` without `sl_t` produces a warning. An unquoted vector such as
+`sl_t=3,3,3,2,2,2,3` is an error: write `sl_t=[3,3,3,2,2,2,3]` or `sl_t="3,3,3,2,2,2,3"`.
 
 The SL-A estimate mapping lives in `threat_analysis/config/sl_a_mapping.yaml`. Only controls
 explicitly written in the model or BOM count. An unset `mfa_enabled` defaults to `False`

@@ -68,6 +68,7 @@ from threat_analysis.core.ot_model import (
     normalize_purdue_level,
     normalize_security_level,
     sl_a_without_sl_t_warning,
+    unquoted_sl_vector_errors,
 )
 from threat_analysis.utils import resolve_model_relative_path
 
@@ -122,6 +123,8 @@ class ParsedModel:
     diagnostics: SectionDiagnostics = field(default_factory=SectionDiagnostics)
     # (line, element, key, suggestion) for keys that look like a misspelt structural key
     suspicious_keys: List[Tuple[int, str, str, str]] = field(default_factory=list)
+    # Unquoted sl_t / sl_a vectors the comma splitter would otherwise truncate
+    ot_errors: List[str] = field(default_factory=list)
 
 
 def _parse_key_value_params(params_str: str) -> Dict[str, Any]:
@@ -203,6 +206,11 @@ def _parse_model_md(content: str) -> ParsedModel:
         params = _parse_key_value_params(item.params)
         for key, suggestion in suspicious_keys(params.keys()):
             model.suspicious_keys.append((item.line_no, item.name, key, suggestion))
+        if item.section in ("## Boundaries", "## Conduits"):
+            kind = "Boundary" if item.section == "## Boundaries" else "Conduit"
+            model.ot_errors.extend(
+                unquoted_sl_vector_errors(item.params, f"{kind} '{item.name}'", item.line_no)
+            )
         targets[item.section][item.name] = params
 
     # The section bodies, for the ## Context block below.
@@ -439,6 +447,9 @@ class ThreatModelValidator:
         if self._model is None:
             raise RuntimeError("model not loaded")
         m = self._model
+
+        for message in m.ot_errors:
+            self._fail(message, section="OT")
 
         for name, props in m.boundaries.items():
             if "purdue_level" in props:

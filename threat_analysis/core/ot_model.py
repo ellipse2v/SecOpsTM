@@ -22,7 +22,10 @@ omits them keeps the previous behaviour.
 
 from __future__ import annotations
 
-from typing import Any, Iterable, Optional, Sequence, Tuple, Union
+import re
+from typing import Any, Iterable, List, Optional, Sequence, Tuple, Union
+
+from threat_analysis.core.dsl_lines import strip_line_comment
 
 # Standard IEC 62443 foundational-requirement order.
 FR_ORDER: Tuple[str, ...] = ("IAC", "UC", "SI", "DC", "RDF", "TRE", "RA")
@@ -311,6 +314,89 @@ def apply_ot_boundary_attrs(target: Any, props: dict, errors: list, owner_label:
             obj.sl_t = sl_t
             obj.sl_a = sl_a
             obj.zone_owner = owner
+
+
+_SL_KEY_RE = re.compile(r"^([A-Za-z_][\w_]*)\s*=\s*(.*)$", re.DOTALL)
+
+
+def _split_dsl_tokens(params_str: str) -> List[str]:
+    """Split a DSL attribute string on commas outside quotes and brackets."""
+    cleaned = strip_line_comment(params_str).replace("\n", ",").replace("\r", ",")
+    tokens: List[str] = []
+    buf: List[str] = []
+    in_quotes = False
+    depth = 0
+    for ch in cleaned:
+        if ch == '"':
+            in_quotes = not in_quotes
+            buf.append(ch)
+        elif not in_quotes and ch == "[":
+            depth += 1
+            buf.append(ch)
+        elif not in_quotes and ch == "]":
+            depth = max(0, depth - 1)
+            buf.append(ch)
+        elif ch == "," and not in_quotes and depth == 0:
+            token = "".join(buf).strip()
+            if token:
+                tokens.append(token)
+            buf = []
+        else:
+            buf.append(ch)
+    token = "".join(buf).strip()
+    if token:
+        tokens.append(token)
+    return tokens
+
+
+def unquoted_sl_vector_errors(
+    params_str: str,
+    owner_label: str,
+    line_no: Optional[int] = None,
+) -> List[str]:
+    """Errors for ``sl_t`` / ``sl_a`` written as bare comma-separated tokens.
+
+    The DSL splits attributes on commas, so ``sl_t=3,3,3,2,2,2,3`` keeps only
+    the first number and drops the rest. That form is invalid: a vector must
+    be a list or a quoted string.
+    """
+    errors: List[str] = []
+    tokens = _split_dsl_tokens(params_str)
+    i = 0
+    while i < len(tokens):
+        match = _SL_KEY_RE.match(tokens[i])
+        if not match:
+            i += 1
+            continue
+        key, value = match.group(1), match.group(2).strip()
+        field = key.lower()
+        if field not in ("sl_t", "sl_a") or value.startswith('"') or value.startswith("["):
+            i += 1
+            continue
+        bare: List[str] = []
+        j = i + 1
+        while j < len(tokens) and not _SL_KEY_RE.match(tokens[j]):
+            bare.append(tokens[j])
+            j += 1
+        if bare:
+            written = ",".join([value] + bare)
+            where = owner_label if line_no is None else f"{owner_label} line {line_no}"
+            errors.append(
+                f"{where}: unquoted {field}={written} is not valid; "
+                f'use {field}=[{written}] or {field}="{written}"'
+            )
+            i = j
+            continue
+        i += 1
+    return errors
+
+
+def drop_unquoted_sl_fields(params: dict, params_str: str) -> None:
+    """Remove truncated ``sl_t`` / ``sl_a`` values left by an unquoted vector."""
+    for message in unquoted_sl_vector_errors(params_str, "element"):
+        for field in ("sl_t", "sl_a"):
+            if f"unquoted {field}=" in message:
+                params.pop(field, None)
 
 
 def sl_a_without_sl_t_warning(owner_label: str, sl_t: Any, sl_a: Any) -> Optional[str]:

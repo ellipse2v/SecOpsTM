@@ -31,6 +31,7 @@ from .dsl_lines import (
     strip_line_comment,
     suspicious_keys,
 )
+from .ot_model import drop_unquoted_sl_fields, unquoted_sl_vector_errors
 
 
 class ModelParser:
@@ -132,14 +133,28 @@ class ModelParser:
                     f"'{key}' (did you mean '{suggestion}'?). It is kept as a free attribute."
                 )
             if item.section == "## Boundaries":
-                parsers[item.section](item.name, item.params, item.indentation, boundary_stack)
+                parsers[item.section](
+                    item.name, item.params, item.indentation, boundary_stack, item.line_no
+                )
+            elif item.section == "## Conduits":
+                parsers[item.section](item.name, item.params, item.line_no)
             else:
                 parsers[item.section](item.name, item.params)
 
-    def _parse_boundary(self, name: str, params_str: str, indentation: int, boundary_stack: List[Tuple[str, int]]):
+    def _parse_boundary(
+        self,
+        name: str,
+        params_str: str,
+        indentation: int,
+        boundary_stack: List[Tuple[str, int]],
+        line_no: Optional[int] = None,
+    ):
         """Parses a boundary from a name and a multi-line param string, handling nesting."""
         logging.debug(f"Parsing boundary '{name}' with params: {params_str}")
         boundary_kwargs = self._parse_key_value_params(params_str)
+        for message in unquoted_sl_vector_errors(params_str, f"Boundary '{name}'", line_no):
+            self.threat_model.ot_errors.append(message)
+        drop_unquoted_sl_fields(boundary_kwargs, params_str)
         
         logging.debug(f"Parsed boundary kwargs for '{name}': {boundary_kwargs}")
         if 'color' not in boundary_kwargs:
@@ -275,10 +290,13 @@ class ModelParser:
             
         self.threat_model.add_data(name, **data_kwargs)
 
-    def _parse_conduit(self, name: str, params_str: str):
+    def _parse_conduit(self, name: str, params_str: str, line_no: Optional[int] = None):
         """Parse one ## Conduits entry. The section only adds attributes."""
         logging.debug(f"Parsing conduit '{name}' with params: {params_str}")
         conduit_kwargs = self._parse_key_value_params(params_str)
+        for message in unquoted_sl_vector_errors(params_str, f"Conduit '{name}'", line_no):
+            self.threat_model.ot_errors.append(message)
+        drop_unquoted_sl_fields(conduit_kwargs, params_str)
         self.threat_model.add_conduit(name, **conduit_kwargs)
 
     def _parse_dataflow(self, name: str, params_str: str):
