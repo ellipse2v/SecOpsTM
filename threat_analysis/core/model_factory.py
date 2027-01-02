@@ -102,6 +102,8 @@ def create_threat_model(
             logging.info("🛡️ Validating model...")
             validator = ModelValidator(threat_model)
             errors = validator.validate()
+            for warning in getattr(validator, "warnings", None) or []:
+                logging.warning(f"⚠️ Model validation warning: {warning}")
             if errors:
                 logging.error("❌ Model validation failed.")
                 for error in errors:

@@ -148,3 +148,11 @@ PROTOCOL_STYLE_ATTRS: frozenset = frozenset({"color", "line_style", "width"})
 # Valid range for severity multiplier values
 SEVERITY_MULTIPLIER_MIN: float = 0.0
 SEVERITY_MULTIPLIER_MAX: float = 5.0
+
+# IEC 62443-3-2 optional OT attributes (normalised outside DSL_ENUMS because
+# sl_t / sl_a accept a scalar or a 7-value vector, and purdue_level accepts
+# both numeric and string forms of the same level).
+PURDUE_LEVELS = (0, 1, 2, 3, 3.5, 4, 5)
+SL_FOUNDATIONAL_REQUIREMENTS = ("IAC", "UC", "SI", "DC", "RDF", "TRE", "RA")
+SL_MIN = 0
+SL_MAX = 4

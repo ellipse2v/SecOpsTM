@@ -10,6 +10,7 @@
 - [Section: Servers](#section-servers)
 - [Section: Data](#section-data)
 - [Section: Dataflows](#section-dataflows)
+- [Section: Conduits](#section-conduits)
 - [Section: Protocol Styles](#section-protocol-styles)
 - [Section: Severity Multipliers](#section-severity-multipliers)
 - [Section: Custom Mitre Mapping](#section-custom-mitre-mapping)
@@ -21,7 +22,7 @@
 A SecOpsTM system model is a Markdown file parsed in three passes:
 
 1. **Pass 0** — `## Context` (model-level configuration)
-2. **First pass** — `## Boundaries`, `## Actors`, `## Servers`, `## Data` (element definitions)
+2. **First pass** — `## Boundaries`, `## Actors`, `## Servers`, `## Data`, `## Conduits` (element definitions)
 3. **Second pass** — `## Dataflows`, `## Protocol Styles`, `## Severity Multipliers`, `## Custom Mitre Mapping` (relationships and overrides)
 
 **List item format**:
@@ -108,6 +109,10 @@ Boundaries represent trust zones, network segments, or logical execution environ
 | `segmentation`         | string | `None`        | `none`: each server of the zone is reachable from any compromised host of the zone (T1021, T1210) | None | Filtering inside the zone: `none` (flat), `vlan`, `firewall`, `microsegmentation` |
 | `description`          | string | `""`          | None                   | None                     | **Required**. Free-text technical description (1-2 sentences, in English) |
 | `businessValue`        | string | `None`        | None                   | None                     | Free-text business value description (in English) |
+| `purdue_level`         | `0`, `1`, `2`, `3`, `3.5`, `4`, `5` | `None` | None | None | Optional Purdue level. `3.5` is the ICS DMZ. Numeric and quoted forms (`3.5` and `"3.5"`) are the same value. Boundaries only. |
+| `sl_t`                 | `0`–`4`, or a 7-value vector | `None` | None | None | Optional IEC 62443 target security level. A scalar applies to all seven foundational requirements. |
+| `sl_a`                 | `0`–`4`, or a 7-value vector | `None` | None | None | Optional achieved security level stated by the modeler. A warning is emitted when `sl_a` is set without `sl_t`. |
+| `zone_owner`           | string | `None`        | None                   | None                     | Optional accountable owner of the zone |
 
 ### Accepted Values for `type`
 
@@ -126,6 +131,23 @@ Boundaries represent trust zones, network segments, or logical execution environ
 | `low` | +0.3 | Easy to traverse (less control) | Public DMZ, open internal segment |
 | `medium` | +0.1 | Moderate control (firewalls, VLAN segmentation) | Standard internal network |
 | `high` | +0.0 | Strong control (micro-segmentation, strict firewall rules) | Finance area, OT/SCADA zone |
+
+### Zones, SL-T / SL-A, and Purdue levels
+
+These attributes are optional. A model that omits them behaves as before.
+
+A boundary is a zone as soon as `sl_t` or `purdue_level` is set. Nested boundaries keep working.
+
+A security level is either one integer `0`–`4` or a vector of seven integers in IEC 62443 order (`IAC`, `UC`, `SI`, `DC`, `RDF`, `TRE`, `RA`). Internally every level is stored as a 7-tuple; a scalar `n` becomes `(n, n, n, n, n, n, n)`.
+
+The parser splits attributes on commas, so write a vector as a list or as a quoted string:
+
+```markdown
+- **Unit Control**: purdue_level=1, sl_t=[3,3,3,2,2,2,3], sl_a=2, zone_owner="OT operations", description="Governor PLCs"
+- **ICS DMZ**: purdue_level="3.5", sl_t=2, description="Historian replica and vendor access"
+```
+
+`sl_t="3,3,3,2,2,2,3"` is accepted as an alias of the list form. Unquoted `sl_t=3,3,3,2,2,2,3` is not valid: `secopstm validate` and the analysis parser report it as an error and ask for the list or quoted form.
 
 ### Nested Boundaries
 
@@ -393,6 +415,7 @@ Dataflows define communication channels between actors and servers (or between s
 | `integrity_protected` | bool | `None` | No | `False`: messages forged or altered in transit (T1565.002); `True` removes the missing-authentication spoofing threats (signed messages authenticate their sender) | None | Whether each message carries a signature or MAC, independently of encryption |
 | `usage` | string | `None` | No | None | None | Usage category: `business`, `devops`, `management` |
 | `color` | string | `None` | No | None | None | Arrow color in diagram, when set overrides protocol style color, CSS name or hex |
+| `conduit` | string | `None` | No | None | None | Optional conduit name. The name does not have to appear in `## Conduits`. |
 
 ### Accepted Values for `authentication`
 
@@ -426,6 +449,26 @@ Dataflows define communication channels between actors and servers (or between s
 | Data value from `data` classification | +0 to +0.3 |
 | `traversal_difficulty=low` on sink boundary | +0.3 |
 | `traversal_difficulty=medium` on sink boundary | +0.1 |
+
+---
+
+## Section: Conduits
+
+Optional. Lists conduit-level attributes. It does not define new flows: membership is the set of dataflows that share the same `conduit=` name.
+
+```markdown
+## Conduits
+- **Vendor-Remote-Access**: sl_t=2, remote_access=True, description="OEM VPN into the DMZ"
+```
+
+| Attribute | Type | Default | Description |
+|---|---|---|---|
+| `sl_t` | `0`–`4` or 7-value vector | `None` | Target security level of the conduit |
+| `sl_a` | `0`–`4` or 7-value vector | `None` | Achieved security level stated by the modeler |
+| `remote_access` | bool | `None` | Whether this conduit is a remote-access path |
+| `description` | string | `""` | Free-text description |
+
+A `conduit="Name"` on a dataflow is accepted even when `Name` is not listed here.
 
 ---
 
@@ -567,6 +610,9 @@ gdaf_min_technique_score = 0.75
 - **HTTPS**: color=darkgreen, line_style=solid
 - **HTTP**: color=red, line_style=dashed
 - **TCP**: color=blue, line_style=solid
+
+## Conduits
+- **Vendor-Remote-Access**: sl_t=2, remote_access=True, description="OEM VPN into the DMZ"
 
 ## Severity Multipliers
 - **API Gateway**: 2.0
