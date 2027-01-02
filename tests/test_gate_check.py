@@ -90,6 +90,22 @@ class TestGateIOErrors:
         rp = _write_json(tmp_path, "report.json", {"threats": "bad"})
         assert run_gate_check(str(rp)) == 2
 
+    # Exit 1 means "threats found": a malformed file must not reach it through a traceback.
+    @pytest.mark.parametrize("data", [[], [{"id": "T-0001"}], "text", 3])
+    def test_report_not_an_object_returns_2(self, tmp_path, data):
+        rp = _write_json(tmp_path, "report.json", data)
+        assert run_gate_check(str(rp)) == 2
+
+    @pytest.mark.parametrize("entry", [1, "x", None, ["T-0001"]])
+    def test_threat_not_an_object_returns_2(self, tmp_path, entry):
+        rp = _write_json(tmp_path, "report.json", {"threats": [entry]})
+        assert run_gate_check(str(rp), fail_on="LOW") == 2
+
+    def test_baseline_not_an_object_returns_2(self, tmp_path):
+        rp = _write_json(tmp_path, "report.json", _report([_threat()]))
+        bp = _write_json(tmp_path, "baseline.json", [])
+        assert run_gate_check(str(rp), baseline_path=str(bp)) == 2
+
 
 # ---------------------------------------------------------------------------
 # Basic severity filtering
@@ -119,6 +135,13 @@ class TestGateSeverityFilter:
     def test_low_threat_passes_fail_on_medium(self, tmp_path):
         rp = _write_json(tmp_path, "r.json", _report([_threat(severity="LOW")]))
         assert run_gate_check(str(rp), fail_on="MEDIUM") == 0
+
+    def test_plain_string_severity_is_read(self, tmp_path, capsys):
+        t = _threat(severity="HIGH")
+        t["severity"] = "high"
+        rp = _write_json(tmp_path, "r.json", _report([t]))
+        assert run_gate_check(str(rp), fail_on="HIGH") == 1
+        assert "[HIGH]" in capsys.readouterr().out
 
     def test_low_threat_fails_on_low(self, tmp_path):
         rp = _write_json(tmp_path, "r.json", _report([_threat(severity="LOW")]))

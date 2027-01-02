@@ -18,6 +18,8 @@ requests (threats, components, GDAF attack paths, objectives)."""
 
 import json
 
+import pytest
+
 from threat_analysis.core import model_diff
 from threat_analysis.core.report_serializer import attack_paths
 from threat_analysis.__main__ import diff_threat_reports
@@ -161,6 +163,14 @@ class TestCli:
         out = capsys.readouterr().out
         assert out.startswith("**This change brings")
         assert "#### Attack paths" in out
+
+    # Exit 1 means "the reports differ": a malformed file must return 2, not a traceback.
+    @pytest.mark.parametrize("bad", [[], {"threats": "x"}, {"threats": [1]}, {"threats": [None]}])
+    def test_malformed_report_returns_2(self, tmp_path, bad):
+        good = self._write(tmp_path, "a.json", BASE)
+        broken = self._write(tmp_path, "b.json", bad)
+        assert diff_threat_reports(good, broken) == 2
+        assert diff_threat_reports(broken, good) == 2
 
     def test_json_format(self, tmp_path, capsys):
         rc = diff_threat_reports(self._write(tmp_path, "a.json", BASE), self._write(tmp_path, "b.json", BASE), "json")

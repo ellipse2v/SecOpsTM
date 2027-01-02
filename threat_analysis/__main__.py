@@ -739,7 +739,8 @@ class CustomArgumentParser:
             "--output-file",
             type=str,
             default=None,
-            help="Write primary output to this path (default: timestamped output/ directory).",
+            help="Also copy a report to this path (default: timestamped output/ directory only).\n"
+                 ".json takes the JSON report (STIX bundle with --output-format stix), .html the HTML one.",
         )
         common.add_argument(
             "--diff",
@@ -887,6 +888,11 @@ def diff_threat_reports(old_path: str, new_path: str, output_format: str = "text
     except (OSError, ValueError) as exc:
         logging.error("--diff: failed to load reports: %s", exc)
         return 2
+    for path, report in ((old_path, old_report), (new_path, new_report)):
+        problem = _report_shape_error(report)
+        if problem:
+            logging.error("--diff: %s is not a SecOpsTM JSON report: %s", path, problem)
+            return 2
 
     diff = model_diff.diff_reports(old_report, new_report)
     if output_format == "json":
@@ -900,6 +906,35 @@ def diff_threat_reports(old_path: str, new_path: str, output_format: str = "text
 
 # Severity order for threshold comparisons
 _SEVERITY_ORDER = {"CRITICAL": 4, "HIGH": 3, "MEDIUM": 2, "LOW": 1}
+
+
+def _report_shape_error(report: Any) -> Optional[str]:
+    """Why ``report`` cannot be read as a JSON threat report, or None if it can.
+
+    --gate and --diff return 2 on such a file: a traceback would exit 1, which a CI
+    job reads as "threats found" or "the reports differ", not as a broken input.
+    """
+    if not isinstance(report, dict):
+        return f"the top level is a {type(report).__name__}, not an object"
+    threats = report.get("threats", [])
+    if not isinstance(threats, list):
+        return "'threats' is not a list"
+    for i, threat in enumerate(threats):
+        if not isinstance(threat, dict):
+            return f"threats[{i}] is a {type(threat).__name__}, not an object"
+    return None
+
+
+def _severity_level(threat: Dict) -> str:
+    """Upper-case severity level of a report threat.
+
+    The v1 schema nests it as {"score", "level", "formatted_score"}; a plain string
+    is read too, as model_diff does.
+    """
+    sev = threat.get("severity")
+    if isinstance(sev, dict):
+        sev = sev.get("level")
+    return str(sev or "").upper()
 
 
 def run_gate_check(
@@ -937,10 +972,11 @@ def run_gate_check(
         logging.error("--gate: failed to load report %s: %s", gate_path, exc)
         return 2
 
-    threats = report.get("threats", [])
-    if not isinstance(threats, list):
-        logging.error("--gate: 'threats' key is not a list in %s", gate_path)
+    problem = _report_shape_error(report)
+    if problem:
+        logging.error("--gate: %s is not a SecOpsTM JSON report: %s", gate_path, problem)
         return 2
+    threats = report.get("threats", [])
 
     # --- load baseline (optional) --------------------------------------------
     baseline_keys: Optional[set] = None
@@ -948,6 +984,12 @@ def run_gate_check(
         try:
             with open(baseline_path, "r", encoding="utf-8") as f:
                 baseline_report = _json.load(f)
+            problem = _report_shape_error(baseline_report)
+            if problem:
+                logging.error(
+                    "--gate: baseline %s is not a SecOpsTM JSON report: %s", baseline_path, problem
+                )
+                return 2
             baseline_threats = baseline_report.get("threats", [])
             # Index by content key. The id (T-0001, T-0002 …) is positional and is
             # reused by every report, so it cannot say whether a threat is new;
@@ -971,16 +1013,12 @@ def run_gate_check(
     failing: List[Dict] = []
 
     for threat in threats:
-        # Severity filter — severity is {"score", "level", "formatted_score"}
-        # per ReportSerializer/the v1 schema, not a plain string.
-        sev = (threat.get("severity") or {}).get("level", "") or ""
-        sev = sev.upper()
-        if _SEVERITY_ORDER.get(sev, 0) < min_rank:
+        if _SEVERITY_ORDER.get(_severity_level(threat), 0) < min_rank:
             continue
 
         # Skip threats already marked as accepted in the report JSON
         ar_in_report = threat.get("accepted_risk")
-        if ar_in_report and ar_in_report.get("decision") in {"accepted", "false_positive", "mitigated"}:
+        if isinstance(ar_in_report, dict) and ar_in_report.get("decision") in {"accepted", "false_positive", "mitigated"}:
             continue
 
         # Skip threats matched by the accepted_risks.yaml (live check)
@@ -1006,7 +1044,7 @@ def run_gate_check(
     for t in failing:
         tk = t.get("threat_key", "")
         tid = t.get("id", "?")
-        sev_level = (t.get("severity") or {}).get("level", "?")
+        sev_level = _severity_level(t) or "?"
         print(
             f"  [{sev_level}] {t.get('name', t.get('description', '?'))}"
             f" → {t.get('target', '?')} ({t.get('stride_category', '?')})"
@@ -1097,12 +1135,22 @@ def run_single_analysis(args: argparse.Namespace, loaded_iac_plugins: Dict[str, 
             f.write(markdown_content_for_analysis)
         logging.info(f"Model file saved to output directory: {base_model_filepath}")
 
-    # Resolve paths for implemented mitigations and CVE definitions
-    base_dir = base_model_filepath.parent if base_model_filepath else Path.cwd()
+    # Resolve paths for implemented mitigations and CVE definitions. They sit next
+    # to the model the user wrote, not next to its copy in the output directory,
+    # which never holds them. A model generated from IaC has only that copy.
+    if not iac_plugin_used:
+        base_dir = original_model_path.resolve().parent
+    else:
+        base_dir = base_model_filepath.parent if base_model_filepath else Path.cwd()
 
-    implemented_mitigations_path, _ = resolve_path(
+    implemented_mitigations_path, is_mitigations_explicit = resolve_path(
         args.implemented_mitigations_file, base_dir, "implemented_mitigations.txt"
     )
+    if is_mitigations_explicit and not implemented_mitigations_path.is_file():
+        logging.warning(
+            f"⚠️ --implemented-mitigations-file: file not found: {implemented_mitigations_path}. "
+            "No mitigation lowers the scores."
+        )
     cve_definitions_path, is_cve_path_explicit = resolve_path(
         args.cve_definitions_file, base_dir, "cve_definitions.yml"
     )
@@ -1166,8 +1214,9 @@ def run_single_analysis(args: argparse.Namespace, loaded_iac_plugins: Dict[str, 
     if output_format in ("all", "html", "json"):
         reports = framework.generate_reports()
 
+    stix_path = None
     if output_format in ("all", "stix"):
-        framework.generate_stix_report()
+        stix_path = framework.generate_stix_report()
 
     if output_format == "all":
         diagrams = framework.generate_diagrams()
@@ -1197,15 +1246,10 @@ def run_single_analysis(args: argparse.Namespace, loaded_iac_plugins: Dict[str, 
             model_name=framework.model_name
         )
 
-    # --output-file: copy primary output to the requested path
-    if explicit_output_file and reports:
-        primary_key = "json" if output_format == "json" else "html"
-        primary_path = reports.get(primary_key) or reports.get("html") or reports.get("json")
-        if primary_path and os.path.exists(primary_path):
-            import shutil
-            Path(explicit_output_file).expanduser().parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(primary_path, Path(explicit_output_file).expanduser())
-            logging.info(f"Output copied to {explicit_output_file}")
+    # --output-file: copy the output its extension names to the requested path
+    if explicit_output_file:
+        _copy_output_file(Path(explicit_output_file).expanduser(), output_format,
+                          reports, stix_path)
 
     # --stdout: print the JSON report to stdout for CI consumption
     if to_stdout:
@@ -1219,6 +1263,38 @@ def run_single_analysis(args: argparse.Namespace, loaded_iac_plugins: Dict[str, 
             logging.error("--stdout requested but JSON report was not generated.")
     elif _PRINT_SUMMARY:
         _print_run_summary(framework, reports, diagrams, args)
+
+
+def _copy_output_file(dest: Path, output_format: str, reports: Dict[str, Any],
+                      stix_path: Optional[str]) -> None:
+    """Copy the report that ``dest`` names to ``dest``.
+
+    The extension decides, as with --project: .json takes the JSON report (the STIX
+    bundle with --output-format stix), .html the HTML report. Any other extension
+    takes the primary output of --output-format. Copying the HTML report into a
+    .json file, or nothing at all with --output-format stix, broke the tools that
+    read the file.
+    """
+    import shutil  # noqa: PLC0415
+
+    available = {"html": reports.get("html"), "json": reports.get("json"), "stix": stix_path}
+    suffix = dest.suffix.lower()
+    if suffix in (".html", ".htm"):
+        key = "html"
+    elif suffix == ".json":
+        key = "stix" if output_format == "stix" else "json"
+    else:
+        key = output_format if output_format in ("json", "stix") else "html"
+    source = available.get(key)
+    if not source or not os.path.exists(source):
+        logging.error(
+            f"❌ --output-file: no {key.upper()} output with --output-format {output_format}, "
+            f"nothing copied to {dest}"
+        )
+        return
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(source, dest)
+    logging.info(f"Output copied to {dest}")
 
 
 # `secopstm demo` prints its own summary after the run and turns this one off.
