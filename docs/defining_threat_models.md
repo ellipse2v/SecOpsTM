@@ -14,7 +14,8 @@ A SecOpsTM system model is a Markdown file describing the architecture to analyz
 generates the threat model from it. The file is parsed in three passes:
 
 1. **Pass 0** — `## Context` (standalone key-value block, model-level settings)
-2. **First pass** — `## Boundaries`, `## Actors`, `## Servers`, `## Data` (element definitions)
+2. **First pass** — `## Boundaries`, `## Actors`, `## Servers`, `## Data`, `## Conduits`
+   (element definitions)
 3. **Second pass** — `## Dataflows`, `## Protocol Styles`, `## Severity Multipliers`,
    `## Custom Mitre Mapping` (relationships and overrides, which reference elements by name)
 
@@ -57,6 +58,9 @@ bom_directory = BOM
 
 ## Data
 - **Data Object Name**: classification=SECRET, description="Sensitive payload"
+
+## Conduits
+- **Vendor-Remote-Access**: sl_t=2, remote_access=True, description="OEM VPN into the DMZ"
 
 ## Dataflows
 - **Flow Name**: from="Actor Name", to="Server Name", protocol=HTTPS, is_encrypted=True
@@ -199,7 +203,12 @@ Boundaries can be nested by indenting the child boundary further than the parent
 | `type` | string | `""` | None | Context for path scoring | Zone type. See accepted values below. |
 | `color` | string | `"lightgray"` | None | None | CSS color name or hex (`#2e7d32`) for the boundary cluster fill in diagrams. |
 | `traversal_difficulty` | string | `"low"` | None | `hop_weight` bonus | How difficult it is for an attacker to cross into this boundary. See table below. |
+| `segmentation` | string | `None` | `none`: each server of the zone is reachable from any compromised host of the zone (T1021, T1210) | None | Filtering inside the zone: `none` (flat), `vlan`, `firewall`, `microsegmentation`. |
 | `businessValue` | string | `None` | None | None | Free-text description shown in diagram tooltips. |
+| `purdue_level` | `0`, `1`, `2`, `3`, `3.5`, `4`, `5` | `None` | None | None | Optional Purdue level (`3.5` is the ICS DMZ). `3.5` and `"3.5"` are the same value. |
+| `sl_t` | `0`–`4` or 7-value vector | `None` | None | None | Optional IEC 62443 target security level. |
+| `sl_a` | `0`–`4` or 7-value vector | `None` | None | None | Optional achieved security level stated by the modeler. |
+| `zone_owner` | string | `None` | None | None | Optional accountable owner of the zone. |
 
 ### Accepted Values for `type`
 
@@ -222,6 +231,26 @@ Boundaries can be nested by indenting the child boundary further than the parent
 Higher `hop_weight` means a higher GDAF path score through that boundary (more attractive to
 attackers because it is easier to traverse). Use `high` for segments you have hardened with strong
 network controls.
+
+### Optional OT zone attributes
+
+A boundary becomes a zone when `sl_t` or `purdue_level` is set. All four attributes are optional.
+
+Write a per-FR security-level vector as a list, which is the primary form, or as a quoted string:
+
+```markdown
+- **Unit Control**: purdue_level=1, sl_t=[3,3,3,2,2,2,3], sl_a=2, description="Governor PLCs"
+- **ICS DMZ**: purdue_level="3.5", sl_t="2,2,2,2,2,2,2", description="ICS DMZ"
+```
+
+The seven entries follow IEC 62443 order: IAC, UC, SI, DC, RDF, TRE, RA. Each value is an integer
+`0`–`4`. Setting `sl_a` without `sl_t` produces a warning. An unquoted vector such as
+`sl_t=3,3,3,2,2,2,3` is an error: write `sl_t=[3,3,3,2,2,2,3]` or `sl_t="3,3,3,2,2,2,3"`.
+
+The SL-A estimate mapping lives in `threat_analysis/config/sl_a_mapping.yaml`. Only controls
+explicitly written in the model or BOM count. An unset `mfa_enabled` defaults to `False`
+(MFA is never assumed) and does not raise the estimate. `patch_level` and `detection_level`
+are read from the BOM.
 
 ---
 
@@ -524,6 +553,7 @@ generation: most pytm rules fire based on dataflow properties (encrypted, authen
 | `readonly` | bool | `False` | No | Write-access threats | None | Whether this flow is read-only. |
 | `usage` | string | `None` | No | None | None | Usage category: `business`, `devops`, `management`. |
 | `color` | string | `None` | No | None | None | Arrow color in diagrams. Overrides protocol style color if set. CSS name or hex. |
+| `conduit` | string | `None` | No | None | None | Optional conduit name. Accepted even when the name is not listed in `## Conduits`. |
 
 ### Accepted Values for `authentication`
 
@@ -575,6 +605,21 @@ Any text following `//` on a line is treated as a comment and ignored by the par
   protocol=WinRM,
   is_encrypted=True
   // This path enables GPO-based lateral movement after domain compromise
+```
+
+---
+
+## Section: Conduits
+
+Optional. Adds attributes for named conduits. Dataflows join a conduit with `conduit="Name"`.
+A name that is not listed here is still accepted.
+
+```markdown
+## Conduits
+- **Vendor-Remote-Access**: sl_t=2, remote_access=True, description="OEM VPN into the DMZ"
+
+## Dataflows
+- **OEM-VPN-to-Jump**: from="Turbine OEM", to="Jump-Host", protocol="RDP", conduit="Vendor-Remote-Access"
 ```
 
 ---
@@ -1221,6 +1266,11 @@ Every attribute across all sections. "Required" means the model cannot function 
 | `readonly` | Dataflows | bool | False | No | Write-access threats | None |
 | `usage` | Dataflows | string | None | No | None | None |
 | `color` (dataflow) | Dataflows | string | None | No | None | Arrow color (overrides protocol style) |
+| `conduit` | Dataflows | string | None | No | None | Optional conduit name |
+| `purdue_level` | Boundaries | 0 / 1 / 2 / 3 / 3.5 / 4 / 5 | None | No | None | None |
+| `sl_t` | Boundaries, Conduits | 0–4 or 7-value vector | None | No | None | None |
+| `sl_a` | Boundaries, Conduits | 0–4 or 7-value vector | None | No | None | None |
+| `zone_owner` | Boundaries | string | None | No | None | None |
 | `color` (protocol) | Protocol Styles | string | None | No | None | Arrow color for all flows with this protocol |
 | `line_style` | Protocol Styles | string | solid | No | None | Arrow line style |
 | `width` | Protocol Styles | number | None | No | None | Arrow line width |

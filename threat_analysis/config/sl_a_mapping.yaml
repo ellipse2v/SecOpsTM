@@ -1,0 +1,113 @@
+# IEC 62443 SL-A estimate mapping.
+#
+# PR 1 ships this file and its loader. Gap reporting (stated SL-A vs estimate
+# vs SL-T) belongs to a later change.
+#
+# Two rules the loader and estimator enforce:
+#   1. Only explicitly declared controls count. An unset mfa_enabled defaults
+#      to False (MFA is never assumed) and must not count as MFA being present.
+#   2. Each control names its source: "model" (model.md) or "bom" (BOM YAML
+#      or CycloneDX). patch_level and detection_level come from the BOM.
+#
+# foundational_requirements stay in IEC 62443 order:
+#   IAC, UC, SI, DC, RDF, TRE, RA
+# Each match maps a declared value to a contribution per FR (integer 0-4).
+# The zone estimate takes the highest contribution seen for each FR.
+
+foundational_requirements:
+  - IAC
+  - UC
+  - SI
+  - DC
+  - RDF
+  - TRE
+  - RA
+
+controls:
+  mfa_enabled:
+    source: model
+    element: server
+    attribute: mfa_enabled
+    description: Multi-factor authentication written on a server in the zone.
+    match:
+      true:
+        IAC: 2
+        UC: 2
+
+  ids:
+    source: model
+    element: server
+    attribute: ids
+    description: Intrusion detection declared on a server in the zone.
+    match:
+      true:
+        SI: 1
+        TRE: 2
+
+  ips:
+    source: model
+    element: server
+    attribute: ips
+    description: Intrusion prevention declared on a server in the zone.
+    match:
+      true:
+        SI: 2
+        RA: 1
+
+  is_authenticated:
+    source: model
+    element: dataflow
+    attribute: is_authenticated
+    aliases: [isAuthenticated]
+    description: Authentication declared on a dataflow that touches the zone.
+    match:
+      true:
+        IAC: 1
+        UC: 1
+
+  is_encrypted:
+    source: model
+    element: dataflow
+    attribute: is_encrypted
+    aliases: [isEncrypted]
+    description: Encryption declared on a dataflow that touches the zone.
+    match:
+      true:
+        DC: 2
+
+  vpn:
+    source: model
+    element: dataflow
+    attribute: vpn
+    description: VPN declared on a dataflow that touches the zone.
+    match:
+      true:
+        DC: 1
+        RDF: 1
+
+  patch_level:
+    source: bom
+    attribute: patch_level
+    description: Patch status read from the asset BOM, not from model.md.
+    match:
+      current:
+        SI: 2
+      outdated:
+        SI: 1
+      critical:
+        SI: 0
+
+  detection_level:
+    source: bom
+    attribute: detection_level
+    description: Monitoring level read from the asset BOM, not from model.md.
+    match:
+      high:
+        TRE: 3
+        SI: 1
+      medium:
+        TRE: 2
+      low:
+        TRE: 1
+      none:
+        TRE: 0

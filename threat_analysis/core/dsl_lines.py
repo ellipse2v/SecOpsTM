@@ -45,6 +45,7 @@ DSL_SECTION_TITLES: Tuple[str, ...] = (
     "## Servers",
     "## Data",
     "## Dataflows",
+    "## Conduits",
     "## Protocol Styles",
     "## Severity Multipliers",
     "## Custom Mitre Mapping",

@@ -18,7 +18,7 @@ Threat Model Definition Module with MITRE ATT&CK Integration
 import pytm # Add import for pytm module (moved to top)
 from pytm import TM, Boundary, Actor, Server, Dataflow, Data, Classification, Lifetime
 from collections import defaultdict
-from typing import List, Dict, Any, Optional, Tuple
+from typing import List, Dict, Any, Optional, Tuple, Union
 import logging
 import os
 import re
@@ -43,8 +43,27 @@ class SecOpsBoundary(Boundary):
         self.protocol: str = ""
         self.port: str = ""
         self.data: list = []
+        # IEC 62443-3-2 zone attributes. All optional; a boundary is a zone
+        # only when sl_t or purdue_level is set (see is_zone).
+        self.purdue_level: Optional[Union[int, float]] = None
+        self.sl_t: Optional[Tuple[int, ...]] = None
+        self.sl_a: Optional[Tuple[int, ...]] = None
+        self.zone_owner: Optional[str] = None
+        self.declared_properties: frozenset = frozenset()
+
+    @property
+    def is_zone(self) -> bool:
+        """True when this boundary is an IEC 62443 zone (sl_t or purdue_level set)."""
+        return self.sl_t is not None or self.purdue_level is not None
 
 from .mitre_mapping_module import MitreMapping
+from .ot_model import (
+    apply_ot_boundary_attrs,
+    declared_property_names,
+    normalize_security_level,
+    normalize_zone_owner,
+    OtModelError,
+)
 from threat_analysis.severity_calculator_module import SeverityCalculator
 from .model_validator import ModelValidator
 from threat_analysis.custom_threats import get_custom_threats
@@ -163,6 +182,12 @@ class ThreatModel:
         # dataflow endpoint or data object). The parser drops or detaches those
         # elements, so ModelValidator reports them from here.
         self.reference_errors: List[str] = []
+        # Invalid OT attributes recorded while the model is built. ModelValidator
+        # reports them as errors. Warnings (for example sl_a without sl_t) live
+        # on the validator, not here, so a missing target does not fail the load.
+        self.ot_errors: List[str] = []
+        # Optional ## Conduits section: name.lower() -> conduit properties.
+        self.conduits: Dict[str, Dict[str, Any]] = {}
 
     def add_boundary(self, name: str, color: str = "lightgray", parent_boundary_obj: Optional[Boundary] = None, business_value: Optional[str] = None, **kwargs) -> SecOpsBoundary:
         """Adds a boundary to the model with additional properties, including an optional parent.
@@ -177,15 +202,26 @@ class ThreatModel:
         Returns:
             Boundary: The created Boundary object.
         """
+        declared = declared_property_names(kwargs)
+        kwargs.pop("declared_properties", None)
+
         boundary = SecOpsBoundary(name)
         boundary.isTrusted = kwargs.get('isTrusted', False)
+        boundary.declared_properties = declared
 
         if parent_boundary_obj:
             boundary.inBoundary = parent_boundary_obj
 
         # Store boundary with all properties including color and any additional kwargs
-        boundary_props = {"boundary": boundary, "color": color, "business_value": business_value, "original_name": name}
+        boundary_props = {
+            "boundary": boundary,
+            "color": color,
+            "business_value": business_value,
+            "original_name": name,
+            "declared_properties": declared,
+        }
         boundary_props.update(kwargs)  # Add any additional properties like isTrusted, isFilled
+        apply_ot_boundary_attrs(boundary, boundary_props, self.ot_errors, f"Boundary '{name}'")
 
         self.boundaries[name.lower()] = boundary_props
         self._elements_by_name[name.lower()] = boundary
@@ -203,8 +239,17 @@ class ThreatModel:
             self.reference_errors.append(
                 f"Actor '{name}' refers to a non-existent boundary: '{boundary_name}'."
             )
-        actor_props = {'name': name, 'object': actor, 'boundary': boundary_obj, 'business_value': business_value}
+        declared = declared_property_names(kwargs)
+        kwargs.pop("declared_properties", None)
+        actor_props = {
+            'name': name,
+            'object': actor,
+            'boundary': boundary_obj,
+            'business_value': business_value,
+            'declared_properties': declared,
+        }
         actor_props.update(kwargs)
+        actor.declared_properties = declared
         self.actors.append(actor_props)
         self._elements_by_name[name.lower()] = actor
         return actor
@@ -222,8 +267,17 @@ class ThreatModel:
             self.reference_errors.append(
                 f"Server '{name}' refers to a non-existent boundary: '{boundary_name}'."
             )
-        server_props = {'name': name, 'object': server, 'boundary': boundary_obj, 'business_value': business_value}
+        declared = declared_property_names(kwargs)
+        kwargs.pop("declared_properties", None)
+        server_props = {
+            'name': name,
+            'object': server,
+            'boundary': boundary_obj,
+            'business_value': business_value,
+            'declared_properties': declared,
+        }
         server_props.update(kwargs)
+        server.declared_properties = declared
         self.servers.append(server_props)
         self._elements_by_name[name.lower()] = server
         return server
@@ -287,6 +341,43 @@ class ThreatModel:
         self._elements_by_name[name.lower()] = dataflow # Add dataflow to elements by name
         return dataflow
 
+    def add_conduit(self, name: str, **kwargs) -> Dict[str, Any]:
+        """Register an optional ## Conduits entry.
+
+        A dataflow may name a conduit that is not declared here; that is
+        accepted so a later change can report undeclared conduits.
+        """
+        declared = declared_property_names(kwargs)
+        kwargs.pop("declared_properties", None)
+        key = name.lower()
+        if key in self.conduits:
+            self.ot_errors.append(f"Duplicate conduit name: '{name}' is already used.")
+
+        props: Dict[str, Any] = {"name": name, "declared_properties": declared}
+        props.update(kwargs)
+
+        for field in ("sl_t", "sl_a"):
+            if field in props and props[field] is not None:
+                try:
+                    props[field] = normalize_security_level(props[field], field)
+                except OtModelError as exc:
+                    self.ot_errors.append(f"Conduit '{name}': {exc}")
+                    props[field] = None
+            else:
+                props.setdefault(field, None)
+
+        if "zone_owner" in props:
+            props["zone_owner"] = normalize_zone_owner(props.get("zone_owner"))
+
+        self.conduits[key] = props
+        return props
+
+    def conduit_is_declared(self, name: Optional[str]) -> bool:
+        """True when ``name`` appears in the ## Conduits section."""
+        if not name:
+            return False
+        return str(name).lower() in self.conduits
+
     def add_protocol_style(self, protocol_name: str, **style_kwargs):
         """
         Adds styling information for a specific protocol.
@@ -345,6 +436,8 @@ class ThreatModel:
         # --- Model Validation ---
         validator = ModelValidator(self)
         errors = validator.validate()
+        for warning in getattr(validator, "warnings", None) or []:
+            logging.warning(f"⚠️ Model Validation Warning: {warning}")
         if errors:
             for error in errors:
                 logging.error(f"❌ Model Validation Error: {error}")

@@ -19,6 +19,7 @@ from pytm import Boundary
 
 if TYPE_CHECKING:
     from threat_analysis.core.models_module import ThreatModel
+from threat_analysis.core.ot_model import sl_a_without_sl_t_warning
 
 class ModelValidator:
     """
@@ -28,6 +29,7 @@ class ModelValidator:
     def __init__(self, threat_model: ThreatModel):
         self.threat_model = threat_model
         self.errors: List[str] = []
+        self.warnings: List[str] = []
         self.element_names: Set[str] = set()
 
     def validate(self) -> List[str]:
@@ -35,11 +37,16 @@ class ModelValidator:
         Runs all validation checks and returns a list of errors.
         """
         self.errors = []
+        self.warnings = []
         self.element_names = set()
 
         # Unresolved references recorded while parsing: the elements they point
         # from were dropped or detached, so the checks below cannot see them.
         for message in getattr(self.threat_model, "reference_errors", None) or []:
+            if message not in self.errors:
+                self._add_error(message)
+
+        for message in getattr(self.threat_model, "ot_errors", None) or []:
             if message not in self.errors:
                 self._add_error(message)
 
@@ -50,12 +57,17 @@ class ModelValidator:
         self._validate_dataflow_endpoints()
         self._validate_inner_components()
         self._validate_unused_boundaries()
+        self._validate_ot_attributes()
 
         return self.errors
 
     def _add_error(self, message: str):
         """Adds an error message to the list of errors."""
         self.errors.append(message)
+
+    def _add_warning(self, message: str):
+        """Adds a warning. Warnings do not fail model loading."""
+        self.warnings.append(message)
 
     def _validate_unique_names(self):
         """
@@ -252,3 +264,25 @@ class ModelValidator:
                 continue
             original_name = defined_boundaries_map[boundary_lower_name]
             self._add_error(f"Boundary '{original_name}' is defined but not used by any actor or server.")
+
+    def _validate_ot_attributes(self):
+        """Warn when SL-A is stated without SL-T. Invalid values are already in ot_errors.
+
+        A conduit named on a dataflow does not have to appear in ## Conduits.
+        """
+        for info in (self.threat_model.boundaries or {}).values():
+            if not isinstance(info, dict):
+                continue
+            name = info.get("original_name") or getattr(info.get("boundary"), "name", "boundary")
+            warning = sl_a_without_sl_t_warning(
+                f"Boundary '{name}'", info.get("sl_t"), info.get("sl_a")
+            )
+            if warning:
+                self._add_warning(warning)
+
+        for conduit in (getattr(self.threat_model, "conduits", None) or {}).values():
+            warning = sl_a_without_sl_t_warning(
+                f"Conduit '{conduit.get('name')}'", conduit.get("sl_t"), conduit.get("sl_a")
+            )
+            if warning:
+                self._add_warning(warning)
